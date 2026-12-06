@@ -1,0 +1,176 @@
+/* Artwork, ambient clips, films, slideshows and the scrubbable image sequence.
+   Behaviour lives in src/scripts/media.ts and src/scripts/films.ts. */
+@layer components {
+  .artwork,
+  .clip,
+  .film,
+  .film-poster,
+  .slides,
+  .slide,
+  .sequence {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  .artwork img,
+  .clip video,
+  .film iframe,
+  .sequence img,
+  .sequence video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Crops are percentages of the original artwork; see cropStyle() in src/lib/layout.ts. */
+  .artwork.cropped img {
+    position: absolute;
+    left: var(--left);
+    top: var(--top);
+    width: var(--w);
+    height: var(--h);
+    max-width: none;
+    object-fit: fill;
+  }
+
+  .clip video,
+  .sequence video {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .clip video.ready,
+  .clip video[controls],
+  .sequence video.ready {
+    opacity: 1;
+  }
+  .clip video[controls]:not(.ready) {
+    background: transparent;
+  }
+  .media-control {
+    position: absolute;
+    right: 0.6rem;
+    bottom: 0.6rem;
+    padding: 0.45em 0.85em;
+    font-size: 0.85rem;
+  }
+  .clip-toggle {
+    opacity: 0;
+  }
+  .clip:is(:hover, :focus-within) .clip-toggle {
+    opacity: 1;
+  }
+
+  .film {
+    background: #171717;
+  }
+  .local-film {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .film iframe {
+    border: 0;
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .film iframe.ready {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .film-controls {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    display: flex;
+    gap: 0.3rem;
+    opacity: 0;
+  }
+  .film-controls .media-control {
+    position: static;
+  }
+  .film:is(:hover, :focus-within) .film-controls {
+    opacity: 1;
+  }
+  .film-poster:focus-visible {
+    outline-offset: -5px;
+  }
+  .play-icon {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    height: clamp(44px, 5vw, 80px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.55);
+    color: #fff;
+    font:
+      1.4rem/1 Arial,
+      sans-serif;
+    padding-left: 0.14em;
+  }
+  .film-unavailable .play-icon {
+    height: auto;
+    aspect-ratio: auto;
+    padding: 0.85em 1.3em;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: 2em;
+    background: rgb(20 20 20 / 0.88);
+    font:
+      500 clamp(0.9rem, 1.15vw, 1.15rem)/1.2 'Space Grotesk',
+      Arial,
+      sans-serif;
+    white-space: nowrap;
+  }
+
+  .slide-controls {
+    position: absolute;
+    z-index: 2;
+    right: 0.6rem;
+    bottom: 0.6rem;
+    display: flex;
+    gap: 0.25rem;
+    opacity: 0;
+  }
+  .slides:is(:hover, :focus-within) .slide-controls {
+    opacity: 1;
+  }
+  .slide-controls button {
+    font-size: 0.84rem;
+    padding: 0.4rem 0.7rem;
+  }
+
+  .sequence input {
+    position: absolute;
+    z-index: 1;
+    bottom: 0.75rem;
+    left: 5%;
+    width: 90%;
+    accent-color: var(--acid);
+    opacity: 0;
+  }
+  .sequence:is(:hover, :focus-within) input {
+    opacity: 1;
+  }
+
+  @media (max-width: 700px) {
+    .artwork.cropped img {
+      left: var(--phone-left);
+      top: var(--phone-top);
+      width: var(--phone-w);
+      height: var(--phone-h);
+    }
+    .slide-controls,
+    .sequence input {
+      opacity: 1;
+    }
+    .clip-toggle {
+      opacity: 1;
+    }
+  }
+}

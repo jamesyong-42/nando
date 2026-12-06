@@ -1,0 +1,216 @@
+/* The home gallery: featured project cards, statement, archive rows and the
+   expandable project index. Card positions come from src/data/home.json. */
+@layer components {
+  .work-index {
+    position: relative;
+  }
+  .home-composition::before {
+    content: '';
+    display: block;
+    height: var(--gallery-height);
+  }
+  .featured-work {
+    display: contents;
+  }
+
+  .project-card {
+    display: block;
+    z-index: 2;
+  }
+  .card-surface {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform: translate(var(--move-x, 0px), var(--move-y, 0px));
+  }
+  .card-surface > .clip {
+    border-radius: var(--radius);
+    transition: scale 0.3s ease;
+    overflow: hidden;
+  }
+  .project-card:is(:hover, :focus-visible) .card-surface > .clip {
+    scale: 0.95;
+  }
+  .card-title {
+    display: none;
+    position: absolute;
+    left: var(--caption-x);
+    top: var(--caption-y);
+    width: var(--caption-width);
+    color: #e6ddcd; /* Literal: --paper turns grey on phones, these captions do not. */
+    font-size: 11.875cqw;
+    line-height: 1.0263;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  .home-statement {
+    position: absolute;
+    z-index: 1;
+    left: var(--x);
+    top: var(--y);
+    width: var(--width);
+    font-size: 3.906cqw;
+    line-height: 1.125;
+  }
+  .hover-title {
+    position: fixed;
+    z-index: 23;
+    left: 50%;
+    top: 50%;
+    width: min(88vw, 16ch);
+    text-align: center;
+    translate: -50% -50%;
+    color: var(--acid);
+    font-size: 11.6vw;
+    font-weight: 700;
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+    text-transform: uppercase;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .hover-title.visible {
+    opacity: 1;
+  }
+
+  .archive {
+    position: absolute;
+    top: var(--archive-top);
+    left: 5.57%;
+    right: 2%;
+  }
+  .archive-row {
+    position: relative;
+    display: block;
+    width: fit-content;
+    padding: 0.2em 0;
+    font-size: 5.86cqw;
+    font-weight: 400;
+    line-height: 0.94;
+    letter-spacing: -0.05em;
+  }
+  .archive-row:hover {
+    color: var(--acid);
+  }
+  .archive-preview {
+    position: absolute;
+    z-index: 1;
+    top: -12%;
+    left: min(36cqw, 66%);
+    width: 19cqw;
+    aspect-ratio: 194 / 125;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.92);
+    transition:
+      opacity 0.2s,
+      transform 0.25s;
+  }
+  .archive-row:is(:hover, :focus-visible) .archive-preview {
+    opacity: 1;
+    transform: none;
+  }
+
+  .all-projects {
+    position: relative;
+    z-index: 25;
+    margin: 0 2.3vw;
+    padding: 0 0 2rem;
+  }
+  .all-projects summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    padding: 1rem 0;
+    border-top: 1px solid var(--ink);
+    font-size: clamp(1.5rem, 3vw, 3rem);
+    letter-spacing: -0.035em;
+  }
+  .all-projects summary::-webkit-details-marker {
+    display: none;
+  }
+  .all-projects details[open] summary span {
+    rotate: 45deg;
+  }
+  .all-projects ul {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    columns: 3 15rem;
+    column-gap: 2rem;
+  }
+  .all-projects li {
+    break-inside: avoid;
+    padding: 0.3rem 0;
+    font-size: clamp(1rem, 1.5vw, 1.5rem);
+  }
+  .all-projects a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
+
+  @media (max-width: 700px) {
+    .hover-title {
+      display: none;
+    }
+    .home-composition::before {
+      height: calc(var(--phone-gallery-height) - var(--phone-trim));
+    }
+    .home-composition :is(.project-card, .home-statement, .archive-row) {
+      position: absolute;
+      top: calc(var(--phone-y) - var(--phone-trim));
+      left: var(--phone-x);
+      width: var(--phone-width);
+    }
+    .project-card {
+      height: var(--phone-height);
+    }
+    .card-surface {
+      transform: none;
+    }
+    .card-surface > .clip {
+      border-radius: var(--phone-radius);
+    }
+    .card-title {
+      display: block;
+    }
+    .home-statement {
+      font-size: 12.5cqw;
+      line-height: 1.125;
+    }
+    .archive {
+      display: contents;
+    }
+    .archive-row {
+      padding: 0;
+      text-align: center;
+      font-size: 10.625cqw;
+      line-height: 1.118;
+    }
+    .archive-preview {
+      display: none;
+    }
+    .all-projects {
+      margin-inline: 5vw;
+    }
+    .all-projects ul {
+      columns: 1;
+    }
+    .all-projects li {
+      padding: 0.5rem 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-surface {
+      transform: none !important;
+    }
+  }
+  @media (prefers-contrast: more) {
+    .card-title {
+      color: white;
+      background: rgb(0 0 0 / 0.8);
+    }
+  }
+}

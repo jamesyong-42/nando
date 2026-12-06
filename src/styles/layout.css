@@ -1,0 +1,202 @@
+/* Page frame: the composition canvas, navigation, sound button and footer. */
+@layer layout {
+  /* The original art direction is a 1024-unit composition inside a 1034-unit page.
+     Children are positioned in container-query units (cqw), so every collage keeps
+     its proportions at any window width. See frameStyle() in src/lib/layout.ts. */
+  .composition {
+    position: relative;
+    container-type: inline-size;
+    width: calc(100% * 1024 / 1034);
+    margin-inline: auto;
+  }
+  .project-card,
+  .panel {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--width);
+    aspect-ratio: var(--aspect);
+  }
+  .ruled-line {
+    position: absolute;
+    left: -0.5%;
+    width: 101%;
+    height: 1px;
+    background: var(--acid);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  .page-edge {
+    position: fixed;
+    z-index: 24;
+    inset: auto 0 0;
+    height: clamp(35px, 7vw, 100px);
+    pointer-events: none;
+    background: linear-gradient(transparent, rgb(255 255 255 / 0.14));
+    backdrop-filter: blur(10px);
+    mask-image: linear-gradient(transparent, #000);
+  }
+
+  .site-nav {
+    position: fixed;
+    z-index: 28;
+    inset: 0 0 auto;
+    height: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 14.3%);
+    column-gap: 18.4%;
+    padding-inline: 2.1%;
+    pointer-events: none;
+  }
+  .gallery-nav {
+    position: sticky;
+    top: 0;
+  }
+  .site-nav a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: max(32px, 3vw);
+    font-size: clamp(10px, 0.97vw, 19px);
+    font-weight: 300;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    white-space: nowrap;
+    pointer-events: auto;
+  }
+  .site-nav a:hover,
+  .site-nav a:focus-visible,
+  .site-nav a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .nav-name span,
+  .nav-name img {
+    transition: opacity 0.35s;
+  }
+  .nav-name img {
+    position: absolute;
+    top: 0;
+    width: 55%;
+    height: auto;
+    opacity: 0;
+  }
+  .nav-name:is(:hover, :focus-visible, .show-signature) span {
+    opacity: 0;
+  }
+  .nav-name:is(:hover, :focus-visible, .show-signature) img {
+    opacity: 1;
+  }
+
+  .sound-indicator {
+    position: fixed;
+    top: 0;
+    right: 3.55%;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    width: max(36px, 3vw);
+    height: max(36px, 3.9vw);
+  }
+  .sound-indicator img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .sound-indicator[aria-pressed='true'] img {
+    filter: brightness(0.6);
+  }
+
+  .page-footer {
+    position: relative;
+    z-index: 26;
+    margin-inline: 2.3vw;
+    padding: 3rem 0 2rem;
+    border-top: 1px solid var(--ink);
+    background: var(--paper);
+  }
+  .footer-links,
+  .neighbors {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .footer-links {
+    flex-wrap: wrap;
+    font-size: clamp(1rem, 1.6vw, 1.65rem);
+  }
+  .page-footer a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
+  .neighbors {
+    margin-bottom: 4rem;
+  }
+  .neighbors a {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    max-width: 47%;
+    font-size: clamp(1.3rem, 3.3vw, 3.75rem);
+    line-height: 1.05;
+  }
+  .neighbors a:last-child {
+    text-align: right;
+  }
+  .neighbors small {
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 700px) {
+    .composition {
+      width: 100%;
+    }
+    .ruled-line {
+      display: none;
+    }
+    .site-nav {
+      grid-template-columns: auto auto auto;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0 15% 0 4%;
+    }
+    .site-nav a {
+      font-size: clamp(9px, 2.55vw, 13px);
+      letter-spacing: 0.15em;
+      min-height: 44px;
+    }
+    .sound-indicator {
+      right: 1%;
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .page-edge {
+      height: 32px;
+    }
+    .page-footer {
+      margin-inline: 5vw;
+    }
+    .neighbors {
+      margin-bottom: 3rem;
+    }
+    .footer-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (prefers-contrast: more) {
+    .page-edge {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .page-edge {
+      display: none !important;
+    }
+  }
+}

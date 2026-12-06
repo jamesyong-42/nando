@@ -1,0 +1,45 @@
+/* Design tokens and document-wide defaults. */
+@layer base {
+  :root {
+    --paper: #e6ddcd;
+    --ink: #001eff;
+    --acid: #eaff00;
+    color-scheme: light;
+    font-family: 'Space Grotesk', Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    font-synthesis: none;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 5px;
+  }
+  ::selection {
+    color: var(--ink);
+    background: var(--acid);
+  }
+  .skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 200;
+    padding: 0.7rem 1rem;
+    background: var(--paper);
+    transform: translateY(-180%);
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+
+  @media (max-width: 700px) {
+    :root {
+      --paper: #dedede;
+    }
+  }
+  @media (prefers-contrast: more) {
+    :root {
+      --acid: #414800;
+      --ink: #001392;
+    }
+  }
+}

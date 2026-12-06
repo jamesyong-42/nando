@@ -1,0 +1,293 @@
+/* Case studies. Type, film and art panels share one coordinate system: each panel's
+   `frame` in src/content/projects/*.json is [left, top, width, height] on the
+   1024-unit desktop canvas. Phones use either a vertical flow (`phoneOrder`) or a
+   320-unit canvas (`phoneLayout` + `phoneFrame`, the `.phone-canvas` rules below). */
+@layer components {
+  .case-page {
+    overflow: clip;
+  }
+  .case-composition::before {
+    content: '';
+    display: block;
+    height: var(--page-height);
+  }
+  .case-header h1 {
+    position: absolute;
+    z-index: 1;
+    left: 18.16%;
+    top: 5.95cqw;
+    width: 80.1%;
+    color: var(--acid);
+    font-size: 12.695cqw;
+    font-weight: 312;
+    line-height: 0.95;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .marquee {
+    position: absolute;
+    z-index: 3;
+    top: 15.92cqw;
+    left: -0.5%;
+    width: 101%;
+    overflow: hidden;
+    font-size: 1.95cqw;
+    font-weight: 300;
+    line-height: 1.8;
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    white-space: nowrap;
+    animation: marquee 48s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .project-meta {
+    position: absolute;
+    z-index: 3;
+    top: 24.7cqw;
+    left: 1.46%;
+    right: 1.76%;
+    display: grid;
+    grid-template-columns: 15% 1fr 15%;
+    align-items: center;
+    column-gap: 2%;
+  }
+  .project-client,
+  .project-category {
+    font:
+      italic 1.95cqw/1 Georgia,
+      serif;
+    letter-spacing: 0.08em;
+  }
+  .project-category {
+    text-align: right;
+  }
+  .draggable-label {
+    appearance: none;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background: transparent;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+  .project-credits {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    column-gap: 3%;
+    font-size: max(12px, 0.98cqw);
+    font-weight: 350;
+    line-height: 1.35;
+  }
+
+  .panel {
+    z-index: var(--layer, 1);
+  }
+  /* --move-*, --rotate and --scale are written by src/scripts/motion.ts while scrolling. */
+  .panel-content {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform: translate(var(--move-x, 0px), var(--move-y, 0px)) rotate(var(--rotate, 0deg))
+      scale(var(--scale, 1));
+  }
+  .panel-copy {
+    aspect-ratio: auto;
+  }
+  .project-copy {
+    font-size: var(--type-size, 2.93cqw);
+    line-height: var(--leading, 1.15);
+    letter-spacing: -0.016em;
+    font-weight: 450;
+  }
+  .project-copy p + p {
+    margin-top: 0.78em;
+  }
+  .pullquote .project-copy {
+    color: var(--acid);
+    text-transform: uppercase;
+    white-space: pre-line;
+    letter-spacing: -0.0025em;
+  }
+  .pullquote .project-copy p + p {
+    margin-top: 0;
+  }
+  .project-copy em {
+    color: var(--acid);
+    font-family: Georgia, serif;
+    font-weight: 400;
+  }
+
+  @media (max-width: 700px) {
+    .case-composition::before {
+      display: none;
+    }
+    .panel-content {
+      transform: none;
+    }
+    .case-header {
+      position: relative;
+      padding: max(64px, 14vw) 5vw 12vw;
+    }
+    .case-header h1 {
+      position: static;
+      width: 100%;
+      font-size: clamp(2.8rem, 13.5vw, 6.5rem);
+      line-height: 0.93;
+    }
+    .marquee {
+      position: relative;
+      inset: auto;
+      width: calc(100% + 10vw);
+      margin: 6vw -5vw 0;
+      font-size: max(14px, 3.7vw);
+    }
+    .project-meta {
+      position: static;
+      display: grid;
+      align-items: start;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      margin-top: 8vw;
+    }
+    .project-client,
+    .project-category {
+      font-size: 1.15rem;
+      letter-spacing: 0.03em;
+    }
+    .project-category {
+      grid-area: 1/2;
+    }
+    .project-credits {
+      grid-column: 1/-1;
+      gap: 0.3rem;
+      grid-template-columns: 1fr;
+      font-size: 0.91rem;
+    }
+    .case-panels {
+      display: flex;
+      flex-direction: column;
+      gap: 10vw;
+      padding-bottom: 14vw;
+    }
+    .panel {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      order: var(--order);
+      z-index: auto;
+      aspect-ratio: var(--phone-aspect);
+    }
+    .panel-copy {
+      padding: 2vw 5vw;
+      aspect-ratio: auto;
+    }
+    .project-copy {
+      font-size: clamp(1.32rem, 6vw, 2.2rem);
+      line-height: 1.23;
+    }
+
+    /* Projects with a `phoneLayout` place panels on a 320-unit phone canvas. */
+    .phone-canvas::before {
+      display: block;
+      height: var(--phone-page-height);
+    }
+    .phone-canvas .case-panels {
+      display: contents;
+    }
+    .phone-canvas .panel {
+      position: absolute;
+      left: var(--phone-x);
+      top: var(--phone-y);
+      width: var(--phone-width);
+      height: var(--phone-height);
+      padding: 0;
+      z-index: var(--phone-layer);
+      transform: rotate(var(--phone-angle));
+    }
+    .phone-canvas .panel-copy {
+      height: auto;
+    }
+    .phone-canvas .project-copy {
+      font-size: 9.375cqw;
+      font-weight: 450;
+      line-height: 1.0333;
+      letter-spacing: -0.0067em;
+    }
+    .phone-canvas .case-header:not(.desktop-only) {
+      position: absolute;
+      top: 0;
+      width: 100%;
+    }
+    .phone-heading > * {
+      position: absolute;
+      transform: rotate(90deg);
+    }
+    .phone-heading h1 {
+      left: var(--phone-x);
+      top: var(--phone-y);
+      width: var(--phone-width);
+      height: var(--phone-height);
+      color: var(--acid);
+      font-size: 20.3125cqw;
+      font-weight: 312;
+      line-height: 0.9231;
+      text-transform: uppercase;
+      white-space: pre-line;
+    }
+    .phone-credits {
+      left: 32.656%;
+      top: 103.906cqw;
+      width: 87.5%;
+      height: 14.063cqw;
+      font-size: 3.125cqw;
+      line-height: 1.9;
+      font-weight: 350;
+    }
+    .phone-client,
+    .phone-category {
+      top: 113.75cqw;
+      height: 6.25cqw;
+      font:
+        italic 6.25cqw/1 Georgia,
+        serif;
+      letter-spacing: 0.1em;
+    }
+    .phone-client {
+      left: 40.625%;
+      width: 103.125%;
+    }
+    .phone-category {
+      left: -40.625%;
+      width: 100%;
+      text-align: center;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panel-content {
+      transform: none !important;
+    }
+    .marquee {
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .marquee-track [aria-hidden] {
+      display: none;
+    }
+  }
+}

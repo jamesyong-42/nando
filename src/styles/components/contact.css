@@ -1,0 +1,96 @@
+/* Contact: social links and biography. */
+@layer components {
+  .contact-page {
+    min-height: 106vw;
+  }
+  .contact-columns {
+    display: grid;
+    grid-template-columns: 49.219cqw 47.559cqw;
+    padding: 5.205cqw 0 0 1.758cqw;
+  }
+  .social-links {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: 1cqw;
+    padding-top: 18.7cqw;
+  }
+  .social-links a,
+  .wechat-label {
+    position: relative;
+    display: block;
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    font-size: 4.49cqw;
+    line-height: 1.1;
+    color: var(--acid);
+  }
+  .social-links a img {
+    position: absolute;
+    left: 0;
+    top: 0.21em;
+    height: 0.61em;
+    width: auto;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .social-links a span {
+    display: block;
+    transition: transform 0.3s;
+  }
+  .social-links a:is(:hover, :focus-visible) span {
+    transform: translateX(0.65em);
+  }
+  .social-links a:is(:hover, :focus-visible) img {
+    opacity: 1;
+  }
+  .wechat-label:hover {
+    animation: wechat-swing 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes wechat-swing {
+    to {
+      translate: 0.65em 0;
+    }
+  }
+  .bio {
+    font-size: 3.418cqw;
+    line-height: 1.2;
+  }
+  .bio p + p {
+    margin-top: 0.78em;
+  }
+  .bio em {
+    color: var(--acid);
+    font-family: Georgia, serif;
+    font-weight: 400;
+  }
+
+  @media (max-width: 700px) {
+    .contact-page {
+      min-height: 74svh;
+      padding: max(72px, 18vw) 5vw 20vw;
+    }
+    .contact-page h1 {
+      font-size: 16vw;
+    }
+    .contact-columns {
+      grid-template-columns: 1fr;
+      gap: 14vw;
+      margin: 0;
+      padding: 0;
+    }
+    .social-links {
+      gap: 0.9rem;
+      padding: 0;
+    }
+    .social-links a,
+    .wechat-label {
+      font-size: 10vw;
+    }
+    .bio {
+      font-size: clamp(1.5rem, 6.75vw, 2.1rem);
+    }
+  }
+}

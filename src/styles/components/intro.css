@@ -1,0 +1,169 @@
+/* The opening spread scrolls directly into selected work. Both sections have
+   standalone URLs (/intro/ and /home/). Scroll progress is written to the custom
+   properties below by src/scripts/intro.ts. */
+@layer components {
+  .intro-hero {
+    position: relative;
+    overflow: clip;
+  }
+  .intro-canvas::before {
+    content: '';
+    display: block;
+    height: max(100svh, 64.453cqw);
+  }
+  .intro-rules i {
+    position: absolute;
+    top: var(--rule-y);
+    left: -0.5%;
+    width: 101%;
+    height: max(0.5px, 0.049cqw);
+    background: var(--acid);
+    opacity: 0.55;
+  }
+  .intro-type {
+    color: var(--acid);
+    opacity: var(--intro-fade, 1);
+  }
+  .intro-type span {
+    position: absolute;
+    display: block;
+    font-size: 19.53125cqw;
+    font-weight: 312;
+    line-height: 0.735;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+    transform: translateY(var(--intro-lift, 0));
+    animation: intro-type-in 0.8s ease-in-out backwards;
+  }
+  .creative-first {
+    left: 45.703%;
+    top: 1.27cqw;
+    width: 51.172%;
+  }
+  .intro-type .creative-second {
+    left: 1.465%;
+    top: 15.723cqw;
+    width: 51.465%;
+    animation-delay: 0.2s;
+  }
+  .intro-signature {
+    position: absolute;
+    z-index: 2;
+    left: 35.645%;
+    top: 10.645cqw;
+    width: 12.402%;
+  }
+  .intro-signature img {
+    width: 100%;
+    height: auto;
+    opacity: var(--signature-opacity, 1);
+    transform: scale(var(--signature-scale, 1));
+    pointer-events: none;
+  }
+  .intro-statement {
+    position: absolute;
+    z-index: 1;
+    left: 50.977%;
+    top: 30.865cqw;
+    width: 41.84%;
+    white-space: pre-line;
+    font-size: 1.953125cqw;
+    font-weight: 450;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    transform: translateY(var(--intro-lift, 0));
+    opacity: var(--intro-fade, 1);
+    animation: intro-copy-in 1.6s ease-out;
+  }
+  .intro-scroll {
+    position: absolute;
+    z-index: 2;
+    left: 46.484%;
+    top: 48.34cqw;
+    width: 6.934%;
+    min-height: max(40px, 3.03cqw);
+    display: grid;
+    place-items: center;
+    font-size: clamp(10px, 0.97vw, 19px);
+    font-weight: 300;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+  }
+  .intro-scroll:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
+  }
+  @keyframes intro-type-in {
+    from {
+      opacity: 0;
+      translate: 0 2.44cqw;
+    }
+  }
+  @keyframes intro-copy-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .sound-toggle {
+    position: absolute;
+    z-index: 30;
+    right: 2.42vw;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: clamp(12px, 1.16vw, 22px);
+    padding: 0.8em 1.55em;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    box-shadow: 0 4px 20px rgb(0 0 0 / 0.27);
+    backdrop-filter: blur(6px);
+  }
+  .sound-toggle:hover {
+    background: #fff;
+    color: #141414;
+  }
+  .sound-toggle[aria-pressed='true'] {
+    color: #141414;
+    background: #e2ff3b;
+  }
+
+  @media (max-width: 700px) {
+    .intro-canvas::before {
+      height: max(100svh, 310cqw);
+    }
+    .intro-rules i {
+      top: var(--phone-rule-y);
+    }
+    .intro-type .creative-first {
+      left: 0;
+      top: -2.18cqw;
+      width: 93.75%;
+      font-size: 62.5cqw;
+    }
+    .intro-type .creative-second {
+      display: none;
+    }
+    .intro-signature {
+      left: 24.06%;
+      top: 98.56cqw;
+      width: 47.5%;
+    }
+    .intro-statement {
+      left: 46.59%;
+      top: 152.53cqw;
+      width: 47.16%;
+      font-size: 6.25cqw;
+    }
+    .intro-scroll {
+      left: 38.9%;
+      top: 8.125cqw;
+      width: 22.19%;
+      min-height: 44px;
+    }
+    .sound-toggle {
+      right: 6.25vw;
+      font-size: max(12px, 3.75vw);
+    }
+  }
+}

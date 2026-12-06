@@ -1,0 +1,12 @@
+/* The dark pill used by every media and sound control. */
+@layer components {
+  .sound-toggle,
+  .media-control,
+  .slide-controls button {
+    border: 1px solid rgb(255 255 255 / 0.25);
+    border-radius: 2rem;
+    background: rgb(20 20 20 / 0.85);
+    color: #fff;
+    font-family: Arial, sans-serif;
+  }
+}

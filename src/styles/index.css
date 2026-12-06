@@ -1,0 +1,54 @@
+/*
+ * Global stylesheet, imported once by src/layouts/Site.astro.
+ *
+ * Cascade layers make precedence explicit. A later layer wins over an earlier one
+ * whatever the selector specificity:
+ *
+ *   reset < base < layout < components < utilities
+ *
+ * The component partials share one layer, so their import order still matters.
+ * Each partial ends with its own phone (max-width: 700px), reduced-motion and
+ * contrast overrides.
+ */
+@layer reset, base, layout, components, utilities;
+
+@import './reset.css';
+@import './base.css';
+@import './layout.css';
+@import './components/controls.css';
+@import './components/media.css';
+@import './components/intro.css';
+@import './components/gallery.css';
+@import './components/case-study.css';
+@import './components/contact.css';
+@import './components/playground.css';
+@import './components/cursor.css';
+@import './utilities.css';
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/space-grotesk-latin.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+/* Cross-document view transitions: each new page wipes in from the top. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root) {
+    animation: none;
+  }
+  ::view-transition-new(root) {
+    animation: page-wipe 0.34s cubic-bezier(0.3, 0.2, 0.2, 1) both;
+  }
+  @keyframes page-wipe {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
