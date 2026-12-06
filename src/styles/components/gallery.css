@@ -39,6 +39,15 @@
     translate: var(--inner-shift, none);
     scale: var(--inner-scale, none);
   }
+  /* Pointer tilt (src/scripts/card-tilt.ts): the frame leans away under the pointer, and
+     the media behind it grows a little and shifts against the lean. The script marks a
+     card only while it is tilted, so these too are `none` the rest of the time. */
+  .project-card[data-tilt] .card-surface > .clip {
+    transform: perspective(var(--tilt-distance)) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+  }
+  .project-card[data-tilt] .card-surface > .clip > :is(.artwork, video) {
+    transform: translate(var(--tilt-shift-x), var(--tilt-shift-y)) scale(var(--tilt-zoom));
+  }
   .card-title {
     display: none;
     position: absolute;

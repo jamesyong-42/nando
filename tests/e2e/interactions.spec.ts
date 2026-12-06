@@ -143,11 +143,13 @@ test.describe('phone', () => {
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('nothing moves: no cursor, no autoplay, no parallax', async ({ page }) => {
+  test('nothing moves: no cursor, no autoplay, no parallax, no tilt', async ({ page }) => {
     await page.goto('/home/');
     await page.mouse.move(400, 300);
     await page.mouse.wheel(0, 1500);
     await expect(page.locator('.cursor-trail')).toHaveCount(0);
+    // The pointer is on the first card, which stays flat.
+    await expect(page.locator('.project-card[data-tilt]')).toHaveCount(0);
     const card = page.locator('.project-card[data-motion]').first();
     expect(await card.evaluate((element) => element.style.getPropertyValue('--move-y'))).toBe('');
     expect(await card.evaluate((element) => element.style.getPropertyValue('--inner-shift'))).toBe(

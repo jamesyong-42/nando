@@ -30,8 +30,8 @@ describe('innerStyle', () => {
   });
 
   it('lags behind its frame: high as it enters, low as it leaves', () => {
-    expect(innerStyle(-1)['--inner-shift']).toBe('0 -5.000%');
-    expect(innerStyle(1)['--inner-shift']).toBe('0 5.000%');
+    expect(innerStyle(-1)['--inner-shift']).toBe('0 -12.000%');
+    expect(innerStyle(1)['--inner-shift']).toBe('0 12.000%');
     expect(readInner(cardWith(innerStyle(1))).shift).toBeCloseTo(INNER_TRAVEL);
   });
 });
