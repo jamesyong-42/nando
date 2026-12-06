@@ -5,7 +5,7 @@
     --ink: #001eff;
     --acid: #eaff00;
     color-scheme: light;
-    font-family: 'Space Grotesk', Arial, sans-serif;
+    font-family: var(--font-space-grotesk); /* Declared by <Font> in Site.astro */
     color: var(--ink);
     background: var(--paper);
     font-synthesis: none;

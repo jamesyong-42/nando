@@ -25,13 +25,6 @@
 @import './components/cursor.css';
 @import './utilities.css';
 
-@font-face {
-  font-family: 'Space Grotesk';
-  src: url('/fonts/space-grotesk-latin.woff2') format('woff2');
-  font-weight: 300 700;
-  font-display: swap;
-}
-
 /* Cross-document view transitions: each new page wipes in from the top. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {

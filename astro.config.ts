@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 
 /**
  * Readymag addressed each spread by its position in the publication: /1 is the intro,
@@ -25,9 +25,34 @@ function readymagRedirects(): Record<string, string> {
   };
 }
 
+/** The production origin, for canonical and Open Graph URLs. Set it where the site is built. */
+const site = process.env.SITE_URL;
+
 export default defineConfig({
+  ...(site ? { site } : {}),
   output: 'static',
   devToolbar: { enabled: false },
   trailingSlash: 'always',
   redirects: readymagRedirects(),
+  // Fetch a page's HTML when a link is hovered or focused, so navigation (and the
+  // cross-document view transition) starts without waiting for the network.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  fonts: [
+    {
+      provider: fontProviders.local(),
+      name: 'Space Grotesk',
+      cssVariable: '--font-space-grotesk',
+      // Astro derives metric-matched fallbacks from these, so text barely shifts on swap.
+      fallbacks: ['Arial', 'sans-serif'],
+      options: {
+        variants: [
+          {
+            src: ['./src/assets/fonts/space-grotesk-latin.woff2'],
+            weight: '300 700',
+            style: 'normal',
+          },
+        ],
+      },
+    },
+  ],
 });
