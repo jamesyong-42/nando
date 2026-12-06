@@ -20,24 +20,13 @@
     "MUZLI - Pick Honour",
     "COMMART - Webpick"
   ],
-  "rules": [
-    1123.0,
-    1243.43,
-    1363.43,
-    1484.43,
-    1605.43
-  ],
+  "rules": [1123.0, 1243.43, 1363.43, 1484.43, 1605.43],
   "panels": [
     {
       "type": "image",
       "src": "/media/projects/monolithproject/images/pastel-landscape.webp",
       "alt": "A pale pink and yellow abstract landscape from the Monolith Project.",
-      "frame": [
-        -1.99,
-        420,
-        1028,
-        540
-      ],
+      "frame": [-1.99, 420, 1028, 540],
       "layer": 21,
       "motion": {
         "scale": 80,
@@ -45,29 +34,14 @@
       },
       "phoneOrder": 1,
       "phoneAspect": 1.8354,
-      "phoneCrop": [
-        2.0,
-        0.119,
-        95.875,
-        99.524
-      ]
+      "phoneCrop": [2.0, 0.119, 95.875, 99.524]
     },
     {
       "type": "image",
       "src": "/media/projects/monolithproject/images/orange-monolith.webp",
       "alt": "The orange monolith in a pale illustrated landscape.",
-      "crop": [
-        0.0,
-        10.5,
-        100.0,
-        70.0
-      ],
-      "frame": [
-        1140,
-        420,
-        1028,
-        540
-      ],
+      "crop": [0.0, 10.5, 100.0, 70.0],
+      "frame": [1140, 420, 1028, 540],
       "layer": 12,
       "motion": {
         "scale": 80,
@@ -79,12 +53,7 @@
       "type": "image",
       "src": "/media/projects/monolithproject/images/geometric-form.webp",
       "alt": "An orange geometric form against a flat yellow field.",
-      "frame": [
-        374,
-        564,
-        317,
-        393
-      ],
+      "frame": [374, 564, 317, 393],
       "layer": 20,
       "motion": {
         "x": 2,
@@ -94,12 +63,7 @@
       },
       "phoneOrder": 2,
       "phoneAspect": 0.8338,
-      "phoneCrop": [
-        0.0,
-        1.728,
-        99.733,
-        96.544
-      ]
+      "phoneCrop": [0.0, 1.728, 99.733, 96.544]
     },
     {
       "type": "copy",
@@ -107,12 +71,7 @@
         "Across the stars, a silent monolith awakens.\n\nThe Monolith Project: Where every touch rewrites reality."
       ],
       "leading": 1.533,
-      "frame": [
-        522,
-        1080,
-        484,
-        230
-      ],
+      "frame": [522, 1080, 484, 230],
       "layer": 9,
       "motion": {
         "y": -45,
@@ -128,12 +87,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/monolithproject/posters/motion-study-01.webp",
-      "frame": [
-        15,
-        1440,
-        487,
-        365
-      ],
+      "frame": [15, 1440, 487, 365],
       "layer": 14,
       "phoneOrder": 4,
       "phoneAspect": 1.6
@@ -146,12 +100,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/monolithproject/posters/motion-study-02.webp",
-      "frame": [
-        519,
-        1440,
-        487,
-        365
-      ],
+      "frame": [519, 1440, 487, 365],
       "layer": 13,
       "phoneOrder": 5,
       "phoneAspect": 1.605
@@ -164,12 +113,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/monolithproject/posters/motion-study-03.webp",
-      "frame": [
-        -5,
-        1920,
-        1034,
-        659
-      ],
+      "frame": [-5, 1920, 1034, 659],
       "layer": 15,
       "phoneOrder": 7,
       "phoneAspect": 1.5052
@@ -182,12 +126,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/monolithproject/posters/motion-study-04.webp",
-      "frame": [
-        15,
-        2700,
-        487,
-        365
-      ],
+      "frame": [15, 2700, 487, 365],
       "layer": 17,
       "phoneOrder": 6,
       "phoneAspect": 1.6
@@ -200,12 +139,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/monolithproject/posters/motion-study-05.webp",
-      "frame": [
-        519,
-        2700,
-        487,
-        365
-      ],
+      "frame": [519, 2700, 487, 365],
       "layer": 16,
       "desktopOnly": true
     },
@@ -214,12 +148,7 @@
       "vimeo": "1249439303",
       "label": "The Monolith Project",
       "poster": "/media/projects/monolithproject/posters/film-the-monolith-project.webp",
-      "frame": [
-        -3,
-        3171,
-        1029,
-        586
-      ],
+      "frame": [-3, 3171, 1029, 586],
       "layer": 8,
       "phoneOrder": 8,
       "phoneAspect": 1.7681,

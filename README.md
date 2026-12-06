@@ -21,15 +21,15 @@ npm run preview
 
 ## Edit the portfolio
 
-| To change | Edit |
-| --- | --- |
-| Project names, credits, awards, paragraphs and artwork | One JSON file per case study in `src/content/projects/` |
-| Opening statement, signature, sound icon and share image | `src/data/identity.json` and `src/components/Intro.astro` |
-| Featured films, order, hover titles and archive links | `src/data/home.json` |
-| Biography, social links and contact artwork | `src/data/contact.json` |
-| The two parallax studies | `src/data/playground.json` and `src/pages/playground.astro` |
-| Type, colors, desktop compositions and phone layouts | `src/styles/site.css` |
-| Audio, cursor gestures, scroll motion and media controls | `src/scripts/` |
+| To change                                                | Edit                                                        |
+| -------------------------------------------------------- | ----------------------------------------------------------- |
+| Project names, credits, awards, paragraphs and artwork   | One JSON file per case study in `src/content/projects/`     |
+| Opening statement, signature, sound icon and share image | `src/data/identity.json` and `src/components/Intro.astro`   |
+| Featured films, order, hover titles and archive links    | `src/data/home.json`                                        |
+| Biography, social links and contact artwork              | `src/data/contact.json`                                     |
+| The two parallax studies                                 | `src/data/playground.json` and `src/pages/playground.astro` |
+| Type, colors, desktop compositions and phone layouts     | `src/styles/site.css`                                       |
+| Audio, cursor gestures, scroll motion and media controls | `src/scripts/`                                              |
 
 Each case study has a URL derived from its filename. `order` sets previous/next navigation and the expanded project index. Paragraphs accept `*italic highlights*`. Each panel’s `frame` is `[left, top, width, height]` on the 1024-unit desktop canvas. `layer` controls overlaps. Edit the project `height` when extending a desktop composition.
 
@@ -39,13 +39,13 @@ Projects with a `phoneLayout` use a 320-unit canvas. Its `height` sets the scrol
 
 The [media catalog](MEDIA.md) links to every project folder, full film and image archive. It also lists the destination for each incoming original. The [originals request](FILMS-TO-REQUEST.md) collects the Vimeo links and runtimes in a short note for Nando.
 
-| Asset | Location |
-| --- | --- |
-| Case artwork, slides and responsive images | `public/media/projects/<slug>/images/` |
-| Film and clip poster images | `public/media/projects/<slug>/posters/` |
+| Asset                                                          | Location                                                                |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Case artwork, slides and responsive images                     | `public/media/projects/<slug>/images/`                                  |
+| Film and clip poster images                                    | `public/media/projects/<slug>/posters/`                                 |
 | Full films, motion clips, gallery previews and scrub sequences | `public/media/projects/<slug>/videos/{films,clips,previews,sequences}/` |
-| Intro, shared identity, Contact and Playground artwork | `public/media/site/<section>/` |
-| Published source images and the BMW’s 300 JPEG frames | `media-sources/` |
+| Intro, shared identity, Contact and Playground artwork         | `public/media/site/<section>/`                                          |
+| Published source images and the BMW’s 300 JPEG frames          | `media-sources/`                                                        |
 
 The [source index](media-sources/index.json) maps the published images to their local source and web renditions. Byte-identical assets can serve several cards or panels. Image dimensions and smaller web renditions are listed in `src/data/images.json`. A new image can also be referenced directly by its `src`.
 

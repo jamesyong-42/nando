@@ -3,10 +3,7 @@
   "title": "Visit California",
   "client": "Visit California",
   "category": "Interact",
-  "credits": [
-    "agency. Resn & Havas",
-    "role. creative direction / art direction / UI/ UX"
-  ],
+  "credits": ["agency. Resn & Havas", "role. creative direction / art direction / UI/ UX"],
   "height": 4157,
   "awards": [
     "Clio Awards - Bronze",
@@ -20,25 +17,14 @@
     "AdForum Act - Top 6",
     "Animation Studio Festival - Quarter Finalist"
   ],
-  "rules": [
-    1084.0,
-    1204.43,
-    1324.43,
-    1445.43,
-    1566.43
-  ],
+  "rules": [1084.0, 1204.43, 1324.43, 1445.43, 1566.43],
   "panels": [
     {
       "type": "film",
       "vimeo": "334605547",
       "label": "VisitCalifornia",
       "poster": "/media/projects/visitcalifornia/posters/film-visitcalifornia.webp",
-      "frame": [
-        -2,
-        420,
-        1028,
-        576
-      ],
+      "frame": [-2, 420, 1028, 576],
       "layer": 7,
       "phoneOrder": 1,
       "phoneAspect": 1.7943,
@@ -54,12 +40,7 @@
         "For adults, California is an incredible destination.\nFor kids, a land of fantasy and magic.\n\nTo display both points of view,\nwe've created the first height react touristic guide."
       ],
       "leading": 1.533,
-      "frame": [
-        522,
-        1074,
-        480,
-        368
-      ],
+      "frame": [522, 1074, 480, 368],
       "layer": 9,
       "phoneOrder": 2
     },
@@ -67,18 +48,8 @@
       "type": "image",
       "src": "/media/projects/visitcalifornia/images/illustrated-monster-cast.webp",
       "alt": "A cast of colorful illustrated monsters for the children’s California travel guide.",
-      "crop": [
-        10.818,
-        0.0,
-        78.365,
-        100.0
-      ],
-      "frame": [
-        -2,
-        1363,
-        1028,
-        1020
-      ],
+      "crop": [10.818, 0.0, 78.365, 100.0],
+      "frame": [-2, 1363, 1028, 1020],
       "layer": 13,
       "motion": {
         "y": 110,
@@ -86,12 +57,7 @@
       },
       "phoneOrder": 3,
       "phoneAspect": 1.0276,
-      "phoneCrop": [
-        10.816,
-        0.945,
-        78.367,
-        98.084
-      ]
+      "phoneCrop": [10.816, 0.945, 78.367, 98.084]
     },
     {
       "type": "clip",
@@ -101,12 +67,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/visitcalifornia/posters/guide-animation-01.webp",
-      "frame": [
-        18,
-        2607,
-        484,
-        273
-      ],
+      "frame": [18, 2607, 484, 273],
       "layer": 17,
       "motion": {
         "y": -85,
@@ -123,12 +84,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/visitcalifornia/posters/guide-animation-02.webp",
-      "frame": [
-        522,
-        2720,
-        484,
-        280
-      ],
+      "frame": [522, 2720, 484, 280],
       "layer": 18,
       "motion": {
         "y": -85,
@@ -145,12 +101,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/visitcalifornia/posters/snapshot-demo.webp",
-      "frame": [
-        63,
-        3060,
-        439,
-        381
-      ],
+      "frame": [63, 3060, 439, 381],
       "layer": 15,
       "phoneOrder": 7,
       "phoneAspect": 0.9317
@@ -161,12 +112,7 @@
         "In collaboration with an emerging illustrator, we brought four fantastic short stories to life for the kids' experience, adding a whole new layer of magic."
       ],
       "leading": 1.533,
-      "frame": [
-        522,
-        3060,
-        484,
-        230
-      ],
+      "frame": [522, 3060, 484, 230],
       "layer": 16,
       "phoneOrder": 6
     },
@@ -174,27 +120,12 @@
       "type": "image",
       "src": "/media/projects/visitcalifornia/images/guide-illustration-cards.webp",
       "alt": "Illustration cards from the California guide arranged on a yellow background.",
-      "crop": [
-        0.0,
-        0.972,
-        100.0,
-        98.056
-      ],
-      "frame": [
-        -2,
-        3442,
-        1028,
-        567
-      ],
+      "crop": [0.0, 0.972, 100.0, 98.056],
+      "frame": [-2, 3442, 1028, 567],
       "layer": 12,
       "phoneOrder": 8,
       "phoneAspect": 1.6829,
-      "phoneCrop": [
-        3.724,
-        1.111,
-        92.552,
-        97.778
-      ]
+      "phoneCrop": [3.724, 1.111, 92.552, 97.778]
     }
   ],
   "draggableCategory": true

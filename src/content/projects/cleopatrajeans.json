@@ -17,13 +17,7 @@
     "CSSA Design of the Day",
     "CSSA Website of the Month"
   ],
-  "rules": [
-    1141.0,
-    1261.43,
-    1381.43,
-    1502.43,
-    1623.43
-  ],
+  "rules": [1141.0, 1261.43, 1381.43, 1502.43, 1623.43],
   "panels": [
     {
       "type": "clip",
@@ -33,12 +27,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/cleopatrajeans/posters/denim-details.webp",
-      "frame": [
-        -2,
-        477,
-        1028,
-        770.83
-      ],
+      "frame": [-2, 477, 1028, 770.83],
       "layer": 8,
       "phoneOrder": 1,
       "phoneAspect": 0.5565
@@ -49,12 +38,7 @@
         "The digital experience was designed to be part of the campaign that *promotes sustainability in the fashion industry*. And all the elements created were designed reflect the theme mixing the old and new."
       ],
       "leading": 1.533,
-      "frame": [
-        522,
-        1338.69,
-        480,
-        370
-      ],
+      "frame": [522, 1338.69, 480, 370],
       "layer": 10,
       "phoneOrder": 2,
       "phoneParagraphs": [
@@ -69,12 +53,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/cleopatrajeans/posters/denim-study-01.webp",
-      "frame": [
-        18.7,
-        1427.59,
-        483.9,
-        362.09
-      ],
+      "frame": [18.7, 1427.59, 483.9, 362.09],
       "layer": 11,
       "motion": {
         "y": -200,
@@ -91,12 +70,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/cleopatrajeans/posters/denim-study-04.webp",
-      "frame": [
-        18.69,
-        1874.91,
-        483.9,
-        598.95
-      ],
+      "frame": [18.69, 1874.91, 483.9, 598.95],
       "layer": 14,
       "motion": {
         "y": -200,
@@ -113,12 +87,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/cleopatrajeans/posters/denim-study-03.webp",
-      "frame": [
-        522.49,
-        1906.2,
-        482.12,
-        302.6
-      ],
+      "frame": [522.49, 1906.2, 482.12, 302.6],
       "layer": 12,
       "motion": {
         "y": -200,
@@ -135,12 +104,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/cleopatrajeans/posters/denim-study-04-alternate.webp",
-      "frame": [
-        521.7,
-        2266.92,
-        483.9,
-        293.76
-      ],
+      "frame": [521.7, 2266.92, 483.9, 293.76],
       "layer": 13,
       "motion": {
         "y": -200,
@@ -156,12 +120,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/cleopatrajeans/posters/portfolio-preview.webp",
-      "frame": [
-        17.7,
-        2626.36,
-        483.9,
-        293.76
-      ],
+      "frame": [17.7, 2626.36, 483.9, 293.76],
       "layer": 16,
       "motion": {
         "y": -200,
@@ -176,12 +135,7 @@
         "To incorporate the 'scanning aesthetic' into our digital mannequin, we've opted to use the photogrammetry method and render the model in the browser, in *real time*."
       ],
       "leading": 1.533,
-      "frame": [
-        523,
-        2628.48,
-        482.38,
-        277
-      ],
+      "frame": [523, 2628.48, 482.38, 277],
       "layer": 15,
       "phoneOrder": 7,
       "phoneParagraphs": [
@@ -196,12 +150,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/cleopatrajeans/posters/denim-study-05.webp",
-      "frame": [
-        -1,
-        3167.28,
-        1026,
-        641
-      ],
+      "frame": [-1, 3167.28, 1026, 641],
       "layer": 17,
       "phoneOrder": 3,
       "phoneAspect": 1.28
@@ -211,12 +160,7 @@
       "vimeo": "791916774",
       "label": "Cleopatra's Jeans | video case",
       "poster": "/media/projects/cleopatrajeans/posters/film-cleopatra-s-jeans-video-case.webp",
-      "frame": [
-        -1,
-        3930.25,
-        1029.98,
-        620.4
-      ],
+      "frame": [-1, 3930.25, 1029.98, 620.4],
       "layer": 1,
       "phoneOrder": 9,
       "phoneAspect": 1.775,

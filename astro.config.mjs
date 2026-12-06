@@ -3,10 +3,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 // Readymag also addresses each spread by its position in the publication.
 const projectDirectory = new URL('./src/content/projects/', import.meta.url);
-const projectRoutes = readdirSync(projectDirectory).filter(name => name.endsWith('.json')).map(name => {
-  const { order } = JSON.parse(readFileSync(new URL(name, projectDirectory), 'utf8'));
-  return [`/${order + 2}`, `/${name.slice(0, -5)}/`];
-});
+const projectRoutes = readdirSync(projectDirectory)
+  .filter((name) => name.endsWith('.json'))
+  .map((name) => {
+    const { order } = JSON.parse(readFileSync(new URL(name, projectDirectory), 'utf8'));
+    return [`/${order + 2}`, `/${name.slice(0, -5)}/`];
+  });
 
 export default defineConfig({
   output: 'static',

@@ -3,10 +3,7 @@
   "title": "Moonments",
   "client": "Tencent Wechat",
   "category": "Interact",
-  "credits": [
-    "agency. StinkStudios",
-    "my role. Creative Direction/ Art Direction/ UX/ UI"
-  ],
+  "credits": ["agency. StinkStudios", "my role. Creative Direction/ Art Direction/ UX/ UI"],
   "height": 3729,
   "awards": [
     "FWA - Site Of The Day",
@@ -31,12 +28,7 @@
       "vimeo": "394863744",
       "label": "Tencent Moonments",
       "poster": "/media/projects/moonments/posters/film-tencent-moonments.webp",
-      "frame": [
-        -2,
-        412,
-        1028,
-        594
-      ],
+      "frame": [-2, 412, 1028, 594],
       "layer": 3,
       "phoneOrder": 1,
       "phoneAspect": 1.797,
@@ -54,12 +46,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/moonments/posters/mobile-demo.webp",
-      "frame": [
-        22,
-        1200,
-        500,
-        500
-      ],
+      "frame": [22, 1200, 500, 500],
       "layer": 7,
       "phoneOrder": 4,
       "phoneAspect": 0.8718
@@ -70,12 +57,7 @@
         "To celebrate the Moon Festival, Tencent united the world under one sky for 24 hours."
       ],
       "leading": 1.533,
-      "frame": [
-        522,
-        1200,
-        484,
-        138
-      ],
+      "frame": [522, 1200, 484, 138],
       "layer": 8,
       "motion": {
         "y": -60,
@@ -89,12 +71,7 @@
         "From dusk till dawn, pointing your phone at the moon unlocked a live, unique view of it shining over the Great Wall, no matter where you were."
       ],
       "leading": 1.533,
-      "frame": [
-        522,
-        1500,
-        484,
-        322
-      ],
+      "frame": [522, 1500, 484, 322],
       "layer": 20,
       "motion": {
         "y": -60,
@@ -106,12 +83,7 @@
       "type": "image",
       "src": "/media/projects/moonments/images/wechat-mountain-view.webp",
       "alt": "A moonlit mountain view framed by the WeChat interface.",
-      "frame": [
-        1268,
-        1984,
-        236,
-        420
-      ],
+      "frame": [1268, 1984, 236, 420],
       "layer": 14,
       "motion": {
         "x": -815,
@@ -120,23 +92,13 @@
       },
       "phoneOrder": 11,
       "phoneAspect": 0.6284,
-      "phoneCrop": [
-        0.0,
-        5.272,
-        100.0,
-        89.456
-      ]
+      "phoneCrop": [0.0, 5.272, 100.0, 89.456]
     },
     {
       "type": "image",
       "src": "/media/projects/moonments/images/moon-above-ridge.webp",
       "alt": "A full moon above a dark mountain ridge in the mobile experience.",
-      "frame": [
-        19,
-        1985,
-        235,
-        419
-      ],
+      "frame": [19, 1985, 235, 419],
       "layer": 9,
       "motion": {
         "x": -815,
@@ -145,23 +107,13 @@
       },
       "phoneOrder": 6,
       "phoneAspect": 0.6259,
-      "phoneCrop": [
-        0.0,
-        5.078,
-        100.0,
-        89.805
-      ]
+      "phoneCrop": [0.0, 5.078, 100.0, 89.805]
     },
     {
       "type": "image",
       "src": "/media/projects/moonments/images/architectural-landscape.webp",
       "alt": "A dark architectural landscape in the Moonments phone interface.",
-      "frame": [
-        269,
-        1985,
-        235,
-        419
-      ],
+      "frame": [269, 1985, 235, 419],
       "layer": 10,
       "motion": {
         "x": -815,
@@ -170,23 +122,13 @@
       },
       "phoneOrder": 7,
       "phoneAspect": 0.6259,
-      "phoneCrop": [
-        0.0,
-        5.097,
-        100.0,
-        89.806
-      ]
+      "phoneCrop": [0.0, 5.097, 100.0, 89.806]
     },
     {
       "type": "image",
       "src": "/media/projects/moonments/images/rocky-moon-view.webp",
       "alt": "The view of the moon from a rocky landscape.",
-      "frame": [
-        519,
-        1985,
-        235,
-        418
-      ],
+      "frame": [519, 1985, 235, 418],
       "layer": 11,
       "motion": {
         "x": -815,
@@ -195,23 +137,13 @@
       },
       "phoneOrder": 8,
       "phoneAspect": 0.6259,
-      "phoneCrop": [
-        0.0,
-        5.097,
-        100.0,
-        89.806
-      ]
+      "phoneCrop": [0.0, 5.097, 100.0, 89.806]
     },
     {
       "type": "image",
       "src": "/media/projects/moonments/images/mountain-phone-screen.webp",
       "alt": "A mountain landscape in a tall Moonments phone screen.",
-      "frame": [
-        769,
-        1985,
-        235,
-        419
-      ],
+      "frame": [769, 1985, 235, 419],
       "layer": 12,
       "motion": {
         "x": -815,
@@ -220,23 +152,13 @@
       },
       "phoneOrder": 9,
       "phoneAspect": 0.6259,
-      "phoneCrop": [
-        0.0,
-        5.097,
-        100.0,
-        89.806
-      ]
+      "phoneCrop": [0.0, 5.097, 100.0, 89.806]
     },
     {
       "type": "image",
       "src": "/media/projects/moonments/images/moon-above-peak.webp",
       "alt": "A pale moon above a steep dark peak.",
-      "frame": [
-        1020,
-        1985,
-        235,
-        419
-      ],
+      "frame": [1020, 1985, 235, 419],
       "layer": 13,
       "motion": {
         "x": -815,
@@ -245,12 +167,7 @@
       },
       "phoneOrder": 10,
       "phoneAspect": 0.6259,
-      "phoneCrop": [
-        0.0,
-        5.097,
-        100.0,
-        89.806
-      ]
+      "phoneCrop": [0.0, 5.097, 100.0, 89.806]
     },
     {
       "type": "clip",
@@ -260,12 +177,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/moonments/posters/towers-scene.webp",
-      "frame": [
-        185,
-        2524,
-        652,
-        296
-      ],
+      "frame": [185, 2524, 652, 296],
       "layer": 4,
       "phoneOrder": 5,
       "phoneAspect": 2.2069
@@ -274,18 +186,8 @@
       "type": "image",
       "src": "/media/projects/moonments/images/moonments-wordmark.webp",
       "alt": "The moon over a mountain ridge, with the Moonments wordmark.",
-      "crop": [
-        0.0,
-        2.161,
-        100.0,
-        95.679
-      ],
-      "frame": [
-        0,
-        3000,
-        1028,
-        584
-      ],
+      "crop": [0.0, 2.161, 100.0, 95.679],
+      "frame": [0, 3000, 1028, 584],
       "layer": 16,
       "motion": {
         "y": -19,
@@ -294,12 +196,7 @@
       },
       "phoneOrder": 13,
       "phoneAspect": 0.5575,
-      "phoneCrop": [
-        19.531,
-        0.526,
-        31.615,
-        95.439
-      ]
+      "phoneCrop": [19.531, 0.526, 31.615, 95.439]
     },
     {
       "type": "slides",
@@ -313,12 +210,7 @@
       ],
       "label": "Moonments — image gallery",
       "interval": 3,
-      "frame": [
-        670,
-        3069,
-        194,
-        351
-      ],
+      "frame": [670, 3069, 194, 351],
       "layer": 17,
       "motion": {
         "y": 20,

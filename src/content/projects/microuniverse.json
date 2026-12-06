@@ -3,33 +3,17 @@
   "title": "Micro Universe",
   "client": "Tencent",
   "category": "Campaign",
-  "credits": [
-    "agency. StinkStudios",
-    "my role. Creative Direction & Art Director"
-  ],
+  "credits": ["agency. StinkStudios", "my role. Creative Direction & Art Director"],
   "height": 2897,
-  "titleBreaks": [
-    "MICRO",
-    "UNIVERSE"
-  ],
-  "awards": [
-    "FWA - SOTD",
-    "AWWWARDS - SOTD",
-    "CSS NECTAR",
-    "LIA AWARDS - Short list"
-  ],
+  "titleBreaks": ["MICRO", "UNIVERSE"],
+  "awards": ["FWA - SOTD", "AWWWARDS - SOTD", "CSS NECTAR", "LIA AWARDS - Short list"],
   "panels": [
     {
       "type": "film",
       "vimeo": "394864890",
       "label": "WE MicroUniverse",
       "poster": "/media/projects/microuniverse/posters/film-we-microuniverse.webp",
-      "frame": [
-        152,
-        420,
-        706,
-        395
-      ],
+      "frame": [152, 420, 706, 395],
       "layer": 8,
       "phoneOrder": 1,
       "phoneAspect": 1.7949,
@@ -43,18 +27,8 @@
       "type": "image",
       "src": "/media/projects/microuniverse/images/phone-interface-grid.webp",
       "alt": "A diagonal array of phone screens showing the dark Micro Universe interface.",
-      "crop": [
-        3.385,
-        0.0,
-        93.281,
-        100.0
-      ],
-      "frame": [
-        -2,
-        660,
-        1028,
-        620
-      ],
+      "crop": [3.385, 0.0, 93.281, 100.0],
+      "frame": [-2, 660, 1028, 620],
       "layer": 7,
       "motion": {
         "y": 80,
@@ -62,12 +36,7 @@
       },
       "phoneOrder": 2,
       "phoneAspect": 1.2261,
-      "phoneCrop": [
-        15.625,
-        0.278,
-        68.646,
-        99.537
-      ]
+      "phoneCrop": [15.625, 0.278, 68.646, 99.537]
     },
     {
       "type": "copy",
@@ -75,12 +44,7 @@
         "To bring the WE Conference theme to life, we built a digital experience designed to spark curiosity."
       ],
       "leading": 1.533,
-      "frame": [
-        522,
-        1510,
-        484,
-        184
-      ],
+      "frame": [522, 1510, 484, 184],
       "layer": 3,
       "motion": {
         "y": -50,
@@ -96,28 +60,16 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/microuniverse/posters/universe-rotation.webp",
-      "frame": [
-        18,
-        1528,
-        484,
-        752
-      ],
+      "frame": [18, 1528, 484, 752],
       "layer": 9,
       "phoneOrder": 4,
       "phoneAspect": 0.5575
     },
     {
       "type": "copy",
-      "paragraphs": [
-        "WE Micro Universe"
-      ],
+      "paragraphs": ["WE Micro Universe"],
       "leading": 1.533,
-      "frame": [
-        522,
-        1814,
-        484,
-        46
-      ],
+      "frame": [522, 1814, 484, 46],
       "layer": 13,
       "motion": {
         "y": -50,
@@ -131,12 +83,7 @@
         "An interactive mobile experience that uncovers the hidden universes surrounding us.\n\nJust point your camera at an object, and let the magic begin."
       ],
       "leading": 1.533,
-      "frame": [
-        522,
-        1920,
-        484,
-        276
-      ],
+      "frame": [522, 1920, 484, 276],
       "layer": 4,
       "motion": {
         "y": -50,
@@ -152,12 +99,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/microuniverse/posters/interface-icons.webp",
-      "frame": [
-        -2,
-        2460,
-        1028,
-        300
-      ],
+      "frame": [-2, 2460, 1028, 300],
       "layer": 10,
       "phoneOrder": 7,
       "phoneAspect": 2.4522

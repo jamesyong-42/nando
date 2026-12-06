@@ -3,10 +3,7 @@
   "title": "Love Your Balls",
   "client": "Testicular Cancer Foundation",
   "category": "React",
-  "credits": [
-    "agency. Ogilvy Amsterdam",
-    "my role. Senior Art Director"
-  ],
+  "credits": ["agency. Ogilvy Amsterdam", "my role. Senior Art Director"],
   "height": 3437,
   "awards": [
     "CLIO AWARDS - Bronze (PR)",
@@ -16,30 +13,14 @@
     "ADCN AWARD – Silver (Culture)",
     "Adage - Featured"
   ],
-  "rules": [
-    1423.0,
-    1543.43,
-    1663.43,
-    1784.43,
-    1905.43
-  ],
+  "rules": [1423.0, 1543.43, 1663.43, 1784.43, 1905.43],
   "panels": [
     {
       "type": "image",
       "src": "/media/projects/loveyourballs/images/snowball-closeup.webp",
       "alt": "Gloved hands hold a snowball in the campaign film artwork.",
-      "crop": [
-        10.962,
-        0.0,
-        78.076,
-        87.207
-      ],
-      "frame": [
-        -5,
-        480,
-        1034,
-        720
-      ],
+      "crop": [10.962, 0.0, 78.076, 87.207],
+      "frame": [-5, 480, 1034, 720],
       "layer": 9,
       "motion": {
         "y": -60,
@@ -47,24 +28,14 @@
       },
       "phoneOrder": 1,
       "phoneAspect": 0.5567,
-      "phoneCrop": [
-        34.957,
-        0.195,
-        30.146,
-        86.816
-      ]
+      "phoneCrop": [34.957, 0.195, 30.146, 86.816]
     },
     {
       "type": "film",
       "vimeo": "1246265274",
       "label": "Love your balls",
       "poster": "/media/projects/loveyourballs/posters/film-love-your-balls.webp",
-      "frame": [
-        215,
-        682,
-        594,
-        338
-      ],
+      "frame": [215, 682, 594, 338],
       "layer": 10,
       "motion": {
         "y": -50,
@@ -82,12 +53,7 @@
       "type": "image",
       "src": "/media/projects/loveyourballs/images/sculptor-and-chair.webp",
       "alt": "A person shapes a tall snow sculpture next to an outdoor chair.",
-      "frame": [
-        18,
-        1320,
-        484,
-        605
-      ],
+      "frame": [18, 1320, 484, 605],
       "layer": 12,
       "motion": {
         "y": -20,
@@ -98,16 +64,9 @@
     },
     {
       "type": "copy",
-      "paragraphs": [
-        "Hijacking a snow penis trend to get men checking theirs balls."
-      ],
+      "paragraphs": ["Hijacking a snow penis trend to get men checking theirs balls."],
       "leading": 1.533,
-      "frame": [
-        522,
-        1620,
-        484,
-        92
-      ],
+      "frame": [522, 1620, 484, 92],
       "layer": 15,
       "motion": {
         "y": -45,
@@ -119,12 +78,7 @@
       "type": "image",
       "src": "/media/projects/loveyourballs/images/sculptor-at-work.webp",
       "alt": "A bundled-up sculptor works on a pair of snowballs.",
-      "frame": [
-        18,
-        1980,
-        484,
-        605
-      ],
+      "frame": [18, 1980, 484, 605],
       "layer": 13,
       "motion": {
         "y": -20,
@@ -139,12 +93,7 @@
         "When it finally snowed in the Netherlands, the country reacted with peak maturity: *sculpting snow penises*.\n\nSo many, they made the national news."
       ],
       "leading": 1.533,
-      "frame": [
-        522,
-        2106,
-        484,
-        323
-      ],
+      "frame": [522, 2106, 484, 323],
       "layer": 16,
       "motion": {
         "y": -45,
@@ -159,12 +108,7 @@
       "type": "image",
       "src": "/media/projects/loveyourballs/images/snow-sculpture.webp",
       "alt": "A snow sculpture beneath bare trees in the campaign photographs.",
-      "frame": [
-        18,
-        2640,
-        484,
-        605
-      ],
+      "frame": [18, 2640, 484, 605],
       "layer": 14,
       "motion": {
         "y": -20,
@@ -179,12 +123,7 @@
         "We figured: if you have time to lovingly craft a pair of balls in the park, you definitely have 30 sec in the shower to check your own."
       ],
       "leading": 1.533,
-      "frame": [
-        522,
-        2738,
-        484,
-        184
-      ],
+      "frame": [522, 2738, 484, 184],
       "layer": 8,
       "motion": {
         "y": -45,

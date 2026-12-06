@@ -10,7 +10,12 @@ interface FilmSession {
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const connection = (navigator as Navigator & { connection?: { saveData: boolean } }).connection;
 
-function setupFilm(film: HTMLElement, poster: HTMLAnchorElement, controls: HTMLElement, closeButton: HTMLButtonElement) {
+function setupFilm(
+  film: HTMLElement,
+  poster: HTMLAnchorElement,
+  controls: HTMLElement,
+  closeButton: HTMLButtonElement,
+) {
   let session: FilmSession | undefined;
   let visible = false;
   let dismissed = false;
@@ -33,8 +38,11 @@ function setupFilm(film: HTMLElement, poster: HTMLAnchorElement, controls: HTMLE
     if (session || unavailable) return;
     const frame = document.createElement('iframe');
     const options = new URLSearchParams({
-      autoplay: '1', muted: automatic ? '1' : '0', loop: film.hasAttribute('data-loop') ? '1' : '0',
-      playsinline: '1', dnt: '1',
+      autoplay: '1',
+      muted: automatic ? '1' : '0',
+      loop: film.hasAttribute('data-loop') ? '1' : '0',
+      playsinline: '1',
+      dnt: '1',
     });
     frame.title = film.dataset.label || 'Project film';
     frame.src = `https://player.vimeo.com/video/${film.dataset.film}?${options}`;
@@ -45,7 +53,8 @@ function setupFilm(film: HTMLElement, poster: HTMLAnchorElement, controls: HTMLE
     function fallback() {
       if (session?.frame !== frame) return;
       unavailable = true;
-      const restoreFocus = controls.contains(document.activeElement) || document.activeElement === frame;
+      const restoreFocus =
+        controls.contains(document.activeElement) || document.activeElement === frame;
       close(restoreFocus);
       film.classList.add('film-unavailable');
       poster.setAttribute('aria-label', `Watch ${frame.title} on Vimeo`);
@@ -80,25 +89,36 @@ function setupFilm(film: HTMLElement, poster: HTMLAnchorElement, controls: HTMLE
   }
 
   function sync() {
-    if (document.hidden || !visible) { close(); return; }
+    if (document.hidden || !visible) {
+      close();
+      return;
+    }
     const allowAutoplay = !reducedMotion.matches && !connection?.saveData;
     if (session?.automatic && !allowAutoplay) close();
     if (allowAutoplay && !dismissed && film.hasAttribute('data-autoplay')) void open(true);
   }
 
-  function dismiss() { dismissed = true; close(true); }
-  poster.addEventListener('click', event => {
+  function dismiss() {
+    dismissed = true;
+    close(true);
+  }
+  poster.addEventListener('click', (event) => {
     if (unavailable || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (session?.automatic) close();
     void open(false);
   });
   closeButton.addEventListener('click', dismiss);
-  film.addEventListener('keydown', event => { if (event.key === 'Escape' && session) dismiss(); });
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    sync();
-  }, { threshold: .12 }).observe(film);
+  film.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && session) dismiss();
+  });
+  new IntersectionObserver(
+    ([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    },
+    { threshold: 0.12 },
+  ).observe(film);
   reducedMotion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
 }

@@ -1,13 +1,57 @@
 ---
 import Artwork from './Artwork.astro';
-interface Props { src: string; label: string; poster?: string; phoneSrc?: string; phonePoster?: string; loop?: boolean; autoplay?: boolean; muted?: boolean; linked?: boolean; eager?: boolean; sizes?: string }
-const { src, label, poster, phoneSrc, phonePoster, loop = true, autoplay = true, muted = true, linked = false, eager = false, sizes } = Astro.props;
+interface Props {
+  src: string;
+  label: string;
+  poster?: string;
+  phoneSrc?: string;
+  phonePoster?: string;
+  loop?: boolean;
+  autoplay?: boolean;
+  muted?: boolean;
+  linked?: boolean;
+  eager?: boolean;
+  sizes?: string;
+}
+const {
+  src,
+  label,
+  poster,
+  phoneSrc,
+  phonePoster,
+  loop = true,
+  autoplay = true,
+  muted = true,
+  linked = false,
+  eager = false,
+  sizes,
+} = Astro.props;
 ---
+
 <div class="clip" data-clip>
   {poster && <Artwork src={poster} phoneSrc={phonePoster} alt="" eager={eager} sizes={sizes} />}
-  <video playsinline preload="none" muted={muted} loop={loop} controls={!linked && (!autoplay || !muted)}
-    data-src={src} data-phone-src={phoneSrc} data-ambient={autoplay && muted ? '' : undefined}
-    aria-hidden={linked ? 'true' : undefined} aria-label={linked ? undefined : label}></video>
-  {!linked && autoplay && muted && <button type="button" class="media-control clip-toggle" aria-label={`Play or pause ${label}`}>Play</button>}
-  {!linked && <noscript><a class="media-control" href={src}>Play film</a></noscript>}
+  <video
+    playsinline
+    preload="none"
+    muted={muted}
+    loop={loop}
+    controls={!linked && (!autoplay || !muted)}
+    data-src={src}
+    data-phone-src={phoneSrc}
+    data-ambient={autoplay && muted ? '' : undefined}
+    aria-hidden={linked ? 'true' : undefined}
+    aria-label={linked ? undefined : label}
+  ></video>
+  {!linked && autoplay && muted && (
+    <button type="button" class="media-control clip-toggle" aria-label={`Play or pause ${label}`}>
+      Play
+    </button>
+  )}
+  {!linked && (
+    <noscript>
+      <a class="media-control" href={src}>
+        Play film
+      </a>
+    </noscript>
+  )}
 </div>

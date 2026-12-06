@@ -3,29 +3,16 @@
   "title": "Monsters",
   "client": "Devil&Detail",
   "category": "Campaign",
-  "credits": [
-    "agency. JWT HongKong",
-    "my role. Art Direction/ Design"
-  ],
+  "credits": ["agency. JWT HongKong", "my role. Art Direction/ Design"],
   "height": 4219,
   "panels": [
     {
       "type": "image",
       "src": "/media/projects/devildetails/images/creature-portrait.webp",
       "alt": "A fanged gray monster in a dark portrait for Devil&Detail.",
-      "frame": [
-        117,
-        419.49,
-        790,
-        592
-      ],
+      "frame": [117, 419.49, 790, 592],
       "layer": 4,
-      "phoneFrame": [
-        19,
-        1696,
-        280,
-        209
-      ],
+      "phoneFrame": [19, 1696, 280, 209],
       "phoneLayer": 5,
       "phoneOrder": 3
     },
@@ -33,51 +20,24 @@
       "type": "image",
       "src": "/media/projects/devildetails/images/creature-closeup.webp",
       "alt": "A second close-up of the fanged creature.",
-      "frame": [
-        117,
-        1077.97,
-        790,
-        592
-      ],
+      "frame": [117, 1077.97, 790, 592],
       "layer": 5,
-      "phoneFrame": [
-        -29,
-        455,
-        376,
-        672
-      ],
+      "phoneFrame": [-29, 455, 376, 672],
       "phoneLayer": 6,
-      "phoneCrop": [
-        18.724,
-        0.185,
-        41.748,
-        99.63
-      ],
+      "phoneCrop": [18.724, 0.185, 41.748, 99.63],
       "phoneOrder": 1
     },
     {
       "type": "copy",
-      "paragraphs": [
-        "As amazing as things can sound,\nNobody looks good with bad breath."
-      ],
+      "paragraphs": ["As amazing as things can sound,\nNobody looks good with bad breath."],
       "leading": 1.533,
-      "frame": [
-        522,
-        1739.94,
-        487,
-        238
-      ],
+      "frame": [522, 1739.94, 487, 238],
       "layer": 3,
       "motion": {
         "y": 60,
         "speed": 0.2
       },
-      "phoneFrame": [
-        20,
-        2072,
-        280,
-        124
-      ],
+      "phoneFrame": [20, 2072, 280, 124],
       "phoneLayer": 3,
       "phoneOrder": 4
     },
@@ -85,98 +45,45 @@
       "type": "image",
       "src": "/media/projects/devildetails/images/character-development.webp",
       "alt": "Character sketches, 3D development and reference views of the creature.",
-      "frame": [
-        -9,
-        2398.05,
-        1042,
-        473
-      ],
+      "frame": [-9, 2398.05, 1042, 473],
       "layer": 6,
-      "phoneFrame": [
-        0,
-        2356,
-        635,
-        299
-      ],
+      "phoneFrame": [0, 2356, 635, 299],
       "phoneLayer": 7,
-      "phoneCrop": [
-        1.927,
-        0.115,
-        96.146,
-        99.77
-      ],
+      "phoneCrop": [1.927, 0.115, 96.146, 99.77],
       "phoneOrder": 5
     },
     {
       "type": "image",
       "src": "/media/projects/devildetails/images/monster-poster.webp",
       "alt": "The finished monster portrait on the campaign poster.",
-      "frame": [
-        117,
-        2997.7,
-        790,
-        1055
-      ],
+      "frame": [117, 2997.7, 790, 1055],
       "layer": 7,
-      "phoneFrame": [
-        0,
-        2749,
-        320,
-        574
-      ],
+      "phoneFrame": [0, 2749, 320, 574],
       "phoneLayer": 8,
-      "phoneCrop": [
-        12.816,
-        0.081,
-        74.313,
-        99.839
-      ],
+      "phoneCrop": [12.816, 0.081, 74.313, 99.839],
       "phoneOrder": 6
     },
     {
       "type": "image",
       "src": "/media/projects/devildetails/images/creature-portrait.webp",
       "alt": "A fanged gray monster in a dark portrait for Devil&Detail.",
-      "frame": [
-        -29,
-        1177,
-        378,
-        681
-      ],
+      "frame": [-29, 1177, 378, 681],
       "layer": 4,
       "phoneOnly": true,
-      "phoneFrame": [
-        -29,
-        1177,
-        378,
-        681
-      ],
+      "phoneFrame": [-29, 1177, 378, 681],
       "phoneLayer": 4,
-      "phoneCrop": [
-        23.578,
-        0.185,
-        41.401,
-        99.63
-      ],
+      "phoneCrop": [23.578, 0.185, 41.401, 99.63],
       "phoneOrder": 2
     }
   ],
   "phoneLayout": {
     "height": 3429,
     "heading": {
-      "frame": [
-        -89,
-        268,
-        502,
-        60
-      ],
+      "frame": [-89, 268, 502, 60],
       "title": "Mosters",
       "client": "Devil&Detail",
       "category": "Campaign",
-      "credits": [
-        "agency. JWT HongKong",
-        "my role. Art Direction/ Design"
-      ]
+      "credits": ["agency. JWT HongKong", "my role. Art Direction/ Design"]
     }
   }
 }

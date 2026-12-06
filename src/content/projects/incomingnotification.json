@@ -3,28 +3,15 @@
   "title": "Incoming Notification",
   "client": "Vivo",
   "category": "Campaign",
-  "credits": [
-    "agency. We Are Social",
-    "my role. Art Direction/ Design"
-  ],
+  "credits": ["agency. We Are Social", "my role. Art Direction/ Design"],
   "height": 4638,
   "panels": [
     {
       "type": "image",
       "src": "/media/projects/incomingnotification/images/battle-interrupted.webp",
       "alt": "A phone notification interrupts an illustrated battle in the Vivo campaign.",
-      "crop": [
-        0.0,
-        0.484,
-        100.0,
-        99.032
-      ],
-      "frame": [
-        -2,
-        420,
-        1028,
-        720
-      ],
+      "crop": [0.0, 0.484, 100.0, 99.032],
+      "frame": [-2, 420, 1028, 720],
       "layer": 4,
       "motion": {
         "scale": 60,
@@ -32,12 +19,7 @@
       },
       "phoneOrder": 1,
       "phoneAspect": 1.4303,
-      "phoneCrop": [
-        0.0,
-        0.532,
-        100.0,
-        98.887
-      ]
+      "phoneCrop": [0.0, 0.532, 100.0, 98.887]
     },
     {
       "type": "copy",
@@ -45,12 +27,7 @@
         "Nothing more annoying than a notification message in the middle of those crucial battles.\nThat's when the *V5's Disruption Free Mode *comes in hand... And to highlight this feature to the gamers, a series of visuals were created."
       ],
       "leading": 1.533,
-      "frame": [
-        -5,
-        1140,
-        1034,
-        285
-      ],
+      "frame": [-5, 1140, 1034, 285],
       "layer": 3,
       "motion": {
         "y": 60,
@@ -65,96 +42,41 @@
       "type": "image",
       "src": "/media/projects/incomingnotification/images/fantasy-game-message.webp",
       "alt": "A message overlays a dark fantasy game scene.",
-      "crop": [
-        0.0,
-        0.479,
-        100.0,
-        99.042
-      ],
-      "frame": [
-        -2,
-        1680,
-        514,
-        720
-      ],
+      "crop": [0.0, 0.479, 100.0, 99.042],
+      "frame": [-2, 1680, 514, 720],
       "layer": 6,
       "phoneOrder": 3,
       "phoneAspect": 0.7148,
-      "phoneCrop": [
-        0.0,
-        0.547,
-        100.0,
-        98.939
-      ]
+      "phoneCrop": [0.0, 0.547, 100.0, 98.939]
     },
     {
       "type": "image",
       "src": "/media/projects/incomingnotification/images/desert-notification.webp",
       "alt": "A notification floats over an illustrated desert battle.",
-      "crop": [
-        0.0,
-        0.445,
-        100.0,
-        99.042
-      ],
-      "frame": [
-        512,
-        1680,
-        514,
-        720
-      ],
+      "crop": [0.0, 0.445, 100.0, 99.042],
+      "frame": [512, 1680, 514, 720],
       "layer": 5,
       "phoneOrder": 4,
       "phoneAspect": 0.7148,
-      "phoneCrop": [
-        0.0,
-        0.513,
-        100.0,
-        98.939
-      ]
+      "phoneCrop": [0.0, 0.513, 100.0, 98.939]
     },
     {
       "type": "image",
       "src": "/media/projects/incomingnotification/images/helmet-closeup.webp",
       "alt": "A close-up of a helmeted character interrupted by a message.",
-      "crop": [
-        0.0,
-        0.478,
-        100.0,
-        99.044
-      ],
-      "frame": [
-        -2,
-        2430,
-        1028,
-        720
-      ],
+      "crop": [0.0, 0.478, 100.0, 99.044],
+      "frame": [-2, 2430, 1028, 720],
       "layer": 7,
       "phoneOrder": 5,
       "phoneAspect": 1.4146,
-      "phoneCrop": [
-        0.479,
-        0.532,
-        99.008,
-        98.984
-      ]
+      "phoneCrop": [0.479, 0.532, 99.008, 98.984]
     },
     {
       "type": "image",
       "src": "/media/projects/incomingnotification/images/blue-battlefield.webp",
       "alt": "A blue-toned battlefield and oversized notification in a Vivo poster.",
-      "crop": [
-        0.0,
-        0.439,
-        100.0,
-        99.048
-      ],
-      "frame": [
-        15,
-        3300,
-        319,
-        316
-      ],
+      "crop": [0.0, 0.439, 100.0, 99.048],
+      "frame": [15, 3300, 319, 316],
       "layer": 8,
       "motion": {
         "y": 673,
@@ -162,12 +84,7 @@
       },
       "phoneOrder": 7,
       "phoneAspect": 1.0095,
-      "phoneCrop": [
-        0.073,
-        0.512,
-        99.927,
-        98.975
-      ]
+      "phoneCrop": [0.073, 0.512, 99.927, 98.975]
     },
     {
       "type": "clip",
@@ -177,12 +94,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/incomingnotification/posters/explosion-3d.webp",
-      "frame": [
-        690,
-        3300,
-        318,
-        318
-      ],
+      "frame": [690, 3300, 318, 318],
       "layer": 17,
       "motion": {
         "y": -673,
@@ -195,38 +107,18 @@
       "type": "image",
       "src": "/media/projects/incomingnotification/images/desert-chat.webp",
       "alt": "A chat notification overlays a desert game scene.",
-      "frame": [
-        354.01,
-        3301,
-        316,
-        316
-      ],
+      "frame": [354.01, 3301, 316, 316],
       "layer": 12,
       "phoneOrder": 12,
       "phoneAspect": 1.0095,
-      "phoneCrop": [
-        0.0,
-        0.439,
-        100.0,
-        99.072
-      ]
+      "phoneCrop": [0.0, 0.439, 100.0, 99.072]
     },
     {
       "type": "image",
       "src": "/media/projects/incomingnotification/images/message-card.webp",
       "alt": "A Vivo message card cuts across the illustrated action.",
-      "crop": [
-        0.0,
-        0.293,
-        100.0,
-        99.365
-      ],
-      "frame": [
-        15,
-        3637,
-        318,
-        316
-      ],
+      "crop": [0.0, 0.293, 100.0, 99.365],
+      "frame": [15, 3637, 318, 316],
       "layer": 9,
       "motion": {
         "y": 673,
@@ -234,12 +126,7 @@
       },
       "phoneOrder": 11,
       "phoneAspect": 1.0095,
-      "phoneCrop": [
-        0.0,
-        0.488,
-        100.0,
-        99.072
-      ]
+      "phoneCrop": [0.0, 0.488, 100.0, 99.072]
     },
     {
       "type": "clip",
@@ -249,12 +136,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/incomingnotification/posters/motor-3d.webp",
-      "frame": [
-        354,
-        3637,
-        317,
-        317
-      ],
+      "frame": [354, 3637, 317, 317],
       "layer": 14,
       "phoneOrder": 10,
       "phoneAspect": 1.0063
@@ -263,12 +145,7 @@
       "type": "image",
       "src": "/media/projects/incomingnotification/images/green-battlefield.webp",
       "alt": "A green-toned battle scene with a notification covering the action.",
-      "frame": [
-        690,
-        3637,
-        316,
-        316
-      ],
+      "frame": [690, 3637, 316, 316],
       "layer": 18,
       "motion": {
         "y": -673,
@@ -285,12 +162,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/incomingnotification/posters/robot-3d.webp",
-      "frame": [
-        15,
-        3972,
-        318,
-        317
-      ],
+      "frame": [15, 3972, 318, 317],
       "layer": 11,
       "motion": {
         "y": 673,
@@ -303,12 +175,7 @@
       "type": "image",
       "src": "/media/projects/incomingnotification/images/countryside-battle.webp",
       "alt": "A chat banner interrupts a countryside battle scene.",
-      "frame": [
-        354.01,
-        3973,
-        316,
-        316
-      ],
+      "frame": [354.01, 3973, 316, 316],
       "layer": 15,
       "phoneOrder": 8,
       "phoneAspect": 1.0031
@@ -317,12 +184,7 @@
       "type": "image",
       "src": "/media/projects/incomingnotification/images/red-battlefield.webp",
       "alt": "A red battle scene interrupted by a notification.",
-      "frame": [
-        690,
-        3973,
-        316,
-        316
-      ],
+      "frame": [690, 3973, 316, 316],
       "layer": 19,
       "motion": {
         "y": -673,
@@ -330,12 +192,7 @@
       },
       "phoneOrder": 9,
       "phoneAspect": 1.0095,
-      "phoneCrop": [
-        0.0,
-        0.439,
-        100.0,
-        99.072
-      ]
+      "phoneCrop": [0.0, 0.439, 100.0, 99.072]
     }
   ]
 }

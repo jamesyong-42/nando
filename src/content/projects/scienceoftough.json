@@ -3,10 +3,7 @@
   "title": "The Science of Tough",
   "client": "Ford",
   "category": "Campaign",
-  "credits": [
-    "agency. Gtb",
-    "my role. Creative Direction/ Art Direction/ Design"
-  ],
+  "credits": ["agency. Gtb", "my role. Creative Direction/ Art Direction/ Design"],
   "height": 3079,
   "awards": [
     "EFFIE - Finalist APAC",
@@ -19,12 +16,7 @@
       "vimeo": "480213441",
       "label": "The Science Of Tough - Intro",
       "poster": "/media/projects/scienceoftough/posters/film-the-science-of-tough-intro.webp",
-      "frame": [
-        -2,
-        412,
-        1028,
-        594
-      ],
+      "frame": [-2, 412, 1028, 594],
       "layer": 8,
       "phoneOrder": 1,
       "phoneAspect": 1.8069,
@@ -38,12 +30,7 @@
       "vimeo": "315407993",
       "label": "Science of Tough Episode 1 - Heavy Drop",
       "poster": "/media/projects/scienceoftough/posters/film-science-of-tough-episode-1-heavy-drop.webp",
-      "frame": [
-        18,
-        1080,
-        484,
-        283
-      ],
+      "frame": [18, 1080, 484, 283],
       "layer": 6,
       "phoneOrder": 2,
       "phoneAspect": 1.7112,
@@ -54,16 +41,9 @@
     },
     {
       "type": "copy",
-      "paragraphs": [
-        "Long-form online series, proving the tough truck is done smarter."
-      ],
+      "paragraphs": ["Long-form online series, proving the tough truck is done smarter."],
       "leading": 1.533,
-      "frame": [
-        522,
-        1246,
-        484,
-        92
-      ],
+      "frame": [522, 1246, 484, 92],
       "layer": 5,
       "motion": {
         "y": 66,
@@ -76,12 +56,7 @@
       "vimeo": "315406436",
       "label": "Science of Tough Episode 2 - Tough Towing",
       "poster": "/media/projects/scienceoftough/posters/film-science-of-tough-episode-2-tough-towing.webp",
-      "frame": [
-        18,
-        1397,
-        484,
-        283
-      ],
+      "frame": [18, 1397, 484, 283],
       "layer": 7,
       "phoneOrder": 4,
       "phoneAspect": 1.7112,
@@ -94,38 +69,18 @@
       "type": "image",
       "src": "/media/projects/scienceoftough/images/tough-towing-board.webp",
       "alt": "Technical demonstration board for the Ford tough-towing episode.",
-      "crop": [
-        2.621,
-        2.979,
-        94.758,
-        93.901
-      ],
-      "frame": [
-        18,
-        1819,
-        484,
-        341
-      ],
+      "crop": [2.621, 2.979, 94.758, 93.901],
+      "frame": [18, 1819, 484, 341],
       "layer": 1,
       "phoneOrder": 5,
       "phoneAspect": 1.4218,
-      "phoneCrop": [
-        2.621,
-        3.121,
-        94.758,
-        93.759
-      ]
+      "phoneCrop": [2.621, 3.121, 94.758, 93.759]
     },
     {
       "type": "image",
       "src": "/media/projects/scienceoftough/images/heavy-drop-board.webp",
       "alt": "Technical demonstration board for the Ford heavy-drop episode.",
-      "frame": [
-        522,
-        1851,
-        484,
-        342
-      ],
+      "frame": [522, 1851, 484, 342],
       "layer": 2,
       "phoneOrder": 6,
       "phoneAspect": 1.4218
@@ -134,53 +89,23 @@
       "type": "image",
       "src": "/media/projects/scienceoftough/images/deep-water-board.webp",
       "alt": "Technical demonstration board for the Ford deep-water episode.",
-      "crop": [
-        2.419,
-        2.684,
-        95.161,
-        94.774
-      ],
-      "frame": [
-        18,
-        2220,
-        484,
-        341
-      ],
+      "crop": [2.419, 2.684, 95.161, 94.774],
+      "frame": [18, 2220, 484, 341],
       "layer": 3,
       "phoneOrder": 7,
       "phoneAspect": 1.4218,
-      "phoneCrop": [
-        2.419,
-        3.107,
-        95.161,
-        93.785
-      ]
+      "phoneCrop": [2.419, 3.107, 95.161, 93.785]
     },
     {
       "type": "image",
       "src": "/media/projects/scienceoftough/images/steep-climb-board.webp",
       "alt": "Ford truck climbing a steep grade on a technical demonstration board.",
-      "crop": [
-        2.823,
-        3.134,
-        94.355,
-        93.732
-      ],
-      "frame": [
-        522,
-        2249,
-        484,
-        340
-      ],
+      "crop": [2.823, 3.134, 94.355, 93.732],
+      "frame": [522, 2249, 484, 340],
       "layer": 4,
       "phoneOrder": 8,
       "phoneAspect": 1.4286,
-      "phoneCrop": [
-        2.823,
-        3.276,
-        94.355,
-        93.305
-      ]
+      "phoneCrop": [2.823, 3.276, 94.355, 93.305]
     }
   ]
 }

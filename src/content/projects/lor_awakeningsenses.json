@@ -3,34 +3,17 @@
   "title": "Sensorial Awakening",
   "client": "L'OR",
   "category": "Campaign",
-  "credits": [
-    "agency. Wunderman Thompson",
-    "my role. Creative Direction & Art Director"
-  ],
+  "credits": ["agency. Wunderman Thompson", "my role. Creative Direction & Art Director"],
   "height": 2828,
-  "titleBreaks": [
-    "SENSORIAL",
-    "AWAKENING"
-  ],
-  "rules": [
-    1123.0,
-    1243.43,
-    1363.43,
-    1484.43,
-    1605.43
-  ],
+  "titleBreaks": ["SENSORIAL", "AWAKENING"],
+  "rules": [1123.0, 1243.43, 1363.43, 1484.43, 1605.43],
   "panels": [
     {
       "type": "film",
       "vimeo": "870246765",
       "label": "L'Or The Sensorial Awakening",
       "poster": "/media/projects/lor_awakeningsenses/posters/film-l-or-the-sensorial-awakening.webp",
-      "frame": [
-        -3,
-        356,
-        1029,
-        586
-      ],
+      "frame": [-3, 356, 1029, 586],
       "layer": 8,
       "phoneOrder": 1,
       "phoneAspect": 1.764,
@@ -46,12 +29,7 @@
         "In the transition of a new L'OR phase, the brand decided to take the step, out of the classic visuals, the brand used to have."
       ],
       "leading": 1.533,
-      "frame": [
-        522,
-        1135,
-        484,
-        184
-      ],
+      "frame": [522, 1135, 484, 184],
       "layer": 9,
       "motion": {
         "y": -45,
@@ -61,16 +39,9 @@
     },
     {
       "type": "copy",
-      "paragraphs": [
-        "A seductive film transporting Maud into a sensorial experience."
-      ],
+      "paragraphs": ["A seductive film transporting Maud into a sensorial experience."],
       "leading": 1.533,
-      "frame": [
-        522,
-        1495,
-        484,
-        92
-      ],
+      "frame": [522, 1495, 484, 92],
       "layer": 10,
       "motion": {
         "y": -45,
@@ -86,12 +57,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/lor_awakeningsenses/posters/gold-texture.webp",
-      "frame": [
-        -3,
-        1860,
-        1032,
-        660
-      ],
+      "frame": [-3, 1860, 1032, 660],
       "layer": 14,
       "phoneOrder": 4,
       "phoneAspect": 0.5575
@@ -100,12 +66,7 @@
       "type": "image",
       "src": "/media/projects/lor_awakeningsenses/images/performer-in-gold.webp",
       "alt": "Gold-toned L’OR film poster with a close-up of the performer.",
-      "frame": [
-        352,
-        1944,
-        318,
-        492
-      ],
+      "frame": [352, 1944, 318, 492],
       "layer": 15,
       "phoneOrder": 5,
       "phoneAspect": 0.6467
