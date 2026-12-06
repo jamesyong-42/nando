@@ -31,6 +31,14 @@
   .project-card:is(:hover, :focus-visible) .card-surface > .clip {
     scale: 0.95;
   }
+  /* Inner parallax (src/scripts/motion.ts): the media sits slightly behind its frame
+     and drifts down through it as the card scrolls up. Both stay `none` until the
+     script sets them: even an identity transform would give each picture a stacking
+     context of its own and change how it is rasterised. */
+  .card-surface > .clip > :is(.artwork, video) {
+    translate: var(--inner-shift, none);
+    scale: var(--inner-scale, none);
+  }
   .card-title {
     display: none;
     position: absolute;

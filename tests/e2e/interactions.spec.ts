@@ -94,6 +94,36 @@ test.describe('desktop', () => {
   });
 });
 
+test('card media drifts inside its frame as the page scrolls', async ({ page }) => {
+  await page.goto('/home/');
+  const card = page.locator('.project-card:not(.desktop-only)').first();
+  // `--inner-shift` is "0 <percent of the frame height>%".
+  const inner = () =>
+    card.evaluate(
+      (element) =>
+        Number.parseFloat(element.style.getPropertyValue('--inner-shift').split(' ')[1] ?? '') /
+        100,
+    );
+  await expect.poll(inner).not.toBeNaN();
+  const before = await inner();
+
+  // The card moves up the screen; its media lags behind, so it moves down in the frame.
+  await page.evaluate(() => scrollBy(0, 240));
+  await expect.poll(inner).toBeGreaterThan(before);
+  const fit = await card.evaluate((element) => {
+    const frame = element.querySelector('.clip')?.getBoundingClientRect();
+    const media = element.querySelector('.clip > .artwork')?.getBoundingClientRect();
+    if (!frame || !media) return undefined;
+    return {
+      // Positive if the media leaves a gap anywhere inside its frame.
+      gap: Math.max(media.top - frame.top, frame.bottom - media.bottom),
+      offset: ((media.top + media.bottom) / 2 - (frame.top + frame.bottom) / 2) / frame.height,
+    };
+  });
+  expect(fit?.gap).toBeLessThanOrEqual(0);
+  expect(fit?.offset).toBeCloseTo(await inner(), 3);
+});
+
 test.describe('phone', () => {
   test.skip(({ isMobile }) => !isMobile, 'touch layout');
 
@@ -120,6 +150,9 @@ test.describe('reduced motion', () => {
     await expect(page.locator('.cursor-trail')).toHaveCount(0);
     const card = page.locator('.project-card[data-motion]').first();
     expect(await card.evaluate((element) => element.style.getPropertyValue('--move-y'))).toBe('');
+    expect(await card.evaluate((element) => element.style.getPropertyValue('--inner-shift'))).toBe(
+      '',
+    );
     const playing = await page.evaluate(() =>
       [...document.querySelectorAll('video')].some((video) => !video.paused),
     );
