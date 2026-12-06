@@ -88,6 +88,28 @@ Tilt and drag together are the default. Two more pointer effects are built, and 
 
 To change the default, edit `DEFAULT_CARD_EFFECTS` in `src/scripts/lib/card-effects.ts`.
 
+### The titles
+
+The titles are HTML text and stay so. With a mouse, the `titles` scene (`src/webgl/scenes/titles/`) reads where the browser set each letter and redraws the same lettering from a distance-field atlas of the font (MSDF). It matches the HTML closely enough that swapping one for the other does not show. Drawn that way, a letter can be made lighter or opened into an outline, differently from place to place. The scene runs on two kinds of title:
+
+- **The home hover title** (the giant title of the card under the pointer): the canvas draws it for as long as it is up.
+- **Case-study headings:** plain HTML until the pointer comes near.
+
+Five effects are built, and `?title=` picks among them like `?hover=` does for the cards:
+
+| Address              | Effect                                                                         |
+| -------------------- | ------------------------------------------------------------------------------ |
+| `/home/?title=swell` | The title arrives as hairlines that fatten into letters, one after another     |
+| `/home/?title=flood` | The title arrives as outlines, and the colour floods in from the pointer       |
+| `?title=hollow`      | Around the pointer the letters open into outlines, so the picture behind shows |
+| `?title=thin`        | Around the pointer the letters wear down to a lighter weight                   |
+| `?title=drag`        | The letters near the pointer are pulled along with it and spring back          |
+| `?title=none`        | A plain fade                                                                   |
+
+`swell,hollow,drag` is the default (`DEFAULT_TITLE_EFFECTS` in `effects.ts`). The arrivals only apply to the hover title. Timings and the lens size are at the top of `index.ts`, the shapes at the top of `material.ts`.
+
+**The font atlases** live in `src/assets/fonts/msdf/`: one picture and one JSON file for each font weight that is drawn this way (700 for the hover title, 312 for the headings). They hold capitals, digits and punctuation only; a title with any other character keeps its HTML. To add a weight or characters, edit the lists at the top of `scripts/font-atlas.ts`, run `pnpm font:atlas` (it needs [msdf-atlas-gen](https://github.com/Chlumsky/msdf-atlas-gen): `brew install msdf-atlas-gen`) and add the weight to `atlas.ts`.
+
 ## Media library
 
 The [media catalog](MEDIA.md) links to every project folder, full film and image archive. It also lists the destination for each incoming original. The [originals request](FILMS-TO-REQUEST.md) collects the Vimeo links and runtimes in a short note for Nando. Both files are generated: edit `scripts/media.ts`, not the Markdown.

@@ -10,6 +10,7 @@ Portfolio of creative director Nando Correa: a static Astro 7 site rebuilt pixel
 - `pnpm test:visual` compares full-page screenshots with the local baseline (see Verification).
 - `pnpm check:bundle` (after a build) fails if a page has over 24 KB gzip of eager JS, or if three.js loads eagerly.
 - `pnpm media:check` / `pnpm media:catalog` audit media / regenerate `MEDIA.md` and `FILMS-TO-REQUEST.md`. Both need `ffprobe` and real LFS files.
+- `pnpm font:atlas` re-bakes the MSDF font atlases in `src/assets/fonts/msdf/` (needs `msdf-atlas-gen`). Only after changing `scripts/font-atlas.ts`; the output is committed.
 
 ## Gotchas
 
@@ -75,6 +76,12 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - The placement lives in the page: inner parallax (`src/scripts/lib/inner-parallax.ts`, applied by `motion.ts`) and tilt (`src/scripts/lib/tilt.ts`, applied by `card-tilt.ts`) write custom properties on the card, and the scene reads them back. Change the page and the scene together.
   - Posters and videos use separate materials built from the same code (`material.ts`): three.js decodes video colours differently, and differently per backend, and fixes how when a material is built.
   - The scene turns off the renderer's colour conversion and encodes in the shader, so no canvas needs an intermediate buffer.
+- **The titles** (`titles` scene) redraw HTML lettering from an MSDF atlas of its font, so a shader can thin it, outline it and pull it about (`?title=` picks the effects, `src/webgl/scenes/titles/effects.ts`).
+  - The browser does the layout. The scene reads each character's box with a `Range` (`read.ts`) and places the atlas glyph on it, so kerning, letter spacing and line breaks carry over. Canvas and HTML differ in under 0.3% of pixels; keep it that way, because the two swap while the title is on screen.
+  - The home hover title's canvas does the arriving and leaving, so `webgl.css` turns off the HTML title's own fade while the scene runs. A case-study heading is HTML until the pointer comes within reach.
+  - Atlases hold capitals, digits and punctuation at weights 312 and 700. Lettering with another character, or a weight without an atlas, stays HTML.
+  - The atlas pictures are not in Git LFS (see `.gitattributes`): tests in CI need them.
+- A scene that smooths its own edges exports `flat = true` and gets a canvas without multisample or depth buffers.
 - Use the `webgl-scene` skill to add or change a scene.
 
 ## Verification
@@ -89,6 +96,7 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - Playwright's `deviceScaleFactor` emulation snaps layout to CSS pixels, but real HiDPI screens snap to device pixels. To check pixel alignment at 2×, launch Chrome with `--force-device-scale-factor=2` and use `viewport: null`.
 - **Look at visual work.** Take Playwright screenshots of the page and inspect them; passing tests are not enough. Headless Chromium has no WebGPU adapter and runs the WebGL 2 backend; installed Chrome (`channel: 'chrome'`) runs WebGPU. Check scenes on both.
 - **Tests of scenes that draw page images** call `serveStandInImages(page)` (`tests/e2e/fixtures.ts`), so they pass without the real media.
+- **Screenshot comparisons near the pointer:** the page's own cursor leaves a trail that fades slowly. Keep the pointer's path out of any area a test compares pixel for pixel.
 
 ## Conventions
 
