@@ -1,0 +1,10 @@
+# pnpm reads project settings from this file (pnpm ≥ 11). This is a single-package
+# project, so there is no `packages` list.
+
+# Supply-chain hardening. pnpm blocks dependency build scripts unless they are
+# allowed below, refuses git/tarball sub-dependencies, and waits until a release
+# is a day old before installing it.
+minimumReleaseAge: 1440
+trustPolicy: no-downgrade
+
+allowBuilds: {}

@@ -1,4 +1,30 @@
+# Dependencies
 node_modules/
-.astro/
+
+# Build output and generated types
 dist/
+.astro/
+
+# Test and tooling output
+test-results/
+playwright-report/
+blob-report/
+.vitest/
+coverage/
+.visual/
+.eslintcache
+
+# Local environment
+.env
+.env.*
+!.env.example
+*.log
+
+# Claude Code: personal overrides stay local, shared settings are committed
+.claude/settings.local.json
+
+# Hosting
+.vercel/
+
+# OS
 .DS_Store
