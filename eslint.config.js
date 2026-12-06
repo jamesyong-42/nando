@@ -29,7 +29,7 @@ export default defineConfig([
   },
   {
     name: 'project/node-globals',
-    files: ['scripts/**', 'tests/**', '*.config.{js,mjs,ts}'],
+    files: ['scripts/**', 'tests/**', '.claude/hooks/**', '*.config.{js,mjs,ts}'],
     languageOptions: { globals: globals.node },
   },
   {

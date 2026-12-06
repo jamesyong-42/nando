@@ -86,4 +86,5 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 - **Script structure:** client modules export `setupX()`. Entry modules (`site.ts`, `home.ts`, `intro.ts`, `playground.ts`) call them.
 - **No UI framework.** Astro components and plain TypeScript keep pages at about 10 KB of JS; add a framework only for a real need.
 - **Accessibility preferences:** every new effect must respect `prefers-reduced-motion`, `forced-colors`, `prefers-contrast` and save-data.
-- **Commits:** use conventional commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). lefthook formats and lints staged files. Record formatting-only commits in `.git-blame-ignore-revs`.
+- **Formatting is automatic:** a Claude Code hook (`.claude/hooks/format.mjs`) runs Prettier on each file Claude edits, and lefthook formats and lints staged files on commit.
+- **Commits:** use conventional commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). Record formatting-only commits in `.git-blame-ignore-revs`.
