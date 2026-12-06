@@ -118,7 +118,10 @@ const galleryStyle = {
           ))}
         </nav>
       </div>
-      <div class="hover-title" aria-hidden="true"></div>
+      <div class="hover-title-layer">
+        <div class="hover-title" aria-hidden="true"></div>
+        <WebGLScene scene="titles" targets=".hover-title" mouseOnly />
+      </div>
       <section class="all-projects" id="project-index" aria-label="Project index">
         <details>
           <summary>

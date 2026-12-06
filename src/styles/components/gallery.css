@@ -69,9 +69,16 @@
     font-size: 3.906cqw;
     line-height: 1.125;
   }
-  .hover-title {
+  /* The title of the card under the pointer, across the middle of the window. Its
+     layer also holds the canvas that draws the title's effects (see webgl.css). */
+  .hover-title-layer {
     position: fixed;
     z-index: 23;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hover-title {
+    position: fixed;
     left: 50%;
     top: 50%;
     width: min(88vw, 16ch);
@@ -169,7 +176,7 @@
   }
 
   @media (max-width: 700px) {
-    .hover-title {
+    .hover-title-layer {
       display: none;
     }
     .home-composition::before {

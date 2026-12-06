@@ -70,4 +70,9 @@ export interface SceneModule {
    * copies each picture across.
    */
   surfaces?: boolean;
+  /**
+   * The scene draws flat shapes whose edges it smooths itself (lettering from a distance
+   * field), so its canvas gets no multisample or depth buffer.
+   */
+  flat?: boolean;
 }

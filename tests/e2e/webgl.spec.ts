@@ -4,6 +4,7 @@ import { expect, serveStandInImages, test } from './fixtures';
 const strings = '[data-webgl-scene="intro-strings"]';
 const lens = '[data-webgl-scene="lens-frame"]';
 const cards = '[data-webgl-scene="media-cards"]';
+const titles = '[data-webgl-scene="titles"]';
 // The wrapper has no height of its own, so check an actual rule line.
 const rule = '.intro-rules i >> nth=0';
 
@@ -204,12 +205,127 @@ test.describe('the featured cards', () => {
   });
 });
 
+test.describe('the titles', () => {
+  const host = (page: Page) => page.locator(titles);
+
+  test.beforeEach(async ({ page }) => {
+    await serveStandInImages(page);
+  });
+
+  test('touch screens keep the HTML headings', async ({ page, isMobile, errors }) => {
+    test.skip(!isMobile, 'touch screens only');
+    await page.goto('/visitcalifornia/');
+    await expect(host(page)).toHaveAttribute('data-webgl-reason', 'needs a mouse or trackpad');
+    await expect(host(page).locator('canvas')).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test.describe('with a mouse', () => {
+    test.skip(({ isMobile }) => isMobile, 'the title effects need a mouse or trackpad');
+
+    async function open(page: Page, path: string) {
+      await page.goto(path);
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      await expect(host(page)).toHaveAttribute('data-webgl-backend', /^(webgpu|webgl2)$/);
+    }
+
+    /** Puts the pointer on the first featured card, which brings up its title. */
+    async function hoverCard(page: Page) {
+      const box = await page.locator('.project-card').first().boundingBox();
+      if (!box) throw new Error('The first card is not on screen');
+      await page.mouse.move(box.x + box.width / 2, box.y + 150);
+      await expect(page.locator('.hover-title')).toHaveClass(/visible/);
+    }
+
+    test('the home hover title is drawn by the canvas while it is up', async ({ page, errors }) => {
+      await open(page, '/home/');
+      const title = page.locator('.hover-title');
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active');
+
+      await hoverCard(page);
+      // The canvas takes over at once and draws the title in; the HTML title is hidden.
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      await expect(title).toBeHidden();
+      await expect(title).not.toBeEmpty();
+
+      // Off the card the title leaves, and the canvas goes clear and hidden again.
+      await page.mouse.move(2, 300);
+      await expect(title).not.toHaveClass(/visible/);
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 5_000 });
+      await expect(host(page).locator('canvas')).toBeHidden();
+      expect(errors).toEqual([]);
+    });
+
+    test('?title=none fades the hover title in and hands it back to HTML', async ({
+      page,
+      errors,
+    }) => {
+      await open(page, '/home/?title=none');
+      await hoverCard(page);
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 5_000 });
+      await expect(page.locator('.hover-title')).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+
+    test('a title with a character the font atlas lacks stays HTML', async ({ page, errors }) => {
+      await open(page, '/home/');
+      await page
+        .locator('.project-card')
+        .first()
+        .evaluate((card) => card.setAttribute('data-overlay', 'Plain → HTML'));
+      await hoverCard(page);
+      await expect(page.locator('.hover-title')).toBeVisible();
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active');
+      expect(errors).toEqual([]);
+    });
+
+    test('a case-study heading is plain HTML until the pointer comes near', async ({
+      page,
+      errors,
+    }) => {
+      // The upper part of the first line: below it the awards line scrolls across.
+      const clipOf = async () => {
+        const box = await page.locator('.case-header h1').boundingBox();
+        if (!box) throw new Error('The heading is not on screen');
+        return { x: box.x, y: box.y, width: box.width, height: Math.round(box.height / 5) };
+      };
+      await page.goto('/visitcalifornia/?webgl=off');
+      const html = await page.screenshot({ clip: await clipOf() });
+
+      await open(page, '/visitcalifornia/');
+      const heading = page.locator('.case-header h1');
+      const clip = await clipOf();
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active');
+      expect(await page.screenshot({ clip })).toEqual(html);
+
+      // On the lettering: the canvas draws the heading, opened up around the pointer.
+      // Below the clip, so that the page's own cursor and its trail stay out of it.
+      const y = clip.y + clip.height + 40;
+      await page.mouse.move(clip.x + clip.width / 3, y);
+      await page.mouse.move(clip.x + clip.width / 2, y, { steps: 5 });
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      await expect(heading).toBeHidden();
+      await expect(host(page).locator('canvas')).toBeVisible();
+      expect(await page.screenshot({ clip })).not.toEqual(html);
+
+      // Away from it the letters close and the HTML heading is back, pixel for pixel.
+      await page.mouse.move(4, 700);
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 8_000 });
+      await expect(heading).toBeVisible();
+      expect(await page.screenshot({ clip })).toEqual(html);
+      expect(errors).toEqual([]);
+    });
+  });
+});
+
 test('three.js is only requested on pages with a scene', async ({ page }) => {
   const scripts: string[] = [];
   page.on('request', (request) => {
     if (request.resourceType() === 'script') scripts.push(request.url());
   });
-  await page.goto('/peguinandwhale/');
+  await page.goto('/contact/');
   await page.waitForLoadState('networkidle');
   expect(scripts.filter((url) => url.includes('three'))).toEqual([]);
 });

@@ -2,6 +2,7 @@
 import Site from '../layouts/Site.astro';
 import ShowcasePanel from '../components/ShowcasePanel.astro';
 import PageFooter from '../components/PageFooter.astro';
+import WebGLScene from '../components/WebGLScene.astro';
 import { desktopCqw, phoneCqw, phoneFrameStyle } from '../lib/layout';
 import { projectLink, projectsInOrder, type Project } from '../lib/portfolio';
 
@@ -66,6 +67,7 @@ const preview =
                 </>
               ))
             : title}
+          <WebGLScene scene="titles" mouseOnly />
         </h1>
         {awards && (
           <div class="marquee" aria-label="Awards">

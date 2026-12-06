@@ -72,16 +72,17 @@ export async function mountStage(
   options: StageOptions = {},
 ): Promise<() => void> {
   const perTarget = sceneModule.surfaces === true;
+  const flat = perTarget || sceneModule.flat === true;
   const canvas = document.createElement('canvas');
   canvas.className = 'webgl-canvas';
   // WebGPU where available, otherwise WebGL 2: the renderer falls back by itself.
   const renderer = new WebGPURenderer({
     canvas,
     alpha: true,
-    // Scenes with a canvas per target draw flat pictures. A multisample buffer and a
-    // depth buffer for each of those canvases would cost memory and show nothing.
-    antialias: !perTarget,
-    depth: !perTarget,
+    // Flat pictures that smooth their own edges, and every canvas over a target: a
+    // multisample buffer and a depth buffer would cost memory and show nothing.
+    antialias: !flat,
+    depth: !flat,
     forceWebGL: options.forceWebGL === true,
   });
   await renderer.init();

@@ -44,6 +44,28 @@
     visibility: hidden;
   }
 
+  /* Home: the title of the card under the pointer. While its scene runs, the canvas
+     does the arriving and leaving, so the HTML title appears and goes at once; and
+     while the canvas draws the title, the HTML one is hidden. */
+  .hover-title-layer:has(> .webgl-scene[data-webgl-state='running']) .hover-title {
+    transition: none;
+  }
+  .hover-title-layer:has(> .webgl-scene[data-webgl-active]) .hover-title {
+    visibility: hidden;
+  }
+
+  /* Case studies: the heading. Its canvas sits inside it, with room around the letters
+     for the pointer to pull them into, and stays visible when the heading is hidden. */
+  .case-header h1 > .webgl-scene {
+    inset: -0.4em;
+  }
+  .case-header h1:has(> .webgl-scene[data-webgl-active]) {
+    visibility: hidden;
+  }
+  .case-header h1 > .webgl-scene[data-webgl-active] > .webgl-canvas {
+    visibility: visible;
+  }
+
   /* Playground: the lens study draws only the lens, over its own image. */
   .lab-lens {
     position: relative;

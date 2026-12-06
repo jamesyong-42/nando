@@ -25,3 +25,7 @@ public/fonts/*.txt -text
 *.ktx2   filter=lfs diff=lfs merge=lfs -text
 *.hdr    filter=lfs diff=lfs merge=lfs -text
 *.exr    filter=lfs diff=lfs merge=lfs -text
+
+# Font atlases for the WebGL layer are pictures, but like the fonts they stay in plain
+# Git: they are small, and the lettering scenes (and their tests in CI) need them.
+src/assets/fonts/msdf/*.png -filter -diff -merge -text
