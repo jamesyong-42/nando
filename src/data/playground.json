@@ -1,0 +1,22 @@
+[
+  {
+    "src": "/media/site/playground/images/architectural-landscape.webp",
+    "crop": [
+      0.0,
+      33.203,
+      100.0,
+      38.633
+    ],
+    "alt": "image reveal-left"
+  },
+  {
+    "src": "/media/site/playground/images/architectural-landscape.webp",
+    "crop": [
+      0.0,
+      33.203,
+      100.0,
+      38.633
+    ],
+    "alt": "image float"
+  }
+]

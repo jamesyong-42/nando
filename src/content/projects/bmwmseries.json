@@ -1,0 +1,199 @@
+{
+  "order": 12,
+  "title": "BMW M Series",
+  "client": "BMW",
+  "category": "Campaign",
+  "credits": [
+    "agency. Interone",
+    "my role. Creative Direction/ Art Direction/ Design"
+  ],
+  "height": 3198,
+  "titleBreaks": [
+    "BMW",
+    "M SERIES"
+  ],
+  "panels": [
+    {
+      "type": "image",
+      "src": "/media/projects/bmwmseries/images/launch-art.svg",
+      "alt": "BMW M Series launch artwork.",
+      "frame": [
+        229.11,
+        420,
+        565.79,
+        620
+      ],
+      "layer": 10,
+      "motion": {
+        "y": 80,
+        "speed": 0.1
+      },
+      "phoneOrder": 1,
+      "phoneAspect": 0.9146,
+      "phoneCrop": [
+        0.0,
+        22.481,
+        100.0,
+        99.814
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/bmwmseries/images/orange-1m.webp",
+      "alt": "An orange BMW 1M and a medallion inside the launch site.",
+      "frame": [
+        18,
+        1080,
+        484,
+        275
+      ],
+      "layer": 5,
+      "phoneOrder": 2,
+      "phoneAspect": 1.7663
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/bmwmseries/images/microsite-video-player.webp",
+      "alt": "Video-player interface inside the BMW M Series microsite.",
+      "crop": [
+        0.0,
+        0.439,
+        100.0,
+        99.122
+      ],
+      "frame": [
+        521.99,
+        1080,
+        484,
+        275
+      ],
+      "layer": 6,
+      "phoneOrder": 3,
+      "phoneAspect": 1.7582,
+      "phoneCrop": [
+        0.208,
+        0.545,
+        99.583,
+        98.818
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/bmwmseries/images/helmeted-driver.webp",
+      "alt": "A helmeted driver inside a floating window in the microsite.",
+      "crop": [
+        0.0,
+        0.47,
+        100.0,
+        99.059
+      ],
+      "frame": [
+        18,
+        1380,
+        317,
+        180
+      ],
+      "layer": 7,
+      "phoneOrder": 4,
+      "phoneAspect": 1.7582,
+      "phoneCrop": [
+        0.208,
+        0.545,
+        99.583,
+        98.818
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/bmwmseries/images/in-car-view.webp",
+      "alt": "A sunlit shot from inside the car in the BMW video player.",
+      "crop": [
+        0.0,
+        0.47,
+        100.0,
+        99.059
+      ],
+      "frame": [
+        352.99,
+        1380,
+        317,
+        180
+      ],
+      "layer": 8,
+      "phoneOrder": 5,
+      "phoneAspect": 1.7582,
+      "phoneCrop": [
+        0.208,
+        0.545,
+        99.583,
+        98.818
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/bmwmseries/images/driver-helmet.webp",
+      "alt": "A driver pulls on a helmet in the online campaign.",
+      "crop": [
+        0.0,
+        0.47,
+        100.0,
+        99.059
+      ],
+      "frame": [
+        687,
+        1380,
+        317,
+        180
+      ],
+      "layer": 9,
+      "phoneOrder": 6,
+      "phoneAspect": 1.7582,
+      "phoneCrop": [
+        0.208,
+        0.545,
+        99.583,
+        98.818
+      ]
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "Online launch campaign, tight timeline, tiny budget, and a ridiculous asset pool:  two global 1M Series spots and a few stills.\n*\nSo, we decided to put the viewers in the driver’s seat.\n*\nBy hacking the existing drifting footage and filming a custom ending where the driver steps out of the car to reveal the viewer as the stunt hero."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        1680,
+        484,
+        600
+      ],
+      "layer": 3,
+      "motion": {
+        "y": 60,
+        "speed": 0.2
+      },
+      "phoneOrder": 7,
+      "phoneParagraphs": [
+        "Online launch campaign, tight timeline, tiny budget, and a ridiculous asset pool:  two global 1M Series spots and a few stills.\n\n*So, we decided to put the viewers in the driver’s seat.*\n\nBy hacking the existing drifting footage and filming a custom ending where the driver steps out of the car to reveal the viewer as the stunt hero."
+      ]
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/bmwmseries/videos/clips/heliport.mp4",
+      "label": "BMW M Series — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/bmwmseries/posters/heliport.webp",
+      "frame": [
+        -3,
+        2760,
+        1028,
+        300
+      ],
+      "layer": 4,
+      "phoneOrder": 8,
+      "phoneAspect": 0.5575
+    }
+  ]
+}

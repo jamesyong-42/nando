@@ -1,0 +1,61 @@
+---
+import { existsSync } from 'node:fs';
+import { publicDir } from 'astro:config/server';
+import { imageInfo } from '../lib/images';
+import type { Panel } from '../lib/portfolio';
+import { frameStyle, phoneFrameStyle } from '../lib/portfolio';
+import Artwork from './Artwork.astro';
+import RichCopy from './RichCopy.astro';
+import Clip from './Clip.astro';
+interface Props { panel: Panel; index: number }
+const { panel, index } = Astro.props;
+const localFilm = panel.type === 'film' && panel.src && existsSync(new URL('.' + panel.src, publicDir)) ? panel.src : undefined;
+const smallPoster = panel.type === 'film' && localFilm ? imageInfo(panel.poster)?.small : undefined;
+const sizes = `(max-width: 700px) 100vw, ${Math.min(100, Math.ceil(panel.frame[2] / 10.24))}vw`;
+const style = {
+  ...frameStyle(panel.frame), '--layer': String(panel.layer), '--order': String(panel.phoneOrder ?? index + 1),
+  '--phone-aspect': String(panel.phoneAspect ?? panel.frame[2] / panel.frame[3]),
+  ...(panel.phoneFrame && phoneFrameStyle(panel.phoneFrame)),
+  '--phone-angle': `${panel.phoneAngle ?? 0}deg`, '--phone-layer': String(panel.phoneLayer ?? panel.layer),
+  ...(panel.type === 'copy' && { '--type-size': `${(panel.size ?? 30) / 10.24}cqw`, '--leading': String(panel.leading ?? 1.08), 'text-align': panel.align }),
+};
+---
+<div class:list={['panel', `panel-${panel.type}`, { 'desktop-only': panel.desktopOnly, 'phone-only': panel.phoneOnly, 'pullquote': panel.type === 'copy' && panel.pullquote }]}
+  style={style} data-motion={panel.motion ? JSON.stringify(panel.motion) : undefined}>
+  <div class="panel-content">
+    {panel.type === 'copy' && <>
+      <div class:list={['project-copy', { 'desktop-only': !!panel.phoneParagraphs }]}><RichCopy paragraphs={panel.paragraphs} /></div>
+      {panel.phoneParagraphs && <div class="project-copy phone-only"><RichCopy paragraphs={panel.phoneParagraphs} /></div>}
+    </>}
+    {panel.type === 'image' && <Artwork {...panel} sizes={sizes} eager={index === 0} />}
+    {panel.type === 'clip' && <Clip {...panel} sizes={sizes} eager={index === 0} />}
+    {panel.type === 'film' && localFilm && <div class="film" data-clip>
+      <video class="local-film" controls playsinline preload="none" poster={smallPoster ?? panel.poster}
+        data-wide-poster={smallPoster ? panel.poster : undefined} data-phone-poster={smallPoster}
+        src={localFilm} loop={panel.loop} aria-label={panel.label} data-film-file={panel.vimeo}
+        data-ambient={panel.autoplay ? '' : undefined}>
+        <a href={localFilm}>Open {panel.label}</a>
+      </video>
+    </div>}
+    {panel.type === 'film' && !localFilm && <div class="film" data-film={panel.vimeo} data-label={panel.label}
+      data-autoplay={panel.autoplay ? '' : undefined} data-loop={panel.loop ? '' : undefined}>
+      <a href={`https://vimeo.com/${panel.vimeo}`} class="film-poster" target="_blank" rel="noopener" aria-label={`Watch ${panel.label}`}>
+        {panel.poster && <Artwork src={panel.poster} alt="" eager={index === 0} sizes={sizes} />}
+        <span class="play-icon" aria-hidden="true">▶</span>
+      </a>
+      <div class="film-controls" hidden>
+        <a class="media-control" href={`https://vimeo.com/${panel.vimeo}`} target="_blank" rel="noopener" aria-label={`Watch ${panel.label} on Vimeo`}>Vimeo</a>
+        <button class="media-control" type="button">Close film</button>
+      </div>
+    </div>}
+    {panel.type === 'slides' && <div class="slides" data-slides data-interval={panel.interval} role="region" aria-label={panel.label}>
+      {panel.images.map((src, i) => <div class="slide" hidden={i !== 0}><Artwork src={src} alt={`${panel.label}, ${i + 1} of ${panel.images.length}`} sizes={sizes} /></div>)}
+      <div class="slide-controls"><button type="button" data-prev aria-label="Previous image">Prev</button><button type="button" data-pause aria-label="Pause slideshow">Pause</button><button type="button" data-next aria-label="Next image">Next</button></div>
+    </div>}
+    {panel.type === 'sequence' && <div class="sequence" data-sequence>
+      <img src={panel.poster} alt={panel.label} loading="lazy" />
+      <video data-src={panel.src} preload="none" muted playsinline aria-hidden="true"></video>
+      <input type="range" min="0" max={panel.frames - 1} value="0" step="1" aria-label="BMW F06 image sequence frame" />
+    </div>}
+  </div>
+</div>

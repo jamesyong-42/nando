@@ -1,0 +1,57 @@
+---
+import Site from '../layouts/Site.astro';
+import PageFooter from './PageFooter.astro';
+import Clip from './Clip.astro';
+import Artwork from './Artwork.astro';
+import Intro from './Intro.astro';
+import SiteNav from './SiteNav.astro';
+import landing from '../data/home.json';
+import identity from '../data/identity.json';
+import { frameStyle, phoneFrameStyle, projectsInOrder } from '../lib/portfolio';
+const projects = await projectsInOrder();
+interface Props { intro?: boolean }
+const { intro = false } = Astro.props;
+const firstPhoneCard = Math.min(...landing.featured.filter(card => !card.desktopOnly).map(card => card.phoneFrame[1]));
+const galleryStyle = {
+  '--gallery-height': `${landing.height / 10.24}cqw`, '--archive-top': `${landing.archiveTop / 10.24}cqw`,
+  '--phone-gallery-height': `${landing.phoneHeight / 3.2}cqw`, '--phone-trim': `${(firstPhoneCard - 54) / 3.2}cqw`,
+};
+---
+<Site home title={intro ? undefined : 'Selected Work'} description={intro ? identity.intro.statement : undefined} image={intro ? identity.intro.cover : landing.featured[0].poster}>
+  <main id="main">
+    {intro && <Intro />}
+    <div id="work" class="work-index" tabindex="-1">
+      <SiteNav inGallery />
+      <div class="composition home-composition" style={galleryStyle}>
+        {!intro && <h1 class="sr-only">Selected work by Nando Correa</h1>}
+        <section class="featured-work" aria-label="Featured projects">
+          {landing.featured.map((card, i) => <a href={`/${card.project}/`} aria-label={card.title}
+            class:list={['project-card', { 'desktop-only': card.desktopOnly }]} data-overlay={card.hoverTitle ? card.title : undefined} data-motion={card.motion ? JSON.stringify(card.motion) : undefined}
+            style={{ ...frameStyle(card.frame), ...phoneFrameStyle(card.phoneFrame), '--radius': `${card.radius / 10.24}cqw`,
+              '--phone-radius': `${(card.phoneRadius ?? 0) / 3.2}cqw`, '--caption-x': `${card.captionPosition?.[0] ?? 0}%`,
+              '--caption-y': `${card.captionPosition?.[1] ?? 0}%`, '--caption-width': `${card.captionPosition?.[2] ?? 100}%` }}>
+            <div class="card-surface">
+              <Clip src={card.src} poster={card.poster} label={card.title} linked eager={!intro && i < 2} sizes="(max-width: 700px) 88vw, 31vw" />
+              {card.phoneCaption && <span class="card-title">{card.phoneCaption}</span>}
+            </div>
+          </a>)}
+          <p class="home-statement" style={{ ...frameStyle(landing.statementFrame), ...phoneFrameStyle(landing.statementPhoneFrame) }}>{landing.statement}</p>
+          {landing.rules.map(y => <div aria-hidden="true" class="ruled-line" style={{ top: `${y / 10.24}cqw` }}></div>)}
+        </section>
+        <nav class="archive" aria-label="More selected work">
+          {landing.archive.map(row => <a href={`/${row.project}/`} class="archive-row" style={phoneFrameStyle(row.phoneFrame)}><span>{row.title}</span><span class="archive-preview" aria-hidden="true">
+            {row.src ? <Clip src={row.src} poster={row.poster} label="" linked sizes="20vw" /> : <Artwork src={row.poster} alt="" crop={row.crop} sizes="20vw" />}
+          </span></a>)}
+        </nav>
+      </div>
+      <div class="hover-title" aria-hidden="true"></div>
+      <section class="all-projects" id="project-index" aria-label="Project index">
+        <details><summary>All projects <span aria-hidden="true">+</span></summary>
+          <ul>{projects.map(project => <li><a href={`/${project.id}/`}>{project.data.title}</a></li>)}</ul>
+        </details>
+      </section>
+    </div>
+  </main>
+  <PageFooter next={{ href: '/peguinandwhale/', title: 'The Penguin & the Whale' }} />
+  <script>import '../scripts/home';</script>
+</Site>

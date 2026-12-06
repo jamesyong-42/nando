@@ -1,0 +1,116 @@
+{
+  "order": 1,
+  "title": "The Penguin & the Whale",
+  "client": "Tencent x United Nations",
+  "category": "Interact",
+  "credits": [
+    "agency. StinkStudios",
+    "role. creative direction / art direction"
+  ],
+  "height": 2658,
+  "awards": [
+    "Clio Awards - Bronze",
+    "Ad Stars - 2x Crystal",
+    "Ad Stars - Bronze",
+    "100 ADC - Silver",
+    "100 ADC - Merit",
+    "Cresta Awards - Silver",
+    "Cresta Awards - 2x Bronze",
+    "Cresta Awards - 3x Shortlist",
+    "AdForum Act - Top 6",
+    "Animation Studio Festival - Quarter Finalist"
+  ],
+  "rules": [
+    1093.0,
+    1214.0,
+    1334.0,
+    1455.0,
+    1576.0
+  ],
+  "panels": [
+    {
+      "type": "film",
+      "vimeo": "456409469",
+      "label": "The Penguin and the Whale",
+      "poster": "/media/projects/peguinandwhale/posters/film-the-penguin-and-the-whale.webp",
+      "frame": [
+        -2,
+        420,
+        1028,
+        576
+      ],
+      "layer": 7,
+      "phoneOrder": 1,
+      "phoneAspect": 1.7708,
+      "autoplay": true,
+      "loop": true,
+      "src": "/media/projects/peguinandwhale/videos/films/the-penguin-and-the-whale.mp4",
+      "duration": 152,
+      "sourceUrl": "https://nandocorrea.com/wp-content/uploads/2020/09/PenguinWhale_small.mp4"
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "'A story of friendship and hope.'"
+      ],
+      "size": 80,
+      "leading": 1.0,
+      "pullquote": true,
+      "frame": [
+        15,
+        1147,
+        487,
+        240
+      ],
+      "layer": 56,
+      "desktopOnly": true
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "The Penguin & The Whale is a short film about global warming, one of the topics on the agenda of the United Nations 2020 Youth Day.",
+        "This animation leaves the audience the questions regarding the future we are shaping to our planet and the less fortunate ones"
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        1147,
+        480,
+        506
+      ],
+      "layer": 9,
+      "phoneOrder": 2,
+      "phoneParagraphs": [
+        "The Penguin & The Whale is a short film about global warming, one of the topics on the United Nations 2020 Youth Day's agenda; more than that *it's a story of friendship and hope.*",
+        "This animation leaves the audience the questions regarding the future we are shaping to our planet and the less fortunate ones"
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/peguinandwhale/images/penguin-on-the-ice-ridge.webp",
+      "alt": "A small penguin on the crest of an ice ridge, beneath two white seabirds and a lavender sky.",
+      "crop": [
+        0.0,
+        0.973,
+        100.0,
+        98.054
+      ],
+      "frame": [
+        0,
+        1980,
+        1028,
+        567
+      ],
+      "layer": 12,
+      "phoneOrder": 3,
+      "phoneAspect": 0.5556,
+      "phoneCrop": [
+        21.51,
+        0.0,
+        31.25,
+        100.0
+      ]
+    }
+  ],
+  "draggableCategory": true
+}

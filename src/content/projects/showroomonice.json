@@ -1,0 +1,179 @@
+{
+  "order": 5,
+  "title": "Showroom on Ice",
+  "client": "Loods 5",
+  "category": "Experience",
+  "credits": [
+    "agency. Ogilvy Amsterdam",
+    "my role. Senior Art Director"
+  ],
+  "height": 2870,
+  "awards": [
+    "Cannes Lions – Silver (Outdoor)",
+    "OneShow – Bronze (OOH)",
+    "D&AD – Shortlist (Direct/Event)",
+    "ADCN – Bronze (Experiential)"
+  ],
+  "rules": [
+    1123.0,
+    1243.43,
+    1363.43,
+    1484.43,
+    1605.43
+  ],
+  "panels": [
+    {
+      "type": "film",
+      "vimeo": "1246257625",
+      "label": "Loods5 showroom On ice",
+      "poster": "/media/projects/showroomonice/posters/film-loods5-showroom-on-ice.webp",
+      "frame": [
+        -3,
+        356,
+        1029,
+        586
+      ],
+      "layer": 9,
+      "phoneOrder": 1,
+      "phoneAspect": 1.7693,
+      "autoplay": false,
+      "loop": false,
+      "src": "/media/projects/showroomonice/videos/films/showroom-on-ice.mp4",
+      "duration": 72
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "In the Netherlands, learning to skate starts with *holding onto a chair*.\n\nLoods 5  turned that tradition into a retail experience, swapping the old chairs at Amsterdam’s Rijksmuseum ice rink for their new collection. *A century-old habit, made new.*"
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        1036,
+        484,
+        462
+      ],
+      "layer": 8,
+      "motion": {
+        "y": -45,
+        "speed": 0.3
+      },
+      "phoneOrder": 2,
+      "phoneParagraphs": [
+        "In the Netherlands, learning to skate starts with holding onto a chair.\n\nLoods 5  turned that tradition into a retail experience, swapping the old chairs at Amsterdam’s Rijksmuseum ice rink for their new collection. *A century-old habit, made new.*"
+      ]
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/showroomonice/videos/clips/vertical-teaser.mp4",
+      "label": "Showroom on Ice — motion study",
+      "loop": false,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/showroomonice/posters/vertical-teaser.webp",
+      "frame": [
+        18,
+        1800,
+        316,
+        540
+      ],
+      "layer": 13,
+      "motion": {
+        "y": -80,
+        "speed": 0.1
+      },
+      "phoneOrder": 3,
+      "phoneAspect": 0.5809
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/showroomonice/images/chair-and-price-tag.webp",
+      "alt": "A price tag hangs from a wooden chair on the ice.",
+      "crop": [
+        10.625,
+        0.0,
+        78.812,
+        100.0
+      ],
+      "frame": [
+        354,
+        1800,
+        652,
+        540
+      ],
+      "layer": 10,
+      "motion": {
+        "y": -80,
+        "speed": 0.2
+      },
+      "phoneOrder": 4,
+      "phoneAspect": 0.8864,
+      "phoneCrop": [
+        8.938,
+        23.851,
+        44.0,
+        76.054
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/showroomonice/images/skater-with-chair.webp",
+      "alt": "A skater pushes a chair across the ice among the showroom furniture.",
+      "crop": [
+        25.752,
+        19.268,
+        68.358,
+        78.805
+      ],
+      "frame": [
+        22,
+        2363,
+        480,
+        360
+      ],
+      "layer": 11,
+      "motion": {
+        "y": -60,
+        "speed": 0.1
+      },
+      "phoneOrder": 5,
+      "phoneAspect": 1.4213,
+      "phoneCrop": [
+        25.752,
+        21.676,
+        68.358,
+        73.988
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/showroomonice/images/chair-and-price-tag.webp",
+      "alt": "A wooden chair displayed with its retail tag on the ice.",
+      "crop": [
+        6.5,
+        0.0,
+        87.0,
+        100.0
+      ],
+      "frame": [
+        522,
+        2363,
+        480,
+        360
+      ],
+      "layer": 12,
+      "motion": {
+        "y": -80,
+        "speed": 0.1
+      },
+      "phoneOrder": 6,
+      "phoneAspect": 1.4222,
+      "phoneCrop": [
+        6.5,
+        3.161,
+        87.0,
+        93.774
+      ]
+    }
+  ]
+}

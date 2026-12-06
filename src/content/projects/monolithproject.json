@@ -1,0 +1,233 @@
+{
+  "order": 8,
+  "title": "Monolith Project",
+  "client": "Nose",
+  "category": "Interact",
+  "credits": [
+    "no agency.. just a bnuch of great people.",
+    "my role. Creative Direction & Art Director"
+  ],
+  "height": 3946,
+  "awards": [
+    "AWWWARDS - Site Of The Day",
+    "THE FWA - Site Of The Day",
+    "THE FWA - Site Of The Month",
+    "THE FWA - Rob's personal Selection",
+    "CSS DESIGN AWARDS - Site Of The Day",
+    ". CSSDESIGN AWARDS - Site Of The Month",
+    "CSS DESIGN AWARDS - Public Awards (UI Design, UX Design, Innovation )",
+    "WEBGL WEBGPU - Showcase",
+    "MUZLI - Pick Honour",
+    "COMMART - Webpick"
+  ],
+  "rules": [
+    1123.0,
+    1243.43,
+    1363.43,
+    1484.43,
+    1605.43
+  ],
+  "panels": [
+    {
+      "type": "image",
+      "src": "/media/projects/monolithproject/images/pastel-landscape.webp",
+      "alt": "A pale pink and yellow abstract landscape from the Monolith Project.",
+      "frame": [
+        -1.99,
+        420,
+        1028,
+        540
+      ],
+      "layer": 21,
+      "motion": {
+        "scale": 80,
+        "speed": 0.8
+      },
+      "phoneOrder": 1,
+      "phoneAspect": 1.8354,
+      "phoneCrop": [
+        2.0,
+        0.119,
+        95.875,
+        99.524
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/monolithproject/images/orange-monolith.webp",
+      "alt": "The orange monolith in a pale illustrated landscape.",
+      "crop": [
+        0.0,
+        10.5,
+        100.0,
+        70.0
+      ],
+      "frame": [
+        1140,
+        420,
+        1028,
+        540
+      ],
+      "layer": 12,
+      "motion": {
+        "scale": 80,
+        "speed": 0.8
+      },
+      "desktopOnly": true
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/monolithproject/images/geometric-form.webp",
+      "alt": "An orange geometric form against a flat yellow field.",
+      "frame": [
+        374,
+        564,
+        317,
+        393
+      ],
+      "layer": 20,
+      "motion": {
+        "x": 2,
+        "y": -2,
+        "scale": 72,
+        "speed": 0.8
+      },
+      "phoneOrder": 2,
+      "phoneAspect": 0.8338,
+      "phoneCrop": [
+        0.0,
+        1.728,
+        99.733,
+        96.544
+      ]
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "Across the stars, a silent monolith awakens.\n\nThe Monolith Project: Where every touch rewrites reality."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        1080,
+        484,
+        230
+      ],
+      "layer": 9,
+      "motion": {
+        "y": -45,
+        "speed": 0.3
+      },
+      "phoneOrder": 3
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/monolithproject/videos/clips/motion-study-01.mp4",
+      "label": "Monolith Project — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/monolithproject/posters/motion-study-01.webp",
+      "frame": [
+        15,
+        1440,
+        487,
+        365
+      ],
+      "layer": 14,
+      "phoneOrder": 4,
+      "phoneAspect": 1.6
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/monolithproject/videos/clips/motion-study-02.mp4",
+      "label": "Monolith Project — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/monolithproject/posters/motion-study-02.webp",
+      "frame": [
+        519,
+        1440,
+        487,
+        365
+      ],
+      "layer": 13,
+      "phoneOrder": 5,
+      "phoneAspect": 1.605
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/monolithproject/videos/clips/motion-study-03.mp4",
+      "label": "Monolith Project — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/monolithproject/posters/motion-study-03.webp",
+      "frame": [
+        -5,
+        1920,
+        1034,
+        659
+      ],
+      "layer": 15,
+      "phoneOrder": 7,
+      "phoneAspect": 1.5052
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/monolithproject/videos/clips/motion-study-04.mp4",
+      "label": "Monolith Project — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/monolithproject/posters/motion-study-04.webp",
+      "frame": [
+        15,
+        2700,
+        487,
+        365
+      ],
+      "layer": 17,
+      "phoneOrder": 6,
+      "phoneAspect": 1.6
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/monolithproject/videos/clips/motion-study-05.mp4",
+      "label": "Monolith Project — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/monolithproject/posters/motion-study-05.webp",
+      "frame": [
+        519,
+        2700,
+        487,
+        365
+      ],
+      "layer": 16,
+      "desktopOnly": true
+    },
+    {
+      "type": "film",
+      "vimeo": "1249439303",
+      "label": "The Monolith Project",
+      "poster": "/media/projects/monolithproject/posters/film-the-monolith-project.webp",
+      "frame": [
+        -3,
+        3171,
+        1029,
+        586
+      ],
+      "layer": 8,
+      "phoneOrder": 8,
+      "phoneAspect": 1.7681,
+      "autoplay": true,
+      "loop": false,
+      "src": "/media/projects/monolithproject/videos/films/the-monolith-project.mp4",
+      "duration": 142,
+      "sourceUrl": "https://vimeo.com/1249439303"
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "order": 16,
+  "title": "A380 ‘Follow Me’",
+  "client": "Mini",
+  "category": "Campaign",
+  "credits": [
+    "agency. Interone",
+    "my role. Creative Direction/ Art Direction"
+  ],
+  "height": 4993,
+  "panels": [
+    {
+      "type": "image",
+      "src": "/media/projects/followme/images/mini-and-airbus.webp",
+      "alt": "A yellow MINI Follow Me car in front of the nose of an Airbus A380.",
+      "crop": [
+        0.0,
+        6.895,
+        100.0,
+        69.667
+      ],
+      "frame": [
+        -7,
+        360,
+        1038,
+        1512
+      ],
+      "layer": 5,
+      "motion": {
+        "scale": 60,
+        "speed": 0.8
+      },
+      "phoneOrder": 1,
+      "phoneAspect": 0.688,
+      "phoneCrop": [
+        0.0,
+        6.963,
+        100.0,
+        69.497
+      ]
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "*Tiny car, giant plane.*\n\nWhen MINI became the official ‘Follow Me’ car welcoming the massive Airbus A380 to China, for the first time, we turned the runway arrival into a fun interactive activity."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        1860,
+        484,
+        368
+      ],
+      "layer": 4,
+      "motion": {
+        "y": 60,
+        "speed": 0.2
+      },
+      "phoneOrder": 2,
+      "phoneParagraphs": [
+        "*Tiny car, giant plane.\n*\nWhen MINI became the official ‘Follow Me’ car welcoming the massive Airbus A380 to China, for the first time, we turned the runway arrival into a fun interactive activity."
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/followme/images/airport-diagrams.webp",
+      "alt": "Overhead airport diagrams for the MINI and Airbus campaign.",
+      "frame": [
+        18,
+        2460,
+        414,
+        243
+      ],
+      "layer": 6,
+      "motion": {
+        "y": 30,
+        "speed": 0.2
+      },
+      "phoneOrder": 3,
+      "phoneAspect": 1.7021
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/followme/images/a380-game.webp",
+      "alt": "An airplane nose and small yellow cars in the interactive game.",
+      "crop": [
+        0.052,
+        1.377,
+        99.896,
+        97.246
+      ],
+      "frame": [
+        18,
+        2729,
+        414,
+        244
+      ],
+      "layer": 7,
+      "motion": {
+        "y": 30,
+        "speed": 0.2
+      },
+      "phoneOrder": 4,
+      "phoneAspect": 1.7021,
+      "phoneCrop": [
+        0.104,
+        1.635,
+        99.792,
+        96.816
+      ]
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "From interactive banners, MINI’s first oficial website interactive homepage teaser, airport escalator stickers, to live billboards synced straight to the MINI’s rear LED screen, flashing fans’ welcome messages to the A380."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        2928,
+        484,
+        368
+      ],
+      "layer": 12,
+      "motion": {
+        "y": 66,
+        "speed": 0.2
+      },
+      "phoneOrder": 5
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/followme/images/game-instructions.webp",
+      "alt": "Black and yellow instructions for guiding an A380 with a MINI.",
+      "crop": [
+        0.052,
+        1.709,
+        99.896,
+        96.667
+      ],
+      "frame": [
+        18,
+        2998,
+        414,
+        244
+      ],
+      "layer": 8,
+      "motion": {
+        "y": 30,
+        "speed": 0.2
+      },
+      "phoneOrder": 6,
+      "phoneAspect": 1.7021,
+      "phoneCrop": [
+        0.156,
+        1.966,
+        99.74,
+        96.154
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/followme/images/guidance-panels.webp",
+      "alt": "Sequential panels explaining how to guide the airplane.",
+      "crop": [
+        0.052,
+        1.542,
+        99.896,
+        96.915
+      ],
+      "frame": [
+        18,
+        3273,
+        414,
+        244
+      ],
+      "layer": 9,
+      "motion": {
+        "y": 30,
+        "speed": 0.2
+      },
+      "phoneOrder": 7,
+      "phoneAspect": 1.7021,
+      "phoneCrop": [
+        0.156,
+        1.799,
+        99.74,
+        96.401
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/followme/images/mini-side-view.webp",
+      "alt": "A yellow MINI photographed from the side in the campaign site.",
+      "crop": [
+        0.052,
+        1.377,
+        99.896,
+        97.332
+      ],
+      "frame": [
+        18,
+        3540,
+        414,
+        244
+      ],
+      "layer": 10,
+      "motion": {
+        "y": 30,
+        "speed": 0.2
+      },
+      "phoneOrder": 8,
+      "phoneAspect": 1.7021,
+      "phoneCrop": [
+        0.156,
+        1.635,
+        99.74,
+        96.816
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/followme/images/campaign-site-overview.webp",
+      "alt": "A six-panel overview of the MINI campaign site.",
+      "crop": [
+        0.052,
+        1.209,
+        99.896,
+        97.668
+      ],
+      "frame": [
+        18,
+        3810,
+        414,
+        244
+      ],
+      "layer": 11,
+      "motion": {
+        "y": 30,
+        "speed": 0.2
+      },
+      "phoneOrder": 9,
+      "phoneAspect": 1.7021,
+      "phoneCrop": [
+        0.156,
+        1.468,
+        99.74,
+        97.15
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/followme/images/game-end-screen.webp",
+      "alt": "A white airplane silhouette and the words “Thank you for play”.",
+      "frame": [
+        -6,
+        4164,
+        1038,
+        620
+      ],
+      "layer": 13,
+      "motion": {
+        "scale": 80,
+        "speed": 0.8
+      },
+      "phoneOrder": 10,
+      "phoneAspect": 1.6744
+    }
+  ]
+}

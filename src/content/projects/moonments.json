@@ -1,0 +1,331 @@
+{
+  "order": 11,
+  "title": "Moonments",
+  "client": "Tencent Wechat",
+  "category": "Interact",
+  "credits": [
+    "agency. StinkStudios",
+    "my role. Creative Direction/ Art Direction/ UX/ UI"
+  ],
+  "height": 3729,
+  "awards": [
+    "FWA - Site Of The Day",
+    "ONE SHOW - Merit on Digital Craft",
+    "ONE SHOW - Shortlist (Social Media, Digital Craft, Branded Entertainment)",
+    "ADFORUM PHNX Tribute - Silver (Website/Mobile)",
+    "CRESTA AWARDS - Silver (Digital Design)",
+    "CRESTA AWARDS - Shortlist (Creative Technology Use of AR)",
+    "CRESTA AWARDS - Bronze (Campaign Websites)",
+    "SPIKES ASIA - Shortlist (Cultural Insight)",
+    "AD FEST - Bronze (Digital Craft)",
+    "WARC AWARDS FOR EFFECTIVENESS - Shortlist (Collaboration & Culture)",
+    "AWARD AWARDS - Bronze (UI Design, Digital Art Direction)",
+    "AWARD AWARDS - Finalist (Use of Digital Platforms, Community Building and Engagement, UX Design, Data Visualisation)",
+    "100th ADC ANUAL AWARDS - Merit (Interactive / AR / VR - Mobile, Internal / In-House Agency - Mobile Experience)",
+    "AD STARS AWARDS - Bronze (Mobile Craft, Communication Design )",
+    "LIA - Finalist (Design - Zeitgeist, Digital - Visual Design)"
+  ],
+  "panels": [
+    {
+      "type": "film",
+      "vimeo": "394863744",
+      "label": "Tencent Moonments",
+      "poster": "/media/projects/moonments/posters/film-tencent-moonments.webp",
+      "frame": [
+        -2,
+        412,
+        1028,
+        594
+      ],
+      "layer": 3,
+      "phoneOrder": 1,
+      "phoneAspect": 1.797,
+      "autoplay": true,
+      "loop": true,
+      "src": "/media/projects/moonments/videos/films/tencent-moonments.mp4",
+      "duration": 116,
+      "sourceUrl": "https://nandocorrea.com/wp-content/uploads/2020/03/Moonments_videocase.mp4"
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/moonments/videos/clips/mobile-demo.mp4",
+      "label": "Moonments — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/moonments/posters/mobile-demo.webp",
+      "frame": [
+        22,
+        1200,
+        500,
+        500
+      ],
+      "layer": 7,
+      "phoneOrder": 4,
+      "phoneAspect": 0.8718
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "To celebrate the Moon Festival, Tencent united the world under one sky for 24 hours."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        1200,
+        484,
+        138
+      ],
+      "layer": 8,
+      "motion": {
+        "y": -60,
+        "speed": 0.2
+      },
+      "phoneOrder": 2
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "From dusk till dawn, pointing your phone at the moon unlocked a live, unique view of it shining over the Great Wall, no matter where you were."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        1500,
+        484,
+        322
+      ],
+      "layer": 20,
+      "motion": {
+        "y": -60,
+        "speed": 0.2
+      },
+      "phoneOrder": 3
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/moonments/images/wechat-mountain-view.webp",
+      "alt": "A moonlit mountain view framed by the WeChat interface.",
+      "frame": [
+        1268,
+        1984,
+        236,
+        420
+      ],
+      "layer": 14,
+      "motion": {
+        "x": -815,
+        "speed": 0.3,
+        "offset": -110
+      },
+      "phoneOrder": 11,
+      "phoneAspect": 0.6284,
+      "phoneCrop": [
+        0.0,
+        5.272,
+        100.0,
+        89.456
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/moonments/images/moon-above-ridge.webp",
+      "alt": "A full moon above a dark mountain ridge in the mobile experience.",
+      "frame": [
+        19,
+        1985,
+        235,
+        419
+      ],
+      "layer": 9,
+      "motion": {
+        "x": -815,
+        "speed": 0.3,
+        "offset": -110
+      },
+      "phoneOrder": 6,
+      "phoneAspect": 0.6259,
+      "phoneCrop": [
+        0.0,
+        5.078,
+        100.0,
+        89.805
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/moonments/images/architectural-landscape.webp",
+      "alt": "A dark architectural landscape in the Moonments phone interface.",
+      "frame": [
+        269,
+        1985,
+        235,
+        419
+      ],
+      "layer": 10,
+      "motion": {
+        "x": -815,
+        "speed": 0.3,
+        "offset": -110
+      },
+      "phoneOrder": 7,
+      "phoneAspect": 0.6259,
+      "phoneCrop": [
+        0.0,
+        5.097,
+        100.0,
+        89.806
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/moonments/images/rocky-moon-view.webp",
+      "alt": "The view of the moon from a rocky landscape.",
+      "frame": [
+        519,
+        1985,
+        235,
+        418
+      ],
+      "layer": 11,
+      "motion": {
+        "x": -815,
+        "speed": 0.3,
+        "offset": -110
+      },
+      "phoneOrder": 8,
+      "phoneAspect": 0.6259,
+      "phoneCrop": [
+        0.0,
+        5.097,
+        100.0,
+        89.806
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/moonments/images/mountain-phone-screen.webp",
+      "alt": "A mountain landscape in a tall Moonments phone screen.",
+      "frame": [
+        769,
+        1985,
+        235,
+        419
+      ],
+      "layer": 12,
+      "motion": {
+        "x": -815,
+        "speed": 0.3,
+        "offset": -110
+      },
+      "phoneOrder": 9,
+      "phoneAspect": 0.6259,
+      "phoneCrop": [
+        0.0,
+        5.097,
+        100.0,
+        89.806
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/moonments/images/moon-above-peak.webp",
+      "alt": "A pale moon above a steep dark peak.",
+      "frame": [
+        1020,
+        1985,
+        235,
+        419
+      ],
+      "layer": 13,
+      "motion": {
+        "x": -815,
+        "speed": 0.3,
+        "offset": -110
+      },
+      "phoneOrder": 10,
+      "phoneAspect": 0.6259,
+      "phoneCrop": [
+        0.0,
+        5.097,
+        100.0,
+        89.806
+      ]
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/moonments/videos/clips/towers-scene.mp4",
+      "label": "Moonments — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/moonments/posters/towers-scene.webp",
+      "frame": [
+        185,
+        2524,
+        652,
+        296
+      ],
+      "layer": 4,
+      "phoneOrder": 5,
+      "phoneAspect": 2.2069
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/moonments/images/moonments-wordmark.webp",
+      "alt": "The moon over a mountain ridge, with the Moonments wordmark.",
+      "crop": [
+        0.0,
+        2.161,
+        100.0,
+        95.679
+      ],
+      "frame": [
+        0,
+        3000,
+        1028,
+        584
+      ],
+      "layer": 16,
+      "motion": {
+        "y": -19,
+        "speed": 1,
+        "scale": 110
+      },
+      "phoneOrder": 13,
+      "phoneAspect": 0.5575,
+      "phoneCrop": [
+        19.531,
+        0.526,
+        31.615,
+        95.439
+      ]
+    },
+    {
+      "type": "slides",
+      "images": [
+        "/media/projects/moonments/images/slides/slide-01.webp",
+        "/media/projects/moonments/images/slides/slide-02.webp",
+        "/media/projects/moonments/images/slides/slide-03.webp",
+        "/media/projects/moonments/images/slides/slide-03.webp",
+        "/media/projects/moonments/images/slides/slide-05.webp",
+        "/media/projects/moonments/images/slides/slide-06.webp"
+      ],
+      "label": "Moonments — image gallery",
+      "interval": 3,
+      "frame": [
+        670,
+        3069,
+        194,
+        351
+      ],
+      "layer": 17,
+      "motion": {
+        "y": 20,
+        "speed": 0.3
+      },
+      "phoneOrder": 12,
+      "phoneAspect": 0.5604
+    }
+  ]
+}

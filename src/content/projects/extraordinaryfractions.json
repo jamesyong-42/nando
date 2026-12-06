@@ -1,0 +1,350 @@
+{
+  "order": 23,
+  "title": "Extraordinary Fractions",
+  "client": "Ford",
+  "category": "Campaign",
+  "credits": [
+    "agency. Gtb",
+    "my role. Creative Direction/ Art Direction/ Design"
+  ],
+  "height": 5419,
+  "panels": [
+    {
+      "type": "image",
+      "src": "/media/projects/extraordinaryfractions/images/everest-river-crossing.webp",
+      "alt": "A red Ford Everest fording water.",
+      "crop": [
+        0.0,
+        4.364,
+        100.0,
+        91.272
+      ],
+      "frame": [
+        -5,
+        480,
+        1028,
+        533
+      ],
+      "layer": 9,
+      "phoneFrame": [
+        -121,
+        777,
+        1111,
+        574
+      ],
+      "phoneLayer": 11,
+      "phoneCrop": [
+        0.0,
+        5.253,
+        100.0,
+        90.968
+      ],
+      "phoneOrder": 1
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "Long-form series showcasing\nFord Everest's best features happening in a fraction of time."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        1140,
+        487,
+        238
+      ],
+      "layer": 4,
+      "motion": {
+        "y": 60,
+        "speed": 0.2
+      },
+      "phoneFrame": [
+        20,
+        2198,
+        280,
+        186
+      ],
+      "phoneLayer": 4,
+      "phoneOrder": 3
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/extraordinaryfractions/images/everest-rocky-ridge.webp",
+      "alt": "A red Ford Everest on a rocky ridge.",
+      "crop": [
+        0.0,
+        1.715,
+        100.0,
+        96.571
+      ],
+      "frame": [
+        16,
+        1620,
+        486,
+        264
+      ],
+      "layer": 11,
+      "motion": {
+        "y": -100,
+        "speed": 0.2
+      },
+      "phoneFrame": [
+        20,
+        2733,
+        280,
+        151
+      ],
+      "phoneLayer": 13,
+      "phoneCrop": [
+        0.0,
+        2.037,
+        100.0,
+        95.833
+      ],
+      "phoneOrder": 5
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/extraordinaryfractions/images/everest-forest-road.webp",
+      "alt": "The Ford Everest on a winding forest road.",
+      "crop": [
+        0.0,
+        1.715,
+        100.0,
+        96.571
+      ],
+      "frame": [
+        522,
+        1680,
+        486,
+        264
+      ],
+      "layer": 10,
+      "motion": {
+        "y": -100,
+        "speed": 0.2
+      },
+      "phoneFrame": [
+        20,
+        2961,
+        280,
+        151
+      ],
+      "phoneLayer": 12,
+      "phoneCrop": [
+        0.0,
+        2.037,
+        100.0,
+        95.833
+      ],
+      "phoneOrder": 6
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/extraordinaryfractions/images/everest-open-terrain.webp",
+      "alt": "The red SUV crossing an open rocky landscape.",
+      "crop": [
+        0.0,
+        3.784,
+        100.0,
+        92.431
+      ],
+      "frame": [
+        -5,
+        2040,
+        1028,
+        533
+      ],
+      "layer": 5,
+      "phoneFrame": [
+        20,
+        3188,
+        280,
+        145
+      ],
+      "phoneLayer": 7,
+      "phoneCrop": [
+        0.104,
+        3.993,
+        99.792,
+        92.108
+      ],
+      "phoneOrder": 7
+    },
+    {
+      "type": "film",
+      "vimeo": "315409754",
+      "label": "Extraordinary Fractions - Warning",
+      "poster": "/media/projects/extraordinaryfractions/posters/film-extraordinary-fractions-warning.webp",
+      "frame": [
+        -6,
+        2700,
+        1034,
+        593
+      ],
+      "layer": 6,
+      "autoplay": true,
+      "loop": true,
+      "src": "/media/projects/extraordinaryfractions/videos/films/extraordinary-fractions-warning.mp4",
+      "duration": 73,
+      "phoneFrame": [
+        20,
+        3825,
+        280,
+        161
+      ],
+      "phoneLayer": 8,
+      "phoneOrder": 10
+    },
+    {
+      "type": "film",
+      "vimeo": "315409263",
+      "label": "Extraordinary Fractions - Wading",
+      "poster": "/media/projects/extraordinaryfractions/posters/film-extraordinary-fractions-wading.webp",
+      "frame": [
+        212,
+        3480,
+        628,
+        360
+      ],
+      "layer": 7,
+      "autoplay": true,
+      "loop": true,
+      "src": "/media/projects/extraordinaryfractions/videos/films/extraordinary-fractions-wading.mp4",
+      "duration": 82,
+      "phoneFrame": [
+        -121.93,
+        1590.25,
+        564,
+        321.5
+      ],
+      "phoneLayer": 9,
+      "phoneAngle": 90,
+      "phoneOrder": 2
+    },
+    {
+      "type": "film",
+      "vimeo": "315410237",
+      "label": "Extraordinary Fractions - Climb",
+      "poster": "/media/projects/extraordinaryfractions/posters/film-extraordinary-fractions-climb.webp",
+      "frame": [
+        -6,
+        4020,
+        1034,
+        593
+      ],
+      "layer": 8,
+      "autoplay": true,
+      "loop": true,
+      "src": "/media/projects/extraordinaryfractions/videos/films/extraordinary-fractions-climb.mp4",
+      "duration": 72,
+      "phoneFrame": [
+        20,
+        3574,
+        280,
+        160
+      ],
+      "phoneLayer": 10,
+      "phoneOrder": 9
+    },
+    {
+      "type": "slides",
+      "images": [
+        "/media/projects/extraordinaryfractions/images/slides/slide-01.webp",
+        "/media/projects/extraordinaryfractions/images/slides/slide-02.webp",
+        "/media/projects/extraordinaryfractions/images/slides/slide-03.webp",
+        "/media/projects/extraordinaryfractions/images/slides/slide-04.webp"
+      ],
+      "label": "Extraordinary Fractions — image gallery",
+      "interval": 2.5,
+      "frame": [
+        -5,
+        4740,
+        1034,
+        540
+      ],
+      "layer": 13,
+      "phoneFrame": [
+        0,
+        4085,
+        320,
+        330
+      ],
+      "phoneLayer": 15,
+      "phoneOrder": 11
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/extraordinaryfractions/images/everest-river-crossing.webp",
+      "alt": "A red Ford Everest fording water.",
+      "frame": [
+        0,
+        2568,
+        320,
+        835
+      ],
+      "layer": 6,
+      "phoneOnly": true,
+      "phoneFrame": [
+        0,
+        2568,
+        320,
+        835
+      ],
+      "phoneLayer": 6,
+      "phoneCrop": [
+        26.073,
+        9.124,
+        19.791,
+        90.876
+      ],
+      "phoneOrder": 4
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/extraordinaryfractions/images/everest-rocky-ridge.webp",
+      "alt": "A red Ford Everest on a rocky ridge.",
+      "frame": [
+        0,
+        3484,
+        320,
+        601
+      ],
+      "layer": 5,
+      "phoneOnly": true,
+      "phoneFrame": [
+        0,
+        3484,
+        320,
+        601
+      ],
+      "phoneLayer": 5,
+      "phoneCrop": [
+        54.271,
+        3.519,
+        25.156,
+        96.019
+      ],
+      "phoneOrder": 8
+    }
+  ],
+  "draggableCategory": true,
+  "phoneLayout": {
+    "height": 4508,
+    "heading": {
+      "frame": [
+        -93,
+        272,
+        510,
+        120
+      ],
+      "title": "EXTRAORDINARY Fractions",
+      "client": "Ford",
+      "category": "Campaign",
+      "credits": [
+        "agency. Gtb",
+        "my role. Creative Direction/ Art Direction/ Design"
+      ]
+    }
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "order": 4,
+  "title": "F06 Seldom Seen",
+  "client": "BMW",
+  "category": "Interact",
+  "credits": [
+    "agency. Interone",
+    "creative & art direction & design. Nando Correa"
+  ],
+  "height": 4157,
+  "rules": [
+    1081.0,
+    1201.43,
+    1321.43,
+    1442.43,
+    1563.43
+  ],
+  "panels": [
+    {
+      "type": "clip",
+      "src": "/media/projects/bmwf06/videos/clips/seldom-seen-teaser.mp4",
+      "label": "F06 Seldom Seen — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/bmwf06/posters/seldom-seen-teaser.webp",
+      "frame": [
+        -2,
+        422,
+        1028,
+        418
+      ],
+      "layer": 9,
+      "phoneOrder": 1,
+      "phoneAspect": 1.28
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "*An audiovisual experience revealing seldom-seen beauties.*\n\nBy playing with their keyboard, participants uncovered rare, hidden moments, leading them to discover the BMW F06."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        948,
+        487,
+        324
+      ],
+      "layer": 8,
+      "phoneOrder": 2
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/bmwf06/images/mountain-eclipse.webp",
+      "alt": "An eclipse illuminates a mountain landscape in the Seldom Seen experience.",
+      "crop": [
+        0.0,
+        5.858,
+        100.0,
+        88.285
+      ],
+      "frame": [
+        22,
+        1620,
+        477,
+        262
+      ],
+      "layer": 11,
+      "motion": {
+        "y": -145,
+        "speed": 0.2
+      },
+      "phoneOrder": 3,
+      "phoneAspect": 1.9512,
+      "phoneCrop": [
+        0.0,
+        8.87,
+        100.0,
+        82.343
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/bmwf06/images/eclipse-silhouette.webp",
+      "alt": "An unlit BMW silhouette beneath a ring of light in the night sky.",
+      "crop": [
+        0.0,
+        6.276,
+        100.0,
+        87.531
+      ],
+      "frame": [
+        521,
+        1620,
+        481,
+        262
+      ],
+      "layer": 15,
+      "motion": {
+        "y": -179,
+        "speed": 0.2
+      },
+      "phoneOrder": 4,
+      "phoneAspect": 1.9632,
+      "phoneCrop": [
+        0.0,
+        9.121,
+        100.0,
+        81.841
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/bmwf06/images/eclipse-silhouette.webp",
+      "alt": "The night-sky chapter of the interactive BMW launch.",
+      "crop": [
+        0.0,
+        6.276,
+        100.0,
+        87.531
+      ],
+      "frame": [
+        21,
+        1912,
+        481,
+        262
+      ],
+      "layer": 12,
+      "motion": {
+        "y": -145,
+        "speed": 0.2
+      },
+      "phoneOrder": 5,
+      "phoneAspect": 1.9632,
+      "phoneCrop": [
+        0.0,
+        9.121,
+        100.0,
+        81.841
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/bmwf06/images/northern-lights.webp",
+      "alt": "The BMW’s profile under the northern lights.",
+      "crop": [
+        0.0,
+        6.695,
+        99.896,
+        86.527
+      ],
+      "frame": [
+        522,
+        1912,
+        484,
+        261
+      ],
+      "layer": 14,
+      "motion": {
+        "y": -179,
+        "speed": 0.2
+      },
+      "phoneOrder": 6,
+      "phoneAspect": 1.9876,
+      "phoneCrop": [
+        0.0,
+        9.623,
+        99.896,
+        80.753
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/bmwf06/images/loading-screen.webp",
+      "alt": "A black-on-black silhouette of the car and a loading indicator.",
+      "crop": [
+        0.0,
+        6.287,
+        100.0,
+        87.425
+      ],
+      "frame": [
+        521,
+        2198,
+        481,
+        262
+      ],
+      "layer": 13,
+      "motion": {
+        "y": -179,
+        "speed": 0.2
+      },
+      "phoneOrder": 7,
+      "phoneAspect": 1.9632,
+      "phoneCrop": [
+        0.0,
+        9.121,
+        100.0,
+        81.757
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/bmwf06/images/interior-dashboard.webp",
+      "alt": "The BMW’s two-tone dashboard and passenger door inside the interactive experience.",
+      "crop": [
+        0.0,
+        6.527,
+        100.0,
+        86.946
+      ],
+      "frame": [
+        21,
+        2199,
+        482,
+        261
+      ],
+      "layer": 10,
+      "motion": {
+        "y": -145,
+        "speed": 0.2
+      },
+      "phoneOrder": 8,
+      "phoneAspect": 1.9753,
+      "phoneCrop": [
+        0.0,
+        9.456,
+        100.0,
+        81.255
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/bmwf06/images/campaign-art.svg",
+      "alt": "BMW F06 campaign artwork.",
+      "frame": [
+        153,
+        2376,
+        719,
+        600
+      ],
+      "layer": 16,
+      "phoneOrder": 9,
+      "phoneAspect": 1.2,
+      "phoneCrop": [
+        0.0,
+        5.074,
+        100.0,
+        99.836
+      ]
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "Ahead of the official launch, online banners, magazine ads, social media, and billboards dropped secret hint words that unlocked exclusive parts of the car."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        3060,
+        487,
+        276
+      ],
+      "layer": 20,
+      "phoneOrder": 10
+    },
+    {
+      "type": "sequence",
+      "src": "/media/projects/bmwf06/videos/sequences/seldom-seen-sequence.mp4",
+      "poster": "/media/projects/bmwf06/posters/seldom-seen-sequence.webp",
+      "label": "BMW F06 — move through the image sequence",
+      "frames": 300,
+      "frame": [
+        -2,
+        3540,
+        1028,
+        423
+      ],
+      "layer": 17,
+      "phoneOrder": 11,
+      "phoneAspect": 1.2308
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "order": 13,
+  "title": "Find Your Wonderful",
+  "client": "Jacobs",
+  "category": "Campaign",
+  "credits": [
+    "agency. Interone",
+    "my role. Creative Direction/ Art Direction/ Design"
+  ],
+  "height": 3883,
+  "panels": [
+    {
+      "type": "film",
+      "vimeo": "1247708968",
+      "label": "find your wonderful",
+      "poster": "/media/projects/findyourwonderful/posters/film-find-your-wonderful.webp",
+      "frame": [
+        -2,
+        412,
+        1028,
+        594
+      ],
+      "layer": 4,
+      "phoneOrder": 1,
+      "phoneAspect": 1.7303,
+      "autoplay": false,
+      "loop": false,
+      "src": "/media/projects/findyourwonderful/videos/films/find-your-wonderful.mp4",
+      "duration": 30,
+      "sourceUrl": "https://vimeo.com/1247708968"
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/findyourwonderful/videos/clips/social-cut.mp4",
+      "label": "Find Your Wonderful — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/findyourwonderful/posters/social-cut.webp",
+      "frame": [
+        94,
+        1149,
+        288,
+        360
+      ],
+      "layer": 13,
+      "phoneOrder": 6,
+      "phoneAspect": 0.6639
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "The 'Find Your Wonderful' platform shifts coffee from just another autopilot part of the morning into a genuine moment of *everyday joy*."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        1200,
+        484,
+        231
+      ],
+      "layer": 3,
+      "motion": {
+        "y": 66,
+        "speed": 0.2
+      },
+      "phoneOrder": 2,
+      "phoneParagraphs": [
+        "The 'Find Your Wonderful' platform shifts coffee from just another autopilot part of the morning into a genuine moment of everyday joy."
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/findyourwonderful/images/coffee-in-sunlight.webp",
+      "alt": "Two people share a coffee in a warm, sunlit room.",
+      "crop": [
+        0.0,
+        6.471,
+        100.0,
+        87.057
+      ],
+      "frame": [
+        -5,
+        1561.18,
+        1034,
+        534
+      ],
+      "layer": 16,
+      "phoneOrder": 3,
+      "phoneAspect": 1.9363
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/findyourwonderful/videos/clips/vertical-social-cut.mp4",
+      "label": "Find Your Wonderful — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/findyourwonderful/posters/vertical-social-cut.webp",
+      "frame": [
+        593,
+        2160,
+        339,
+        624
+      ],
+      "layer": 15,
+      "phoneOrder": 7,
+      "phoneAspect": 0.6639
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "Launched first in South Africa, it leans into an upbeat relatable track and feel-good moments. From there, we scaled it globally with creators’ partnerships and organic storytelling around finding magic where you least expect it."
+      ],
+      "leading": 1.533,
+      "frame": [
+        126,
+        2272.14,
+        335,
+        552
+      ],
+      "layer": 12,
+      "motion": {
+        "y": 66,
+        "speed": 0.2
+      },
+      "phoneOrder": 4
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/findyourwonderful/images/coffee-on-the-sofa.webp",
+      "alt": "A family sitting on the couch with coffee in the Jacobs campaign film.",
+      "crop": [
+        0.0,
+        11.31,
+        100.0,
+        77.441
+      ],
+      "frame": [
+        -5,
+        3002,
+        1034,
+        534
+      ],
+      "layer": 14,
+      "phoneOrder": 5,
+      "phoneAspect": 1.9363
+    }
+  ]
+}

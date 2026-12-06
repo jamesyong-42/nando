@@ -1,0 +1,32 @@
+---
+import Site from '../layouts/Site.astro';
+import PageFooter from '../components/PageFooter.astro';
+import Artwork from '../components/Artwork.astro';
+import studies from '../data/playground.json';
+---
+<Site title="Playground" active="playground" description="Nando Correa’s parallax frame experiments.">
+  <main id="main" class="lab-page composition"><h1>Tests</h1>
+    <section class="lab-study" aria-labelledby="study-title"><h2 id="study-title">parallax-<br />frame</h2>
+      <div class="lab-frames">{studies.map((study, i) => <figure class="lab-frame" tabindex="0" aria-label={i ? 'Floating parallax frame' : 'Revealing parallax frame'}>
+        <Artwork src={study.src} alt="" sizes="(max-width: 700px) 90vw, 40vw" eager />
+      </figure>)}</div>
+    </section>
+  </main>
+  <PageFooter previous={{ href: '/contact/', title: 'Contact' }} next={{ href: '/', title: 'Projects' }} />
+  <script>
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    document.querySelectorAll<HTMLElement>('.lab-frame').forEach(frame => {
+      const move = (x: number, y: number) => {
+        if (reduced.matches) return;
+        frame.style.setProperty('--pan', `${38 + 24 * y}%`);
+        frame.style.setProperty('--tilt', `${(x - 0.5) * 4}deg`);
+      };
+      frame.addEventListener('pointermove', event => {
+        const rect = frame.getBoundingClientRect(); move((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+      });
+      frame.addEventListener('pointerleave', () => move(.5, .5));
+      frame.addEventListener('focus', () => move(.75, 1));
+      frame.addEventListener('blur', () => move(.5, .5));
+    });
+  </script>
+</Site>

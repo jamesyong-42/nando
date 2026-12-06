@@ -1,0 +1,10 @@
+---
+import identity from '../data/identity.json';
+interface Props { active?: 'projects' | 'contact' | 'playground'; inGallery?: boolean }
+const { active, inGallery = false } = Astro.props;
+---
+<nav class:list={['site-nav', { 'gallery-nav': inGallery }]} aria-label="Portfolio">
+  <a class:list={['nav-name', { 'show-signature': active === 'contact' }]} href="/"><span>Nando Correa</span><img src={identity.wordmark} alt="" width="80" height="45" /></a>
+  <a href={inGallery ? '#project-index' : '/home/'}>More Work</a>
+  <a href="/contact/" aria-current={active === 'contact' ? 'page' : undefined}>Contact</a>
+</nav>

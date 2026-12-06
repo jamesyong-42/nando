@@ -1,0 +1,113 @@
+{
+  "order": 15,
+  "title": "First of Many",
+  "client": "Ford",
+  "category": "Campaign",
+  "credits": [
+    "agency. Gtb",
+    "my role. Creative Direction/ Art Direction/ Design"
+  ],
+  "height": 3077,
+  "panels": [
+    {
+      "type": "image",
+      "src": "/media/projects/firstofmany/images/focus-campaign-portrait.webp",
+      "alt": "A red Ford Focus overlaps a blue and violet portrait in the launch campaign.",
+      "frame": [
+        -2,
+        406,
+        1028,
+        728
+      ],
+      "layer": 5,
+      "motion": {
+        "scale": 80,
+        "speed": 0.8
+      },
+      "phoneOrder": 1,
+      "phoneAspect": 1.4296,
+      "phoneCrop": [
+        0.0,
+        0.698,
+        100.0,
+        98.677
+      ]
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "The key visuals were created to be part of the Ford Focus launch of the first model produced in China and export to the USA."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        1216,
+        484,
+        184
+      ],
+      "layer": 4,
+      "motion": {
+        "y": 66,
+        "speed": 0.2
+      },
+      "phoneOrder": 2
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/firstofmany/images/focus-vertical-poster.webp",
+      "alt": "Vertical Ford Focus launch poster with a red car and a portrait.",
+      "crop": [
+        25.926,
+        37.91,
+        48.457,
+        38.102
+      ],
+      "frame": [
+        -2,
+        1800,
+        1028,
+        1140
+      ],
+      "layer": 6,
+      "desktopOnly": true
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/firstofmany/images/focus-vertical-poster.webp",
+      "alt": "Detail of the red car and blue portrait from the Ford Focus artwork.",
+      "frame": [
+        208,
+        1963,
+        650,
+        917
+      ],
+      "layer": 7,
+      "motion": {
+        "y": -20,
+        "scale": 55,
+        "speed": 0.2
+      },
+      "phoneOrder": 4,
+      "phoneAspect": 0.7089
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/firstofmany/videos/clips/focus-card.mp4",
+      "label": "First of Many — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/firstofmany/posters/focus-card.webp",
+      "frame": [
+        1,
+        1671,
+        322,
+        574
+      ],
+      "layer": 7,
+      "phoneOnly": true,
+      "phoneOrder": 3,
+      "phoneAspect": 0.561
+    }
+  ]
+}

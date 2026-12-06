@@ -1,0 +1,230 @@
+{
+  "order": 3,
+  "title": "Cleopatra’s Jeans",
+  "client": "TG3D",
+  "category": "Interact",
+  "credits": [
+    "agency. Wunderman Thompson",
+    "my role. interactive creative direction / art direction / UX/ UI"
+  ],
+  "height": 4697,
+  "awards": [
+    "The FWA of the month",
+    "Awwwards of the month",
+    "CSSA Innovation Design",
+    "CSSA UX Design",
+    "CSSA UI Design",
+    "CSSA Design of the Day",
+    "CSSA Website of the Month"
+  ],
+  "rules": [
+    1141.0,
+    1261.43,
+    1381.43,
+    1502.43,
+    1623.43
+  ],
+  "panels": [
+    {
+      "type": "clip",
+      "src": "/media/projects/cleopatrajeans/videos/clips/denim-details.mp4",
+      "label": "Cleopatra’s Jeans — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/cleopatrajeans/posters/denim-details.webp",
+      "frame": [
+        -2,
+        477,
+        1028,
+        770.83
+      ],
+      "layer": 8,
+      "phoneOrder": 1,
+      "phoneAspect": 0.5565
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "The digital experience was designed to be part of the campaign that *promotes sustainability in the fashion industry*. And all the elements created were designed reflect the theme mixing the old and new."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        1338.69,
+        480,
+        370
+      ],
+      "layer": 10,
+      "phoneOrder": 2,
+      "phoneParagraphs": [
+        "The digital experience was designed to be part of the campaign that *promotes sustainability in the fashion industry. *And all the elements created were designed reflect the theme mixing the old and new."
+      ]
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/cleopatrajeans/videos/clips/denim-study-01.mp4",
+      "label": "Cleopatra’s Jeans — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/cleopatrajeans/posters/denim-study-01.webp",
+      "frame": [
+        18.7,
+        1427.59,
+        483.9,
+        362.09
+      ],
+      "layer": 11,
+      "motion": {
+        "y": -200,
+        "speed": 0.2
+      },
+      "phoneOrder": 4,
+      "phoneAspect": 1.4286
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/cleopatrajeans/videos/clips/denim-study-04.mp4",
+      "label": "Cleopatra’s Jeans — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/cleopatrajeans/posters/denim-study-04.webp",
+      "frame": [
+        18.69,
+        1874.91,
+        483.9,
+        598.95
+      ],
+      "layer": 14,
+      "motion": {
+        "y": -200,
+        "speed": 0.2
+      },
+      "phoneOrder": 5,
+      "phoneAspect": 0.5575
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/cleopatrajeans/videos/clips/denim-study-03.mp4",
+      "label": "Cleopatra’s Jeans — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/cleopatrajeans/posters/denim-study-03.webp",
+      "frame": [
+        522.49,
+        1906.2,
+        482.12,
+        302.6
+      ],
+      "layer": 12,
+      "motion": {
+        "y": -200,
+        "speed": 0.2
+      },
+      "phoneOrder": 6,
+      "phoneAspect": 1.28
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/cleopatrajeans/videos/clips/denim-study-04-alternate.mp4",
+      "label": "Cleopatra’s Jeans — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/cleopatrajeans/posters/denim-study-04-alternate.webp",
+      "frame": [
+        521.7,
+        2266.92,
+        483.9,
+        293.76
+      ],
+      "layer": 13,
+      "motion": {
+        "y": -200,
+        "speed": 0.2
+      },
+      "desktopOnly": true
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/cleopatrajeans/videos/previews/portfolio-preview.mp4",
+      "label": "Cleopatra’s Jeans — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/cleopatrajeans/posters/portfolio-preview.webp",
+      "frame": [
+        17.7,
+        2626.36,
+        483.9,
+        293.76
+      ],
+      "layer": 16,
+      "motion": {
+        "y": -200,
+        "speed": 0.2
+      },
+      "phoneOrder": 8,
+      "phoneAspect": 1.28
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "To incorporate the 'scanning aesthetic' into our digital mannequin, we've opted to use the photogrammetry method and render the model in the browser, in *real time*."
+      ],
+      "leading": 1.533,
+      "frame": [
+        523,
+        2628.48,
+        482.38,
+        277
+      ],
+      "layer": 15,
+      "phoneOrder": 7,
+      "phoneParagraphs": [
+        "To incorporate the 'scanning aesthetic' into our digital mannequin, we've opted to use the photogrammetry method and *render the model in the browser, in real time.*"
+      ]
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/cleopatrajeans/videos/clips/denim-study-05.mp4",
+      "label": "Cleopatra’s Jeans — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/cleopatrajeans/posters/denim-study-05.webp",
+      "frame": [
+        -1,
+        3167.28,
+        1026,
+        641
+      ],
+      "layer": 17,
+      "phoneOrder": 3,
+      "phoneAspect": 1.28
+    },
+    {
+      "type": "film",
+      "vimeo": "791916774",
+      "label": "Cleopatra's Jeans | video case",
+      "poster": "/media/projects/cleopatrajeans/posters/film-cleopatra-s-jeans-video-case.webp",
+      "frame": [
+        -1,
+        3930.25,
+        1029.98,
+        620.4
+      ],
+      "layer": 1,
+      "phoneOrder": 9,
+      "phoneAspect": 1.775,
+      "autoplay": false,
+      "loop": true,
+      "src": "/media/projects/cleopatrajeans/videos/films/cleopatras-jeans.mp4",
+      "duration": 133,
+      "sourceUrl": "https://vimeo.com/791916774"
+    }
+  ]
+}

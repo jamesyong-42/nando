@@ -1,0 +1,906 @@
+{
+  "/media/projects/peguinandwhale/posters/portfolio-preview.webp": {
+    "width": 720,
+    "height": 1280
+  },
+  "/media/projects/visitcalifornia/posters/portfolio-preview.webp": {
+    "width": 720,
+    "height": 1280
+  },
+  "/media/projects/lor_awakeningsenses/posters/portfolio-preview.webp": {
+    "width": 720,
+    "height": 1280
+  },
+  "/media/projects/cleopatrajeans/posters/portfolio-preview.webp": {
+    "width": 1280,
+    "height": 400,
+    "small": "/media/projects/cleopatrajeans/posters/portfolio-preview-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/findyourwonderful/posters/portfolio-preview.webp": {
+    "width": 720,
+    "height": 1280
+  },
+  "/media/projects/showroomonice/posters/vertical-teaser.webp": {
+    "width": 720,
+    "height": 1280
+  },
+  "/media/projects/bmwf06/posters/portfolio-preview.webp": {
+    "width": 720,
+    "height": 1280
+  },
+  "/media/projects/pocketmustang/posters/portfolio-preview.webp": {
+    "width": 720,
+    "height": 1280
+  },
+  "/media/projects/moonments/posters/towers-scene.webp": {
+    "width": 1280,
+    "height": 640,
+    "small": "/media/projects/moonments/posters/towers-scene-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/bmwmseries/posters/portfolio-preview.webp": {
+    "width": 720,
+    "height": 1280
+  },
+  "/media/projects/firstofmany/posters/focus-card.webp": {
+    "width": 720,
+    "height": 1280
+  },
+  "/media/projects/monolithproject/posters/motion-study-03.webp": {
+    "width": 1280,
+    "height": 960,
+    "small": "/media/projects/monolithproject/posters/motion-study-03-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/followme/images/mini-and-airbus.webp": {
+    "width": 1408,
+    "height": 2944,
+    "small": "/media/projects/followme/images/mini-and-airbus-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/haiermien/images/mushroom-hat-characters.webp": {
+    "width": 1725,
+    "height": 1802,
+    "small": "/media/projects/haiermien/images/mushroom-hat-characters-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/incomingnotification/posters/motor-3d.webp": {
+    "width": 980,
+    "height": 980,
+    "small": "/media/projects/incomingnotification/posters/motor-3d-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/brainversusbrawn/posters/castrol-loop.webp": {
+    "width": 1280,
+    "height": 300,
+    "small": "/media/projects/brainversusbrawn/posters/castrol-loop-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/devildetails/images/creature-closeup.webp": {
+    "width": 1442,
+    "height": 1080,
+    "small": "/media/projects/devildetails/images/creature-closeup-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/peguinandwhale/posters/film-the-penguin-and-the-whale.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/peguinandwhale/posters/film-the-penguin-and-the-whale-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/peguinandwhale/images/penguin-on-the-ice-ridge.webp": {
+    "width": 2200,
+    "height": 1238,
+    "small": "/media/projects/peguinandwhale/images/penguin-on-the-ice-ridge-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/visitcalifornia/posters/film-visitcalifornia.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/visitcalifornia/posters/film-visitcalifornia-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/visitcalifornia/images/illustrated-monster-cast.webp": {
+    "width": 2200,
+    "height": 1711,
+    "small": "/media/projects/visitcalifornia/images/illustrated-monster-cast-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/visitcalifornia/posters/guide-animation-01.webp": {
+    "width": 624,
+    "height": 352
+  },
+  "/media/projects/visitcalifornia/posters/guide-animation-02.webp": {
+    "width": 624,
+    "height": 352
+  },
+  "/media/projects/visitcalifornia/posters/snapshot-demo.webp": {
+    "width": 1080,
+    "height": 1080,
+    "small": "/media/projects/visitcalifornia/posters/snapshot-demo-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/visitcalifornia/images/guide-illustration-cards.webp": {
+    "width": 2200,
+    "height": 1238,
+    "small": "/media/projects/visitcalifornia/images/guide-illustration-cards-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/cleopatrajeans/posters/denim-study-05.webp": {
+    "width": 1280,
+    "height": 799,
+    "small": "/media/projects/cleopatrajeans/posters/denim-study-05-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/cleopatrajeans/posters/denim-details.webp": {
+    "width": 1280,
+    "height": 960,
+    "small": "/media/projects/cleopatrajeans/posters/denim-details-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/cleopatrajeans/posters/denim-study-01.webp": {
+    "width": 1280,
+    "height": 800,
+    "small": "/media/projects/cleopatrajeans/posters/denim-study-01-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/cleopatrajeans/posters/denim-study-04.webp": {
+    "width": 1193,
+    "height": 1280,
+    "small": "/media/projects/cleopatrajeans/posters/denim-study-04-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/cleopatrajeans/posters/denim-study-03.webp": {
+    "width": 720,
+    "height": 480
+  },
+  "/media/projects/cleopatrajeans/posters/denim-study-04-alternate.webp": {
+    "width": 1280,
+    "height": 828,
+    "small": "/media/projects/cleopatrajeans/posters/denim-study-04-alternate-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/cleopatrajeans/posters/film-cleopatra-s-jeans-video-case.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/cleopatrajeans/posters/film-cleopatra-s-jeans-video-case-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/bmwf06/posters/seldom-seen-teaser.webp": {
+    "width": 1078,
+    "height": 438,
+    "small": "/media/projects/bmwf06/posters/seldom-seen-teaser-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/bmwf06/images/mountain-eclipse.webp": {
+    "width": 1920,
+    "height": 1195,
+    "small": "/media/projects/bmwf06/images/mountain-eclipse-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/bmwf06/images/eclipse-silhouette.webp": {
+    "width": 1920,
+    "height": 1195,
+    "small": "/media/projects/bmwf06/images/eclipse-silhouette-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/bmwf06/images/northern-lights.webp": {
+    "width": 1920,
+    "height": 1195,
+    "small": "/media/projects/bmwf06/images/northern-lights-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/bmwf06/images/loading-screen.webp": {
+    "width": 1918,
+    "height": 1195,
+    "small": "/media/projects/bmwf06/images/loading-screen-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/bmwf06/images/interior-dashboard.webp": {
+    "width": 1918,
+    "height": 1195,
+    "small": "/media/projects/bmwf06/images/interior-dashboard-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/showroomonice/posters/film-loods5-showroom-on-ice.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/showroomonice/posters/film-loods5-showroom-on-ice-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/showroomonice/images/chair-and-price-tag.webp": {
+    "width": 1600,
+    "height": 1044,
+    "small": "/media/projects/showroomonice/images/chair-and-price-tag-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/showroomonice/images/skater-with-chair.webp": {
+    "width": 1596,
+    "height": 1038,
+    "small": "/media/projects/showroomonice/images/skater-with-chair-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/loveyourballs/images/snowball-closeup.webp": {
+    "width": 1642,
+    "height": 1024,
+    "small": "/media/projects/loveyourballs/images/snowball-closeup-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/loveyourballs/posters/film-love-your-balls.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/loveyourballs/posters/film-love-your-balls-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/loveyourballs/images/sculptor-and-chair.webp": {
+    "width": 870,
+    "height": 1087,
+    "small": "/media/projects/loveyourballs/images/sculptor-and-chair-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/loveyourballs/images/sculptor-at-work.webp": {
+    "width": 870,
+    "height": 1087,
+    "small": "/media/projects/loveyourballs/images/sculptor-at-work-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/loveyourballs/images/snow-sculpture.webp": {
+    "width": 870,
+    "height": 1087,
+    "small": "/media/projects/loveyourballs/images/snow-sculpture-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/lor_awakeningsenses/posters/film-l-or-the-sensorial-awakening.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/lor_awakeningsenses/posters/film-l-or-the-sensorial-awakening-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/lor_awakeningsenses/posters/gold-texture.webp": {
+    "width": 1280,
+    "height": 520,
+    "small": "/media/projects/lor_awakeningsenses/posters/gold-texture-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/lor_awakeningsenses/images/performer-in-gold.webp": {
+    "width": 1242,
+    "height": 1920,
+    "small": "/media/projects/lor_awakeningsenses/images/performer-in-gold-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/monolithproject/images/pastel-landscape.webp": {
+    "width": 1600,
+    "height": 840,
+    "small": "/media/projects/monolithproject/images/pastel-landscape-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/monolithproject/images/orange-monolith.webp": {
+    "width": 1600,
+    "height": 1200,
+    "small": "/media/projects/monolithproject/images/orange-monolith-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/monolithproject/images/geometric-form.webp": {
+    "width": 374,
+    "height": 463
+  },
+  "/media/projects/monolithproject/posters/motion-study-01.webp": {
+    "width": 1280,
+    "height": 960,
+    "small": "/media/projects/monolithproject/posters/motion-study-01-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/monolithproject/posters/motion-study-02.webp": {
+    "width": 1280,
+    "height": 960,
+    "small": "/media/projects/monolithproject/posters/motion-study-02-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/monolithproject/posters/motion-study-04.webp": {
+    "width": 1280,
+    "height": 960,
+    "small": "/media/projects/monolithproject/posters/motion-study-04-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/monolithproject/posters/motion-study-05.webp": {
+    "width": 1280,
+    "height": 960,
+    "small": "/media/projects/monolithproject/posters/motion-study-05-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/monolithproject/posters/film-the-monolith-project.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/monolithproject/posters/film-the-monolith-project-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/pocketmustang/posters/film-vaughnteaches-3-donuts.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/pocketmustang/posters/film-vaughnteaches-3-donuts-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/pocketmustang/images/smartphone-driving-game.webp": {
+    "width": 1045,
+    "height": 720,
+    "small": "/media/projects/pocketmustang/images/smartphone-driving-game-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/pocketmustang/posters/driving-study-01.webp": {
+    "width": 280,
+    "height": 498
+  },
+  "/media/projects/pocketmustang/posters/driving-study-02.webp": {
+    "width": 280,
+    "height": 498
+  },
+  "/media/projects/pocketmustang/posters/driving-easter-egg-01.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/pocketmustang/posters/driving-easter-egg-01-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/pocketmustang/posters/driving-easter-egg-04.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/pocketmustang/posters/driving-easter-egg-04-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/pocketmustang/images/overhead-mustang-poster.webp": {
+    "width": 2200,
+    "height": 3110,
+    "small": "/media/projects/pocketmustang/images/overhead-mustang-poster-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/pocketmustang/images/v-road-poster.webp": {
+    "width": 764,
+    "height": 1080
+  },
+  "/media/projects/pocketmustang/images/angular-type-poster.webp": {
+    "width": 764,
+    "height": 1080
+  },
+  "/media/projects/pocketmustang/images/ford-phone-poster.webp": {
+    "width": 1920,
+    "height": 1559,
+    "small": "/media/projects/pocketmustang/images/ford-phone-poster-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/microuniverse/posters/film-we-microuniverse.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/microuniverse/posters/film-we-microuniverse-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/microuniverse/images/phone-interface-grid.webp": {
+    "width": 1920,
+    "height": 1080,
+    "small": "/media/projects/microuniverse/images/phone-interface-grid-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/microuniverse/posters/universe-rotation.webp": {
+    "width": 700,
+    "height": 933
+  },
+  "/media/projects/microuniverse/posters/interface-icons.webp": {
+    "width": 1280,
+    "height": 467,
+    "small": "/media/projects/microuniverse/posters/interface-icons-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/moonments/posters/film-tencent-moonments.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/moonments/posters/film-tencent-moonments-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/moonments/posters/mobile-demo.webp": {
+    "width": 1080,
+    "height": 1080,
+    "small": "/media/projects/moonments/posters/mobile-demo-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/moonments/images/wechat-mountain-view.webp": {
+    "width": 1439,
+    "height": 2560,
+    "small": "/media/projects/moonments/images/wechat-mountain-view-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/moonments/images/moon-above-ridge.webp": {
+    "width": 1439,
+    "height": 2560,
+    "small": "/media/projects/moonments/images/moon-above-ridge-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/moonments/images/architectural-landscape.webp": {
+    "width": 1439,
+    "height": 2560,
+    "small": "/media/projects/moonments/images/architectural-landscape-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/moonments/images/rocky-moon-view.webp": {
+    "width": 1439,
+    "height": 2560,
+    "small": "/media/projects/moonments/images/rocky-moon-view-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/moonments/images/mountain-phone-screen.webp": {
+    "width": 1439,
+    "height": 2560,
+    "small": "/media/projects/moonments/images/mountain-phone-screen-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/moonments/images/moon-above-peak.webp": {
+    "width": 1439,
+    "height": 2560,
+    "small": "/media/projects/moonments/images/moon-above-peak-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/moonments/images/moonments-wordmark.webp": {
+    "width": 1920,
+    "height": 1140,
+    "small": "/media/projects/moonments/images/moonments-wordmark-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/moonments/images/slides/slide-01.webp": {
+    "width": 750,
+    "height": 1334
+  },
+  "/media/projects/moonments/images/slides/slide-02.webp": {
+    "width": 750,
+    "height": 1334
+  },
+  "/media/projects/moonments/images/slides/slide-03.webp": {
+    "width": 750,
+    "height": 1334
+  },
+  "/media/projects/moonments/images/slides/slide-05.webp": {
+    "width": 750,
+    "height": 1334
+  },
+  "/media/projects/moonments/images/slides/slide-06.webp": {
+    "width": 750,
+    "height": 1334
+  },
+  "/media/projects/bmwmseries/images/orange-1m.webp": {
+    "width": 1919,
+    "height": 1092,
+    "small": "/media/projects/bmwmseries/images/orange-1m-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/bmwmseries/images/microsite-video-player.webp": {
+    "width": 1919,
+    "height": 1100,
+    "small": "/media/projects/bmwmseries/images/microsite-video-player-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/bmwmseries/images/helmeted-driver.webp": {
+    "width": 1919,
+    "height": 1100,
+    "small": "/media/projects/bmwmseries/images/helmeted-driver-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/bmwmseries/images/in-car-view.webp": {
+    "width": 1919,
+    "height": 1100,
+    "small": "/media/projects/bmwmseries/images/in-car-view-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/bmwmseries/images/driver-helmet.webp": {
+    "width": 1919,
+    "height": 1100,
+    "small": "/media/projects/bmwmseries/images/driver-helmet-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/bmwmseries/posters/heliport.webp": {
+    "width": 1280,
+    "height": 350,
+    "small": "/media/projects/bmwmseries/posters/heliport-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/findyourwonderful/posters/film-find-your-wonderful.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/findyourwonderful/posters/film-find-your-wonderful-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/findyourwonderful/posters/social-cut.webp": {
+    "width": 360,
+    "height": 450
+  },
+  "/media/projects/findyourwonderful/images/coffee-in-sunlight.webp": {
+    "width": 2200,
+    "height": 1305,
+    "small": "/media/projects/findyourwonderful/images/coffee-in-sunlight-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/findyourwonderful/posters/vertical-social-cut.webp": {
+    "width": 720,
+    "height": 1280
+  },
+  "/media/projects/findyourwonderful/images/coffee-on-the-sofa.webp": {
+    "width": 2200,
+    "height": 1467,
+    "small": "/media/projects/findyourwonderful/images/coffee-on-the-sofa-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/scienceoftough/posters/film-the-science-of-tough-intro.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/scienceoftough/posters/film-the-science-of-tough-intro-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/scienceoftough/posters/film-science-of-tough-episode-1-heavy-drop.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/scienceoftough/posters/film-science-of-tough-episode-1-heavy-drop-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/scienceoftough/posters/film-science-of-tough-episode-2-tough-towing.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/scienceoftough/posters/film-science-of-tough-episode-2-tough-towing-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/scienceoftough/images/tough-towing-board.webp": {
+    "width": 992,
+    "height": 705,
+    "small": "/media/projects/scienceoftough/images/tough-towing-board-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/scienceoftough/images/heavy-drop-board.webp": {
+    "width": 991,
+    "height": 701,
+    "small": "/media/projects/scienceoftough/images/heavy-drop-board-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/scienceoftough/images/deep-water-board.webp": {
+    "width": 992,
+    "height": 708,
+    "small": "/media/projects/scienceoftough/images/deep-water-board-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/scienceoftough/images/steep-climb-board.webp": {
+    "width": 992,
+    "height": 702,
+    "small": "/media/projects/scienceoftough/images/steep-climb-board-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/firstofmany/images/focus-campaign-portrait.webp": {
+    "width": 2200,
+    "height": 1559,
+    "small": "/media/projects/firstofmany/images/focus-campaign-portrait-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/firstofmany/images/focus-vertical-poster.webp": {
+    "width": 2200,
+    "height": 3103,
+    "small": "/media/projects/firstofmany/images/focus-vertical-poster-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/followme/images/airport-diagrams.webp": {
+    "width": 1919,
+    "height": 1129,
+    "small": "/media/projects/followme/images/airport-diagrams-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/followme/images/a380-game.webp": {
+    "width": 1919,
+    "height": 1162,
+    "small": "/media/projects/followme/images/a380-game-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/followme/images/game-instructions.webp": {
+    "width": 1920,
+    "height": 1170,
+    "small": "/media/projects/followme/images/game-instructions-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/followme/images/guidance-panels.webp": {
+    "width": 1920,
+    "height": 1167,
+    "small": "/media/projects/followme/images/guidance-panels-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/followme/images/mini-side-view.webp": {
+    "width": 1920,
+    "height": 1162,
+    "small": "/media/projects/followme/images/mini-side-view-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/followme/images/campaign-site-overview.webp": {
+    "width": 1920,
+    "height": 1158,
+    "small": "/media/projects/followme/images/campaign-site-overview-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/followme/images/game-end-screen.webp": {
+    "width": 2200,
+    "height": 1314,
+    "small": "/media/projects/followme/images/game-end-screen-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/incomingnotification/images/battle-interrupted.webp": {
+    "width": 2200,
+    "height": 1556,
+    "small": "/media/projects/incomingnotification/images/battle-interrupted-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/incomingnotification/images/fantasy-game-message.webp": {
+    "width": 2067,
+    "height": 2923,
+    "small": "/media/projects/incomingnotification/images/fantasy-game-message-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/incomingnotification/images/desert-notification.webp": {
+    "width": 2067,
+    "height": 2923,
+    "small": "/media/projects/incomingnotification/images/desert-notification-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/incomingnotification/images/helmet-closeup.webp": {
+    "width": 2200,
+    "height": 1556,
+    "small": "/media/projects/incomingnotification/images/helmet-closeup-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/incomingnotification/images/blue-battlefield.webp": {
+    "width": 1366,
+    "height": 1366,
+    "small": "/media/projects/incomingnotification/images/blue-battlefield-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/incomingnotification/posters/explosion-3d.webp": {
+    "width": 980,
+    "height": 980,
+    "small": "/media/projects/incomingnotification/posters/explosion-3d-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/incomingnotification/images/desert-chat.webp": {
+    "width": 2048,
+    "height": 2048,
+    "small": "/media/projects/incomingnotification/images/desert-chat-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/incomingnotification/images/message-card.webp": {
+    "width": 2048,
+    "height": 2048,
+    "small": "/media/projects/incomingnotification/images/message-card-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/incomingnotification/images/green-battlefield.webp": {
+    "width": 2048,
+    "height": 2048,
+    "small": "/media/projects/incomingnotification/images/green-battlefield-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/incomingnotification/posters/robot-3d.webp": {
+    "width": 980,
+    "height": 980,
+    "small": "/media/projects/incomingnotification/posters/robot-3d-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/incomingnotification/images/countryside-battle.webp": {
+    "width": 2048,
+    "height": 2048,
+    "small": "/media/projects/incomingnotification/images/countryside-battle-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/incomingnotification/images/red-battlefield.webp": {
+    "width": 2048,
+    "height": 2048,
+    "small": "/media/projects/incomingnotification/images/red-battlefield-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/haiermien/images/yellow-hat-character.webp": {
+    "width": 1765,
+    "height": 2137,
+    "small": "/media/projects/haiermien/images/yellow-hat-character-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/haiermien/images/illustrated-companions.webp": {
+    "width": 2200,
+    "height": 1558,
+    "small": "/media/projects/haiermien/images/illustrated-companions-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/haiermien/images/blue-scene.webp": {
+    "width": 2200,
+    "height": 1557,
+    "small": "/media/projects/haiermien/images/blue-scene-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/brainversusbrawn/images/desktop-interface.webp": {
+    "width": 886,
+    "height": 1075,
+    "small": "/media/projects/brainversusbrawn/images/desktop-interface-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/brainversusbrawn/images/responsive-pages.webp": {
+    "width": 1869,
+    "height": 3600,
+    "small": "/media/projects/brainversusbrawn/images/responsive-pages-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/devildetails/images/creature-portrait.webp": {
+    "width": 1442,
+    "height": 1080,
+    "small": "/media/projects/devildetails/images/creature-portrait-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/devildetails/images/character-development.webp": {
+    "width": 1920,
+    "height": 871,
+    "small": "/media/projects/devildetails/images/character-development-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/devildetails/images/monster-poster.webp": {
+    "width": 1857,
+    "height": 2480,
+    "small": "/media/projects/devildetails/images/monster-poster-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/moreofless/posters/film-airbnb-moreofless.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/moreofless/posters/film-airbnb-moreofless-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/moreofless/images/hand-painted-lettering.webp": {
+    "width": 1279,
+    "height": 861,
+    "small": "/media/projects/moreofless/images/hand-painted-lettering-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/moreofless/images/village-phone-grid.webp": {
+    "width": 2062,
+    "height": 1425,
+    "small": "/media/projects/moreofless/images/village-phone-grid-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryeveryday/images/everest-country-road.webp": {
+    "width": 1920,
+    "height": 952,
+    "small": "/media/projects/extraordinaryeveryday/images/everest-country-road-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryeveryday/images/everest-forest-road.webp": {
+    "width": 1920,
+    "height": 996,
+    "small": "/media/projects/extraordinaryeveryday/images/everest-forest-road-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryeveryday/images/everest-mountain-road.webp": {
+    "width": 1920,
+    "height": 1062,
+    "small": "/media/projects/extraordinaryeveryday/images/everest-mountain-road-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryeveryday/images/everest-sunlit-trail.webp": {
+    "width": 1920,
+    "height": 934,
+    "small": "/media/projects/extraordinaryeveryday/images/everest-sunlit-trail-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryeveryday/posters/film-ford-everest-moonroof-tvc.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/extraordinaryeveryday/posters/film-ford-everest-moonroof-tvc-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryeveryday/posters/film-ford-everest-e-brakes-tvc.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/extraordinaryeveryday/posters/film-ford-everest-e-brakes-tvc-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryeveryday/posters/film-ford-everest-autopark-tvc.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/extraordinaryeveryday/posters/film-ford-everest-autopark-tvc-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryeveryday/posters/film-ford-everest-hflg-tvc.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/extraordinaryeveryday/posters/film-ford-everest-hflg-tvc-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryfractions/images/everest-river-crossing.webp": {
+    "width": 1910,
+    "height": 1085,
+    "small": "/media/projects/extraordinaryfractions/images/everest-river-crossing-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryfractions/images/everest-rocky-ridge.webp": {
+    "width": 1920,
+    "height": 1080,
+    "small": "/media/projects/extraordinaryfractions/images/everest-rocky-ridge-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryfractions/images/everest-forest-road.webp": {
+    "width": 1920,
+    "height": 1080,
+    "small": "/media/projects/extraordinaryfractions/images/everest-forest-road-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryfractions/images/everest-open-terrain.webp": {
+    "width": 1920,
+    "height": 1077,
+    "small": "/media/projects/extraordinaryfractions/images/everest-open-terrain-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryfractions/posters/film-extraordinary-fractions-warning.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/extraordinaryfractions/posters/film-extraordinary-fractions-warning-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryfractions/posters/film-extraordinary-fractions-wading.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/extraordinaryfractions/posters/film-extraordinary-fractions-wading-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryfractions/posters/film-extraordinary-fractions-climb.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/extraordinaryfractions/posters/film-extraordinary-fractions-climb-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryfractions/images/slides/slide-01.webp": {
+    "width": 1920,
+    "height": 1080,
+    "small": "/media/projects/extraordinaryfractions/images/slides/slide-01-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryfractions/images/slides/slide-02.webp": {
+    "width": 1920,
+    "height": 1080,
+    "small": "/media/projects/extraordinaryfractions/images/slides/slide-02-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryfractions/images/slides/slide-03.webp": {
+    "width": 1920,
+    "height": 1080,
+    "small": "/media/projects/extraordinaryfractions/images/slides/slide-03-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/extraordinaryfractions/images/slides/slide-04.webp": {
+    "width": 1920,
+    "height": 1080,
+    "small": "/media/projects/extraordinaryfractions/images/slides/slide-04-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/wonderful-mixes/posters/film-jacobs-wonderful-mixes.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/wonderful-mixes/posters/film-jacobs-wonderful-mixes-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/wonderful-mixes/images/coffee-around-the-table.webp": {
+    "width": 2000,
+    "height": 1334,
+    "small": "/media/projects/wonderful-mixes/images/coffee-around-the-table-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/site/playground/images/architectural-landscape.webp": {
+    "width": 1439,
+    "height": 2560,
+    "small": "/media/site/playground/images/architectural-landscape-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/site/contact/images/contact-chevron.png": {
+    "width": 48,
+    "height": 86
+  },
+  "/media/site/intro/images/social-cover.jpg": {
+    "width": 1024,
+    "height": 672
+  },
+  "/media/projects/findyourwonderful/posters/pineapple.webp": {
+    "width": 720,
+    "height": 1280
+  }
+}

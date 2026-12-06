@@ -1,0 +1,318 @@
+{
+  "order": 22,
+  "title": "Extraordinary Everyday",
+  "client": "Ford",
+  "category": "Campaign",
+  "credits": [
+    "agency. Gtb",
+    "my role. Creative concept"
+  ],
+  "height": 5307,
+  "panels": [
+    {
+      "type": "image",
+      "src": "/media/projects/extraordinaryeveryday/images/everest-country-road.webp",
+      "alt": "A Ford Everest on a country road against a rugged landscape.",
+      "crop": [
+        2.184,
+        0.0,
+        95.632,
+        100.0
+      ],
+      "frame": [
+        -5,
+        480,
+        1028,
+        533
+      ],
+      "layer": 9,
+      "phoneFrame": [
+        -121,
+        741,
+        1161,
+        574
+      ],
+      "phoneLayer": 10,
+      "phoneCrop": [
+        0,
+        0,
+        100,
+        100
+      ],
+      "phoneOrder": 1
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "A progression of the ‘Extraordinary Fractions’ long-form series, this time using 15 sec. format to showcase the updated Everest's best capabilities."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        1200,
+        487,
+        276
+      ],
+      "layer": 3,
+      "motion": {
+        "y": -60,
+        "speed": 0.2
+      },
+      "phoneFrame": [
+        20,
+        1477,
+        280,
+        279
+      ],
+      "phoneLayer": 3,
+      "phoneOrder": 2
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/extraordinaryeveryday/images/everest-forest-road.webp",
+      "alt": "The Ford Everest on a winding road through a forest.",
+      "frame": [
+        -5,
+        1623,
+        1028,
+        533
+      ],
+      "layer": 4,
+      "phoneFrame": [
+        0,
+        1924,
+        320,
+        630
+      ],
+      "phoneLayer": 5,
+      "phoneCrop": [
+        63.49,
+        0.0,
+        26.25,
+        99.598
+      ],
+      "phoneOrder": 3
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/extraordinaryeveryday/images/everest-mountain-road.webp",
+      "alt": "A Ford Everest driving on a rocky mountain road.",
+      "crop": [
+        0.0,
+        0.094,
+        99.896,
+        98.117
+      ],
+      "frame": [
+        15,
+        2376,
+        486,
+        264
+      ],
+      "layer": 10,
+      "motion": {
+        "y": -100,
+        "speed": 0.2
+      },
+      "phoneFrame": [
+        10,
+        2130,
+        300,
+        162
+      ],
+      "phoneLayer": 11,
+      "phoneCrop": [
+        0.0,
+        0.377,
+        99.896,
+        97.552
+      ],
+      "phoneOrder": 4
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/extraordinaryeveryday/images/everest-sunlit-trail.webp",
+      "alt": "A Ford Everest on a sunlit trail among trees.",
+      "crop": [
+        9.115,
+        0.107,
+        89.375,
+        99.786
+      ],
+      "frame": [
+        523,
+        2436,
+        486,
+        264
+      ],
+      "layer": 11,
+      "motion": {
+        "y": -100,
+        "speed": 0.2
+      },
+      "phoneFrame": [
+        10,
+        2335,
+        300,
+        162
+      ],
+      "phoneLayer": 12,
+      "phoneCrop": [
+        9.115,
+        0.428,
+        89.375,
+        99.251
+      ],
+      "phoneOrder": 5
+    },
+    {
+      "type": "film",
+      "vimeo": "318187493",
+      "label": "FORD EVEREST MOONROOF TVC",
+      "poster": "/media/projects/extraordinaryeveryday/posters/film-ford-everest-moonroof-tvc.webp",
+      "frame": [
+        -6,
+        2768,
+        1034,
+        593
+      ],
+      "layer": 5,
+      "autoplay": true,
+      "loop": true,
+      "src": "/media/projects/extraordinaryeveryday/videos/films/ford-everest-moonroof.mp4",
+      "duration": 15,
+      "phoneFrame": [
+        -122,
+        2703,
+        565,
+        324
+      ],
+      "phoneLayer": 6,
+      "phoneAngle": 90,
+      "phoneOrder": 6
+    },
+    {
+      "type": "film",
+      "vimeo": "318187233",
+      "label": "FORD EVEREST E-BRAKES TVC",
+      "poster": "/media/projects/extraordinaryeveryday/posters/film-ford-everest-e-brakes-tvc.webp",
+      "frame": [
+        212,
+        3488,
+        628,
+        360
+      ],
+      "layer": 6,
+      "autoplay": true,
+      "loop": true,
+      "src": "/media/projects/extraordinaryeveryday/videos/films/ford-everest-emergency-brakes.mp4",
+      "duration": 15,
+      "phoneFrame": [
+        20,
+        3228,
+        280,
+        160
+      ],
+      "phoneLayer": 7,
+      "phoneOrder": 8
+    },
+    {
+      "type": "film",
+      "vimeo": "318187398",
+      "label": "FORD EVEREST AUTOPARK TVC",
+      "poster": "/media/projects/extraordinaryeveryday/posters/film-ford-everest-autopark-tvc.webp",
+      "frame": [
+        -6,
+        3960,
+        1034,
+        593
+      ],
+      "layer": 7,
+      "autoplay": true,
+      "loop": true,
+      "src": "/media/projects/extraordinaryeveryday/videos/films/ford-everest-autopark.mp4",
+      "duration": 15,
+      "sourceUrl": "https://vimeo.com/318187398",
+      "phoneFrame": [
+        20,
+        3471,
+        280,
+        161
+      ],
+      "phoneLayer": 8,
+      "phoneOrder": 9
+    },
+    {
+      "type": "film",
+      "vimeo": "318187445",
+      "label": "FORD EVEREST HFLG TVC",
+      "poster": "/media/projects/extraordinaryeveryday/posters/film-ford-everest-hflg-tvc.webp",
+      "frame": [
+        182,
+        4688,
+        658,
+        377
+      ],
+      "layer": 8,
+      "autoplay": true,
+      "loop": true,
+      "src": "/media/projects/extraordinaryeveryday/videos/films/ford-everest-hands-free-liftgate.mp4",
+      "duration": 14,
+      "phoneFrame": [
+        -120.82,
+        3843.39,
+        562,
+        321.23
+      ],
+      "phoneLayer": 9,
+      "phoneAngle": 90,
+      "phoneOrder": 10
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/extraordinaryeveryday/images/everest-mountain-road.webp",
+      "alt": "A Ford Everest driving on a rocky mountain road.",
+      "frame": [
+        -3,
+        3147,
+        324,
+        576
+      ],
+      "layer": 4,
+      "phoneOnly": true,
+      "phoneFrame": [
+        -3,
+        3147,
+        324,
+        576
+      ],
+      "phoneLayer": 4,
+      "phoneCrop": [
+        60.781,
+        0.377,
+        30.365,
+        97.552
+      ],
+      "phoneOrder": 7
+    }
+  ],
+  "draggableCategory": true,
+  "phoneLayout": {
+    "height": 4285,
+    "heading": {
+      "frame": [
+        -93,
+        272,
+        510,
+        120
+      ],
+      "title": "EXTRAORDINARY EVERYDAY",
+      "client": "Ford",
+      "category": "Campaign",
+      "credits": [
+        "agency. Gtb",
+        "my role. Creative concept"
+      ]
+    }
+  }
+}

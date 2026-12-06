@@ -1,0 +1,147 @@
+{
+  "order": 19,
+  "title": "The Battle of Brain vs Brawn",
+  "client": "Castrol Magnatec",
+  "category": "Interact",
+  "credits": [
+    "agency. Interone",
+    "my role. Creative Direction / Art Direction"
+  ],
+  "height": 2415,
+  "panels": [
+    {
+      "type": "image",
+      "src": "/media/projects/brainversusbrawn/images/desktop-interface.webp",
+      "alt": "The desktop version of the white and green Castrol campaign site.",
+      "frame": [
+        183,
+        603,
+        488,
+        592
+      ],
+      "layer": 5,
+      "phoneFrame": [
+        0,
+        609,
+        300,
+        363
+      ],
+      "phoneLayer": 5,
+      "phoneOrder": 1
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/brainversusbrawn/images/responsive-pages.webp",
+      "alt": "Several pages of the responsive Castrol site in a vertical layout.",
+      "frame": [
+        522,
+        660,
+        357,
+        686
+      ],
+      "layer": 4,
+      "motion": {
+        "y": -120,
+        "speed": 0.2
+      },
+      "phoneFrame": [
+        0,
+        1017,
+        320,
+        614
+      ],
+      "phoneLayer": 4,
+      "phoneOrder": 2
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "We delivered Castrol’s first responsive global site, carrying the TVC’s dynamic energy straight into digital,  inspiring a string of online and offline spin-off activations."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        1380,
+        487,
+        376
+      ],
+      "layer": 3,
+      "motion": {
+        "y": 60,
+        "speed": 0.2
+      },
+      "phoneFrame": [
+        20,
+        1731,
+        280,
+        341
+      ],
+      "phoneLayer": 3,
+      "phoneOrder": 3
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "Brain vs. Brawn\nWho",
+        "clings best?"
+      ],
+      "size": 80,
+      "leading": 1.0,
+      "pullquote": true,
+      "frame": [
+        15,
+        1430,
+        487,
+        400
+      ],
+      "layer": 13,
+      "motion": {
+        "y": 60,
+        "speed": 0.2
+      },
+      "desktopOnly": true
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/brainversusbrawn/videos/clips/castrol-loop.mp4",
+      "label": "The Battle of Brain vs Brawn — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/brainversusbrawn/posters/castrol-loop.webp",
+      "frame": [
+        -5,
+        2037,
+        1035,
+        243
+      ],
+      "layer": 6,
+      "phoneFrame": [
+        0,
+        2278,
+        320,
+        150
+      ],
+      "phoneLayer": 6,
+      "phoneOrder": 4
+    }
+  ],
+  "phoneLayout": {
+    "height": 2431,
+    "heading": {
+      "frame": [
+        -89,
+        268,
+        502,
+        180
+      ],
+      "title": "THE BATTLE\nOF BRAIN VS BRAWN",
+      "client": "Castrol",
+      "category": "Campaign",
+      "credits": [
+        "agency. Interone",
+        "my role. Creative Direction / Art Direction"
+      ]
+    }
+  }
+}

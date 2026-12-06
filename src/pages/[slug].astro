@@ -1,0 +1,52 @@
+---
+import Site from '../layouts/Site.astro';
+import ShowcasePanel from '../components/ShowcasePanel.astro';
+import PageFooter from '../components/PageFooter.astro';
+import { phoneFrameStyle, projectsInOrder, type Project } from '../lib/portfolio';
+
+export async function getStaticPaths() {
+  const projects = await projectsInOrder();
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: { project, previous: projects[index - 1], next: projects[index + 1] },
+  }));
+}
+interface Props { project: Project; previous?: Project; next?: Project }
+const { project, previous, next } = Astro.props;
+const { title, titleBreaks, height, client, category, credits, awards, rules, panels, phoneLayout } = project.data;
+const phoneHeading = phoneLayout?.heading;
+const firstCopy = panels.filter(p => p.type === 'copy').find(p => !p.pullquote);
+const firstMedia = panels.find(p => 'poster' in p || (p.type === 'image' && p.frame[2] > 200));
+const preview = firstMedia && ('poster' in firstMedia ? firstMedia.poster : firstMedia.type === 'image' ? firstMedia.src : undefined);
+const destination = (entry: Project) => ({ title: entry.data.title, href: `/${entry.id}/` });
+---
+<Site title={title} description={firstCopy?.paragraphs[0]?.replaceAll('*', '')} image={preview} active="projects">
+  <main id="main" class="case-page">
+    <article class:list={['composition', 'case-composition', { 'phone-canvas': phoneLayout }]} style={{
+      '--page-height': `${height / 10.24}cqw`, '--phone-page-height': phoneLayout && `${phoneLayout.height / 3.2}cqw`,
+    }}>
+      <header class:list={['case-header', { 'desktop-only': phoneHeading }]}>
+        <h1>{titleBreaks ? titleBreaks.map((line, i) => <>{i > 0 && <br />}{line}</>) : title}</h1>
+        {awards && <div class="marquee" aria-label="Awards"><div class="marquee-track">
+          {[0, 1, 2, 3].map(i => <span aria-hidden={i > 0 ? 'true' : undefined}>{awards.join(' | ')} |&nbsp;</span>)}
+        </div></div>}
+        <div class="project-meta"><p class="project-client">{client}</p><div class="project-credits">{credits.map(line => <p>{line}</p>)}</div>
+          <p class="project-category">{project.data.draggableCategory
+            ? <button class="draggable-label" type="button" aria-label={`${category}. Drag to move, use arrow keys, or press Enter to reset.`}>{category}</button>
+            : category}</p>
+        </div>
+      </header>
+      {phoneHeading && <header class="phone-heading phone-only">
+        <h1 style={phoneFrameStyle(phoneHeading.frame)}>{phoneHeading.title}</h1>
+        <p class="phone-client">{phoneHeading.client}</p>
+        <div class="phone-credits">{phoneHeading.credits.map(line => <p>{line}</p>)}</div>
+        <p class="phone-category">{phoneHeading.category}</p>
+      </header>}
+      <div class="case-panels">
+        {rules?.map(y => <div aria-hidden="true" class="ruled-line" style={{ top: `${y / 10.24}cqw` }}></div>)}
+        {panels.map((panel, index) => <ShowcasePanel panel={panel} index={index} />)}
+      </div>
+    </article>
+  </main>
+  <PageFooter previous={previous ? destination(previous) : { href: '/home/', title: 'Projects' }} next={next ? destination(next) : { href: '/contact/', title: 'Contact' }} />
+</Site>

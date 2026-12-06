@@ -1,0 +1,143 @@
+{
+  "order": 24,
+  "title": "Wonderful Mixes",
+  "client": "Jacobs",
+  "category": "Campaign",
+  "credits": [
+    "agency. Ogilvy",
+    "my role. Creative direction/ Art Direction"
+  ],
+  "height": 2851,
+  "panels": [
+    {
+      "type": "image",
+      "src": "/media/projects/wonderful-mixes/images/this-is.svg",
+      "alt": "Handwritten “this is”",
+      "frame": [
+        155,
+        117,
+        94,
+        43
+      ],
+      "layer": 10,
+      "phoneFrame": [
+        0,
+        908,
+        94,
+        43
+      ],
+      "phoneLayer": 10,
+      "phoneOrder": 1
+    },
+    {
+      "type": "film",
+      "vimeo": "1249392327",
+      "label": "Jacobs Wonderful Mixes",
+      "poster": "/media/projects/wonderful-mixes/posters/film-jacobs-wonderful-mixes.webp",
+      "frame": [
+        -5,
+        414,
+        1034,
+        593
+      ],
+      "layer": 5,
+      "autoplay": true,
+      "loop": true,
+      "src": "/media/projects/wonderful-mixes/videos/films/jacobs-wonderful-mixes.mp4",
+      "duration": 20,
+      "sourceUrl": "https://vimeo.com/1249392327",
+      "phoneFrame": [
+        -122.9,
+        1814.9,
+        566,
+        322.2
+      ],
+      "phoneLayer": 5,
+      "phoneAngle": 90,
+      "phoneOrder": 2
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "Rolled out across multiple markets, this campaign turned universal generational debates on social media into a relatable cross-border joke, proving that no matter your age or country, everyone agrees on the perfect 3-in-1 mix."
+      ],
+      "leading": 1.533,
+      "frame": [
+        522,
+        1140,
+        487,
+        468
+      ],
+      "layer": 3,
+      "motion": {
+        "y": 60,
+        "speed": 0.2
+      },
+      "phoneFrame": [
+        20,
+        2218,
+        280,
+        434
+      ],
+      "phoneLayer": 3,
+      "phoneOrder": 3
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "'Some combos divide us.\nJacobs\n3-in-1 unites!'"
+      ],
+      "size": 80,
+      "leading": 1.0625,
+      "pullquote": true,
+      "frame": [
+        15,
+        1184,
+        487,
+        510
+      ],
+      "layer": 11,
+      "motion": {
+        "y": 60,
+        "speed": 0.2
+      },
+      "desktopOnly": true
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/wonderful-mixes/images/coffee-around-the-table.webp",
+      "alt": "People share coffee around a table in the Jacobs Wonderful Mixes film.",
+      "crop": [
+        0.0,
+        0.6,
+        100.0,
+        98.801
+      ],
+      "frame": [
+        -9,
+        1920,
+        1043,
+        687.58
+      ],
+      "layer": 6,
+      "phoneFrame": [
+        0,
+        3210,
+        300,
+        197
+      ],
+      "phoneLayer": 6,
+      "phoneCrop": [
+        0.0,
+        0.75,
+        100.0,
+        98.426
+      ],
+      "phoneOrder": 4
+    }
+  ],
+  "draggableCategory": true,
+  "phoneLayout": {
+    "height": 3487
+  }
+}

@@ -1,0 +1,27 @@
+# Text files are stored with LF line endings.
+* text=auto eol=lf
+
+# Third-party licence texts are kept byte-identical to the upstream release.
+public/fonts/*.txt -text
+
+# Fonts stay in plain Git: they are small and every build needs them.
+*.woff2 binary
+
+# Binary media lives in Git LFS. Clone with `git lfs install` before `git clone`,
+# or run `git lfs pull` afterwards. See CLAUDE.md → "Media and Git LFS".
+*.mp4    filter=lfs diff=lfs merge=lfs -text
+*.webm   filter=lfs diff=lfs merge=lfs -text
+*.mov    filter=lfs diff=lfs merge=lfs -text
+*.gif    filter=lfs diff=lfs merge=lfs -text
+*.jpg    filter=lfs diff=lfs merge=lfs -text
+*.jpeg   filter=lfs diff=lfs merge=lfs -text
+*.png    filter=lfs diff=lfs merge=lfs -text
+*.webp   filter=lfs diff=lfs merge=lfs -text
+*.avif   filter=lfs diff=lfs merge=lfs -text
+*.lottie filter=lfs diff=lfs merge=lfs -text
+
+# 3D assets for the WebGL layer.
+*.glb    filter=lfs diff=lfs merge=lfs -text
+*.ktx2   filter=lfs diff=lfs merge=lfs -text
+*.hdr    filter=lfs diff=lfs merge=lfs -text
+*.exr    filter=lfs diff=lfs merge=lfs -text

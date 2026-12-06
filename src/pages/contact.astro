@@ -1,0 +1,20 @@
+---
+import Site from '../layouts/Site.astro';
+import PageFooter from '../components/PageFooter.astro';
+import RichCopy from '../components/RichCopy.astro';
+import contact from '../data/contact.json';
+---
+<Site title="Contact" active="contact" description={contact.bio[0]}>
+  <main id="main" class="contact-page composition">
+    <h1 class="sr-only">Contact Nando Correa</h1>
+    <div class="contact-columns">
+      <nav aria-label="Contact Nando" class="social-links">
+        <a href={contact.linkedin} target="_blank" rel="me noopener"><img src={contact.chevron} alt="" /><span>linkedin</span></a>
+        <span class="wechat-label">wechat</span>
+        <a href={contact.instagram} target="_blank" rel="me noopener"><img src={contact.chevron} alt="" /><span>instagram</span></a>
+      </nav>
+      <div class="bio"><RichCopy paragraphs={contact.bio} /></div>
+    </div>
+  </main>
+  <PageFooter previous={{ href: '/wonderful-mixes/', title: 'Wonderful Mixes' }} next={{ href: '/playground/', title: 'Playground' }} />
+</Site>

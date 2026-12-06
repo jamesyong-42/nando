@@ -1,0 +1,7 @@
+---
+interface Props { paragraphs: string[] }
+const { paragraphs } = Astro.props;
+---
+{paragraphs.map((paragraph) => <p>{paragraph.split(/(\*[^*]+\*)/g).map((part) =>
+  part.startsWith('*') && part.endsWith('*') && part.length > 1 ? <em>{part.slice(1, -1)}</em> : part
+)}</p>)}
