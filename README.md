@@ -2,7 +2,7 @@
 
 An Astro portfolio with an animated introduction, a project index, 24 case studies, a contact page and a playground of interaction studies. It builds to static HTML. The site serves its own artwork, clips, image sequence and available full films. Case studies waiting on an original use their Vimeo player and local poster. Reduced-motion and data-saving preferences keep full films paused until the visitor presses play.
 
-A small three.js layer enhances three places: the acid rules of the opening spread become strings you can pluck with the pointer, the featured cards flex with the scroll speed, and the Playground has a WebGL lens study. All are progressive enhancements. The plain HTML version shows whenever WebGL is unavailable, the visitor prefers reduced motion, or the device is touch-only (for the strings and the cards).
+A small three.js layer enhances three places: the acid rules of the opening spread become strings you can pluck with the pointer, the featured cards flex with the scroll speed and answer the pointer, and the Playground has a WebGL lens study. All are progressive enhancements. The plain HTML version shows whenever WebGL is unavailable, the visitor prefers reduced motion, or the device is touch-only (for the strings and the cards).
 
 ## Develop
 
@@ -59,9 +59,32 @@ Projects with a `phoneLayout` use a 320-unit canvas. Its `height` sets the scrol
 
 `<WebGLScene scene="…" />` places a three.js layer over the HTML it enhances. `src/webgl/loader.ts` decides whether to run it and loads three.js only when the scene nears the viewport. The renderer uses WebGPU where available and falls back to WebGL 2. A scene draws only while it shows something the HTML can't, such as a moving string or the lens. At rest its canvas is hidden and the page is exactly its HTML.
 
-The featured cards have an inner parallax that needs no WebGL: each card's poster and video drift inside the frame as it crosses the screen (`src/scripts/lib/inner-parallax.ts`; `INNER_TRAVEL` sets the strength). On browsers with WebGPU, the `media-cards` scene takes over while the page scrolls and lets the pictures bend with the scroll speed (`BEND` and `SPLIT` in `src/webgl/scenes/media-cards/index.ts`).
+Add `?webgl=off` to any URL to see the HTML version, `?webgl=on` to force scenes on regardless of motion and data preferences, or `?webgl=2` to run them on the WebGL 2 fallback. three.js is about 210 KB gzipped and loads only on pages with a scene; `pnpm check:bundle` keeps it that way.
 
-Add `?webgl=off` to any URL to see the HTML version, or `?webgl=on` to force scenes on regardless of motion and data preferences. three.js is about 210 KB gzipped and loads only on pages with a scene; `pnpm check:bundle` keeps it that way.
+### The featured cards
+
+Two effects need no WebGL and run in the page itself:
+
+- **Inner parallax:** each card's poster and video drift inside the frame as it crosses the screen (`src/scripts/lib/inner-parallax.ts`; `INNER_TRAVEL` sets the strength, and the media is enlarged by twice that so its edges never show).
+- **Tilt:** with a mouse, the card leans away in 3D under the pointer and its media shifts against the lean (`src/scripts/lib/tilt.ts`: `TILT_ANGLE`, `TILT_DEPTH`, `TILT_ZOOM`).
+
+The `media-cards` scene (`src/webgl/scenes/media-cards/`) redraws the same pictures in a canvas over each card and adds what a shader can. Its constants are at the top of `material.ts`:
+
+- **Scroll:** the pictures bend with the scroll speed and red and blue part on a fast flick (`BEND`, `SPLIT`).
+- **Tilt:** light falls on the side of the card under the pointer (`SHEEN`, `SHADE`).
+
+Three more pointer effects are built and can be tried from the address bar. `?hover=` takes one or several names, separated by commas, and replaces the default (`tilt`):
+
+| Address                    | Effect                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| `/home/?hover=tilt`        | The default: 3D tilt with light                                                     |
+| `/home/?hover=drag`        | The picture is pulled along with the pointer and springs back, with a colour fringe |
+| `/home/?hover=ripple`      | Moving over the picture sends rings across it, like water                           |
+| `/home/?hover=strum`       | The picture is cut into strings that the pointer plucks as it crosses them          |
+| `/home/?hover=tilt,ripple` | Any combination                                                                     |
+| `/home/?hover=none`        | No pointer effect                                                                   |
+
+To make another effect the default, change `DEFAULT_CARD_EFFECTS` in `src/scripts/lib/card-effects.ts`.
 
 ## Media library
 

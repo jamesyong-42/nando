@@ -62,16 +62,19 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 ## WebGL
 
 - **Scenes are progressive enhancement.** The HTML they enhance stays in the DOM.
-  - A scene sets `data-webgl-active` on its host only while it draws something the HTML can't show (a moving string, the lens, cards flexing as the page scrolls).
+  - A scene sets `data-webgl-active` on its host only while it draws something the HTML can't show (a moving string, the lens, a card flexing with the scroll or answering the pointer).
   - The rest of the time its canvas is clear and hidden, so the page is exactly its HTML. `tests/e2e/webgl.spec.ts` checks this pixel for pixel.
-- **`loader.ts` decides whether a scene runs.** It checks reduced motion, forced colours, save-data, `mouseOnly`, `webgpuOnly`, `?webgl=on|off` and GPU availability, then lazy-loads three.js near the viewport.
+- **`loader.ts` decides whether a scene runs.** It checks reduced motion, forced colours, save-data, `mouseOnly`, `?webgl=on|off` and GPU availability, then lazy-loads three.js near the viewport. `?webgl=2` forces the WebGL 2 backend, to check the fallback in a browser that has WebGPU.
 - **Renderer and shaders:** `WebGPURenderer` from `three/webgpu`; WebGL 2 fallback is automatic. Shaders are TSL node materials from `three/tsl`. GLSL `ShaderMaterial` does not run on this renderer, and `Clock` is deprecated (the stage uses `Timer`).
 - **Imports:** import three.js only in `src/webgl/stage.ts` and `src/webgl/scenes/`, and reach scenes only through `registry.ts` dynamic imports. `pnpm check:bundle` fails otherwise.
 - **Render on demand:** `frame()` returns false once nothing moves; call `stage.wake()` on input.
 - **Read colours and positions from the DOM and CSS**, so contrast modes and layout changes carry over. Geometry that must line up with HTML goes through `snapToPixels` (`src/webgl/pixels.ts`), which matches how Chromium paints boxes.
 - **Textures of page images:** use `pageImageTexture` (`src/webgl/scenes/page-image.ts`). Given an `<img>` element, three.js sizes the texture by its layout width and copies only that corner of the picture.
-- **A canvas per target:** a scene module that exports `surfaces = true` draws into a canvas over each of its targets with one renderer (`Stage.surfaces`). Only WebGPU can do that, so place such a scene with `webgpuOnly`. Headless Chromium has no WebGPU adapter: check these scenes in installed Chrome.
-- **The home cards' inner parallax** lives in the page (`src/scripts/lib/inner-parallax.ts`, applied by `motion.ts`). The `media-cards` scene redraws the same picture while the page scrolls, so change the two together.
+- **A canvas per target:** a scene module that exports `surfaces = true` draws into a canvas over each of its targets with one renderer (`Stage.surfaces`). WebGPU draws straight into them; WebGL 2 draws in its own off-page canvas and copies each picture across. A surface shows from `render()` until `hide()`.
+- **The home cards** (`media-cards` scene) redraw each card's poster or video exactly as the page places it, then add what a shader can: a flex with the scroll speed, light on a tilted card, and the pointer effects chosen with `?hover=` (`src/scripts/lib/card-effects.ts`).
+  - The placement lives in the page: inner parallax (`src/scripts/lib/inner-parallax.ts`, applied by `motion.ts`) and tilt (`src/scripts/lib/tilt.ts`, applied by `card-tilt.ts`) write custom properties on the card, and the scene reads them back. Change the page and the scene together.
+  - Posters and videos use separate materials built from the same code (`material.ts`): three.js decodes video colours differently, and differently per backend, and fixes how when a material is built.
+  - The scene turns off the renderer's colour conversion and encodes in the shader, so no canvas needs an intermediate buffer.
 - Use the `webgl-scene` skill to add or change a scene.
 
 ## Verification
@@ -84,7 +87,8 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - Wrappers whose children are all absolutely positioned (`.intro-rules`, `.phone-heading`) have zero size and count as hidden. Assert on a child instead.
   - Animated GIFs and SVGs are masked in screenshots.
   - Playwright's `deviceScaleFactor` emulation snaps layout to CSS pixels, but real HiDPI screens snap to device pixels. To check pixel alignment at 2×, launch Chrome with `--force-device-scale-factor=2` and use `viewport: null`.
-- **Look at visual work.** Take Playwright screenshots of the page (headless Chromium uses the WebGL 2 backend) and inspect them; passing tests are not enough.
+- **Look at visual work.** Take Playwright screenshots of the page and inspect them; passing tests are not enough. Headless Chromium has no WebGPU adapter and runs the WebGL 2 backend; installed Chrome (`channel: 'chrome'`) runs WebGPU. Check scenes on both.
+- **Tests of scenes that draw page images** call `serveStandInImages(page)` (`tests/e2e/fixtures.ts`), so they pass without the real media.
 
 ## Conventions
 

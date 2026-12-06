@@ -20,7 +20,7 @@ A scene enhances HTML that already works. That HTML is never removed: it shows w
 3. Place `<WebGLScene scene="<name>" targets="…" />` inside the positioned element it enhances.
    - `targets` is a selector for the HTML the scene reads, looked up within that parent.
    - Add `mouseOnly` if the scene makes no sense on touch screens.
-   - To draw over many elements (like `media-cards` over the home cards), export `surfaces = true` from the scene module and add `webgpuOnly`. The stage then keeps a canvas over each target (`stage.surfaces`), and nothing over the host. Put the `<WebGLScene>` before the targets' ancestors in the markup: its state shows and hides their canvases.
+   - To draw over many elements (like `media-cards` over the home cards), export `surfaces = true` from the scene module. The stage then keeps a canvas over each target (`stage.surfaces`), and nothing over the host. `surface.render(scene, camera)` draws into a target's canvas and shows it; `surface.hide()` gives the element back to the page. Set `data-webgl-active` on the host while any surface shows.
 4. Draw only while the scene shows something the HTML can't:
    - Set `stage.host.dataset.webglActive = ''` when it starts. Once at rest, render one empty frame and delete the attribute. Without the attribute the canvas is hidden.
    - If the scene replaces HTML while it is active, hide that HTML only then, in `src/styles/components/webgl.css`. Use `visibility`, so the HTML can still be measured:
@@ -28,6 +28,7 @@ A scene enhances HTML that already works. That HTML is never removed: it shows w
    - Draw that HTML exactly as the browser does: snap positions with `snapToPixels`, and read colour and opacity from computed styles. The hand-over in either direction must not show.
 5. Add tests.
    - E2E, in `tests/e2e/webgl.spec.ts`:
+     - call `serveStandInImages(page)` first if the scene draws page images, so the test passes without the real media;
      - the state reaches `running`;
      - at rest, a screenshot equals the `?webgl=off` page byte for byte;
      - `?webgl=off` and reduced motion keep the HTML;
@@ -36,7 +37,7 @@ A scene enhances HTML that already works. That HTML is never removed: it shows w
 6. Run `pnpm build && pnpm check:bundle && pnpm test:e2e`.
 7. Look at the result. Take Playwright screenshots at rest and mid-interaction and inspect them.
    - Headless Chromium runs the WebGL 2 backend.
-   - Installed Chrome (`channel: 'chrome'`) runs WebGPU on a Mac. Check it there too.
+   - Installed Chrome (`channel: 'chrome'`) runs WebGPU on a Mac. Check it there too, and with `?webgl=2`, which forces the WebGL 2 backend with a real GPU.
    - At 2×, use a native scale factor, not emulation (see CLAUDE.md, Verification).
 
 ## Rules
@@ -44,7 +45,9 @@ A scene enhances HTML that already works. That HTML is never removed: it shows w
 - **Imports:** only from `three/webgpu` and `three/tsl` (never `three`), and only inside `src/webgl/scenes/` and `stage.ts`. Eager code must never import three.js, and `pnpm check:bundle` fails if it does.
 - **Shaders:** write TSL node materials (`MeshBasicNodeMaterial`, `colorNode`, `opacityNode`, `uniform`, `attribute`, `Fn`). GLSL `ShaderMaterial` does not run on `WebGPURenderer`. Type TSL values with `import type { Node } from 'three/webgpu'`, for example `Node<'vec2'>`.
 - **Match the page:** read colours, sizes and positions from the DOM and computed styles, so high-contrast mode and layout changes carry over.
-- **Page images:** make textures with `pageImageTexture` (`scenes/page-image.ts`), never `new Texture(img)`. three.js would size the texture by the element's layout width and copy only that corner of the picture. `VideoTexture` is fine as it is.
+- **Page images:** make textures with `pageImageTexture` (`scenes/page-image.ts`), never `new Texture(img)`. three.js would size the texture by the element's layout width and copy only that corner of the picture.
+- **Videos:** use `VideoTexture` with `SRGBColorSpace`, in a material built with a `VideoTexture` as its stand-in. three.js decodes video colours in the shader on WebGL 2 and in the texture on WebGPU, and fixes that when the material is built. A material built with a still picture shows videos washed out on WebGL 2 (see `media-cards/index.ts`).
+- **Colour with surfaces:** by default the renderer draws into an intermediate buffer per canvas to convert colours afterwards. A scene with many canvases sets `renderer.outputColorSpace = LinearSRGBColorSpace` and ends its `colorNode` with `sRGBTransferOETF` instead.
 - **Many draws, one material:** share one material and set its uniforms and textures just before each draw. A material per element compiles the same shader again for each one. Call `renderer.compileAsync` in `create` so the first interaction does not wait for the shader.
 - **Input:** use `stage.onPointer`, not your own window listeners. It reports host-relative positions, including while the page scrolls.
 - **Rendering:** wake the loop with `stage.wake()` on input. Never run an unconditional animation loop.
@@ -52,5 +55,5 @@ A scene enhances HTML that already works. That HTML is never removed: it shows w
   - eager JS ≤ 24 KB gzip per page;
   - the lazy three.js chunk ≤ 240 KB gzip.
 - **Debugging:**
-  - `?webgl=on` forces scenes on, `?webgl=off` turns them off.
+  - `?webgl=on` forces scenes on, `?webgl=off` turns them off, `?webgl=2` forces the WebGL 2 backend.
   - The host's `data-webgl-state`, `data-webgl-reason` and `data-webgl-backend` attributes show what happened.
