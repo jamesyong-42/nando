@@ -14,14 +14,33 @@ test.describe('with a mouse', () => {
     await expect(host).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
     await expect(host).toHaveAttribute('data-webgl-backend', /^(webgpu|webgl2)$/);
     await expect(host.locator('canvas')).toHaveCount(1);
-    await expect(page.locator(rule)).toBeHidden();
+    // At rest the HTML rules show; the strings take over only while they move.
+    await expect(page.locator(rule)).toBeVisible();
 
     await page.mouse.move(300, 40);
     await page.mouse.move(330, 220, { steps: 12 });
     await expect(host).toHaveAttribute('data-webgl-active', '');
-    // The strings settle and the render loop goes back to sleep.
+    await expect(page.locator(rule)).toBeHidden();
+    // The strings settle, the rules return and the render loop goes back to sleep.
     await expect(host).not.toHaveAttribute('data-webgl-active', { timeout: 12_000 });
+    await expect(page.locator(rule)).toBeVisible();
     expect(errors).toEqual([]);
+  });
+
+  test('at rest the canvas is clear: the page is exactly its HTML', async ({ page }) => {
+    await page.goto('/?webgl=off');
+    const box = await page.locator(rule).boundingBox();
+    if (!box) throw new Error('The first rule is not visible');
+    // A band around the first rule, left of the lettering: only paper and the rule.
+    const clip = { x: 0, y: Math.floor(box.y) - 4, width: 400, height: 10 };
+    const html = await page.screenshot({ clip });
+
+    await page.goto('/');
+    await expect(page.locator(strings)).toHaveAttribute('data-webgl-state', 'running', {
+      timeout: 15_000,
+    });
+    const webgl = await page.screenshot({ clip });
+    expect(webgl.equals(html), 'the band differs from the page without WebGL').toBe(true);
   });
 
   test('?webgl=off keeps the HTML rules', async ({ page }) => {
@@ -43,15 +62,18 @@ test('touch screens keep the HTML rules', async ({ page, isMobile }) => {
   );
 });
 
-test('the lens study draws over its image', async ({ page, errors }) => {
+test('the lens study draws only the lens, over its image', async ({ page, errors }) => {
   await page.goto('/playground/');
   const frame = page.locator('.lab-lens');
   await frame.scrollIntoViewIfNeeded();
-  await expect(frame.locator(lens)).toHaveAttribute('data-webgl-state', 'running', {
-    timeout: 15_000,
-  });
-  await expect(frame.locator('.artwork')).toBeHidden();
+  const host = frame.locator(lens);
+  await expect(host).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+  // The image never hides: the canvas draws the lens and nothing else.
+  await expect(frame.locator('.artwork')).toBeVisible();
   await frame.hover();
+  await expect(host).toHaveAttribute('data-webgl-active', '');
+  await page.mouse.move(5, 5);
+  await expect(host).not.toHaveAttribute('data-webgl-active', { timeout: 5_000 });
   expect(errors).toEqual([]);
 });
 

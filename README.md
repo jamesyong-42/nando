@@ -57,7 +57,7 @@ Projects with a `phoneLayout` use a 320-unit canvas. Its `height` sets the scrol
 
 ## WebGL
 
-`<WebGLScene scene="…" />` places a three.js layer over the HTML it enhances. `src/webgl/loader.ts` decides whether to run it and loads three.js only when the scene nears the viewport. The renderer uses WebGPU where available and falls back to WebGL 2. Rendering is on demand, so the GPU idles once a scene settles.
+`<WebGLScene scene="…" />` places a three.js layer over the HTML it enhances. `src/webgl/loader.ts` decides whether to run it and loads three.js only when the scene nears the viewport. The renderer uses WebGPU where available and falls back to WebGL 2. A scene draws only while it shows something the HTML can't, such as a moving string or the lens. At rest its canvas is hidden and the page is exactly its HTML.
 
 Add `?webgl=off` to any URL to see the HTML version, or `?webgl=on` to force scenes on regardless of motion and data preferences. three.js is about 210 KB gzipped and loads only on pages with a scene; `pnpm check:bundle` keeps it that way.
 

@@ -1,5 +1,7 @@
 /* WebGL scenes (src/components/WebGLScene.astro). The canvas lies over the HTML it
-   enhances and only hides that HTML once the first frame has been drawn. */
+   enhances. At rest it is clear, so the page is exactly its HTML. A scene marks its
+   host with data-webgl-active while it draws what the HTML cannot show; only then may
+   that HTML be hidden. */
 @layer components {
   .webgl-scene {
     position: absolute;
@@ -11,22 +13,25 @@
     width: 100%;
     height: 100%;
   }
+  /* Hidden at rest as well as clear: a visible canvas is a compositing layer of its
+     own, and would change how the lettering above it is rasterised. */
+  .webgl-scene:not([data-webgl-active]) > .webgl-canvas {
+    visibility: hidden;
+  }
 
   /* Opening spread: the acid rules become pluckable strings. Like the rules, the
-     layer reaches 0.5% past the composition on either side. */
+     layer reaches 0.5% past the composition on either side. While a string moves, the
+     canvas draws all five. */
   .intro-canvas > .webgl-scene {
     inset: 0 -0.5%;
   }
-  .intro-canvas:has(> .webgl-scene[data-webgl-state='running']) .intro-rules {
+  .intro-canvas:has(> .webgl-scene[data-webgl-active]) .intro-rules {
     visibility: hidden;
   }
 
-  /* Playground: the lens study draws over its own image. */
+  /* Playground: the lens study draws only the lens, over its own image. */
   .lab-lens {
     position: relative;
     touch-action: pan-y;
-  }
-  .lab-lens:has(> .webgl-scene[data-webgl-state='running']) .artwork {
-    visibility: hidden;
   }
 }

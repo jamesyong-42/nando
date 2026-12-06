@@ -61,12 +61,14 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 
 ## WebGL
 
-- **Scenes are progressive enhancement.** The HTML they enhance stays in the DOM and shows whenever a scene is off, loading or failed.
+- **Scenes are progressive enhancement.** The HTML they enhance stays in the DOM.
+  - A scene sets `data-webgl-active` on its host only while it draws something the HTML can't show (a moving string, the lens).
+  - The rest of the time its canvas is clear and hidden, so the page is exactly its HTML. `tests/e2e/webgl.spec.ts` checks this pixel for pixel.
 - **`loader.ts` decides whether a scene runs.** It checks reduced motion, forced colours, save-data, `mouseOnly`, `?webgl=on|off` and GPU availability, then lazy-loads three.js near the viewport.
 - **Renderer and shaders:** `WebGPURenderer` from `three/webgpu`; WebGL 2 fallback is automatic. Shaders are TSL node materials from `three/tsl`. GLSL `ShaderMaterial` does not run on this renderer, and `Clock` is deprecated (the stage uses `Timer`).
 - **Imports:** import three.js only in `src/webgl/stage.ts` and `src/webgl/scenes/`, and reach scenes only through `registry.ts` dynamic imports. `pnpm check:bundle` fails otherwise.
 - **Render on demand:** `frame()` returns false once nothing moves; call `stage.wake()` on input.
-- **Read colours and positions from the DOM and CSS**, so contrast modes and layout changes carry over.
+- **Read colours and positions from the DOM and CSS**, so contrast modes and layout changes carry over. Geometry that must line up with HTML goes through `snapToPixels` (`src/webgl/pixels.ts`), which matches how Chromium paints boxes.
 - Use the `webgl-scene` skill to add or change a scene.
 
 ## Verification
@@ -78,6 +80,7 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 - **Playwright traps:**
   - Wrappers whose children are all absolutely positioned (`.intro-rules`, `.phone-heading`) have zero size and count as hidden. Assert on a child instead.
   - Animated GIFs and SVGs are masked in screenshots.
+  - Playwright's `deviceScaleFactor` emulation snaps layout to CSS pixels, but real HiDPI screens snap to device pixels. To check pixel alignment at 2×, launch Chrome with `--force-device-scale-factor=2` and use `viewport: null`.
 - **Look at visual work.** Take Playwright screenshots of the page (headless Chromium uses the WebGL 2 backend) and inspect them; passing tests are not enough.
 
 ## Conventions

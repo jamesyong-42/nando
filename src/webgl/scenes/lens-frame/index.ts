@@ -2,20 +2,9 @@
  * A lens that follows the pointer over a Playground image: barrel magnification,
  * chromatic aberration towards its rim and a thin acid-green ring. The texture is the
  * page's own <img>, mapped to exactly the region CSS shows, so nothing downloads twice.
+ * Only the lens itself is drawn: everywhere else, and at rest, the <img> shows.
  */
-import {
-  Fn,
-  length,
-  mix,
-  oneMinus,
-  smoothstep,
-  texture,
-  uniform,
-  uv,
-  vec2,
-  vec3,
-  vec4,
-} from 'three/tsl';
+import { length, mix, oneMinus, smoothstep, texture, uniform, uv, vec2, vec3 } from 'three/tsl';
 import {
   Color,
   Mesh,
@@ -58,23 +47,26 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     ),
   );
 
-  const material = new MeshBasicNodeMaterial();
-  material.colorNode = Fn(() => {
-    const frame = uv();
-    const toPointer = frame.sub(pointer);
-    const distance = length(toPointer.mul(vec2(aspect, 1)));
-    const lens = oneMinus(smoothstep(0, RADIUS, distance)).mul(strength);
-    const warped = frame.sub(toPointer.mul(lens.mul(0.35)));
-    const fringe = toPointer.mul(lens.mul(0.06));
-    const sample = (at: Node<'vec2'>) => texture(map, imageOffset.add(at.mul(imageScale)));
-    const red = sample(warped.add(fringe)).r;
-    const green = sample(warped).g;
-    const blue = sample(warped.sub(fringe)).b;
-    const ring = smoothstep(RADIUS - 0.008, RADIUS, distance)
-      .mul(oneMinus(smoothstep(RADIUS, RADIUS + 0.008, distance)))
-      .mul(strength);
-    return vec4(mix(vec3(red, green, blue), acid, ring.mul(0.9)), 1);
-  })();
+  const coord = uv();
+  const toPointer = coord.sub(pointer);
+  const distance = length(toPointer.mul(vec2(aspect, 1)));
+  const lens = oneMinus(smoothstep(0, RADIUS, distance)).mul(strength);
+  const warped = coord.sub(toPointer.mul(lens.mul(0.35)));
+  const fringe = toPointer.mul(lens.mul(0.06));
+  const sample = (at: Node<'vec2'>) => texture(map, imageOffset.add(at.mul(imageScale)));
+  const ring = smoothstep(RADIUS - 0.008, RADIUS, distance).mul(
+    oneMinus(smoothstep(RADIUS, RADIUS + 0.008, distance)),
+  );
+  const material = new MeshBasicNodeMaterial({ transparent: true });
+  material.colorNode = mix(
+    vec3(sample(warped.add(fringe)).r, sample(warped).g, sample(warped.sub(fringe)).b),
+    acid,
+    ring.mul(0.9),
+  );
+  // Opaque inside the ring, transparent outside it, and fading in and out with the lens.
+  material.opacityNode = oneMinus(smoothstep(RADIUS + 0.004, RADIUS + 0.012, distance)).mul(
+    strength,
+  );
   const geometry = new PlaneGeometry(2, 2);
   scene.add(new Mesh(geometry, material));
 
@@ -123,11 +115,14 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       p.x += (target.x - p.x) * ease;
       p.y += (target.y - p.y) * ease;
       strength.value += (target.strength - strength.value) * ease;
-      stage.renderer.render(scene, camera);
       const moving =
         Math.abs(target.strength - strength.value) > 0.002 ||
         Math.hypot(target.x - p.x, target.y - p.y) > 0.0005;
+      // Settle before drawing, so a lens that has faded out leaves the canvas fully clear.
       if (!moving) strength.value = target.strength;
+      stage.renderer.render(scene, camera);
+      if (strength.value > 0) stage.host.dataset.webglActive = '';
+      else delete stage.host.dataset.webglActive;
       return moving;
     },
     dispose() {

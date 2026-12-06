@@ -1,4 +1,5 @@
 import { Timer, WebGPURenderer } from 'three/webgpu';
+import { snapToPixels } from './pixels';
 import type { PointerSample, SceneModule, Stage } from './types';
 
 /** Above 2× the extra pixels cost far more than they show. */
@@ -33,6 +34,8 @@ export async function mountStage(
   const renderer = new WebGPURenderer({ canvas, alpha: true, antialias: true });
   await renderer.init();
   renderer.setClearColor(0x000000, 0);
+  // Sizes passed to the renderer are device pixels (see resize).
+  renderer.setPixelRatio(1);
   host.dataset.webglBackend = 'isWebGPUBackend' in renderer.backend ? 'webgpu' : 'webgl2';
 
   const selector = host.dataset.webglTargets;
@@ -45,6 +48,9 @@ export async function mountStage(
   const pointerListeners: ((pointer: PointerSample) => void)[] = [];
   let width = 0;
   let height = 0;
+  let ratio = 1;
+  /** The canvas size in device pixels, as the ResizeObserver last reported it. */
+  let devicePixels: ResizeObserverSize | undefined;
   let running = false;
   let visible = true;
   let stopped = false;
@@ -60,7 +66,7 @@ export async function mountStage(
       return height;
     },
     get pixelRatio() {
-      return renderer.getPixelRatio();
+      return ratio;
     },
     wake,
     onPointer(listener) {
@@ -87,10 +93,16 @@ export async function mountStage(
   }
   function resize() {
     const rect = host.getBoundingClientRect();
-    width = rect.width;
-    height = rect.height;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, MAX_PIXEL_RATIO));
-    renderer.setSize(width, height, false);
+    ratio = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
+    // The drawing buffer gets exactly the device pixels the canvas is shown in, so the
+    // browser never resamples it. The observer reports them where it can; elsewhere
+    // they are predicted from the layout box.
+    const exact = ratio === devicePixelRatio ? devicePixels : undefined;
+    const columns = exact?.inlineSize ?? snapToPixels(rect.left, rect.width, ratio).length;
+    const rows = exact?.blockSize ?? snapToPixels(rect.top, rect.height, ratio).length;
+    renderer.setSize(Math.max(1, columns), Math.max(1, rows), false);
+    width = Math.max(1, columns) / ratio;
+    height = Math.max(1, rows) / ratio;
     scene.resize(width, height);
   }
 
@@ -121,7 +133,11 @@ export async function mountStage(
   document.documentElement.addEventListener('pointerleave', onLeave);
   document.addEventListener('visibilitychange', onVisibility);
 
-  const resizeObserver = new ResizeObserver(() => {
+  const resizeObserver = new ResizeObserver((entries) => {
+    // Undefined in browsers without device-pixel boxes (Safari).
+    const boxes: readonly ResizeObserverSize[] | undefined =
+      entries.at(-1)?.devicePixelContentBoxSize;
+    devicePixels = boxes?.[0];
     resize();
     // Redraw at the new size; the loop sleeps again straight away if nothing moves.
     wake();
@@ -158,7 +174,13 @@ export async function mountStage(
   host.append(canvas);
   resize();
   frame(performance.now());
-  resizeObserver.observe(host);
+  try {
+    // Device-pixel boxes also change when the canvas snaps to the pixel grid differently,
+    // or the window moves to a screen with another pixel ratio.
+    resizeObserver.observe(host, { box: 'device-pixel-content-box' });
+  } catch {
+    resizeObserver.observe(host);
+  }
   visibilityObserver.observe(host);
   return stop;
 }

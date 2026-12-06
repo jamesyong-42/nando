@@ -20,16 +20,23 @@ A scene enhances HTML that already works. That HTML is never removed: it shows w
 3. Place `<WebGLScene scene="<name>" targets="…" />` inside the positioned element it enhances.
    - `targets` is a selector for the HTML the scene reads, looked up within that parent.
    - Add `mouseOnly` if the scene makes no sense on touch screens.
-4. In `src/styles/components/webgl.css`, hide the enhanced HTML only while the scene runs, using `visibility` so it can still be measured:
-   `.parent:has(> .webgl-scene[data-webgl-state='running']) .thing { visibility: hidden; }`
+4. Draw only while the scene shows something the HTML can't:
+   - Set `stage.host.dataset.webglActive = ''` when it starts. Once at rest, render one empty frame and delete the attribute. Without the attribute the canvas is hidden.
+   - If the scene replaces HTML while it is active, hide that HTML only then, in `src/styles/components/webgl.css`. Use `visibility`, so the HTML can still be measured:
+     `.parent:has(> .webgl-scene[data-webgl-active]) .thing { visibility: hidden; }`
+   - Draw that HTML exactly as the browser does: snap positions with `snapToPixels`, and read colour and opacity from computed styles. The hand-over in either direction must not show.
 5. Add tests.
    - E2E, in `tests/e2e/webgl.spec.ts`:
      - the state reaches `running`;
+     - at rest, a screenshot equals the `?webgl=off` page byte for byte;
      - `?webgl=off` and reduced motion keep the HTML;
      - no console errors.
    - Unit tests for the pure parts.
 6. Run `pnpm build && pnpm check:bundle && pnpm test:e2e`.
-7. Look at the result. Take Playwright screenshots at rest and mid-interaction and inspect them. Headless Chromium runs the WebGL 2 backend.
+7. Look at the result. Take Playwright screenshots at rest and mid-interaction and inspect them.
+   - Headless Chromium runs the WebGL 2 backend.
+   - Installed Chrome (`channel: 'chrome'`) runs WebGPU on a Mac. Check it there too.
+   - At 2×, use a native scale factor, not emulation (see CLAUDE.md, Verification).
 
 ## Rules
 

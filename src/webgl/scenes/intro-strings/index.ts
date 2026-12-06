@@ -1,9 +1,10 @@
 /**
  * The five acid rules of the opening spread become strings that the pointer can
- * pluck. At rest the scene draws exactly what the HTML rules show: same position,
- * colour, opacity and hairline thickness, read from the rules themselves.
+ * pluck. At rest the canvas is empty and the HTML rules show. While a string moves, the
+ * scene draws all five, on exactly the device pixels and in the colour and opacity the
+ * browser uses for the rules, so the swap either way is invisible.
  */
-import { abs, attribute, clamp, float, max, min, uniform } from 'three/tsl';
+import { abs, attribute, clamp, uniform } from 'three/tsl';
 import {
   BufferAttribute,
   BufferGeometry,
@@ -15,6 +16,7 @@ import {
   OrthographicCamera,
   Scene,
 } from 'three/webgpu';
+import { snapToPixels } from '../../pixels';
 import type { PointerSample, SceneInstance, Stage } from '../../types';
 import { StringField } from './simulation';
 
@@ -76,13 +78,11 @@ export function create(stage: Stage): SceneInstance {
   geometry.setIndex(indices);
 
   // Analytic anti-aliasing: `edge` is the signed distance from the centre line in CSS
-  // px. Lines thinner than a device pixel are drawn one pixel wide but fainter, like
-  // the browser rasterises the HTML hairlines.
+  // px. Lines span whole device pixels (see measure), so a still string covers each
+  // pixel fully or not at all, like the HTML rule; a moving one keeps smooth edges.
   const edge = attribute<'float'>('edge');
   const half = attribute<'float'>('halfWidth');
-  const visibleHalf = max(half, float(0.5).div(pixelRatio));
-  const thinness = min(half.mul(2).mul(pixelRatio), 1);
-  const coverage = clamp(visibleHalf.sub(abs(edge)).mul(pixelRatio).add(0.5), 0, 1);
+  const coverage = clamp(half.sub(abs(edge)).mul(pixelRatio).add(0.5), 0, 1);
   const material = new MeshBasicNodeMaterial({
     transparent: true,
     depthTest: false,
@@ -90,23 +90,26 @@ export function create(stage: Stage): SceneInstance {
     side: DoubleSide,
   });
   material.colorNode = color;
-  material.opacityNode = coverage.mul(thinness).mul(opacity);
+  material.opacityNode = coverage.mul(opacity);
   const mesh = new Mesh(geometry, material);
   mesh.frustumCulled = false;
   scene.add(mesh);
 
   function measure() {
-    const host = stage.host.getBoundingClientRect();
     const ratio = stage.pixelRatio;
+    const host = stage.host.getBoundingClientRect();
+    // The canvas starts on the device pixel its box snaps to; so does each rule.
+    const originX = snapToPixels(host.left, host.width, ratio).start;
+    const originY = snapToPixels(host.top, host.height, ratio).start;
     rules = elements.map((element) => {
       const rect = element.getBoundingClientRect();
-      // Rest on a device-pixel row, so a hairline is as crisp as the HTML rule.
-      const centre = rect.top - host.top + rect.height / 2;
+      const rows = snapToPixels(rect.top, rect.height, ratio);
+      const columns = snapToPixels(rect.left, rect.width, ratio);
       return {
-        y: (Math.floor(centre * ratio) + 0.5) / ratio,
-        left: rect.left - host.left,
-        width: rect.width,
-        halfThickness: rect.height / 2,
+        y: (rows.start - originY + rows.length / 2) / ratio,
+        left: (columns.start - originX) / ratio,
+        width: columns.length / ratio,
+        halfThickness: rows.length / 2 / ratio,
       };
     });
     const feather = FEATHER / stage.pixelRatio;
@@ -194,7 +197,9 @@ export function create(stage: Stage): SceneInstance {
     },
     frame(delta) {
       field.step(delta);
-      layOut();
+      // At rest the canvas is cleared and the HTML rules show again (see webgl.css).
+      mesh.visible = !field.settled;
+      if (mesh.visible) layOut();
       stage.renderer.render(scene, camera);
       if (field.settled) delete stage.host.dataset.webglActive;
       return !field.settled;
