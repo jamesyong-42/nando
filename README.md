@@ -1,43 +1,69 @@
 # Nando Correa — Creative Work
 
-An Astro portfolio with an animated introduction, a project index, 24 case studies, a contact page and a parallax playground. It builds to static HTML. The site serves its own artwork, clips, image sequence and available full films. Case studies waiting on an original use their Vimeo player and local poster. Reduced-motion and data-saving preferences keep full films paused until the visitor presses play.
+An Astro portfolio with an animated introduction, a project index, 24 case studies, a contact page and a playground of interaction studies. It builds to static HTML. The site serves its own artwork, clips, image sequence and available full films. Case studies waiting on an original use their Vimeo player and local poster. Reduced-motion and data-saving preferences keep full films paused until the visitor presses play.
+
+A small three.js layer enhances two places: the acid rules of the opening spread become strings you can pluck with the pointer, and the Playground has a WebGL lens study. Both are progressive enhancements. The plain HTML version shows whenever WebGL is unavailable, the visitor prefers reduced motion, or the device is touch-only (for the strings).
 
 ## Develop
 
-Use Node.js 22.23.4 or newer and npm.
+You need Node.js 26 (see `.nvmrc`; 22.23.4 or newer works), pnpm 11 or newer (the pinned version is downloaded automatically) and Git LFS. The media commands also need FFmpeg.
 
 ```sh
-npm ci
-npm run dev
+git lfs install   # once per machine, before cloning: videos and images live in Git LFS
+pnpm install      # also installs the Git hooks
+pnpm dev
 ```
 
-```sh
-npm run check
-npm run build
-npm run preview
-```
+| Command                                    | What it does                                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `pnpm dev` / `pnpm build` / `pnpm preview` | Develop, build `dist/`, serve the build                                                          |
+| `pnpm verify`                              | Everything CI runs: lint, format, types, unit tests, build, bundle budget and browser tests      |
+| `pnpm check`                               | Type-check `.astro` and `.ts` files                                                              |
+| `pnpm lint` / `pnpm format`                | ESLint and Prettier (`lint:fix`, `format:check` also exist)                                      |
+| `pnpm test`                                | Unit and component tests (Vitest)                                                                |
+| `pnpm test:e2e`                            | Browser tests: every page, interactions, WebGL and accessibility (Playwright, desktop and phone) |
+| `pnpm test:visual`                         | Compare full-page screenshots with a local baseline (see below)                                  |
+| `pnpm check:bundle`                        | After a build: JavaScript budget per page, and three.js only where a scene needs it              |
+| `pnpm media:check` / `pnpm media:catalog`  | Audit the media library / regenerate `MEDIA.md` and `FILMS-TO-REQUEST.md`                        |
+
+Browser tests need Chromium once: `pnpm exec playwright install chromium`.
+
+### Deploy
 
 `dist/` is the complete production site. A static host can serve its directories and `index.html` files directly. No API keys or Readymag account are required.
 
+- The host must fetch Git LFS files when it checks out the repository (on Vercel, enable **Git LFS** in the project settings). Otherwise it publishes LFS pointer files instead of media.
+- Set `SITE_URL` (for example `https://nandocorrea.com`) in the build environment. Pages then get canonical URLs and absolute Open Graph image URLs, which LinkedIn and other networks require.
+- The numbered Readymag routes are built as `/3/` and so on. Whether `/3` without a slash also works depends on the host.
+
 ## Edit the portfolio
 
-| To change                                                | Edit                                                        |
-| -------------------------------------------------------- | ----------------------------------------------------------- |
-| Project names, credits, awards, paragraphs and artwork   | One JSON file per case study in `src/content/projects/`     |
-| Opening statement, signature, sound icon and share image | `src/data/identity.json` and `src/components/Intro.astro`   |
-| Featured films, order, hover titles and archive links    | `src/data/home.json`                                        |
-| Biography, social links and contact artwork              | `src/data/contact.json`                                     |
-| The two parallax studies                                 | `src/data/playground.json` and `src/pages/playground.astro` |
-| Type, colors, desktop compositions and phone layouts     | `src/styles/site.css`                                       |
-| Audio, cursor gestures, scroll motion and media controls | `src/scripts/`                                              |
+| To change                                                | Edit                                                              |
+| -------------------------------------------------------- | ----------------------------------------------------------------- |
+| Project names, credits, awards, paragraphs and artwork   | One JSON file per case study in `src/content/projects/`           |
+| Opening statement, signature, sound icon and share image | `src/data/identity.json` and `src/components/Intro.astro`         |
+| Featured films, order, hover titles and archive links    | `src/data/home.json`                                              |
+| Biography, social links and contact artwork              | `src/data/contact.json`                                           |
+| The Playground studies                                   | `src/data/playground.json` and `src/pages/playground.astro`       |
+| Type, colours, desktop compositions and phone layouts    | `src/styles/`, one partial per part of the site (see `index.css`) |
+| Audio, cursor gestures, scroll motion and media controls | `src/scripts/`                                                    |
+| WebGL scenes                                             | `src/webgl/` (see [WebGL](#webgl))                                |
 
-Each case study has a URL derived from its filename. `order` sets previous/next navigation and the expanded project index. Paragraphs accept `*italic highlights*`. Each panel’s `frame` is `[left, top, width, height]` on the 1024-unit desktop canvas. `layer` controls overlaps. Edit the project `height` when extending a desktop composition.
+Every JSON file is validated against `src/lib/schema.ts` when the site builds, so a typo fails the build with a message naming the file and field.
+
+Each case study has a URL derived from its filename. `order` sets previous/next navigation, the expanded project index and the numbered Readymag routes, so orders must run from 1 without gaps. Paragraphs accept `*italic highlights*`. Each panel’s `frame` is `[left, top, width, height]` on the 1024-unit desktop canvas. `layer` controls overlaps. Edit the project `height` when extending a desktop composition.
 
 Projects with a `phoneLayout` use a 320-unit canvas. Its `height` sets the scroll length. Each `phoneFrame` places a panel, `phoneLayer` controls stacking, and `phoneAngle` rotates media around its center. Other case studies use a vertical flow with optional `phoneOrder` and `phoneAspect`. Both layouts support alternate `phoneSrc` and `phoneCrop` values. Image crops use percentages of the original artwork.
 
+## WebGL
+
+`<WebGLScene scene="…" />` places a three.js layer over the HTML it enhances. `src/webgl/loader.ts` decides whether to run it and loads three.js only when the scene nears the viewport. The renderer uses WebGPU where available and falls back to WebGL 2. Rendering is on demand, so the GPU idles once a scene settles.
+
+Add `?webgl=off` to any URL to see the HTML version, or `?webgl=on` to force scenes on regardless of motion and data preferences. three.js is about 210 KB gzipped and loads only on pages with a scene; `pnpm check:bundle` keeps it that way.
+
 ## Media library
 
-The [media catalog](MEDIA.md) links to every project folder, full film and image archive. It also lists the destination for each incoming original. The [originals request](FILMS-TO-REQUEST.md) collects the Vimeo links and runtimes in a short note for Nando.
+The [media catalog](MEDIA.md) links to every project folder, full film and image archive. It also lists the destination for each incoming original. The [originals request](FILMS-TO-REQUEST.md) collects the Vimeo links and runtimes in a short note for Nando. Both files are generated: edit `scripts/media.ts`, not the Markdown.
 
 | Asset                                                          | Location                                                                |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -47,12 +73,25 @@ The [media catalog](MEDIA.md) links to every project folder, full film and image
 | Intro, shared identity, Contact and Playground artwork         | `public/media/site/<section>/`                                          |
 | Published source images and the BMW’s 300 JPEG frames          | `media-sources/`                                                        |
 
+Video, raster images and Lottie files are stored in Git LFS (see `.gitattributes`). Commit them normally; Git LFS takes over from there.
+
 The [source index](media-sources/index.json) maps the published images to their local source and web renditions. Byte-identical assets can serve several cards or panels. Image dimensions and smaller web renditions are listed in `src/data/images.json`. A new image can also be referenced directly by its `src`.
 
-When an original arrives, save a browser-ready MP4 at its [reserved path](MEDIA.md#filing-the-originals), then run `npm run media:catalog` and `npm run build`. Astro automatically switches that case study to native playback. If the original arrives as an editing master, retain the master separately and export an H.264 MP4 with AAC audio for the website.
+When an original arrives, save a browser-ready MP4 at its [reserved path](MEDIA.md#filing-the-originals), then run `pnpm media:catalog` and `pnpm build`. Astro automatically switches that case study to native playback. If the original arrives as an editing master, retain the master separately and export an H.264 MP4 with AAC audio for the website.
 
 For new films, set the film panel’s `src` to its local or reserved path. Its `vimeo` field retains the original film ID, `duration` records the published runtime in seconds, and `sourceUrl` records the source of a downloaded copy. The media audit reports a missing file when a previous download has a recorded source.
 
-`npm run media:check` checks file references, archived sources, video headers and catalog consistency. The two media commands use `ffprobe` from FFmpeg. The website builds with Node.js and npm.
+`pnpm media:check` checks file references, archived sources, video headers and catalog consistency.
 
 The opening spread is available at `/` and `/intro/`. Scrolling continues into the gallery, which also opens directly at `/home/`. The original case-study slugs are preserved, including `/peguinandwhale/`. All 28 numbered routes follow the updated Readymag order. The final four open Extraordinary Fractions, Wonderful Mixes, Contact and Playground.
+
+## Visual regression
+
+Layout and CSS changes can be checked pixel by pixel. Before the change, build and record a baseline; after it, build and compare:
+
+```sh
+pnpm build && pnpm test:visual:update   # on the version you trust
+pnpm build && pnpm test:visual          # after your change
+```
+
+Screenshots cover every page at desktop and phone widths, with motion reduced and videos blocked so they are deterministic. They are stored in `.visual/`, which is not committed. When a page differs, `test-results/` holds the expected, actual and diff images.

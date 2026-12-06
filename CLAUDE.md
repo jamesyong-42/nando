@@ -1,0 +1,89 @@
+# CLAUDE.md
+
+Portfolio of creative director Nando Correa: a static Astro 7 site rebuilt pixel-for-pixel from a Readymag publication, plus a progressive-enhancement three.js layer. Treat any change to layout or CSS as a design change: it must look identical unless the change is meant to be visible.
+
+## Commands
+
+- `pnpm verify` runs everything CI runs: lint, format check, `astro check`, Vitest, build, bundle budget, Playwright e2e. Run it before calling work done.
+- `pnpm test` (Vitest, ~1 s). One file: `pnpm exec vitest run src/lib/layout.test.ts`.
+- `pnpm test:e2e` tests the production build in `dist/`, so run `pnpm build` first. One file: `pnpm exec playwright test tests/e2e/webgl.spec.ts --project=desktop`.
+- `pnpm test:visual` compares full-page screenshots with the local baseline (see Verification).
+- `pnpm check:bundle` (after a build) fails if a page has over 24 KB gzip of eager JS, or if three.js loads eagerly.
+- `pnpm media:check` / `pnpm media:catalog` audit media / regenerate `MEDIA.md` and `FILMS-TO-REQUEST.md`. Both need `ffprobe` and real LFS files.
+
+## Gotchas
+
+- **Astro 7 backgrounds `astro dev` and `astro preview` when it detects an AI agent.** You get JSON logs and a lock file. Manage them with `pnpm exec astro dev stop|status|logs` (same for `preview`). Add `--ignore-lock` for a one-off foreground server; Playwright's `webServer` does this.
+- `trailingSlash: 'always'`: use `/home/`, not `/home`. `astro preview` returns 404 without the slash.
+- **TypeScript is pinned to 6.0.x on purpose.** `@astrojs/check` and `typescript-eslint` do not support TypeScript 7 yet.
+- **pnpm 12.** Settings live in `pnpm-workspace.yaml`. Dependency build scripts are blocked (`allowBuilds`), and releases younger than a day are skipped (`minimumReleaseAge`). If an install fails on a fresh release, wait; don't loosen the policy.
+- **Node runs `scripts/*.ts` directly** (type stripping). There, use `import type` for types and write `.ts` extensions in relative imports.
+- **Binary media is in Git LFS** (`.gitattributes`). CI checks out pointer files only, so tests must never depend on media content. Videos are blocked in browser tests.
+
+## Map
+
+```
+src/pages/            /, /intro/ (opening spread + gallery), /home/, /[slug]/ (case studies), /contact/, /playground/
+src/layouts/Site.astro  <head>, nav, global script; the only global CSS import
+src/components/       Home, Intro, ShowcasePanel (one case-study panel), Artwork, Clip, WebGLScene…
+src/content/projects/ one JSON file per case study; the file name is the slug
+src/data/             site JSON + index.ts (validated exports: import data from here, never the JSON)
+src/lib/schema.ts     Zod data model for every JSON file (also used by scripts/media.ts)
+src/lib/layout.ts     canvas units → CSS (frameStyle, phoneFrameStyle, cropStyle, desktopCqw)
+src/scripts/          browser behaviour; site.ts runs on every page; lib/ holds pure, tested helpers
+src/webgl/            three.js layer: loader.ts, stage.ts, registry.ts, scenes/
+src/styles/           index.css (layer order + imports) and one partial per part of the site
+scripts/              media.ts (media audit/catalog), check-bundle.ts (performance budget)
+tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content integrity)
+```
+
+## Layout model
+
+- Desktop compositions use a 1024-unit canvas inside a 1034-unit page; phones use a 320-unit canvas.
+- A JSON `frame` is `[left, top, width, height]` in canvas units. `src/lib/layout.ts` turns frames into custom properties: horizontal values become %, vertical values become `cqw` (`.composition` is a size container). Never position composition elements in px.
+- The phone breakpoint is `max-width: 700px` everywhere: CSS, `src/scripts/lib/preferences.ts` and `sizes` attributes.
+
+## CSS
+
+- Layers: `reset < base < layout < components < utilities`, declared in `src/styles/index.css`. A later layer wins regardless of specificity.
+- Component partials share one layer, so their import order matters. `cursor.css` must stay after `gallery.css`: `cursor: none` and `.all-projects summary` tie on specificity.
+- Each partial ends with its own `@media (max-width: 700px)`, reduced-motion and contrast blocks.
+- `[hidden]`, `.phone-only` and `.desktop-only` use `!important` and must stay together in `utilities.css`. Across layers, `!important` precedence reverses.
+- `.card-title` and the cursor use literal colours on purpose: `--paper` and `--acid` change on phones and in high-contrast mode.
+
+## Data and content
+
+- Change the data model in `src/lib/schema.ts`. Objects are strict, so unknown keys fail the build.
+- Project `order` must run 1…n with no gaps. It drives prev/next links, the project index and the numbered Readymag redirects in `astro.config.ts`.
+- `MEDIA.md` and `FILMS-TO-REQUEST.md` are generated. Change `scripts/media.ts`, then run `pnpm media:catalog`.
+- The README explains the media folders, how to file a newly arrived original film, and deployment.
+- Use the `case-study` skill to add or edit projects.
+
+## WebGL
+
+- **Scenes are progressive enhancement.** The HTML they enhance stays in the DOM and shows whenever a scene is off, loading or failed.
+- **`loader.ts` decides whether a scene runs.** It checks reduced motion, forced colours, save-data, `mouseOnly`, `?webgl=on|off` and GPU availability, then lazy-loads three.js near the viewport.
+- **Renderer and shaders:** `WebGPURenderer` from `three/webgpu`; WebGL 2 fallback is automatic. Shaders are TSL node materials from `three/tsl`. GLSL `ShaderMaterial` does not run on this renderer, and `Clock` is deprecated (the stage uses `Timer`).
+- **Imports:** import three.js only in `src/webgl/stage.ts` and `src/webgl/scenes/`, and reach scenes only through `registry.ts` dynamic imports. `pnpm check:bundle` fails otherwise.
+- **Render on demand:** `frame()` returns false once nothing moves; call `stage.wake()` on input.
+- **Read colours and positions from the DOM and CSS**, so contrast modes and layout changes carry over.
+- Use the `webgl-scene` skill to add or change a scene.
+
+## Verification
+
+- **Markup and CSS refactors must be pixel-identical.** Before changing anything, run `pnpm build && pnpm test:visual:update` to record a baseline. Afterwards, run `pnpm build && pnpm test:visual`. Baselines live in `.visual/` (local, gitignored). Update a page's baseline only when it is meant to change, using `-g "/<route>/"`.
+- **Accessibility:** axe checks WCAG 2.2 A/AA on key pages.
+  - Acid-on-paper fails contrast by design. It is excluded there and checked under `prefers-contrast: more` instead.
+  - Accessible names must contain the visible label (WCAG 2.5.3).
+- **Playwright traps:**
+  - Wrappers whose children are all absolutely positioned (`.intro-rules`, `.phone-heading`) have zero size and count as hidden. Assert on a child instead.
+  - Animated GIFs and SVGs are masked in screenshots.
+- **Look at visual work.** Take Playwright screenshots of the page (headless Chromium uses the WebGL 2 backend) and inspect them; passing tests are not enough.
+
+## Conventions
+
+- **TypeScript (strictest):** no `any`, no non-null `!`, no unchecked JSON. Pure logic lives in side-effect-free modules with a `*.test.ts` alongside.
+- **Script structure:** client modules export `setupX()`. Entry modules (`site.ts`, `home.ts`, `intro.ts`, `playground.ts`) call them.
+- **No UI framework.** Astro components and plain TypeScript keep pages at about 10 KB of JS; add a framework only for a real need.
+- **Accessibility preferences:** every new effect must respect `prefers-reduced-motion`, `forced-colors`, `prefers-contrast` and save-data.
+- **Commits:** use conventional commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). lefthook formats and lints staged files. Record formatting-only commits in `.git-blame-ignore-revs`.

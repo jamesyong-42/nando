@@ -1,0 +1,46 @@
+---
+name: webgl-scene
+description: Add or change a three.js / WebGL scene on the site (src/webgl). Use when creating a new scene, putting WebGL on a page, writing TSL shaders, or debugging a scene that does not start.
+---
+
+# WebGL scenes
+
+A scene enhances HTML that already works. That HTML is never removed: it shows whenever the scene is off, still loading or failed. Read `src/webgl/types.ts`, `src/webgl/stage.ts` and `src/webgl/scenes/intro-strings/` before writing a new scene.
+
+## Add a scene
+
+1. Create `src/webgl/scenes/<name>/index.ts` exporting `create(stage)`, which returns (or resolves to) a `SceneInstance` with three methods:
+   - `resize(width, height)` receives CSS pixels. Re-measure any HTML the scene mirrors here.
+   - `frame(delta, elapsed)` advances the scene and draws it with `stage.renderer.render(scene, camera)`. Return `true` only while something moves.
+   - `dispose()` releases the geometries, materials, textures and listeners the scene created.
+
+   Put physics or maths in a separate pure module with a `*.test.ts` beside it (see `simulation.ts`).
+
+2. Register the scene in `src/webgl/registry.ts` as a dynamic import.
+3. Place `<WebGLScene scene="<name>" targets="…" />` inside the positioned element it enhances.
+   - `targets` is a selector for the HTML the scene reads, looked up within that parent.
+   - Add `mouseOnly` if the scene makes no sense on touch screens.
+4. In `src/styles/components/webgl.css`, hide the enhanced HTML only while the scene runs, using `visibility` so it can still be measured:
+   `.parent:has(> .webgl-scene[data-webgl-state='running']) .thing { visibility: hidden; }`
+5. Add tests.
+   - E2E, in `tests/e2e/webgl.spec.ts`:
+     - the state reaches `running`;
+     - `?webgl=off` and reduced motion keep the HTML;
+     - no console errors.
+   - Unit tests for the pure parts.
+6. Run `pnpm build && pnpm check:bundle && pnpm test:e2e`.
+7. Look at the result. Take Playwright screenshots at rest and mid-interaction and inspect them. Headless Chromium runs the WebGL 2 backend.
+
+## Rules
+
+- **Imports:** only from `three/webgpu` and `three/tsl` (never `three`), and only inside `src/webgl/scenes/` and `stage.ts`. Eager code must never import three.js, and `pnpm check:bundle` fails if it does.
+- **Shaders:** write TSL node materials (`MeshBasicNodeMaterial`, `colorNode`, `opacityNode`, `uniform`, `attribute`, `Fn`). GLSL `ShaderMaterial` does not run on `WebGPURenderer`. Type TSL values with `import type { Node } from 'three/webgpu'`, for example `Node<'vec2'>`.
+- **Match the page:** read colours, sizes and positions from the DOM and computed styles, so high-contrast mode and layout changes carry over.
+- **Input:** use `stage.onPointer`, not your own window listeners. It reports host-relative positions, including while the page scrolls.
+- **Rendering:** wake the loop with `stage.wake()` on input. Never run an unconditional animation loop.
+- **Budgets:**
+  - eager JS ≤ 24 KB gzip per page;
+  - the lazy three.js chunk ≤ 240 KB gzip.
+- **Debugging:**
+  - `?webgl=on` forces scenes on, `?webgl=off` turns them off.
+  - The host's `data-webgl-state`, `data-webgl-reason` and `data-webgl-backend` attributes show what happened.
