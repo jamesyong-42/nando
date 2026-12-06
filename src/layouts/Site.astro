@@ -1,13 +1,13 @@
 ---
 import '../styles/index.css';
 import SiteNav from '../components/SiteNav.astro';
-import identity from '../data/identity.json';
+import { identity } from '../data';
 interface Props {
-  title?: string;
-  description?: string;
-  image?: string;
+  title?: string | undefined;
+  description?: string | undefined;
+  image?: string | undefined;
   home?: boolean;
-  active?: 'projects' | 'contact' | 'playground';
+  active?: 'projects' | 'contact' | 'playground' | undefined;
 }
 const {
   title,

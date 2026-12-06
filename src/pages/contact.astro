@@ -1,8 +1,11 @@
 ---
-import Site from '../layouts/Site.astro';
 import PageFooter from '../components/PageFooter.astro';
 import RichCopy from '../components/RichCopy.astro';
-import contact from '../data/contact.json';
+import { contact } from '../data';
+import Site from '../layouts/Site.astro';
+import { projectLink, projectsInOrder } from '../lib/portfolio';
+
+const lastProject = (await projectsInOrder()).at(-1);
 ---
 
 <Site title="Contact" active="contact" description={contact.bio[0]}>
@@ -26,7 +29,7 @@ import contact from '../data/contact.json';
     </div>
   </main>
   <PageFooter
-    previous={{ href: '/wonderful-mixes/', title: 'Wonderful Mixes' }}
+    previous={lastProject && projectLink(lastProject)}
     next={{ href: '/playground/', title: 'Playground' }}
   />
 </Site>

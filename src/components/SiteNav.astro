@@ -1,8 +1,10 @@
 ---
-import identity from '../data/identity.json';
+import { identity } from '../data';
+
 interface Props {
-  active?: 'projects' | 'contact' | 'playground';
-  inGallery?: boolean;
+  active?: 'projects' | 'contact' | 'playground' | undefined;
+  /** The sticky variant inside the home gallery: "More Work" jumps to the project index. */
+  inGallery?: boolean | undefined;
 }
 const { active, inGallery = false } = Astro.props;
 ---

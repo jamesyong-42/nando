@@ -1,20 +1,13 @@
 ---
+import { splitEmphasis } from '../lib/rich-text';
+
 interface Props {
-  paragraphs: string[];
+  /** One string per paragraph; `*text*` renders as an acid-green highlight. */
+  paragraphs: readonly string[];
 }
 const { paragraphs } = Astro.props;
 ---
 
 {paragraphs.map((paragraph) => (
-  <p>
-    {paragraph
-      .split(/(\*[^*]+\*)/g)
-      .map((part) =>
-        part.startsWith('*') && part.endsWith('*') && part.length > 1 ? (
-          <em>{part.slice(1, -1)}</em>
-        ) : (
-          part
-        ),
-      )}
-  </p>
+  <p>{splitEmphasis(paragraph).map(({ text, emphasis }) => (emphasis ? <em>{text}</em> : text))}</p>
 ))}

@@ -3,26 +3,18 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type Project = CollectionEntry<'projects'>;
 export type Panel = Project['data']['panels'][number];
 
+/** Case studies in their reading order (`order` in each project file). */
 export async function projectsInOrder() {
   return (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 }
 
-// The original art direction uses a 1024-unit composition within a 1034-unit page.
-// Container units keep the desktop collages proportional at any window size.
-export function frameStyle([x, y, width, height]: readonly number[]) {
-  return {
-    '--x': `${x / 10.24}%`,
-    '--y': `${y / 10.24}cqw`,
-    '--width': `${width / 10.24}%`,
-    '--aspect': String(width / height),
-  };
+/** Projects that `links` point to but that do not exist, e.g. after renaming a project file. */
+export function unknownProjects(links: readonly { project: string }[], slugs: Iterable<string>) {
+  const known = new Set(slugs);
+  return [...new Set(links.map((link) => link.project))].filter((slug) => !known.has(slug));
 }
 
-export function phoneFrameStyle([x, y, width, height]: readonly number[]) {
-  return {
-    '--phone-x': `${x / 3.2}%`,
-    '--phone-y': `${y / 3.2}cqw`,
-    '--phone-width': `${width / 3.2}%`,
-    '--phone-height': `${height / 3.2}cqw`,
-  };
+/** The footer link to a case study. */
+export function projectLink(project: Project) {
+  return { href: `/${project.id}/`, title: project.data.title };
 }

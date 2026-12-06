@@ -2,7 +2,8 @@
 import Site from '../layouts/Site.astro';
 import ShowcasePanel from '../components/ShowcasePanel.astro';
 import PageFooter from '../components/PageFooter.astro';
-import { phoneFrameStyle, projectsInOrder, type Project } from '../lib/portfolio';
+import { desktopCqw, phoneCqw, phoneFrameStyle } from '../lib/layout';
+import { projectLink, projectsInOrder, type Project } from '../lib/portfolio';
 
 export async function getStaticPaths() {
   const projects = await projectsInOrder();
@@ -13,8 +14,8 @@ export async function getStaticPaths() {
 }
 interface Props {
   project: Project;
-  previous?: Project;
-  next?: Project;
+  previous?: Project | undefined;
+  next?: Project | undefined;
 }
 const { project, previous, next } = Astro.props;
 const {
@@ -39,7 +40,6 @@ const preview =
     : firstMedia.type === 'image'
       ? firstMedia.src
       : undefined);
-const destination = (entry: Project) => ({ title: entry.data.title, href: `/${entry.id}/` });
 ---
 
 <Site
@@ -52,8 +52,8 @@ const destination = (entry: Project) => ({ title: entry.data.title, href: `/${en
     <article
       class:list={['composition', 'case-composition', { 'phone-canvas': phoneLayout }]}
       style={{
-        '--page-height': `${height / 10.24}cqw`,
-        '--phone-page-height': phoneLayout && `${phoneLayout.height / 3.2}cqw`,
+        '--page-height': desktopCqw(height),
+        '--phone-page-height': phoneLayout && phoneCqw(phoneLayout.height),
       }}
     >
       <header class:list={['case-header', { 'desktop-only': phoneHeading }]}>
@@ -112,7 +112,7 @@ const destination = (entry: Project) => ({ title: entry.data.title, href: `/${en
       )}
       <div class="case-panels">
         {rules?.map((y) => (
-          <div aria-hidden="true" class="ruled-line" style={{ top: `${y / 10.24}cqw` }}></div>
+          <div aria-hidden="true" class="ruled-line" style={{ top: desktopCqw(y) }}></div>
         ))}
         {panels.map((panel, index) => (
           <ShowcasePanel panel={panel} index={index} />
@@ -121,7 +121,7 @@ const destination = (entry: Project) => ({ title: entry.data.title, href: `/${en
     </article>
   </main>
   <PageFooter
-    previous={previous ? destination(previous) : { href: '/home/', title: 'Projects' }}
-    next={next ? destination(next) : { href: '/contact/', title: 'Contact' }}
+    previous={previous ? projectLink(previous) : { href: '/home/', title: 'Projects' }}
+    next={next ? projectLink(next) : { href: '/contact/', title: 'Contact' }}
   />
 </Site>

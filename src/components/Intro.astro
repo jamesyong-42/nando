@@ -1,5 +1,15 @@
 ---
-import identity from '../data/identity.json';
+import { identity } from '../data';
+import { desktopCqw, phoneCqw } from '../lib/layout';
+
+/** The five acid rules across the opening spread: [desktop y, phone y] in canvas units. */
+const RULES = [
+  [90.42, 612.5],
+  [270.42, 929.5],
+  [450.42, 1078.5],
+  [630.42, 1228.5],
+  [810.42, 1377.5],
+] as const;
 ---
 
 <section class="intro-hero" aria-labelledby="intro-title">
@@ -8,16 +18,8 @@ import identity from '../data/identity.json';
       Nando Correa, creative director and designer
     </h1>
     <div class="intro-rules" aria-hidden="true">
-      {[
-        [90.42, 612.5],
-        [270.42, 929.5],
-        [450.42, 1078.5],
-        [630.42, 1228.5],
-        [810.42, 1377.5],
-      ].map(([desktop, phone]) => (
-        <i
-          style={{ '--rule-y': `${desktop / 10.24}cqw`, '--phone-rule-y': `${phone / 3.2}cqw` }}
-        ></i>
+      {RULES.map(([desktop, phone]) => (
+        <i style={{ '--rule-y': desktopCqw(desktop), '--phone-rule-y': phoneCqw(phone) }}></i>
       ))}
     </div>
     <div class="intro-type" aria-hidden="true">
@@ -45,28 +47,5 @@ import identity from '../data/identity.json';
   </button>
 </section>
 <script>
-  const hero = document.querySelector<HTMLElement>('.intro-hero');
-  if (hero) {
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    let pending = false;
-    const draw = () => {
-      pending = false;
-      const bounds = hero.getBoundingClientRect();
-      const progress = reduce.matches ? 0 : Math.min(1, Math.max(0, -bounds.top / bounds.height));
-      hero.style.setProperty('--intro-fade', String(1 - progress));
-      hero.style.setProperty('--intro-lift', `${-5 * progress}vw`);
-      hero.style.setProperty('--signature-scale', String(1 + 39 * progress * progress));
-      hero.style.setProperty('--signature-opacity', String(Math.max(0, 1 - progress * 1.7)));
-    };
-    const schedule = () => {
-      if (!pending) {
-        pending = true;
-        requestAnimationFrame(draw);
-      }
-    };
-    draw();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    reduce.addEventListener('change', schedule);
-  }
+  import '../scripts/intro';
 </script>

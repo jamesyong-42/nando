@@ -1,4 +1,5 @@
 import type VimeoPlayer from '@vimeo/player';
+import { media, prefersSaveData, REDUCED_MOTION } from './lib/preferences';
 
 interface FilmSession {
   frame: HTMLIFrameElement;
@@ -7,15 +8,19 @@ interface FilmSession {
   player?: VimeoPlayer;
 }
 
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const connection = (navigator as Navigator & { connection?: { saveData: boolean } }).connection;
-
+/**
+ * Films without a local MP4 play through Vimeo. The poster is a plain link to Vimeo,
+ * so it works without JavaScript. With JavaScript the player opens in place, muted
+ * autoplay only if the panel asks for it and the visitor allows motion and data use.
+ * If Vimeo has not answered after 8 seconds, the poster falls back to the link.
+ */
 function setupFilm(
   film: HTMLElement,
   poster: HTMLAnchorElement,
   controls: HTMLElement,
   closeButton: HTMLButtonElement,
 ) {
+  const reducedMotion = media(REDUCED_MOTION);
   let session: FilmSession | undefined;
   let visible = false;
   let dismissed = false;
@@ -45,7 +50,7 @@ function setupFilm(
       dnt: '1',
     });
     frame.title = film.dataset.label || 'Project film';
-    frame.src = `https://player.vimeo.com/video/${film.dataset.film}?${options}`;
+    frame.src = `https://player.vimeo.com/video/${film.dataset.film ?? ''}?${options.toString()}`;
     frame.allow = 'autoplay; fullscreen; picture-in-picture';
     frame.allowFullscreen = true;
     frame.tabIndex = -1;
@@ -93,7 +98,7 @@ function setupFilm(
       close();
       return;
     }
-    const allowAutoplay = !reducedMotion.matches && !connection?.saveData;
+    const allowAutoplay = !reducedMotion.matches && !prefersSaveData();
     if (session?.automatic && !allowAutoplay) close();
     if (allowAutoplay && !dismissed && film.hasAttribute('data-autoplay')) void open(true);
   }
@@ -102,6 +107,7 @@ function setupFilm(
     dismissed = true;
     close(true);
   }
+
   poster.addEventListener('click', (event) => {
     if (unavailable || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -113,7 +119,9 @@ function setupFilm(
     if (event.key === 'Escape' && session) dismiss();
   });
   new IntersectionObserver(
-    ([entry]) => {
+    (entries) => {
+      const entry = entries.at(-1);
+      if (!entry) return;
       visible = entry.isIntersecting;
       sync();
     },

@@ -2,16 +2,21 @@
 import { existsSync } from 'node:fs';
 import { publicDir } from 'astro:config/server';
 import { imageInfo } from '../lib/images';
+import { desktopCqw, frameStyle, phoneFrameStyle } from '../lib/layout';
 import type { Panel } from '../lib/portfolio';
-import { frameStyle, phoneFrameStyle } from '../lib/portfolio';
 import Artwork from './Artwork.astro';
-import RichCopy from './RichCopy.astro';
 import Clip from './Clip.astro';
+import RichCopy from './RichCopy.astro';
+
 interface Props {
   panel: Panel;
+  /** Position in the project file; also the default phone reading order. */
   index: number;
 }
 const { panel, index } = Astro.props;
+
+// A film plays natively once its MP4 is saved at its reserved `src` path (see MEDIA.md);
+// until then it falls back to the Vimeo player.
 const localFilm =
   panel.type === 'film' && panel.src && existsSync(new URL('.' + panel.src, publicDir))
     ? panel.src
@@ -27,7 +32,7 @@ const style = {
   '--phone-angle': `${panel.phoneAngle ?? 0}deg`,
   '--phone-layer': String(panel.phoneLayer ?? panel.layer),
   ...(panel.type === 'copy' && {
-    '--type-size': `${(panel.size ?? 30) / 10.24}cqw`,
+    '--type-size': desktopCqw(panel.size ?? 30),
     '--leading': String(panel.leading ?? 1.08),
     'text-align': panel.align,
   }),
@@ -64,6 +69,7 @@ const style = {
     {panel.type === 'clip' && <Clip {...panel} sizes={sizes} eager={index === 0} />}
     {panel.type === 'film' && localFilm && (
       <div class="film" data-clip>
+        {/* eslint-disable-next-line astro/jsx-a11y/media-has-caption -- caption files have not been supplied yet; add a <track kind="captions"> when they are */}
         <video
           class="local-film"
           controls

@@ -1,13 +1,14 @@
-import images from '../data/images.json';
+import { images, type ImageInfo } from '../data';
 
-interface ImageInfo {
-  width: number;
-  height: number;
-  small?: string;
-  smallWidth?: number;
+/** Intrinsic size and optional small rendition of a published image. */
+export function imageInfo(src: string | undefined): ImageInfo | undefined {
+  return src === undefined ? undefined : images[src];
 }
-const catalog: Record<string, ImageInfo> = images;
 
-export function imageInfo(src?: string) {
-  return src ? catalog[src] : undefined;
+/** A `srcset` with the small rendition and the original, or undefined if there is none. */
+export function srcsetFor(src: string): string | undefined {
+  const image = imageInfo(src);
+  return image?.small && image.smallWidth
+    ? `${image.small} ${image.smallWidth}w, ${src} ${image.width}w`
+    : undefined;
 }

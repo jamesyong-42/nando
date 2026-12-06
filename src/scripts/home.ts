@@ -1,7 +1,13 @@
-const overlay = document.querySelector<HTMLElement>('.hover-title');
-const hover = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 701px)');
-if (overlay) {
-  document.querySelectorAll<HTMLElement>('[data-overlay]').forEach((card) => {
+import { media } from './lib/preferences';
+
+// Entry point for the home gallery (src/components/Home.astro).
+
+/** Hovering a featured card shows its title in giant type across the viewport. */
+function setupHoverTitles() {
+  const overlay = document.querySelector<HTMLElement>('.hover-title');
+  if (!overlay) return;
+  const hover = media('(hover: hover) and (pointer: fine) and (min-width: 701px)');
+  for (const card of document.querySelectorAll<HTMLElement>('[data-overlay]')) {
     const show = () => {
       if (!hover.matches) return;
       overlay.textContent = card.dataset.overlay || '';
@@ -13,13 +19,17 @@ if (overlay) {
     card.addEventListener('focus', show);
     card.addEventListener('blur', hide);
     card.addEventListener('click', hide);
-  });
+  }
   window.addEventListener('pageshow', () => overlay.classList.remove('visible'));
 }
 
-function openIndex() {
-  if (window.location.hash === '#project-index')
+/** `/home/#project-index` (the footer's "Projects" link) opens the full project list. */
+function openIndexFromHash() {
+  if (window.location.hash === '#project-index') {
     document.querySelector<HTMLDetailsElement>('#project-index details')?.setAttribute('open', '');
+  }
 }
-openIndex();
-window.addEventListener('hashchange', openIndex);
+
+setupHoverTitles();
+openIndexFromHash();
+window.addEventListener('hashchange', openIndexFromHash);

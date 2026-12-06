@@ -19,8 +19,8 @@
     "test:e2e": "playwright test --project=desktop --project=phone",
     "test:visual": "playwright test --project=visual-desktop --project=visual-phone",
     "test:visual:update": "playwright test --project=visual-desktop --project=visual-phone --update-snapshots",
-    "media:catalog": "node scripts/media.mjs --write",
-    "media:check": "node scripts/media.mjs"
+    "media:catalog": "node scripts/media.ts --write",
+    "media:check": "node scripts/media.ts"
   },
   "dependencies": {
     "@vimeo/player": "^2.30.4",

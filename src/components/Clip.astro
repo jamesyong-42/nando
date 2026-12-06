@@ -1,17 +1,19 @@
 ---
 import Artwork from './Artwork.astro';
+
 interface Props {
   src: string;
   label: string;
-  poster?: string;
-  phoneSrc?: string;
-  phonePoster?: string;
-  loop?: boolean;
-  autoplay?: boolean;
-  muted?: boolean;
-  linked?: boolean;
-  eager?: boolean;
-  sizes?: string;
+  poster?: string | undefined;
+  phoneSrc?: string | undefined;
+  phonePoster?: string | undefined;
+  loop?: boolean | undefined;
+  autoplay?: boolean | undefined;
+  muted?: boolean | undefined;
+  /** Inside a link (a gallery card): decorative, no controls. */
+  linked?: boolean | undefined;
+  eager?: boolean | undefined;
+  sizes?: string | undefined;
 }
 const {
   src,
@@ -30,6 +32,7 @@ const {
 
 <div class="clip" data-clip>
   {poster && <Artwork src={poster} phoneSrc={phonePoster} alt="" eager={eager} sizes={sizes} />}
+  {/* eslint-disable-next-line astro/jsx-a11y/media-has-caption -- clips are silent motion studies */}
   <video
     playsinline
     preload="none"

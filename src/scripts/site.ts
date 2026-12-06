@@ -1,10 +1,12 @@
-import './media';
-import { setupScrollMotion } from './motion';
+// Entry point loaded on every page by src/layouts/Site.astro.
 import { setupCursor } from './cursor';
 import { setupFilms } from './films';
-import { setupSound } from './sound';
+import { setupMedia } from './media';
+import { setupScrollMotion } from './motion';
 import { setupDraggableLabels, setupPageNavigation } from './navigation';
+import { setupSound } from './sound';
 
+setupMedia();
 setupScrollMotion();
 setupCursor();
 setupFilms();

@@ -1,8 +1,8 @@
 ---
-import Site from '../layouts/Site.astro';
-import PageFooter from '../components/PageFooter.astro';
 import Artwork from '../components/Artwork.astro';
-import studies from '../data/playground.json';
+import PageFooter from '../components/PageFooter.astro';
+import { playground } from '../data';
+import Site from '../layouts/Site.astro';
 ---
 
 <Site
@@ -18,8 +18,9 @@ import studies from '../data/playground.json';
         <br />
         frame
       </h2>
+      {/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex -- focus previews the parallax for keyboard users */}
       <div class="lab-frames">
-        {studies.map((study, i) => (
+        {playground.map((study, i) => (
           <figure
             class="lab-frame"
             tabindex="0"
@@ -29,6 +30,7 @@ import studies from '../data/playground.json';
           </figure>
         ))}
       </div>
+      {/* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex */}
     </section>
   </main>
   <PageFooter
@@ -36,20 +38,6 @@ import studies from '../data/playground.json';
     next={{ href: '/', title: 'Projects' }}
   />
   <script>
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    document.querySelectorAll<HTMLElement>('.lab-frame').forEach((frame) => {
-      const move = (x: number, y: number) => {
-        if (reduced.matches) return;
-        frame.style.setProperty('--pan', `${38 + 24 * y}%`);
-        frame.style.setProperty('--tilt', `${(x - 0.5) * 4}deg`);
-      };
-      frame.addEventListener('pointermove', (event) => {
-        const rect = frame.getBoundingClientRect();
-        move((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
-      });
-      frame.addEventListener('pointerleave', () => move(0.5, 0.5));
-      frame.addEventListener('focus', () => move(0.75, 1));
-      frame.addEventListener('blur', () => move(0.5, 0.5));
-    });
+    import '../scripts/playground';
   </script>
 </Site>

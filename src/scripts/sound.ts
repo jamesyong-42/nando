@@ -1,25 +1,34 @@
-const scale = [130.81, 146.83, 164.81, 196, 220, 261.63, 293.66, 329.63, 392, 440, 523.25];
+/** A major pentatonic scale from C3 to C5, in Hz. */
+const SCALE = [130.81, 146.83, 164.81, 196, 220, 261.63, 293.66, 329.63, 392, 440, 523.25] as const;
+const ROOT = SCALE[0];
+const ARPEGGIO = [0, 2, 4, 7] as const;
 
-// The visitor's first click creates the audio graph. Pointer position selects a
-// pentatonic note and filter cutoff. Faster movements sweep through an arpeggio.
-function createInstrument() {
+type Instrument = (on: boolean) => Promise<void>;
+
+/**
+ * Generative sound. The visitor's first click creates the audio graph. Pointer
+ * position selects a pentatonic note and the filter cutoff; faster movements sweep
+ * through an arpeggio. Sound fades out when the pointer idles, the page is hidden or
+ * a film is playing with audio.
+ */
+function createInstrument(): Instrument {
   const audio = new AudioContext();
-  const root = audio.createOscillator(),
-    fifth = audio.createOscillator();
-  const filter = audio.createBiquadFilter(),
-    vibrato = audio.createOscillator(),
-    depth = audio.createGain();
-  const delay = audio.createDelay(),
-    feedback = audio.createGain(),
-    sweep = audio.createOscillator(),
-    sweepDepth = audio.createGain();
-  const pan = audio.createStereoPanner(),
-    gain = audio.createGain();
+  const root = audio.createOscillator();
+  const fifth = audio.createOscillator();
+  const filter = audio.createBiquadFilter();
+  const vibrato = audio.createOscillator();
+  const depth = audio.createGain();
+  const delay = audio.createDelay();
+  const feedback = audio.createGain();
+  const sweep = audio.createOscillator();
+  const sweepDepth = audio.createGain();
+  const pan = audio.createStereoPanner();
+  const gain = audio.createGain();
   root.type = 'sine';
   fifth.type = 'triangle';
   fifth.detune.value = 8;
-  root.frequency.value = scale[0];
-  fifth.frequency.value = scale[0] * 1.498;
+  root.frequency.value = ROOT;
+  fifth.frequency.value = ROOT * 1.498;
   filter.type = 'lowpass';
   filter.frequency.value = 400;
   filter.Q.value = 4.5;
@@ -39,13 +48,15 @@ function createInstrument() {
   sweep.connect(sweepDepth).connect(delay.delayTime);
   pan.connect(gain).connect(audio.destination);
   for (const oscillator of [root, fifth, vibrato, sweep]) oscillator.start();
-  let enabled = false,
-    idle = false,
-    noteX = 0.5,
-    step = 0,
-    arp = 0,
-    timeout = 0;
+
+  let enabled = false;
+  let idle = false;
+  let noteX = 0.5;
+  let step = 0;
+  let arp = 0;
+  let timeout = 0;
   let last: { x: number; y: number; time: number } | undefined;
+
   function stopArpeggio() {
     clearInterval(arp);
     arp = 0;
@@ -53,7 +64,7 @@ function createInstrument() {
   function volume() {
     const now = audio.currentTime;
     const audibleFilm = [...document.querySelectorAll('video')].some(
-      (v) => !v.paused && !v.muted && v.volume > 0,
+      (video) => !video.paused && !video.muted && video.volume > 0,
     );
     const play = enabled && !idle && !document.hidden && !audibleFilm;
     gain.gain.cancelScheduledValues(now);
@@ -61,7 +72,7 @@ function createInstrument() {
     if (!play) stopArpeggio();
   }
   function selectNote(index: number) {
-    const frequency = scale[Math.min(scale.length - 1, Math.max(0, index))];
+    const frequency = SCALE[Math.min(SCALE.length - 1, Math.max(0, index))] ?? ROOT;
     root.frequency.setTargetAtTime(frequency, audio.currentTime, 0.06);
     fifth.frequency.setTargetAtTime(frequency * 1.498, audio.currentTime, 0.08);
   }
@@ -76,6 +87,7 @@ function createInstrument() {
       volume();
     }, 2200);
   }
+
   window.addEventListener(
     'pointermove',
     (event) => {
@@ -90,22 +102,24 @@ function createInstrument() {
       const y = 1 - event.clientY / innerHeight;
       if (speed > 0.6 && !arp) {
         arp = window.setInterval(() => {
-          selectNote(Math.floor(noteX * (scale.length - 4)) + [0, 2, 4, 7][step++ % 4]);
+          const interval = ARPEGGIO[step++ % ARPEGGIO.length] ?? 0;
+          selectNote(Math.floor(noteX * (SCALE.length - 4)) + interval);
         }, 140);
       } else if (speed < 0.2) stopArpeggio();
-      if (!arp) selectNote(Math.floor(noteX * scale.length));
+      if (!arp) selectNote(Math.floor(noteX * SCALE.length));
+      const fast = speed > 2.8;
       pan.pan.setTargetAtTime(noteX * 1.6 - 0.8, audio.currentTime, 0.08);
       filter.frequency.setTargetAtTime(150 + y * y * 2250, audio.currentTime, 0.1);
-      filter.Q.setTargetAtTime(speed > 2.8 ? 18 : 4.5, audio.currentTime, 0.2);
+      filter.Q.setTargetAtTime(fast ? 18 : 4.5, audio.currentTime, 0.2);
       sweep.frequency.setTargetAtTime(arp ? 1.5 : 0.35, audio.currentTime, 0.2);
-      feedback.gain.setTargetAtTime(speed > 2.8 ? 0.75 : 0.45, audio.currentTime, 0.2);
-      vibrato.frequency.setTargetAtTime(speed > 2.8 ? 15 : 0.5 + 6 * y, audio.currentTime, 0.2);
+      feedback.gain.setTargetAtTime(fast ? 0.75 : 0.45, audio.currentTime, 0.2);
+      vibrato.frequency.setTargetAtTime(fast ? 15 : 0.5 + 6 * y, audio.currentTime, 0.2);
     },
     { passive: true },
   );
   document.addEventListener('visibilitychange', volume);
-  for (const event of ['play', 'pause', 'volumechange'])
-    document.addEventListener(event, volume, true);
+  for (const type of ['play', 'pause', 'volumechange'])
+    document.addEventListener(type, volume, true);
   window.addEventListener('pagehide', () => {
     stopArpeggio();
     void audio.suspend();
@@ -113,7 +127,8 @@ function createInstrument() {
   window.addEventListener('pageshow', () => {
     if (enabled && audio.state === 'suspended') void audio.resume().then(volume);
   });
-  return async (on: boolean) => {
+
+  return async (on) => {
     if (on) await audio.resume();
     enabled = on;
     idle = false;
@@ -124,12 +139,14 @@ function createInstrument() {
   };
 }
 
+/** Wires every `[data-sound]` button to one shared instrument, created on first use. */
 export function setupSound() {
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-sound]')];
   if (typeof AudioContext === 'undefined') return;
-  let instrument: ReturnType<typeof createInstrument> | undefined;
-  let active = false,
-    pending = false;
+  let instrument: Instrument | undefined;
+  let active = false;
+  let pending = false;
+
   async function toggle() {
     if (pending) return;
     pending = true;
@@ -146,8 +163,9 @@ export function setupSound() {
       pending = false;
     }
   }
+
   for (const button of buttons) {
     button.hidden = false;
-    button.addEventListener('click', toggle);
+    button.addEventListener('click', () => void toggle());
   }
 }

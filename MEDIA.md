@@ -90,4 +90,4 @@ The [source index](media-sources/index.json) matches each archived image to its 
 
 - [Contact WeChat QR code](media-sources/site/contact/images/wechat-code.svg) · Retired from the published portfolio
 
-Run `npm run media:catalog` after changing files or content to refresh this catalog. Run `npm run media:check` to check references, video files, archived sources and catalog consistency.
+Run `pnpm media:catalog` after changing files or content to refresh this catalog. Run `pnpm media:check` to check references, video files, archived sources and catalog consistency.

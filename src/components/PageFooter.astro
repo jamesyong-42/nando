@@ -1,7 +1,11 @@
 ---
+export interface Link {
+  href: string;
+  title: string;
+}
 interface Props {
-  previous?: { href: string; title: string };
-  next?: { href: string; title: string };
+  previous?: Link | undefined;
+  next?: Link | undefined;
 }
 const { previous, next } = Astro.props;
 ---

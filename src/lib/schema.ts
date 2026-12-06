@@ -1,0 +1,205 @@
+/**
+ * The portfolio's data model. Every JSON file under src/content and src/data is
+ * validated against these schemas at build time, and scripts/media.ts reuses them.
+ */
+import { z } from 'astro/zod';
+
+/** `[left, top, width, height]` on a layout canvas (1024 units wide on desktop, 320 on phones). */
+export const rectangle = z.tuple([
+  z.number(),
+  z.number(),
+  z.number().positive(),
+  z.number().positive(),
+]);
+
+/** A file in `public/media/`, referenced by its URL path. */
+export const mediaPath = z.string().startsWith('/media/');
+
+/** Scroll-linked motion, in canvas units and degrees; see src/scripts/motion.ts. */
+export const motion = z.strictObject({
+  x: z.number().optional(),
+  y: z.number().optional(),
+  scale: z.number().optional(),
+  rotate: z.number().optional(),
+  speed: z.number().optional(),
+  offset: z.number().optional(),
+});
+
+const position = z.strictObject({
+  frame: rectangle,
+  layer: z.number(),
+  phoneOrder: z.number().int().positive().optional(),
+  phoneOnly: z.boolean().optional(),
+  desktopOnly: z.boolean().optional(),
+  phoneAspect: z.number().positive().optional(),
+  phoneFrame: rectangle.optional(),
+  phoneAngle: z.number().optional(),
+  phoneLayer: z.number().optional(),
+  motion: motion.optional(),
+});
+
+export const panel = z.discriminatedUnion('type', [
+  position.extend({
+    type: z.literal('copy'),
+    paragraphs: z.array(z.string()),
+    phoneParagraphs: z.array(z.string()).optional(),
+    size: z.number().optional(),
+    pullquote: z.boolean().optional(),
+    leading: z.number().optional(),
+    align: z.enum(['left', 'center', 'right']).optional(),
+  }),
+  position.extend({
+    type: z.literal('image'),
+    src: mediaPath,
+    alt: z.string(),
+    phoneSrc: mediaPath.optional(),
+    crop: rectangle.optional(),
+    phoneCrop: rectangle.optional(),
+  }),
+  position.extend({
+    type: z.literal('film'),
+    vimeo: z.string().regex(/^\d+$/),
+    label: z.string(),
+    poster: mediaPath.optional(),
+    src: mediaPath.optional(),
+    sourceUrl: z.url().optional(),
+    duration: z.number().positive().optional(),
+    autoplay: z.boolean().default(false),
+    loop: z.boolean().default(false),
+  }),
+  position.extend({
+    type: z.literal('clip'),
+    src: mediaPath,
+    label: z.string(),
+    poster: mediaPath.optional(),
+    phoneSrc: mediaPath.optional(),
+    phonePoster: mediaPath.optional(),
+    loop: z.boolean(),
+    autoplay: z.boolean(),
+    muted: z.boolean(),
+  }),
+  position.extend({
+    type: z.literal('slides'),
+    images: z.array(mediaPath).min(1),
+    label: z.string(),
+    interval: z.number().positive(),
+  }),
+  position.extend({
+    type: z.literal('sequence'),
+    src: mediaPath,
+    poster: mediaPath,
+    label: z.string(),
+    frames: z.number().int().positive(),
+  }),
+]);
+
+/** One case study: src/content/projects/<slug>.json. */
+export const project = z.strictObject({
+  title: z.string(),
+  order: z.number().int(),
+  height: z.number().positive(),
+  client: z.string(),
+  category: z.string(),
+  credits: z.array(z.string()),
+  draggableCategory: z.boolean().optional(),
+  phoneLayout: z
+    .strictObject({
+      height: z.number().positive(),
+      heading: z
+        .strictObject({
+          frame: rectangle,
+          title: z.string(),
+          client: z.string(),
+          category: z.string(),
+          credits: z.array(z.string()),
+        })
+        .optional(),
+    })
+    .optional(),
+  titleBreaks: z.array(z.string()).optional(),
+  awards: z.array(z.string()).optional(),
+  rules: z.array(z.number()).optional(),
+  panels: z.array(panel),
+});
+
+/** The home gallery: src/data/home.json. */
+export const home = z.strictObject({
+  statement: z.string(),
+  statementFrame: rectangle,
+  statementPhoneFrame: rectangle,
+  height: z.number().positive(),
+  phoneHeight: z.number().positive(),
+  archiveTop: z.number(),
+  rules: z.array(z.number()),
+  featured: z
+    .array(
+      z.strictObject({
+        project: z.string(),
+        title: z.string(),
+        src: mediaPath,
+        poster: mediaPath,
+        frame: rectangle,
+        phoneFrame: rectangle,
+        radius: z.number().nonnegative(),
+        phoneRadius: z.number().nonnegative().optional(),
+        hoverTitle: z.boolean().optional(),
+        motion: motion.optional(),
+        phoneCaption: z.string().optional(),
+        /** `[left %, top %, width %]` of the phone caption over its card. */
+        captionPosition: z.tuple([z.number(), z.number(), z.number()]).optional(),
+        desktopOnly: z.boolean().optional(),
+      }),
+    )
+    .min(1),
+  archive: z.array(
+    z.strictObject({
+      project: z.string(),
+      title: z.string(),
+      poster: mediaPath,
+      src: mediaPath.optional(),
+      crop: rectangle.optional(),
+      phoneFrame: rectangle,
+    }),
+  ),
+});
+
+/** The site's signature, sound icon and opening statement: src/data/identity.json. */
+export const identity = z.strictObject({
+  wordmark: mediaPath,
+  soundIcon: mediaPath,
+  intro: z.strictObject({ cover: mediaPath, statement: z.string() }),
+});
+
+/** src/data/contact.json. */
+export const contact = z.strictObject({
+  bio: z.array(z.string()).min(1),
+  linkedin: z.url(),
+  instagram: z.url(),
+  chevron: mediaPath,
+});
+
+/** The parallax studies on /playground/: src/data/playground.json. */
+export const playground = z.array(
+  z.strictObject({ src: mediaPath, crop: rectangle, alt: z.string() }),
+);
+
+/**
+ * Intrinsic sizes of the published images, plus an optional smaller rendition used
+ * in `srcset`: src/data/images.json.
+ */
+export const images = z.record(
+  mediaPath,
+  z
+    .strictObject({
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+      small: mediaPath.optional(),
+      smallWidth: z.number().int().positive().optional(),
+    })
+    .refine((image) => (image.small === undefined) === (image.smallWidth === undefined), {
+      error: '`small` and `smallWidth` must be set together',
+    }),
+);
+
+export type Rectangle = z.infer<typeof rectangle>;
+export type Motion = z.infer<typeof motion>;
