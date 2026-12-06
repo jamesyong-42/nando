@@ -4,7 +4,7 @@
  */
 
 /** How far the media travels each way, as a fraction of its frame's height. */
-export const INNER_TRAVEL = 0.12;
+export const INNER_TRAVEL = 0.18;
 
 /**
  * Where a frame is on its way through the viewport: −1 as its top edge enters at the
