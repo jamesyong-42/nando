@@ -7,4 +7,6 @@
 minimumReleaseAge: 1440
 trustPolicy: no-downgrade
 
-allowBuilds: {}
+allowBuilds:
+  # Its postinstall only installs Git hooks; the `prepare` script does that instead.
+  lefthook: false

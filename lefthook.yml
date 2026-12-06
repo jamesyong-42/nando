@@ -1,0 +1,14 @@
+# Git hooks, installed by `pnpm install` through the `prepare` script.
+# CI runs every check; these only keep each commit formatted and lint-clean.
+# Skip once with `LEFTHOOK=0 git commit …`.
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      glob: '*.{astro,ts,js,mjs,json,css,md,yaml,yml}'
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: '*.{astro,ts,js,mjs}'
+      run: pnpm exec eslint --fix {staged_files}
+      stage_fixed: true

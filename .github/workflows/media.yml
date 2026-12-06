@@ -1,0 +1,49 @@
+name: Media library
+
+# Runs `pnpm media:check` (references, archived sources, video headers, MEDIA.md)
+# whenever media, content or the media tooling changes.
+on:
+  push:
+    branches: [main]
+    paths: &media-paths
+      - public/media/**
+      - media-sources/**
+      - src/content/**
+      - src/data/**
+      - src/lib/schema.ts
+      - scripts/media.ts
+      - MEDIA.md
+      - FILMS-TO-REQUEST.md
+  pull_request:
+    paths: *media-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  media:
+    name: Media audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: false
+      # ffprobe needs the real videos. Cache LFS objects so each video is downloaded once.
+      - run: git lfs ls-files --long --include="*.mp4" | cut -d ' ' -f1 | sort > .lfs-videos
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git/lfs
+          key: lfs-videos-${{ hashFiles('.lfs-videos') }}
+          restore-keys: lfs-videos-
+      - run: git lfs pull --include="*.mp4"
+      - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm media:check
