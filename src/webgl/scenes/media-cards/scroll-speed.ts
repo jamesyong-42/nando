@@ -1,5 +1,5 @@
-/** The longest step integrated at once; longer frames are split up. */
-const STEP = 1 / 120;
+import { Spring } from '../../../scripts/lib/spring';
+
 /** Below these, with the page still, the speed counts as zero. */
 const REST_SPEED = 12;
 const REST_RATE = 150;
@@ -10,9 +10,7 @@ const REST_RATE = 150;
  * zero before it settles. That swing is what makes the pictures feel elastic.
  */
 export class ScrollSpeed {
-  /** The followed speed, in px per second. Positive while scrolling down. */
-  value = 0;
-  private rate = 0;
+  private readonly spring: Spring;
 
   /**
    * @param full The speed (px/s) at which `amount` reaches 1.
@@ -21,34 +19,32 @@ export class ScrollSpeed {
    */
   constructor(
     readonly full = 2500,
-    private readonly frequency = 14,
-    private readonly damping = 0.62,
-  ) {}
+    frequency = 14,
+    damping = 0.62,
+  ) {
+    this.spring = new Spring(frequency, damping);
+  }
+
+  /** The followed speed, in px per second. Positive while scrolling down. */
+  get value(): number {
+    return this.spring.value;
+  }
 
   /** The followed speed as a share of full speed, from −1 to 1. */
   get amount(): number {
-    return Math.max(-1, Math.min(1, this.value / this.full));
+    return Math.max(-1, Math.min(1, this.spring.value / this.full));
   }
 
   /** True once the page is still and the spring has come to rest. */
   get settled(): boolean {
-    return this.value === 0 && this.rate === 0;
+    return this.spring.value === 0 && this.spring.velocity === 0;
   }
 
   /** Advances by `seconds`, during which the page scrolled `distance` px. */
   step(distance: number, seconds: number): void {
     if (seconds <= 0) return;
     const measured = distance / seconds;
-    const stiffness = this.frequency ** 2;
-    const friction = 2 * this.damping * this.frequency;
-    for (let remaining = seconds; remaining > 0; remaining -= STEP) {
-      const dt = Math.min(remaining, STEP);
-      this.rate += (stiffness * (measured - this.value) - friction * this.rate) * dt;
-      this.value += this.rate * dt;
-    }
-    if (measured === 0 && Math.abs(this.value) < REST_SPEED && Math.abs(this.rate) < REST_RATE) {
-      this.value = 0;
-      this.rate = 0;
-    }
+    this.spring.step(measured, seconds);
+    if (measured === 0) this.spring.settle(0, REST_SPEED, REST_RATE);
   }
 }

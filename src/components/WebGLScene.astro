@@ -12,10 +12,8 @@ interface Props {
   targets?: string | undefined;
   /** Only run with a mouse or trackpad, never on touch screens. */
   mouseOnly?: boolean | undefined;
-  /** Only run on WebGPU. Required for scenes that draw into a canvas per target. */
-  webgpuOnly?: boolean | undefined;
 }
-const { scene, targets, mouseOnly = false, webgpuOnly = false } = Astro.props;
+const { scene, targets, mouseOnly = false } = Astro.props;
 ---
 
 <div
@@ -23,7 +21,6 @@ const { scene, targets, mouseOnly = false, webgpuOnly = false } = Astro.props;
   data-webgl-scene={scene}
   data-webgl-targets={targets}
   data-webgl-mouse-only={mouseOnly ? '' : undefined}
-  data-webgl-webgpu-only={webgpuOnly ? '' : undefined}
   aria-hidden="true"
 ></div>
 <script>

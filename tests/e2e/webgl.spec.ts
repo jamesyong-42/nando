@@ -1,4 +1,5 @@
-import { expect, test } from './fixtures';
+import type { Page } from '@playwright/test';
+import { expect, serveStandInImages, test } from './fixtures';
 
 const strings = '[data-webgl-scene="intro-strings"]';
 const lens = '[data-webgl-scene="lens-frame"]';
@@ -64,6 +65,7 @@ test('touch screens keep the HTML rules', async ({ page, isMobile }) => {
 });
 
 test('the lens study draws only the lens, over its image', async ({ page, errors }) => {
+  await serveStandInImages(page);
   await page.goto('/playground/');
   const frame = page.locator('.lab-lens');
   await frame.scrollIntoViewIfNeeded();
@@ -78,26 +80,128 @@ test('the lens study draws only the lens, over its image', async ({ page, errors
   expect(errors).toEqual([]);
 });
 
-test('the card shader runs only with WebGPU and a mouse; at rest the cards are plain HTML', async ({
-  page,
-  isMobile,
-  errors,
-}) => {
-  await page.goto('/home/');
-  const host = page.locator(cards);
-  await expect(host).toHaveAttribute('data-webgl-state', /^(off|running)$/, { timeout: 15_000 });
-  if (isMobile) {
-    await expect(host).toHaveAttribute('data-webgl-reason', 'needs a mouse or trackpad');
-  } else if ((await host.getAttribute('data-webgl-state')) === 'off') {
-    // Headless Chromium has no WebGPU adapter, and one renderer cannot draw into a
-    // canvas per card without it.
-    await expect(host).toHaveAttribute('data-webgl-reason', 'needs WebGPU');
-  }
-  // With or without the shader, nothing covers a card while the page is still.
-  await expect(host).not.toHaveAttribute('data-webgl-active');
-  await expect(page.locator('.webgl-surface:visible')).toHaveCount(0);
-  await expect(page.locator('.project-card .clip .artwork').first()).toBeVisible();
-  expect(errors).toEqual([]);
+test.describe('the featured cards', () => {
+  const host = (page: Page) => page.locator(cards);
+  const showing = (page: Page) => page.locator('.webgl-surface.showing');
+  /** A card that is on screen when the page opens, below the navigation. */
+  const firstCard = (page: Page) => page.locator('.project-card').first();
+
+  test.beforeEach(async ({ page }) => {
+    await serveStandInImages(page);
+  });
+
+  test("touch screens keep the page's own pictures", async ({ page, isMobile, errors }) => {
+    test.skip(!isMobile, 'touch screens only');
+    await page.goto('/home/');
+    await expect(host(page)).toHaveAttribute('data-webgl-reason', 'needs a mouse or trackpad');
+    await expect(page.locator('.webgl-surface')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test.describe('with a mouse', () => {
+    test.skip(({ isMobile }) => isMobile, 'the card effects need a mouse or trackpad');
+
+    async function open(page: Page, query = '') {
+      await page.goto(`/home/${query}`);
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      await expect(host(page)).toHaveAttribute('data-webgl-backend', /^(webgpu|webgl2)$/);
+    }
+
+    /** Moves the pointer across a card for about a quarter of a second. */
+    async function sweep(page: Page, query: string) {
+      await open(page, query);
+      const box = await firstCard(page).boundingBox();
+      if (!box) throw new Error('The first card is not on screen');
+      for (let step = 0; step <= 20; step++) {
+        await page.mouse.move(box.x + 80 + step * 14, box.y + 120 + step * 7);
+        await page.waitForTimeout(10);
+      }
+    }
+
+    test('at rest the cards are plain HTML; their canvases draw while the page scrolls', async ({
+      page,
+      errors,
+    }) => {
+      await open(page);
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active');
+      await expect(showing(page)).toHaveCount(0);
+      await expect(page.locator('.project-card .clip .artwork').first()).toBeVisible();
+
+      // Scroll steadily for a second, as a wheel or trackpad would.
+      await page.evaluate(() => {
+        let last = performance.now();
+        const end = last + 1000;
+        const tick = (now: number) => {
+          scrollBy(0, (now - last) * 0.9);
+          last = now;
+          if (now < end) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      await expect(showing(page).first()).toBeVisible();
+      // The scroll speed swings to rest, and the page's own pictures show again.
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 8_000 });
+      await expect(showing(page)).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+
+    test('a card leans under the pointer, and its canvas adds the light', async ({
+      page,
+      errors,
+    }) => {
+      await open(page);
+      const card = firstCard(page);
+      const frame = card.locator('.clip');
+      const transform = () => frame.evaluate((element) => getComputedStyle(element).transform);
+      expect(await transform()).toBe('none');
+
+      await card.hover({ position: { x: 330, y: 150 } });
+      await expect(card).toHaveAttribute('data-tilt', '');
+      await expect.poll(transform).toMatch(/^matrix3d\(/);
+      await expect(card.locator('.webgl-surface')).toHaveClass(/showing/);
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+
+      await page.mouse.move(5, 5);
+      await expect(card).not.toHaveAttribute('data-tilt', { timeout: 8_000 });
+      expect(await transform()).toBe('none');
+      await expect(showing(page)).toHaveCount(0);
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active');
+      expect(errors).toEqual([]);
+    });
+
+    for (const effect of ['drag', 'ripple', 'strum']) {
+      test(`?hover=${effect}: the picture answers the pointer, then comes to rest`, async ({
+        page,
+        errors,
+      }) => {
+        await sweep(page, `?hover=${effect}`);
+        const card = firstCard(page);
+        await expect(card.locator('.webgl-surface')).toHaveClass(/showing/);
+        // Only the effects that were asked for run.
+        await expect(card).not.toHaveAttribute('data-tilt');
+
+        await page.mouse.move(5, 5);
+        await expect(showing(page)).toHaveCount(0, { timeout: 8_000 });
+        await expect(host(page)).not.toHaveAttribute('data-webgl-active');
+        expect(errors).toEqual([]);
+      });
+    }
+
+    test('?hover=none leaves the cards alone under the pointer', async ({ page, errors }) => {
+      await sweep(page, '?hover=none');
+      await expect(firstCard(page)).not.toHaveAttribute('data-tilt');
+      await expect(showing(page)).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+
+    test('?webgl=2 runs the cards on the WebGL 2 backend', async ({ page, errors }) => {
+      await sweep(page, '?webgl=2&hover=tilt,ripple');
+      await expect(host(page)).toHaveAttribute('data-webgl-backend', 'webgl2');
+      await expect(firstCard(page).locator('.webgl-surface')).toHaveClass(/showing/);
+      expect(errors).toEqual([]);
+    });
+  });
 });
 
 test('three.js is only requested on pages with a scene', async ({ page }) => {

@@ -25,6 +25,23 @@ export const test = base.extend<{ errors: string[] }>({
 
 export { expect };
 
+/** A 9 × 16 gradient, as a PNG. */
+const STAND_IN_IMAGE = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAkAAAAQCAIAAABLKsIUAAAA7UlEQVR42hXPIbaGIQiE4bucfxFkM9lMNr/ZTDaTzWQz2RVdP+pz5szw9xNEUMEEBBdCSKGEv19DGtqwBg1vRCMb1Z4poqhiCooroaRS+qwjHe1Yh453opOd6s8MMdQwA8ONMNIoezaQgQ5swMAHMchBjWffulf0Mt85BCQUzyYy0YlNmPgkJjmp+cwRRx3zL+VOOOmUP1vIQhe2YOGLWOSi1rNAAg0svioPIsig4tlGNrqxDRvfxCY3tZ8lkmhi+e3zJJJMKp8d5KAHO3DwQxzyUOdZIYUWVt9TXkSRRdWzi1z0YhcufolLXuryD6nW0vHPLSZoAAAAAElFTkSuQmCC',
+  'base64',
+);
+
+/**
+ * Answers every request for site media with a small stand-in picture. For tests of
+ * scenes that draw page images: they then pass without the real files (in CI, Git LFS
+ * media are pointer files that no browser can decode).
+ */
+export async function serveStandInImages(page: Page) {
+  await page.route(/\/media\/.*\.(avif|webp|jpe?g|png)(\?|$)/, (route) =>
+    route.fulfill({ contentType: 'image/png', body: STAND_IN_IMAGE }),
+  );
+}
+
 /** Waits for entrance animations (e.g. the intro fade-in) to finish; infinite ones are ignored. */
 export async function settleAnimations(page: Page) {
   await page.evaluate(() =>

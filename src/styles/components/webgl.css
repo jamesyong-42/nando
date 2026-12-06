@@ -20,8 +20,8 @@
   }
 
   /* Scenes with a canvas over each of their targets (Stage.surfaces), like the home
-     cards: the canvas redraws the picture that stays in place underneath. The host is
-     empty and comes before the targets' ancestors in the markup. */
+     cards: a canvas redraws the picture that stays in place underneath, and shows only
+     while its scene draws into it. */
   .webgl-surface {
     position: absolute;
     inset: 0;
@@ -30,7 +30,7 @@
     pointer-events: none;
     visibility: hidden;
   }
-  .webgl-scene[data-webgl-active] ~ * .webgl-surface {
+  .webgl-surface.showing {
     visibility: visible;
   }
 

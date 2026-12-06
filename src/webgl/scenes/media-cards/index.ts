@@ -1,50 +1,74 @@
 /**
- * The featured cards while the page scrolls. Each card's poster or video is redrawn in
- * a canvas over it, with the same inner parallax the page gives it (see
- * scripts/lib/inner-parallax.ts), and flexes with the scroll speed: the middle of the
- * picture trails its edges in a soft curve, and on a fast flick red and blue part by a
- * hair along the scroll. When scrolling stops, the speed swings to rest and the page's
- * own pictures show again.
+ * The featured cards in motion. Each card's poster or video is redrawn in a canvas over
+ * it, placed exactly as the page places it (inner parallax and tilt, see
+ * scripts/lib/inner-parallax.ts and scripts/lib/tilt.ts), with what only a shader can add:
+ * - while the page scrolls, the picture flexes with the scroll speed: its middle trails
+ *   its edges in a soft curve, and on a fast flick red and blue part by a hair;
+ * - on a tilted card, light falls on the side under the pointer;
+ * - with `?hover=drag`, `ripple` or `strum`, the picture itself answers the pointer
+ *   (see scripts/lib/card-effects.ts).
+ * A canvas shows only while its card has some of that to show. The rest of the time the
+ * page's own pictures do.
  */
-import { abs, oneMinus, texture, uniform, uv, vec2, vec3 } from 'three/tsl';
 import {
+  DataTexture,
   LinearFilter,
+  LinearSRGBColorSpace,
   Mesh,
-  MeshBasicNodeMaterial,
   MirroredRepeatWrapping,
+  NearestFilter,
+  NoColorSpace,
   OrthographicCamera,
   PlaneGeometry,
+  RedFormat,
   Scene,
   SRGBColorSpace,
   Texture,
-  Vector2,
+  UnsignedByteType,
   VideoTexture,
-  type Node,
 } from 'three/webgpu';
+import { cardEffects } from '../../../scripts/lib/card-effects';
 import { readInner } from '../../../scripts/lib/inner-parallax';
+import { isOver, readTilt, type Tilt } from '../../../scripts/lib/tilt';
 import type { SceneInstance, Stage, Surface } from '../../types';
 import { pageImageTexture } from '../page-image';
 import { coverFit } from './cover';
+import { Drag, DRAG_REACH, type Place } from './drag';
+import { createCardMaterial } from './material';
+import { mediaPose } from './pose';
+import { ringOf, Ripples } from './ripples';
 import { ScrollSpeed } from './scroll-speed';
+import { stringCount, Strings } from './strings';
 
 /** One canvas over each card, all drawn by one renderer (see Stage.surfaces). */
 export const surfaces = true;
 
-/** How far the middle of a picture trails its edges at full speed, in frame heights. */
-const BEND = 0.022;
-/**
- * How far red and blue part along the scroll at full speed, in frame heights. It grows
- * with the square of the speed: next to nothing at a reading pace, a fringe on a flick.
- */
-const SPLIT = 0.003;
-/** The share of full speed at which the canvases take over from the page. */
+/** The share of full scroll speed at which the canvases take over from the page. */
 const TAKE_OVER = 0.02;
+/** A card leaning less than this (of a full lean) counts as flat: no light to draw. */
+const FLAT = 0.003;
 /** A longer gap between frames (asleep, off screen) is a fresh start, not a speed. */
 const MAX_GAP = 0.25;
+/** The frame time assumed after such a gap, in seconds. */
+const FRESH_FRAME = 1 / 60;
+/** Whether videos say when they show a new frame (three's VideoTexture listens for that). */
+const HEARS_FRAMES = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+
+/** A material with its uniforms (see material.ts), on a mesh ready to draw. */
+type Look = ReturnType<typeof createCardMaterial> & { scene: Scene };
+
+interface Picture {
+  map: Texture;
+  /** Width / height. */
+  aspect: number;
+  /** A video that is running. */
+  playing: boolean;
+  look: Look;
+}
 
 interface Card {
   surface: Surface;
-  /** The link that carries the parallax properties (see scripts/motion.ts). */
+  /** The link that carries the parallax and tilt properties (see scripts/motion.ts). */
   link: HTMLElement;
   poster: HTMLImageElement | null;
   video: HTMLVideoElement | null;
@@ -53,6 +77,13 @@ interface Card {
   posterPending: boolean;
   videoTexture: VideoTexture | undefined;
   visible: boolean;
+  /** Where the pointer was on the card in the last frame, if it was on it. */
+  touch: Place | undefined;
+  drag: Drag | undefined;
+  ripples: Ripples | undefined;
+  strings: { state: Strings; bytes: Uint8Array; map: DataTexture } | undefined;
+  /** What the canvas shows, so the same picture is not drawn twice. */
+  drawn: readonly number[] | undefined;
 }
 
 /** Pictures are shown close to their own size, so they need no smaller copies. */
@@ -60,54 +91,75 @@ function prepare<T extends Texture>(map: T): T {
   map.colorSpace = SRGBColorSpace;
   map.generateMipmaps = false;
   map.minFilter = LinearFilter;
-  // The bend reaches a little past the top or bottom of a picture; mirroring hides it.
+  // The effects reach a little past the edges of a picture; mirroring hides that.
+  map.wrapS = MirroredRepeatWrapping;
   map.wrapT = MirroredRepeatWrapping;
   map.needsUpdate = true;
   return map;
 }
 
+/** One value per string (see strings.ts); each string shows as a hard-edged strip. */
+function stringTexture(bytes: Uint8Array): DataTexture {
+  const map = new DataTexture(bytes, bytes.length, 1, RedFormat, UnsignedByteType);
+  map.colorSpace = NoColorSpace;
+  map.minFilter = NearestFilter;
+  map.magFilter = NearestFilter;
+  map.needsUpdate = true;
+  return map;
+}
+
 export async function create(stage: Stage): Promise<SceneInstance> {
+  // The renderer would draw every canvas into an intermediate buffer first, to convert
+  // its colours for the screen afterwards. The material does that conversion itself
+  // (see material.ts), so the renderer is told there is none to do.
+  stage.renderer.outputColorSpace = LinearSRGBColorSpace;
+
+  const effects = cardEffects(location.search);
+  const lit = effects.has('tilt');
+  const touched = effects.has('drag') || effects.has('ripple') || effects.has('strum');
+
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const geometry = new PlaneGeometry(2, 2);
   const blank = new Texture();
-  const speed = new ScrollSpeed();
-
-  // One material draws every card: these are set to a card's values just before it is drawn.
-  /** The followed scroll speed, −1…1 (see ScrollSpeed). */
-  const amount = uniform(0);
-  /** The page's parallax: the media is scaled about its centre, then shifted down. */
-  const shift = uniform(0);
-  const scale = uniform(1);
-  /** The share of the picture that `object-fit: cover` shows. */
-  const fit = uniform(new Vector2(1, 1));
-
-  // Position in the frame, from its top-left corner.
-  const frame = vec2(uv().x, oneMinus(uv().y));
-  // The picture as the page shows it: undo the parallax transform.
-  const media = frame
-    .sub(vec2(0.5, shift.add(0.5)))
-    .div(scale)
-    .add(0.5);
-  // Scrolling down moves the page up; the middle of the picture stays behind.
-  const across = media.x.sub(0.5).mul(2);
-  const bend = amount.mul(BEND).mul(oneMinus(across.mul(across)));
-  const bent = vec2(media.x, media.y.sub(bend));
-  const split = vec2(0, amount.mul(abs(amount)).mul(SPLIT));
-  // `object-fit: cover`, then into texture coordinates, where v runs upwards.
-  const sample = (at: Node<'vec2'>) => {
-    const covered = at.sub(0.5).mul(fit).add(0.5);
-    return texture(blank, vec2(covered.x, oneMinus(covered.y)));
+  const slack = stringTexture(Uint8Array.of(128));
+  const looks: Look[] = [];
+  const makeLook = (sample: Texture): Look => {
+    const scene = new Scene();
+    const look = { ...createCardMaterial(effects, sample, slack), scene };
+    scene.add(new Mesh(geometry, look.material));
+    looks.push(look);
+    return look;
   };
-  const red = sample(bent.sub(split));
-  const green = sample(bent);
-  const blue = sample(bent.add(split));
-  const material = new MeshBasicNodeMaterial({ depthTest: false, depthWrite: false });
-  material.colorNode = vec3(red.r, green.g, blue.b);
-  const scene = new Scene();
-  scene.add(new Mesh(geometry, material));
-  // Compile now, so the first scroll does not wait for the shader.
-  await stage.renderer.compileAsync(scene, camera);
 
+  // Posters and videos each get a material of their own, because three.js brings a
+  // video's colours into linear light differently (and differently on each backend),
+  // and decides how when a material is built.
+  const posterLook = makeLook(blank);
+  // Compile now and draw once into the renderer's own canvas, which is not on the page:
+  // the first scroll then waits neither for the shader nor for the GPU to set it up.
+  await stage.renderer.compileAsync(posterLook.scene, camera);
+  stage.renderer.render(posterLook.scene, camera);
+  /** Built from the first video that has a frame; until then videos are left to the page. */
+  let videoLook: Look | undefined;
+  let videoLookAsked = false;
+  function askForVideoLook(sample: VideoTexture) {
+    if (videoLookAsked) return;
+    videoLookAsked = true;
+    const look = makeLook(sample);
+    stage.renderer
+      .compileAsync(look.scene, camera)
+      // If that fails the material compiles when it is first drawn instead.
+      .catch(() => undefined)
+      .then(() => {
+        videoLook = look;
+        stage.wake();
+      })
+      .catch(() => undefined);
+  }
+
+  const speed = new ScrollSpeed();
+  /** The scroll speed the cards flex with in this frame, −1…1 (see ScrollSpeed). */
+  let flex = 0;
   const cards = stage.surfaces.flatMap((surface): Card[] => {
     const link = surface.element.closest<HTMLElement>('.project-card');
     if (!link) return [];
@@ -121,23 +173,60 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         posterPending: false,
         videoTexture: undefined,
         visible: false,
+        touch: undefined,
+        drag: undefined,
+        ripples: undefined,
+        strings: undefined,
+        drawn: undefined,
       },
     ];
   });
 
-  /** The picture the page is showing: the video once it has a frame, the poster until then. */
-  function currentPicture(card: Card): { map: Texture; aspect: number } | undefined {
-    const { video, poster } = card;
+  /**
+   * Makes a texture of a card's video once the page shows it, ahead of the first scroll:
+   * the first frame is uploaded and the material for videos built before they are needed.
+   */
+  function readyVideo(card: Card): VideoTexture | undefined {
+    const { video } = card;
+    if (card.videoTexture) return card.videoTexture;
     if (
-      video?.classList.contains('ready') &&
-      video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
-      video.videoHeight > 0
+      !card.visible ||
+      !video?.classList.contains('ready') ||
+      video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
+      video.videoHeight <= 0
     ) {
-      card.videoTexture ??= prepare(new VideoTexture(video));
-      return { map: card.videoTexture, aspect: video.videoWidth / video.videoHeight };
+      return undefined;
+    }
+    card.videoTexture = prepare(new VideoTexture(video));
+    stage.renderer.initTexture(card.videoTexture);
+    askForVideoLook(card.videoTexture);
+    return card.videoTexture;
+  }
+
+  /** The picture the page is showing: the video once it has a frame, the poster until then. */
+  function currentPicture(card: Card): Picture | undefined {
+    const { video, poster } = card;
+    const videoTexture = readyVideo(card);
+    if (video && videoTexture) {
+      // The page already shows the video, so the poster would be the wrong picture.
+      if (!videoLook) return undefined;
+      const playing = !video.paused && !video.ended;
+      // Without that callback nothing says when the video has a new frame, so every one counts.
+      if (!HEARS_FRAMES && playing) videoTexture.needsUpdate = true;
+      return {
+        map: videoTexture,
+        aspect: video.videoWidth / video.videoHeight,
+        playing,
+        look: videoLook,
+      };
     }
     if (card.posterTexture && poster) {
-      return { map: card.posterTexture, aspect: poster.naturalWidth / poster.naturalHeight };
+      return {
+        map: card.posterTexture,
+        aspect: poster.naturalWidth / poster.naturalHeight,
+        playing: false,
+        look: posterLook,
+      };
     }
     return undefined;
   }
@@ -156,6 +245,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         card.posterTexture = prepare(map);
         // Upload it now, not in the middle of the first scroll.
         stage.renderer.initTexture(card.posterTexture);
+        stage.wake();
       })
       // Not loaded or not decodable: the page shows its own poster, or none.
       .catch(() => undefined)
@@ -164,24 +254,135 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       });
   }
 
-  function draw(card: Card) {
+  /** Where the pointer is on a card, if it is on it and nothing lies in between. */
+  function touchOn(card: Card, pointer: Place | undefined): Place | undefined {
+    if (!pointer) return undefined;
+    const box = card.surface.element.getBoundingClientRect();
+    if (box.width <= 0 || box.height <= 0 || !isOver(pointer.x, pointer.y, box)) return undefined;
+    if (!card.link.matches(':hover')) return undefined;
+    return { x: (pointer.x - box.left) / box.width, y: (pointer.y - box.top) / box.height };
+  }
+
+  /**
+   * Moves a card's pointer effects on by `seconds`. `travel` is how far the pointer
+   * moved in that time, in CSS pixels. Says whether they have all come to rest.
+   */
+  function advance(card: Card, touch: Place | undefined, travel: Place, seconds: number): boolean {
+    let resting = true;
+    if (effects.has('drag')) {
+      if (touch) card.drag ??= new Drag();
+      if (card.drag) {
+        const side = Math.min(card.surface.width, card.surface.height);
+        card.drag.step(touch, travel.x / seconds, travel.y / seconds, side, seconds);
+        resting &&= card.drag.resting;
+      }
+    }
+    if (effects.has('ripple')) {
+      if (touch) card.ripples ??= new Ripples();
+      if (card.ripples) {
+        card.ripples.step(touch, Math.hypot(travel.x, travel.y), seconds);
+        resting &&= card.ripples.resting;
+      }
+    }
+    if (effects.has('strum')) {
+      if (touch && !card.strings) {
+        const bytes = new Uint8Array(stringCount(card.surface.width)).fill(128);
+        card.strings = { state: new Strings(bytes.length), bytes, map: stringTexture(bytes) };
+      }
+      const { strings } = card;
+      if (strings) {
+        if (touch && card.touch) strings.state.pluck(card.touch.x, touch.x, travel.x / seconds);
+        if (!strings.state.resting) {
+          strings.state.step(seconds);
+          strings.state.write(strings.bytes);
+          strings.map.needsUpdate = true;
+        }
+        resting &&= strings.state.resting;
+      }
+    }
+    return resting;
+  }
+
+  /**
+   * Draws a card's picture into its canvas, which shows it. `lively` says that
+   * something other than the values compared here is moving.
+   */
+  function draw(card: Card, tilt: Tilt, lively: boolean): 'none' | 'still' | 'moving' {
     const picture = currentPicture(card);
-    // Without a picture the canvas stays clear, and the page shows through.
-    if (!picture) return;
-    for (const lookup of [red, green, blue]) lookup.value = picture.map;
-    const inner = readInner(card.link);
-    shift.value = inner.shift;
-    scale.value = inner.scale;
-    const share = coverFit(card.surface.aspect, picture.aspect);
-    fit.value.set(share.x, share.y);
-    card.surface.render(scene, camera);
+    // Without a picture the page's own shows.
+    if (!picture) {
+      card.surface.hide();
+      card.drawn = undefined;
+      return 'none';
+    }
+    const { surface } = card;
+    const { look } = picture;
+    const pose = mediaPose(readInner(card.link), tilt);
+    const share = coverFit(surface.aspect, picture.aspect);
+    const values = [
+      picture.map.id,
+      // Counts up with each new frame of a video.
+      picture.map.version,
+      pose.shiftX,
+      pose.shiftY,
+      pose.scale,
+      share.x,
+      share.y,
+      tilt.leanX,
+      tilt.leanY,
+      surface.width,
+      surface.height,
+    ];
+    // A playing video keeps the scene awake, but is drawn again only for a new frame.
+    const state = lively || picture.playing ? 'moving' : 'still';
+    const same = card.drawn?.every((value, index) => value === values[index]) === true;
+    if (!lively && same) return state;
+
+    for (const lookup of look.pictures) lookup.value = picture.map;
+    look.amount.value = flex;
+    look.shift.value.set(pose.shiftX, pose.shiftY);
+    look.scale.value = pose.scale;
+    look.fit.value.set(share.x, share.y);
+    look.size.value.set(surface.width, surface.height);
+    look.lean.value.set(tilt.leanX, tilt.leanY);
+    if (card.drag) {
+      look.grip.value.set(card.drag.x, card.drag.y);
+      look.pull.value.set(card.drag.pullX, card.drag.pullY);
+    } else {
+      look.pull.value.set(0, 0);
+    }
+    look.reach.value = Math.max(1, Math.min(surface.width, surface.height) * DRAG_REACH);
+    look.rings.forEach((ring, index) => {
+      const drop = card.ripples?.drops[index];
+      if (drop && drop.strength > 0) {
+        const { radius, strength } = ringOf(drop);
+        ring.value.set(drop.x, drop.y, radius, strength);
+      } else {
+        ring.value.set(0, 0, 0, 0);
+      }
+    });
+    if (look.strings) look.strings.value = card.strings?.map ?? slack;
+    surface.render(look.scene, camera);
+    card.drawn = values;
+    return state;
   }
 
   function freeTextures(card: Card) {
     card.posterTexture?.dispose();
     card.videoTexture?.dispose();
+    card.strings?.map.dispose();
     card.posterTexture = undefined;
     card.videoTexture = undefined;
+    card.strings = undefined;
+  }
+
+  /** Back to the page's own picture, with every effect at rest. */
+  function rest(card: Card) {
+    card.surface.hide();
+    card.drawn = undefined;
+    card.touch = undefined;
+    card.drag = undefined;
+    card.ripples = undefined;
   }
 
   // Only cards on or near the screen hold a drawing buffer and textures.
@@ -194,7 +395,9 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         card.visible = entry.isIntersecting;
         if (card.visible) {
           loadPoster(card);
+          readyVideo(card);
         } else {
+          rest(card);
           card.surface.release();
           freeTextures(card);
         }
@@ -204,11 +407,34 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   );
   for (const card of cards) visibility.observe(card.surface.element);
 
-  // Scrolling is this scene's input (the stage only reports it together with a pointer).
-  const onScroll = () => stage.wake();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  // What wakes the scene: the page scrolling, the pointer moving, the page placing a
+  // card's media differently (parallax, tilt), and a video starting to play.
+  const wake = () => stage.wake();
+  window.addEventListener('scroll', wake, { passive: true });
+  let pointer: Place | undefined;
+  let lastPointer: Place | undefined;
+  if (touched) {
+    stage.onPointer((sample) => {
+      const usable = sample.inside && sample.type !== 'touch';
+      pointer = usable ? { x: sample.clientX, y: sample.clientY } : undefined;
+      stage.wake();
+    });
+  }
+  const placement = new MutationObserver(wake);
+  const videoListeners = new Map<HTMLVideoElement, () => void>();
+  for (const card of cards) {
+    placement.observe(card.link, { attributes: true, attributeFilter: ['style'] });
+    if (!card.video) continue;
+    const onFrame = () => {
+      readyVideo(card);
+      stage.wake();
+    };
+    videoListeners.set(card.video, onFrame);
+    card.video.addEventListener('playing', onFrame);
+    card.video.addEventListener('loadeddata', onFrame);
+  }
 
-  let active = false;
+  let flexing = false;
   let lastTime = performance.now();
   let lastPosition = window.scrollY;
 
@@ -218,33 +444,65 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     },
     frame() {
       const now = performance.now();
-      const seconds = (now - lastTime) / 1000;
+      const elapsed = (now - lastTime) / 1000;
       const position = window.scrollY;
-      if (seconds > 0) {
-        if (seconds < MAX_GAP) speed.step(position - lastPosition, seconds);
+      const fresh = elapsed <= 0 || elapsed >= MAX_GAP;
+      const seconds = fresh ? FRESH_FRAME : elapsed;
+      if (!fresh) speed.step(position - lastPosition, seconds);
+      if (elapsed > 0) {
         lastTime = now;
         lastPosition = position;
       }
+      // How far the pointer moved since the last frame; nothing known after a gap.
+      const travel =
+        pointer && lastPointer && !fresh
+          ? { x: pointer.x - lastPointer.x, y: pointer.y - lastPointer.y }
+          : { x: 0, y: 0 };
+      lastPointer = pointer;
 
-      if (Math.abs(speed.amount) > TAKE_OVER) active = true;
-      else if (speed.settled) active = false;
-      if (active) {
-        amount.value = speed.amount;
-        for (const card of cards) if (card.visible) draw(card);
-        stage.host.dataset.webglActive = '';
-      } else {
-        delete stage.host.dataset.webglActive;
+      if (Math.abs(speed.amount) > TAKE_OVER) flexing = true;
+      else if (speed.settled) flexing = false;
+      flex = flexing ? speed.amount : 0;
+
+      let showing = false;
+      let moving = !speed.settled;
+      for (const card of cards) {
+        if (!card.visible) continue;
+        const touch = touched ? touchOn(card, pointer) : undefined;
+        const resting = !touched || advance(card, touch, travel, seconds);
+        card.touch = touch;
+        const tilt = readTilt(card.link);
+        const leaning = lit && Math.hypot(tilt.leanX, tilt.leanY) > FLAT;
+        if (!flexing && !leaning && resting) {
+          card.surface.hide();
+          card.drawn = undefined;
+          continue;
+        }
+        const state = draw(card, tilt, flexing || !resting);
+        if (state !== 'none') showing = true;
+        if (state === 'moving' || !resting) moving = true;
       }
-      return !speed.settled;
+      if (showing) stage.host.dataset.webglActive = '';
+      else delete stage.host.dataset.webglActive;
+      return moving;
     },
     dispose() {
-      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', wake);
       visibility.disconnect();
+      placement.disconnect();
       delete stage.host.dataset.webglActive;
-      for (const card of cards) freeTextures(card);
-      material.dispose();
+      for (const [video, onFrame] of videoListeners) {
+        video.removeEventListener('playing', onFrame);
+        video.removeEventListener('loadeddata', onFrame);
+      }
+      for (const card of cards) {
+        rest(card);
+        freeTextures(card);
+      }
+      for (const look of looks) look.material.dispose();
       geometry.dispose();
       blank.dispose();
+      slack.dispose();
     },
   };
 }

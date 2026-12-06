@@ -21,16 +21,21 @@ export interface Stage {
 }
 
 /**
- * A canvas the stage keeps over one target element, sized to it. It is shown only while
- * the host has `data-webgl-active` (see webgl.css).
+ * A canvas the stage keeps over one target element, sized to it. It shows from its next
+ * `render` until `hide`; hidden, the page's own content shows (see webgl.css).
  */
 export interface Surface {
   readonly element: HTMLElement;
+  /** The element's size in CSS pixels, before any transforms. */
+  readonly width: number;
+  readonly height: number;
   /** Width / height of the canvas; 0 while the element is not laid out. */
   readonly aspect: number;
-  /** Draws into this surface's canvas. */
+  /** Draws into this surface's canvas and shows it. */
   render(scene: Scene, camera: Camera): void;
-  /** Gives up the drawing buffer until the next render, e.g. while off screen. */
+  /** Hides the canvas again. */
+  hide(): void;
+  /** Hides the canvas and gives up its drawing buffer until the next render. */
   release(): void;
 }
 
@@ -38,6 +43,9 @@ export interface PointerSample {
   /** Position relative to the host's top-left corner, in CSS pixels. */
   x: number;
   y: number;
+  /** The same position relative to the viewport. */
+  clientX: number;
+  clientY: number;
   /** `performance.now()` timestamp. */
   time: number;
   /** False when the pointer left the window. */
@@ -58,7 +66,8 @@ export interface SceneModule {
   create(stage: Stage): SceneInstance | Promise<SceneInstance>;
   /**
    * Draw into a canvas over each target (`Stage.surfaces`) instead of one over the host.
-   * One renderer can only do that on WebGPU, so place the scene with `webgpuOnly`.
+   * WebGPU draws straight into those canvases; WebGL 2 draws in its own canvas and
+   * copies each picture across.
    */
   surfaces?: boolean;
 }

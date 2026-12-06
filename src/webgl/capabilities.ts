@@ -3,6 +3,8 @@ export type Override = 'on' | 'off' | undefined;
 
 export interface Environment {
   override: Override;
+  /** `?webgl=2`: use the WebGL 2 backend even where WebGPU is available. */
+  forceWebGL: boolean;
   reducedMotion: boolean;
   forcedColors: boolean;
   saveData: boolean;
@@ -32,25 +34,13 @@ export function decide(environment: Environment, requirements: Requirements = {}
   return { run: true };
 }
 
-/**
- * Whether WebGPU can really be used: the API exists and the browser finds a graphics
- * adapter for it. Scenes that draw into several canvases need this (see stage.ts).
- */
-export async function hasWebGPU(): Promise<boolean> {
-  if (!('gpu' in navigator)) return false;
-  try {
-    return (await navigator.gpu.requestAdapter()) !== null;
-  } catch {
-    return false;
-  }
-}
-
 /** Reads the current browser environment. */
 export function readEnvironment(): Environment {
   const parameter = new URLSearchParams(location.search).get('webgl');
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   return {
     override: parameter === 'on' || parameter === 'off' ? parameter : undefined,
+    forceWebGL: parameter === '2',
     reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     forcedColors: matchMedia('(forced-colors: active)').matches,
     saveData: connection?.saveData === true,

@@ -1,4 +1,4 @@
-import { CanvasTarget, Timer, WebGPURenderer } from 'three/webgpu';
+import { CanvasTarget, Timer, WebGPURenderer, type Camera, type Scene } from 'three/webgpu';
 import { snapToPixels } from './pixels';
 import type { PointerSample, SceneModule, Stage, Surface } from './types';
 
@@ -9,10 +9,33 @@ const MAX_PIXEL_RATIO = 2;
  * time down to 10 fps, short enough that a stall never makes it jump.
  */
 const MAX_DELTA = 0.1;
+/** The WebGL canvas shared by a scene's surfaces grows in steps of this many pixels. */
+const GROW_STEP = 128;
 
 export interface StageOptions {
   /** Called if the GPU device or WebGL context is lost after start-up. */
   onLost?: (() => void) | undefined;
+  /** Use the WebGL 2 backend even where WebGPU is available (`?webgl=2`). */
+  forceWebGL?: boolean | undefined;
+}
+
+/** A surface's size: in CSS pixels, and in the device pixels of its drawing buffer. */
+interface SurfaceSize {
+  width: number;
+  height: number;
+  columns: number;
+  rows: number;
+  /** The drawing buffer no longer has this size. */
+  stale: boolean;
+}
+
+/** How a surface's picture reaches its canvas; one implementation per backend. */
+interface Painter {
+  /** Draws the scene into a canvas of `columns` × `rows` device pixels. */
+  draw(scene: Scene, camera: Camera, columns: number, rows: number, resize: boolean): void;
+  /** Shrinks the canvas to almost nothing. */
+  release(): void;
+  dispose(): void;
 }
 
 /**
@@ -59,13 +82,10 @@ export async function mountStage(
     // depth buffer for each of those canvases would cost memory and show nothing.
     antialias: !perTarget,
     depth: !perTarget,
+    forceWebGL: options.forceWebGL === true,
   });
   await renderer.init();
   const webgpu = 'isWebGPUBackend' in renderer.backend;
-  if (perTarget && !webgpu) {
-    void renderer.dispose();
-    throw new Error('drawing into several canvases needs WebGPU');
-  }
   renderer.setClearColor(0x000000, 0);
   // Sizes passed to the renderer are device pixels (see resize).
   renderer.setPixelRatio(1);
@@ -90,10 +110,10 @@ export async function mountStage(
   let visible = true;
   let stopped = false;
 
-  // One canvas over each target, all drawn by this renderer (WebGPU only). A canvas
-  // gets its full drawing buffer when it is first drawn and gives it up on release().
+  // One canvas over each target, all drawn by this renderer. A canvas gets its full
+  // drawing buffer when it is first drawn and gives it up on release().
   const hostTarget = renderer.getCanvasTarget();
-  const surfaceSizes = new Map<Element, { columns: number; rows: number; stale: boolean }>();
+  const surfaceSizes = new Map<Element, SurfaceSize>();
   const surfaceCleanups: (() => void)[] = [];
   const surfaceObserver = new ResizeObserver((entries) => {
     for (const entry of entries) {
@@ -101,43 +121,105 @@ export async function mountStage(
       if (!size) continue;
       const scale = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
       const exact = scale === devicePixelRatio ? devicePixelBox(entry) : undefined;
-      size.columns = exact?.inlineSize ?? Math.round(entry.contentRect.width * scale);
-      size.rows = exact?.blockSize ?? Math.round(entry.contentRect.height * scale);
+      size.width = entry.contentRect.width;
+      size.height = entry.contentRect.height;
+      size.columns = exact?.inlineSize ?? Math.round(size.width * scale);
+      size.rows = exact?.blockSize ?? Math.round(size.height * scale);
       size.stale = true;
     }
     wake();
   });
+
+  /** WebGPU: the renderer draws straight into the canvas. */
+  function directPainter(surfaceCanvas: HTMLCanvasElement): Painter {
+    const target = new CanvasTarget(surfaceCanvas);
+    return {
+      draw(scene, camera, columns, rows, resize) {
+        if (resize) target.setSize(columns, rows, false);
+        renderer.setCanvasTarget(target);
+        renderer.render(scene, camera);
+        renderer.setCanvasTarget(hostTarget);
+      },
+      release: () => target.setSize(1, 1, false),
+      dispose: () => target.dispose(),
+    };
+  }
+
+  // WebGL 2: a context draws into its own canvas only. That canvas stays off the page
+  // and grows to fit the largest surface; each picture is drawn in its top-left corner
+  // and copied from there.
+  const shared = { columns: 0, rows: 0 };
+  function copyPainter(surfaceCanvas: HTMLCanvasElement): Painter {
+    const context = surfaceCanvas.getContext('2d');
+    if (!context) throw new Error('no 2D canvas to copy the picture into');
+    return {
+      draw(scene, camera, columns, rows, resize) {
+        if (resize) {
+          surfaceCanvas.width = columns;
+          surfaceCanvas.height = rows;
+          // Sizing a canvas resets its context. `copy` replaces what was there.
+          context.globalCompositeOperation = 'copy';
+        }
+        if (columns > shared.columns || rows > shared.rows) {
+          // In generous steps: targets often differ by a pixel or two.
+          shared.columns = Math.max(shared.columns, Math.ceil(columns / GROW_STEP) * GROW_STEP);
+          shared.rows = Math.max(shared.rows, Math.ceil(rows / GROW_STEP) * GROW_STEP);
+          renderer.setSize(shared.columns, shared.rows, false);
+        }
+        renderer.setViewport(0, 0, columns, rows);
+        renderer.setScissor(0, 0, columns, rows);
+        renderer.setScissorTest(true);
+        renderer.render(scene, camera);
+        context.drawImage(canvas, 0, 0, columns, rows, 0, 0, columns, rows);
+      },
+      release() {
+        surfaceCanvas.width = 1;
+        surfaceCanvas.height = 1;
+      },
+      dispose() {
+        // Nothing beyond the canvas itself.
+      },
+    };
+  }
+
   function createSurface(element: HTMLElement): Surface {
     const surfaceCanvas = document.createElement('canvas');
     surfaceCanvas.className = 'webgl-surface';
     surfaceCanvas.width = 1;
     surfaceCanvas.height = 1;
     element.append(surfaceCanvas);
-    const target = new CanvasTarget(surfaceCanvas);
-    const size = { columns: 0, rows: 0, stale: true };
+    const painter = webgpu ? directPainter(surfaceCanvas) : copyPainter(surfaceCanvas);
+    const size: SurfaceSize = { width: 0, height: 0, columns: 0, rows: 0, stale: true };
     let allocated = false;
     surfaceSizes.set(element, size);
     observeSize(surfaceObserver, element);
     surfaceCleanups.push(() => {
-      target.dispose();
+      painter.dispose();
       surfaceCanvas.remove();
     });
+    const hide = () => surfaceCanvas.classList.remove('showing');
     return {
       element,
+      get width() {
+        return size.width;
+      },
+      get height() {
+        return size.height;
+      },
       get aspect() {
         return size.rows > 0 ? size.columns / size.rows : 0;
       },
       render(scene, camera) {
         if (size.columns < 1 || size.rows < 1) return;
-        if (!allocated || size.stale) target.setSize(size.columns, size.rows, false);
+        painter.draw(scene, camera, size.columns, size.rows, !allocated || size.stale);
         allocated = true;
         size.stale = false;
-        renderer.setCanvasTarget(target);
-        renderer.render(scene, camera);
-        renderer.setCanvasTarget(hostTarget);
+        surfaceCanvas.classList.add('showing');
       },
+      hide,
       release() {
-        if (allocated) target.setSize(1, 1, false);
+        hide();
+        if (allocated) painter.release();
         allocated = false;
       },
     };
@@ -210,6 +292,8 @@ export async function mountStage(
     const sample = {
       x: client.x - rect.left,
       y: client.y - rect.top,
+      clientX: client.x,
+      clientY: client.y,
       time: performance.now(),
       inside,
       type: client.type,
