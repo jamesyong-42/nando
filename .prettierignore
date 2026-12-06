@@ -1,0 +1,10 @@
+# Prettier also skips everything in .gitignore.
+
+# Generated files. `pnpm media:check` compares these byte for byte.
+MEDIA.md
+FILMS-TO-REQUEST.md
+pnpm-lock.yaml
+
+# Static media and the source archive
+public/
+media-sources/
