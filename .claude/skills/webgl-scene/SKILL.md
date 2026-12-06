@@ -20,6 +20,7 @@ A scene enhances HTML that already works. That HTML is never removed: it shows w
 3. Place `<WebGLScene scene="<name>" targets="…" />` inside the positioned element it enhances.
    - `targets` is a selector for the HTML the scene reads, looked up within that parent.
    - Add `mouseOnly` if the scene makes no sense on touch screens.
+   - To draw over many elements (like `media-cards` over the home cards), export `surfaces = true` from the scene module and add `webgpuOnly`. The stage then keeps a canvas over each target (`stage.surfaces`), and nothing over the host. Put the `<WebGLScene>` before the targets' ancestors in the markup: its state shows and hides their canvases.
 4. Draw only while the scene shows something the HTML can't:
    - Set `stage.host.dataset.webglActive = ''` when it starts. Once at rest, render one empty frame and delete the attribute. Without the attribute the canvas is hidden.
    - If the scene replaces HTML while it is active, hide that HTML only then, in `src/styles/components/webgl.css`. Use `visibility`, so the HTML can still be measured:
@@ -43,6 +44,8 @@ A scene enhances HTML that already works. That HTML is never removed: it shows w
 - **Imports:** only from `three/webgpu` and `three/tsl` (never `three`), and only inside `src/webgl/scenes/` and `stage.ts`. Eager code must never import three.js, and `pnpm check:bundle` fails if it does.
 - **Shaders:** write TSL node materials (`MeshBasicNodeMaterial`, `colorNode`, `opacityNode`, `uniform`, `attribute`, `Fn`). GLSL `ShaderMaterial` does not run on `WebGPURenderer`. Type TSL values with `import type { Node } from 'three/webgpu'`, for example `Node<'vec2'>`.
 - **Match the page:** read colours, sizes and positions from the DOM and computed styles, so high-contrast mode and layout changes carry over.
+- **Page images:** make textures with `pageImageTexture` (`scenes/page-image.ts`), never `new Texture(img)`. three.js would size the texture by the element's layout width and copy only that corner of the picture. `VideoTexture` is fine as it is.
+- **Many draws, one material:** share one material and set its uniforms and textures just before each draw. A material per element compiles the same shader again for each one. Call `renderer.compileAsync` in `create` so the first interaction does not wait for the shader.
 - **Input:** use `stage.onPointer`, not your own window listeners. It reports host-relative positions, including while the page scrolls.
 - **Rendering:** wake the loop with `stage.wake()` on input. Never run an unconditional animation loop.
 - **Budgets:**

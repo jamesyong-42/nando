@@ -8,6 +8,7 @@ import Clip from './Clip.astro';
 import Intro from './Intro.astro';
 import PageFooter from './PageFooter.astro';
 import SiteNav from './SiteNav.astro';
+import WebGLScene from './WebGLScene.astro';
 
 interface Props {
   /** Render the opening spread above the gallery (`/` and `/intro/`). */
@@ -50,6 +51,8 @@ const galleryStyle = {
       <div class="composition home-composition" style={galleryStyle}>
         {!intro && <h1 class="sr-only">Selected work by Nando Correa</h1>}
         <section class="featured-work" aria-label="Featured projects">
+          {/* Before the cards: its state shows and hides the canvases inside them. */}
+          <WebGLScene scene="media-cards" targets=".project-card .clip" mouseOnly webgpuOnly />
           {home.featured.map((card, i) => (
             <a
               href={`/${card.project}/`}

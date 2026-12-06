@@ -12,12 +12,11 @@ import {
   OrthographicCamera,
   PlaneGeometry,
   Scene,
-  SRGBColorSpace,
-  Texture,
   Vector2,
   type Node,
 } from 'three/webgpu';
 import type { SceneInstance, Stage } from '../../types';
+import { pageImageTexture } from '../page-image';
 
 /** Lens radius, as a fraction of the frame height. */
 const RADIUS = 0.3;
@@ -27,11 +26,7 @@ const FOLLOW = 10;
 export async function create(stage: Stage): Promise<SceneInstance> {
   const image = stage.targets[0];
   if (!(image instanceof HTMLImageElement)) throw new Error('lens-frame needs an <img> target');
-  await image.decode();
-
-  const map = new Texture(image);
-  map.colorSpace = SRGBColorSpace;
-  map.needsUpdate = true;
+  const map = await pageImageTexture(image);
 
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);

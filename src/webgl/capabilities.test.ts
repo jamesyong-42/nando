@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { decide, type Environment } from './capabilities';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { decide, hasWebGPU, type Environment } from './capabilities';
 
 const capable: Environment = {
   override: undefined,
@@ -40,5 +40,31 @@ describe('decide', () => {
       run: false,
       reason: 'no WebGPU or WebGL 2',
     });
+  });
+});
+
+describe('hasWebGPU', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is false without the API', async () => {
+    vi.stubGlobal('navigator', {});
+    await expect(hasWebGPU()).resolves.toBe(false);
+  });
+
+  it('is false when the browser finds no adapter, as in headless Chromium', async () => {
+    vi.stubGlobal('navigator', { gpu: { requestAdapter: () => Promise.resolve(null) } });
+    await expect(hasWebGPU()).resolves.toBe(false);
+  });
+
+  it('is false when asking for an adapter fails', async () => {
+    vi.stubGlobal('navigator', {
+      gpu: { requestAdapter: () => Promise.reject(new Error('lost')) },
+    });
+    await expect(hasWebGPU()).resolves.toBe(false);
+  });
+
+  it('is true with an adapter', async () => {
+    vi.stubGlobal('navigator', { gpu: { requestAdapter: () => Promise.resolve({}) } });
+    await expect(hasWebGPU()).resolves.toBe(true);
   });
 });

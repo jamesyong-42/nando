@@ -2,7 +2,7 @@
 
 An Astro portfolio with an animated introduction, a project index, 24 case studies, a contact page and a playground of interaction studies. It builds to static HTML. The site serves its own artwork, clips, image sequence and available full films. Case studies waiting on an original use their Vimeo player and local poster. Reduced-motion and data-saving preferences keep full films paused until the visitor presses play.
 
-A small three.js layer enhances two places: the acid rules of the opening spread become strings you can pluck with the pointer, and the Playground has a WebGL lens study. Both are progressive enhancements. The plain HTML version shows whenever WebGL is unavailable, the visitor prefers reduced motion, or the device is touch-only (for the strings).
+A small three.js layer enhances three places: the acid rules of the opening spread become strings you can pluck with the pointer, the featured cards flex with the scroll speed, and the Playground has a WebGL lens study. All are progressive enhancements. The plain HTML version shows whenever WebGL is unavailable, the visitor prefers reduced motion, or the device is touch-only (for the strings and the cards).
 
 ## Develop
 
@@ -58,6 +58,8 @@ Projects with a `phoneLayout` use a 320-unit canvas. Its `height` sets the scrol
 ## WebGL
 
 `<WebGLScene scene="…" />` places a three.js layer over the HTML it enhances. `src/webgl/loader.ts` decides whether to run it and loads three.js only when the scene nears the viewport. The renderer uses WebGPU where available and falls back to WebGL 2. A scene draws only while it shows something the HTML can't, such as a moving string or the lens. At rest its canvas is hidden and the page is exactly its HTML.
+
+The featured cards have an inner parallax that needs no WebGL: each card's poster and video drift inside the frame as it crosses the screen (`src/scripts/lib/inner-parallax.ts`; `INNER_TRAVEL` sets the strength). On browsers with WebGPU, the `media-cards` scene takes over while the page scrolls and lets the pictures bend with the scroll speed (`BEND` and `SPLIT` in `src/webgl/scenes/media-cards/index.ts`).
 
 Add `?webgl=off` to any URL to see the HTML version, or `?webgl=on` to force scenes on regardless of motion and data preferences. three.js is about 210 KB gzipped and loads only on pages with a scene; `pnpm check:bundle` keeps it that way.
 

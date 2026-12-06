@@ -1,6 +1,6 @@
-import { Timer, WebGPURenderer } from 'three/webgpu';
+import { CanvasTarget, Timer, WebGPURenderer } from 'three/webgpu';
 import { snapToPixels } from './pixels';
-import type { PointerSample, SceneModule, Stage } from './types';
+import type { PointerSample, SceneModule, Stage, Surface } from './types';
 
 /** Above 2× the extra pixels cost far more than they show. */
 const MAX_PIXEL_RATIO = 2;
@@ -16,8 +16,28 @@ export interface StageOptions {
 }
 
 /**
- * Creates a canvas inside `host`, runs the scene on it and resolves once the first
- * frame is drawn, with a function that tears everything down again.
+ * Observes an element's size in device pixels where the browser reports them. Those
+ * boxes also change when the element snaps to the pixel grid differently, or the
+ * window moves to a screen with another pixel ratio.
+ */
+function observeSize(observer: ResizeObserver, element: Element) {
+  try {
+    observer.observe(element, { box: 'device-pixel-content-box' });
+  } catch {
+    observer.observe(element);
+  }
+}
+
+/** An entry's size in device pixels. Undefined in browsers without such boxes (Safari). */
+function devicePixelBox(entry: ResizeObserverEntry | undefined): ResizeObserverSize | undefined {
+  const boxes: readonly ResizeObserverSize[] | undefined = entry?.devicePixelContentBoxSize;
+  return boxes?.[0];
+}
+
+/**
+ * Runs a scene and resolves once its first frame is drawn, with a function that tears
+ * everything down again. The scene draws into one canvas that fills `host`, or, if its
+ * module exports `surfaces`, into a canvas over each of its targets.
  *
  * Rendering is on demand: the loop runs while the scene reports movement and sleeps
  * when it settles, when the host scrolls out of view and when the tab is hidden.
@@ -28,15 +48,28 @@ export async function mountStage(
   sceneModule: SceneModule,
   options: StageOptions = {},
 ): Promise<() => void> {
+  const perTarget = sceneModule.surfaces === true;
   const canvas = document.createElement('canvas');
   canvas.className = 'webgl-canvas';
   // WebGPU where available, otherwise WebGL 2: the renderer falls back by itself.
-  const renderer = new WebGPURenderer({ canvas, alpha: true, antialias: true });
+  const renderer = new WebGPURenderer({
+    canvas,
+    alpha: true,
+    // Scenes with a canvas per target draw flat pictures. A multisample buffer and a
+    // depth buffer for each of those canvases would cost memory and show nothing.
+    antialias: !perTarget,
+    depth: !perTarget,
+  });
   await renderer.init();
+  const webgpu = 'isWebGPUBackend' in renderer.backend;
+  if (perTarget && !webgpu) {
+    void renderer.dispose();
+    throw new Error('drawing into several canvases needs WebGPU');
+  }
   renderer.setClearColor(0x000000, 0);
   // Sizes passed to the renderer are device pixels (see resize).
   renderer.setPixelRatio(1);
-  host.dataset.webglBackend = 'isWebGPUBackend' in renderer.backend ? 'webgpu' : 'webgl2';
+  host.dataset.webglBackend = webgpu ? 'webgpu' : 'webgl2';
 
   const selector = host.dataset.webglTargets;
   const targets =
@@ -51,13 +84,69 @@ export async function mountStage(
   let ratio = 1;
   /** The canvas size in device pixels, as the ResizeObserver last reported it. */
   let devicePixels: ResizeObserverSize | undefined;
+  /** False until the scene exists: observers may fire while it is still being created. */
+  let ready = false;
   let running = false;
   let visible = true;
   let stopped = false;
 
+  // One canvas over each target, all drawn by this renderer (WebGPU only). A canvas
+  // gets its full drawing buffer when it is first drawn and gives it up on release().
+  const hostTarget = renderer.getCanvasTarget();
+  const surfaceSizes = new Map<Element, { columns: number; rows: number; stale: boolean }>();
+  const surfaceCleanups: (() => void)[] = [];
+  const surfaceObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const size = surfaceSizes.get(entry.target);
+      if (!size) continue;
+      const scale = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
+      const exact = scale === devicePixelRatio ? devicePixelBox(entry) : undefined;
+      size.columns = exact?.inlineSize ?? Math.round(entry.contentRect.width * scale);
+      size.rows = exact?.blockSize ?? Math.round(entry.contentRect.height * scale);
+      size.stale = true;
+    }
+    wake();
+  });
+  function createSurface(element: HTMLElement): Surface {
+    const surfaceCanvas = document.createElement('canvas');
+    surfaceCanvas.className = 'webgl-surface';
+    surfaceCanvas.width = 1;
+    surfaceCanvas.height = 1;
+    element.append(surfaceCanvas);
+    const target = new CanvasTarget(surfaceCanvas);
+    const size = { columns: 0, rows: 0, stale: true };
+    let allocated = false;
+    surfaceSizes.set(element, size);
+    observeSize(surfaceObserver, element);
+    surfaceCleanups.push(() => {
+      target.dispose();
+      surfaceCanvas.remove();
+    });
+    return {
+      element,
+      get aspect() {
+        return size.rows > 0 ? size.columns / size.rows : 0;
+      },
+      render(scene, camera) {
+        if (size.columns < 1 || size.rows < 1) return;
+        if (!allocated || size.stale) target.setSize(size.columns, size.rows, false);
+        allocated = true;
+        size.stale = false;
+        renderer.setCanvasTarget(target);
+        renderer.render(scene, camera);
+        renderer.setCanvasTarget(hostTarget);
+      },
+      release() {
+        if (allocated) target.setSize(1, 1, false);
+        allocated = false;
+      },
+    };
+  }
+
   const stage: Stage = {
     host,
     targets,
+    surfaces: perTarget ? targets.map(createSurface) : [],
     renderer,
     get width() {
       return width;
@@ -81,7 +170,7 @@ export async function mountStage(
     if (!moving) sleep();
   }
   function wake() {
-    if (running || stopped || !visible || document.hidden) return;
+    if (!ready || running || stopped || !visible || document.hidden) return;
     running = true;
     timer.reset();
     void renderer.setAnimationLoop(frame);
@@ -94,15 +183,21 @@ export async function mountStage(
   function resize() {
     const rect = host.getBoundingClientRect();
     ratio = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
-    // The drawing buffer gets exactly the device pixels the canvas is shown in, so the
-    // browser never resamples it. The observer reports them where it can; elsewhere
-    // they are predicted from the layout box.
-    const exact = ratio === devicePixelRatio ? devicePixels : undefined;
-    const columns = exact?.inlineSize ?? snapToPixels(rect.left, rect.width, ratio).length;
-    const rows = exact?.blockSize ?? snapToPixels(rect.top, rect.height, ratio).length;
-    renderer.setSize(Math.max(1, columns), Math.max(1, rows), false);
-    width = Math.max(1, columns) / ratio;
-    height = Math.max(1, rows) / ratio;
+    if (perTarget) {
+      // Nothing is drawn over the host itself; each surface follows its own target.
+      width = rect.width;
+      height = rect.height;
+    } else {
+      // The drawing buffer gets exactly the device pixels the canvas is shown in, so the
+      // browser never resamples it. The observer reports them where it can; elsewhere
+      // they are predicted from the layout box.
+      const exact = ratio === devicePixelRatio ? devicePixels : undefined;
+      const columns = exact?.inlineSize ?? snapToPixels(rect.left, rect.width, ratio).length;
+      const rows = exact?.blockSize ?? snapToPixels(rect.top, rect.height, ratio).length;
+      renderer.setSize(Math.max(1, columns), Math.max(1, rows), false);
+      width = Math.max(1, columns) / ratio;
+      height = Math.max(1, rows) / ratio;
+    }
     scene.resize(width, height);
   }
 
@@ -134,10 +229,7 @@ export async function mountStage(
   document.addEventListener('visibilitychange', onVisibility);
 
   const resizeObserver = new ResizeObserver((entries) => {
-    // Undefined in browsers without device-pixel boxes (Safari).
-    const boxes: readonly ResizeObserverSize[] | undefined =
-      entries.at(-1)?.devicePixelContentBoxSize;
-    devicePixels = boxes?.[0];
+    devicePixels = devicePixelBox(entries.at(-1));
     resize();
     // Redraw at the new size; the loop sleeps again straight away if nothing moves.
     wake();
@@ -156,12 +248,14 @@ export async function mountStage(
     sleep();
     resizeObserver.disconnect();
     visibilityObserver.disconnect();
+    surfaceObserver.disconnect();
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('scroll', onScroll);
     document.documentElement.removeEventListener('pointerleave', onLeave);
     document.removeEventListener('visibilitychange', onVisibility);
     scene.dispose();
     timer.dispose();
+    for (const cleanup of surfaceCleanups) cleanup();
     canvas.remove();
     void renderer.dispose();
   }
@@ -171,16 +265,11 @@ export async function mountStage(
   };
 
   // Draw the first frame before revealing the canvas, so the swap from HTML is seamless.
-  host.append(canvas);
+  if (!perTarget) host.append(canvas);
+  ready = true;
   resize();
   frame(performance.now());
-  try {
-    // Device-pixel boxes also change when the canvas snaps to the pixel grid differently,
-    // or the window moves to a screen with another pixel ratio.
-    resizeObserver.observe(host, { box: 'device-pixel-content-box' });
-  } catch {
-    resizeObserver.observe(host);
-  }
+  observeSize(resizeObserver, host);
   visibilityObserver.observe(host);
   return stop;
 }

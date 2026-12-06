@@ -5,7 +5,7 @@
 // The host's `data-webgl-state` tracks progress for CSS and tests:
 //   waiting → loading → running, or off / failed (with `data-webgl-reason`).
 import { media, REDUCED_MOTION } from '../scripts/lib/preferences';
-import { decide, readEnvironment } from './capabilities';
+import { decide, hasWebGPU, readEnvironment } from './capabilities';
 import { isSceneName, scenes, type SceneName } from './registry';
 
 type State = 'waiting' | 'loading' | 'running' | 'off' | 'failed';
@@ -30,6 +30,10 @@ function setupScene(host: HTMLElement, name: SceneName) {
     setState(host, 'loading');
     try {
       await whenIdle();
+      if (host.hasAttribute('data-webgl-webgpu-only') && !(await hasWebGPU())) {
+        setState(host, 'off', 'needs WebGPU');
+        return;
+      }
       const [{ mountStage }, scene] = await Promise.all([import('./stage'), scenes[name]()]);
       stop = await mountStage(host, scene, {
         onLost: () => setState(host, 'failed', 'GPU device lost'),

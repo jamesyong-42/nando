@@ -19,6 +19,21 @@
     visibility: hidden;
   }
 
+  /* Scenes with a canvas over each of their targets (Stage.surfaces), like the home
+     cards: the canvas redraws the picture that stays in place underneath. The host is
+     empty and comes before the targets' ancestors in the markup. */
+  .webgl-surface {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .webgl-scene[data-webgl-active] ~ * .webgl-surface {
+    visibility: visible;
+  }
+
   /* Opening spread: the acid rules become pluckable strings. Like the rules, the
      layer reaches 0.5% past the composition on either side. While a string moves, the
      canvas draws all five. */

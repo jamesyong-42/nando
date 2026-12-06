@@ -2,6 +2,7 @@ import { expect, test } from './fixtures';
 
 const strings = '[data-webgl-scene="intro-strings"]';
 const lens = '[data-webgl-scene="lens-frame"]';
+const cards = '[data-webgl-scene="media-cards"]';
 // The wrapper has no height of its own, so check an actual rule line.
 const rule = '.intro-rules i >> nth=0';
 
@@ -74,6 +75,28 @@ test('the lens study draws only the lens, over its image', async ({ page, errors
   await expect(host).toHaveAttribute('data-webgl-active', '');
   await page.mouse.move(5, 5);
   await expect(host).not.toHaveAttribute('data-webgl-active', { timeout: 5_000 });
+  expect(errors).toEqual([]);
+});
+
+test('the card shader runs only with WebGPU and a mouse; at rest the cards are plain HTML', async ({
+  page,
+  isMobile,
+  errors,
+}) => {
+  await page.goto('/home/');
+  const host = page.locator(cards);
+  await expect(host).toHaveAttribute('data-webgl-state', /^(off|running)$/, { timeout: 15_000 });
+  if (isMobile) {
+    await expect(host).toHaveAttribute('data-webgl-reason', 'needs a mouse or trackpad');
+  } else if ((await host.getAttribute('data-webgl-state')) === 'off') {
+    // Headless Chromium has no WebGPU adapter, and one renderer cannot draw into a
+    // canvas per card without it.
+    await expect(host).toHaveAttribute('data-webgl-reason', 'needs WebGPU');
+  }
+  // With or without the shader, nothing covers a card while the page is still.
+  await expect(host).not.toHaveAttribute('data-webgl-active');
+  await expect(page.locator('.webgl-surface:visible')).toHaveCount(0);
+  await expect(page.locator('.project-card .clip .artwork').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 

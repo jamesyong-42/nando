@@ -62,13 +62,16 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 ## WebGL
 
 - **Scenes are progressive enhancement.** The HTML they enhance stays in the DOM.
-  - A scene sets `data-webgl-active` on its host only while it draws something the HTML can't show (a moving string, the lens).
+  - A scene sets `data-webgl-active` on its host only while it draws something the HTML can't show (a moving string, the lens, cards flexing as the page scrolls).
   - The rest of the time its canvas is clear and hidden, so the page is exactly its HTML. `tests/e2e/webgl.spec.ts` checks this pixel for pixel.
-- **`loader.ts` decides whether a scene runs.** It checks reduced motion, forced colours, save-data, `mouseOnly`, `?webgl=on|off` and GPU availability, then lazy-loads three.js near the viewport.
+- **`loader.ts` decides whether a scene runs.** It checks reduced motion, forced colours, save-data, `mouseOnly`, `webgpuOnly`, `?webgl=on|off` and GPU availability, then lazy-loads three.js near the viewport.
 - **Renderer and shaders:** `WebGPURenderer` from `three/webgpu`; WebGL 2 fallback is automatic. Shaders are TSL node materials from `three/tsl`. GLSL `ShaderMaterial` does not run on this renderer, and `Clock` is deprecated (the stage uses `Timer`).
 - **Imports:** import three.js only in `src/webgl/stage.ts` and `src/webgl/scenes/`, and reach scenes only through `registry.ts` dynamic imports. `pnpm check:bundle` fails otherwise.
 - **Render on demand:** `frame()` returns false once nothing moves; call `stage.wake()` on input.
 - **Read colours and positions from the DOM and CSS**, so contrast modes and layout changes carry over. Geometry that must line up with HTML goes through `snapToPixels` (`src/webgl/pixels.ts`), which matches how Chromium paints boxes.
+- **Textures of page images:** use `pageImageTexture` (`src/webgl/scenes/page-image.ts`). Given an `<img>` element, three.js sizes the texture by its layout width and copies only that corner of the picture.
+- **A canvas per target:** a scene module that exports `surfaces = true` draws into a canvas over each of its targets with one renderer (`Stage.surfaces`). Only WebGPU can do that, so place such a scene with `webgpuOnly`. Headless Chromium has no WebGPU adapter: check these scenes in installed Chrome.
+- **The home cards' inner parallax** lives in the page (`src/scripts/lib/inner-parallax.ts`, applied by `motion.ts`). The `media-cards` scene redraws the same picture while the page scrolls, so change the two together.
 - Use the `webgl-scene` skill to add or change a scene.
 
 ## Verification

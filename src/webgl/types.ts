@@ -1,11 +1,13 @@
-import type { WebGPURenderer } from 'three/webgpu';
+import type { Camera, Scene, WebGPURenderer } from 'three/webgpu';
 
 /** What a scene gets from the stage that hosts it (see stage.ts). */
 export interface Stage {
-  /** The `[data-webgl-scene]` element. The canvas fills it. */
+  /** The `[data-webgl-scene]` element. The canvas fills it, unless the scene has surfaces. */
   readonly host: HTMLElement;
   /** Elements matching `data-webgl-targets`, looked up next to the host. */
   readonly targets: readonly HTMLElement[];
+  /** One per target, in the same order, if the scene module exports `surfaces`. */
+  readonly surfaces: readonly Surface[];
   readonly renderer: WebGPURenderer;
   /** Host size in CSS pixels. */
   readonly width: number;
@@ -16,6 +18,20 @@ export interface Stage {
   wake(): void;
   /** Pointer movement in host coordinates, including when the page scrolls under it. */
   onPointer(listener: (pointer: PointerSample) => void): void;
+}
+
+/**
+ * A canvas the stage keeps over one target element, sized to it. It is shown only while
+ * the host has `data-webgl-active` (see webgl.css).
+ */
+export interface Surface {
+  readonly element: HTMLElement;
+  /** Width / height of the canvas; 0 while the element is not laid out. */
+  readonly aspect: number;
+  /** Draws into this surface's canvas. */
+  render(scene: Scene, camera: Camera): void;
+  /** Gives up the drawing buffer until the next render, e.g. while off screen. */
+  release(): void;
 }
 
 export interface PointerSample {
@@ -40,4 +56,9 @@ export interface SceneInstance {
 /** A scene module (src/webgl/scenes/<name>/index.ts) exports `create`. */
 export interface SceneModule {
   create(stage: Stage): SceneInstance | Promise<SceneInstance>;
+  /**
+   * Draw into a canvas over each target (`Stage.surfaces`) instead of one over the host.
+   * One renderer can only do that on WebGPU, so place the scene with `webgpuOnly`.
+   */
+  surfaces?: boolean;
 }
