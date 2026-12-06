@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 
 /**
  * Shared fixtures for browser tests.
@@ -24,3 +24,15 @@ export const test = base.extend<{ errors: string[] }>({
 });
 
 export { expect };
+
+/** Waits for entrance animations (e.g. the intro fade-in) to finish; infinite ones are ignored. */
+export async function settleAnimations(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animation) => animation.finished),
+    ),
+  );
+}

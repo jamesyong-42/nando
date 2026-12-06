@@ -53,7 +53,6 @@ const galleryStyle = {
           {home.featured.map((card, i) => (
             <a
               href={`/${card.project}/`}
-              aria-label={card.title}
               class:list={['project-card', { 'desktop-only': card.desktopOnly }]}
               data-overlay={card.hoverTitle ? card.title : undefined}
               data-motion={card.motion ? JSON.stringify(card.motion) : undefined}
@@ -78,6 +77,10 @@ const galleryStyle = {
                 />
                 {card.phoneCaption && <span class="card-title">{card.phoneCaption}</span>}
               </div>
+              {/* The link's name: the visible caption on phones, the title elsewhere. */}
+              <span class:list={['sr-only', { 'desktop-only': card.phoneCaption }]}>
+                {card.title}
+              </span>
             </a>
           ))}
           <p
