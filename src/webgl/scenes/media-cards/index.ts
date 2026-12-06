@@ -5,8 +5,8 @@
  * - while the page scrolls, the picture flexes with the scroll speed: its middle trails
  *   its edges in a soft curve, and on a fast flick red and blue part by a hair;
  * - on a tilted card, light falls on the side under the pointer;
- * - with `?hover=drag`, `ripple` or `strum`, the picture itself answers the pointer
- *   (see scripts/lib/card-effects.ts).
+ * - the picture itself answers the pointer: it is dragged along by default, and
+ *   `?hover=` can choose ripples or strings instead (see scripts/lib/card-effects.ts).
  * A canvas shows only while its card has some of that to show. The rest of the time the
  * page's own pictures do.
  */

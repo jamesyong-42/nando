@@ -73,18 +73,20 @@ The `media-cards` scene (`src/webgl/scenes/media-cards/`) redraws the same pictu
 - **Scroll:** the pictures bend with the scroll speed and red and blue part on a fast flick (`BEND`, `SPLIT`).
 - **Tilt:** light falls on the side of the card under the pointer (`SHEEN`, `SHADE`).
 
-Three more pointer effects are built and can be tried from the address bar. `?hover=` takes one or several names, separated by commas, and replaces the default (`tilt`):
+- **Drag:** the picture is pulled along with the pointer and springs back, with a colour fringe (`DRAG_FRINGE`; `HOLD`, `DRAG_LIMIT` and `DRAG_REACH` in `drag.ts`).
 
-| Address                    | Effect                                                                              |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| `/home/?hover=tilt`        | The default: 3D tilt with light                                                     |
-| `/home/?hover=drag`        | The picture is pulled along with the pointer and springs back, with a colour fringe |
-| `/home/?hover=ripple`      | Moving over the picture sends rings across it, like water                           |
-| `/home/?hover=strum`       | The picture is cut into strings that the pointer plucks as it crosses them          |
-| `/home/?hover=tilt,ripple` | Any combination                                                                     |
-| `/home/?hover=none`        | No pointer effect                                                                   |
+Tilt and drag together are the default. Two more pointer effects are built, and all four can be tried from the address bar. `?hover=` takes one or several names, separated by commas, and replaces the default:
 
-To make another effect the default, change `DEFAULT_CARD_EFFECTS` in `src/scripts/lib/card-effects.ts`.
+| Address                    | Effect                                                                     |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `/home/?hover=tilt`        | 3D tilt with light only                                                    |
+| `/home/?hover=drag`        | Drag only                                                                  |
+| `/home/?hover=ripple`      | Moving over the picture sends rings across it, like water                  |
+| `/home/?hover=strum`       | The picture is cut into strings that the pointer plucks as it crosses them |
+| `/home/?hover=tilt,ripple` | Any combination (`tilt,drag` is the default)                               |
+| `/home/?hover=none`        | No pointer effect                                                          |
+
+To change the default, edit `DEFAULT_CARD_EFFECTS` in `src/scripts/lib/card-effects.ts`.
 
 ## Media library
 
