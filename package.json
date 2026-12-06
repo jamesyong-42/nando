@@ -12,6 +12,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "check:bundle": "node scripts/check-bundle.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -22,11 +23,13 @@
     "test:visual": "playwright test --project=visual-desktop --project=visual-phone",
     "test:visual:update": "playwright test --project=visual-desktop --project=visual-phone --update-snapshots",
     "media:catalog": "node scripts/media.ts --write",
-    "media:check": "node scripts/media.ts"
+    "media:check": "node scripts/media.ts",
+    "verify": "pnpm lint && pnpm format:check && pnpm check && pnpm test && pnpm build && pnpm check:bundle && pnpm test:e2e"
   },
   "dependencies": {
     "@vimeo/player": "^2.30.4",
-    "astro": "^7.4.14"
+    "astro": "^7.4.14",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -34,6 +37,7 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-astro": "^3.2.3",

@@ -1,0 +1,28 @@
+---
+/**
+ * A WebGL layer over the parent element. The HTML it enhances stays in place and shows
+ * whenever the scene is off, still loading or fails (see src/webgl/loader.ts).
+ */
+import type { SceneName } from '../webgl/registry';
+
+interface Props {
+  /** A scene from src/webgl/registry.ts. */
+  scene: SceneName;
+  /** Selector for elements the scene reads (e.g. the HTML it replaces), within the parent. */
+  targets?: string | undefined;
+  /** Only run with a mouse or trackpad, never on touch screens. */
+  mouseOnly?: boolean | undefined;
+}
+const { scene, targets, mouseOnly = false } = Astro.props;
+---
+
+<div
+  class="webgl-scene"
+  data-webgl-scene={scene}
+  data-webgl-targets={targets}
+  data-webgl-mouse-only={mouseOnly ? '' : undefined}
+  aria-hidden="true"
+></div>
+<script>
+  import '../webgl/loader';
+</script>

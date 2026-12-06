@@ -37,6 +37,11 @@ export default defineConfig({
   // Fetch a page's HTML when a link is hovered or focused, so navigation (and the
   // cross-document view transition) starts without waiting for the network.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  vite: {
+    // three/webgpu is one ~800 KB module, loaded lazily by WebGL scenes only.
+    // `pnpm check:bundle` enforces the real budgets (eager JS per page, three.js size).
+    build: { chunkSizeWarningLimit: 900 },
+  },
   fonts: [
     {
       provider: fontProviders.local(),

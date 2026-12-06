@@ -1,8 +1,11 @@
 ---
 import Artwork from '../components/Artwork.astro';
 import PageFooter from '../components/PageFooter.astro';
+import WebGLScene from '../components/WebGLScene.astro';
 import { playground } from '../data';
 import Site from '../layouts/Site.astro';
+
+const [lens] = playground;
 ---
 
 <Site
@@ -32,6 +35,22 @@ import Site from '../layouts/Site.astro';
       </div>
       {/* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex */}
     </section>
+    {lens && (
+      <section class="lab-study" aria-labelledby="lens-title">
+        <h2 id="lens-title">
+          lens-
+          <br />
+          frame
+        </h2>
+        <div class="lab-frames">
+          {/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex -- focus centres the lens for keyboard users */}
+          <figure class="lab-frame lab-lens" tabindex="0" aria-label="Lens frame, WebGL study">
+            <Artwork src={lens.src} alt="" crop={lens.crop} sizes="(max-width: 700px) 90vw, 40vw" />
+            <WebGLScene scene="lens-frame" targets=".artwork img" />
+          </figure>
+        </div>
+      </section>
+    )}
   </main>
   <PageFooter
     previous={{ href: '/contact/', title: 'Contact' }}

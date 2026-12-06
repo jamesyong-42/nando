@@ -1,6 +1,7 @@
 ---
 import { identity } from '../data';
 import { desktopCqw, phoneCqw } from '../lib/layout';
+import WebGLScene from './WebGLScene.astro';
 
 /** The five acid rules across the opening spread: [desktop y, phone y] in canvas units. */
 const RULES = [
@@ -22,6 +23,7 @@ const RULES = [
         <i style={{ '--rule-y': desktopCqw(desktop), '--phone-rule-y': phoneCqw(phone) }}></i>
       ))}
     </div>
+    <WebGLScene scene="intro-strings" targets=".intro-rules i" mouseOnly />
     <div class="intro-type" aria-hidden="true">
       <span class="creative-first">Creative</span>
       <span class="creative-second">Creative</span>

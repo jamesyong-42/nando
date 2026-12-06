@@ -1,10 +1,11 @@
 import { media, REDUCED_MOTION } from './lib/preferences';
 
 // Entry point for /playground/. Each parallax frame pans and tilts its image with the
-// pointer; keyboard focus shows the effect at a fixed position.
+// pointer; keyboard focus shows the effect at a fixed position. The lens study is a
+// WebGL scene (src/webgl/scenes/lens-frame).
 
 const reduced = media(REDUCED_MOTION);
-for (const frame of document.querySelectorAll<HTMLElement>('.lab-frame')) {
+for (const frame of document.querySelectorAll<HTMLElement>('.lab-frame:not(.lab-lens)')) {
   const move = (x: number, y: number) => {
     if (reduced.matches) return;
     frame.style.setProperty('--pan', `${38 + 24 * y}%`);
