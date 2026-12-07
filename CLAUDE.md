@@ -82,7 +82,7 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 - **The running text** (`text` scene): the home statement, archive rows and case-study copy, each with a canvas of its own (`surfaces`). Text below the window waits unpainted and arrives line by line as it scrolls in; the pointer changes the letters around it (`?text=` picks the effects, `src/webgl/scenes/text/effects.ts`).
   - While a block waits or its canvas draws it, the scene sets `data-webgl-text` on it, and `webgl.css` withholds only its paint (`-webkit-text-fill-color`). Never hide such text with `visibility` or `display`: it must stay readable, selectable and searchable.
   - Words in another font (the Georgia emphasis) are not redrawn. The scene marks them `data-webgl-kept` and moves and fades the HTML itself.
-  - Text that is on screen when the scene starts never arrives: it is left as it is.
+  - Text that is on screen when the scene starts never arrives: it is left as it is. The exception is text marked `data-webgl-arrives` (the contact page): `webgl.css` withholds its paint from the first paint, by the host's `data-webgl-state`, and the scene lets it arrive only if the page still withholds it (`isPainted`). Keep the media query on that rule in step with what `loader.ts` requires, and its 3-second fallback: without them the text can stay unpainted.
   - A block is read again, which ends an arrival, only when its box really changes size (`resized`). Case-study copy rides the scroll's parallax, and a box under a transform is reported a rounding error larger or smaller from frame to frame.
 - **The wash between pages** (`wash` scene, in `Site.astro`): scrolling on past the footer of the gallery or a case study brings ink up the window, and the next page opens under it (`?wash=` picks the look, `src/webgl/scenes/wash/looks.ts`; `ink` by default, and three flat ones).
   - The page change is an ordinary navigation between two identical pictures. The page that is left ends on a full cover drawn by the canvas. The page that opens paints the same cover with CSS before its first paint (`data-wash="in"`, set by the inline script in `Site.astro`'s head from `sessionStorage`), and its scene takes that over. Change the canvas cover and `wash.css` together.
@@ -100,6 +100,10 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - The ghosts move only for a few seconds after a change (`CALM`), then the scene sleeps with the canvas showing.
   - The case-study heading is hidden with `-webkit-text-fill-color`, not `visibility`, while its canvas draws it: hidden text cannot be selected with the pointer.
   - `--ghost-opacity: 0` (set under `prefers-contrast: more`) means a selection is marked the plain way; the scenes then leave selected lettering to the page.
+- **The contact page's cards** (`contact.css`, `src/scripts/contact-cards.ts`) are not scenes: the WeChat code beside its word, and Instagram's embed in a `<dialog>`.
+  - While one shows, the rest of the page is blurred by `filter` on a list of elements, not by a backdrop: the word "wechat" has to stay sharp. An element added to the page or to `Site.astro`'s body has to join that list.
+  - The hover rules sit in `@media (hover: hover)`: on touch screens a tap would leave them on.
+  - The Instagram frame is created on the first opening. No test may reach instagram.com (`standInForInstagram` in `tests/e2e/contact.spec.ts`).
 - **Lettering shared by these** is in `src/webgl/scenes/lettering/` (not a scene): the atlases, the reader and the geometry.
   - `read.ts` places letters as Chromium paints them: baselines on whole device-pixel rows, counted before any `transform` that moves the text; across, text keeps its fraction of a pixel, the move's included. `weight.ts` adds the weight Apple's text rendering adds, except to letters over 256 device pixels, which Chromium draws from their outlines. Change either only with a canvas-against-HTML comparison in hand.
   - A canvas's camera spans its whole device pixels (`Surface.columns` / `rows`), not its CSS size, which is a fraction off.
@@ -128,7 +132,7 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 ## Conventions
 
 - **TypeScript (strictest):** no `any`, no non-null `!`, no unchecked JSON. Pure logic lives in side-effect-free modules with a `*.test.ts` alongside.
-- **Script structure:** client modules export `setupX()`. Entry modules (`site.ts`, `home.ts`, `intro.ts`, `playground.ts`) call them.
+- **Script structure:** client modules export `setupX()`. Entry modules (`site.ts`, `home.ts`, `intro.ts`, `contact.ts`, `playground.ts`) call them.
 - **No UI framework.** Astro components and plain TypeScript keep pages at about 10 KB of JS; add a framework only for a real need.
 - **Accessibility preferences:** every new effect must respect `prefers-reduced-motion`, `forced-colors`, `prefers-contrast` and save-data.
 - **Formatting is automatic:** a Claude Code hook (`.claude/hooks/format.mjs`) runs Prettier on each file Claude edits, and lefthook formats and lints staged files on commit.

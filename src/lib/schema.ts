@@ -174,6 +174,9 @@ export const identity = z.strictObject({
 export const contact = z.strictObject({
   bio: z.array(z.string()).min(1),
   linkedin: z.url(),
+  /** The QR code that adds Nando on WeChat. */
+  wechat: mediaPath,
+  /** His profile: the page shows it in a small frame of its own (Instagram's embed). */
   instagram: z.url(),
   chevron: mediaPath,
 });

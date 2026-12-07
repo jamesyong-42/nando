@@ -42,14 +42,18 @@ export async function serveStandInImages(page: Page) {
   );
 }
 
-/** Waits for entrance animations (e.g. the intro fade-in) to finish; infinite ones are ignored. */
+/**
+ * Waits for entrance animations (e.g. the intro fade-in) to finish; infinite ones are
+ * ignored. One that is taken away before its end has settled too: the contact page's
+ * wait for its lettering ends that way when the scene starts (see webgl.css).
+ */
 export async function settleAnimations(page: Page) {
   await page.evaluate(() =>
     Promise.all(
       document
         .getAnimations()
         .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
-        .map((animation) => animation.finished),
+        .map((animation) => animation.finished.catch(() => undefined)),
     ),
   );
 }

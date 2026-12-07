@@ -1,11 +1,15 @@
 ---
 import PageFooter from '../components/PageFooter.astro';
 import RichCopy from '../components/RichCopy.astro';
+import WebGLScene from '../components/WebGLScene.astro';
 import { contact } from '../data';
 import Site from '../layouts/Site.astro';
 import { projectLink, projectsInOrder } from '../lib/portfolio';
 
 const lastProject = (await projectsInOrder()).at(-1);
+/** The profile's name on Instagram, and the page Instagram offers for showing it elsewhere. */
+const handle = new URL(contact.instagram).pathname.replaceAll('/', '');
+const embed = new URL('embed/', contact.instagram).href;
 ---
 
 <Site title="Contact" active="contact" description={contact.bio[0]}>
@@ -15,21 +19,85 @@ const lastProject = (await projectsInOrder()).at(-1);
       <nav aria-label="Contact Nando" class="social-links">
         <a href={contact.linkedin} target="_blank" rel="me noopener">
           <img src={contact.chevron} alt="" />
-          <span>linkedin</span>
+          <span data-webgl-arrives>linkedin</span>
         </a>
-        <span class="wechat-label">wechat</span>
-        <a href={contact.instagram} target="_blank" rel="me noopener">
+        {/* The code shows beside the word while the pointer is on it, and stays when
+            the word is pressed (src/scripts/contact-cards.ts). */}
+        <div class="wechat" data-wechat>
+          <button
+            type="button"
+            class="wechat-label"
+            data-webgl-arrives
+            aria-expanded="false"
+            aria-controls="wechat-code"
+          >
+            wechat
+          </button>
+          <div class="contact-card wechat-card" id="wechat-code">
+            <img
+              src={contact.wechat}
+              width="414"
+              height="416"
+              alt="QR code that adds Nando Correa on WeChat"
+              decoding="async"
+            />
+            <p>Scan to add me on WeChat</p>
+          </div>
+        </div>
+        {/* With a mouse, the profile opens in a small frame on this page; the link itself
+            still leads to Instagram. */}
+        <a
+          href={contact.instagram}
+          target="_blank"
+          rel="me noopener"
+          data-instagram
+          aria-controls="instagram-viewer"
+        >
           <img src={contact.chevron} alt="" />
-          <span>instagram</span>
+          <span data-webgl-arrives>instagram</span>
         </a>
       </nav>
-      <div class="bio">
+      <div class="bio" data-webgl-arrives>
         <RichCopy paragraphs={contact.bio} />
       </div>
     </div>
+    {/* The words and the biography are redrawn as lettering, to arrive as the page opens
+        and answer the pointer (src/webgl/scenes/text). */}
+    <WebGLScene
+      scene="text"
+      targets=".bio, .social-links a span, .wechat-label"
+      mouseOnly
+      urgentWhen="[data-webgl-arrives]"
+    />
+    <dialog
+      class="contact-card instagram-viewer"
+      id="instagram-viewer"
+      aria-labelledby="instagram-viewer-title"
+    >
+      <header>
+        <h2 id="instagram-viewer-title">
+          Instagram <span>@{handle}</span>
+        </h2>
+        <form method="dialog">
+          <button type="submit">Close</button>
+        </form>
+      </header>
+      {/* Instagram's own picture of the profile, asked for only once this is opened. */}
+      <div class="instagram-frame" data-embed={embed} data-title={`${handle} on Instagram`}>
+        <p>Asking Instagram…</p>
+      </div>
+      <footer>
+        <a href={contact.instagram} target="_blank" rel="me noopener">
+          Open in Instagram
+        </a>
+      </footer>
+    </dialog>
   </main>
   <PageFooter
     previous={lastProject && projectLink(lastProject)}
     next={{ href: '/playground/', title: 'Playground' }}
   />
+  <script>
+    import '../scripts/contact';
+  </script>
 </Site>

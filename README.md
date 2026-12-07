@@ -110,9 +110,9 @@ Five effects are built, and `?title=` picks among them like `?hover=` does for t
 
 ### The running text
 
-The home statement, the archive rows and the case-study copy are HTML text and stay so. With a mouse, the `text` scene (`src/webgl/scenes/text/`) keeps a canvas over each block and redraws its letters from the same kind of atlas as the titles, where the browser set them. It does two things with them:
+The home statement, the archive rows, the case-study copy, and the contact page's words and biography are HTML text and stay so. With a mouse, the `text` scene (`src/webgl/scenes/text/`) keeps a canvas over each block and redraws its letters from the same kind of atlas as the titles, where the browser set them. It does two things with them:
 
-- **Arriving:** text that lies below the window when the page opens waits unpainted. Each line starts when it has scrolled a tenth of the way up the window, and arrives from its left end to its right. Text that is on screen when the scene starts is left alone.
+- **Arriving:** text that lies below the window when the page opens waits unpainted. Each line starts when it has scrolled a tenth of the way up the window, and arrives from its left end to its right. Text that is on screen when the scene starts is left alone, unless the page asks otherwise (below).
 - **The pointer:** the letters around it change, and go back when it leaves.
 
 A block is HTML again as soon as its letters have arrived and the pointer is away. `?text=` picks the effects: one arrival, and any of the pointer effects.
@@ -134,6 +134,16 @@ Three things to know:
 - **Words in another font stay HTML.** The emphasis in case-study copy is set in Georgia, a system font with no atlas. Those words fade in with their line and move aside for the loupe, but are not redrawn.
 - **Waiting text is still on the page.** Only its paint is withheld (`-webkit-text-fill-color`), so it can be read by assistive technology, selected and found with the browser's search.
 - **Text under 18 px stays HTML**, and so does text in a weight without an atlas or with a character its atlas lacks.
+- **Text can arrive as its page opens.** The contact page marks its words and biography `data-webgl-arrives`. Where the scene can be expected to run (a mouse, no reduced motion or forced colours), `webgl.css` withholds their paint from the first paint, and the scene brings them in as soon as it starts. If the scene is off or fails, the text is painted at once; if nothing has happened after 3 seconds (no script, a slow connection), it is painted anyway, and a scene that starts later leaves it alone.
+
+### The contact page's cards
+
+Two things open on the contact page instead of leading away from it (`src/scripts/contact-cards.ts`, `contact.css`). While either shows, the rest of the page goes out of focus behind it: a CSS blur on the navigation, the biography, the other words and the footer.
+
+- **The WeChat code.** With a mouse it shows beside the word while the pointer is on the word or the code, which CSS does alone. Pressing the word (a tap, Enter or Space) keeps it there until the word is pressed again, Escape, or a press anywhere else. On a phone it opens under the word. It is an ordinary `<img>`, so WeChat's own browser can read it from a long press.
+- **Instagram.** With a mouse and a window wider than a phone, a plain click on the link opens the profile in a small dialog: Instagram's own embed of it (`/<name>/embed/`), in a sandboxed frame. Nothing is asked of Instagram until the dialog is first opened. With a modifier key, on a phone or without script, the link leads to Instagram as before.
+
+The code's picture is `public/media/site/contact/images/wechat-code.svg`: the archived original (`media-sources/site/contact/images/wechat-code.svg`, which the Readymag site no longer shows) with its coordinates rounded and its violet replaced by the site's ink. After changing it, check that it still scans.
 
 ### Selected text
 

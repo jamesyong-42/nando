@@ -853,11 +853,13 @@ test.describe('the wash between pages', () => {
   });
 });
 
-test('three.js is only requested on pages with a scene', async ({ page }) => {
+test('three.js is only requested where a scene runs', async ({ page }) => {
   const scripts: string[] = [];
   page.on('request', (request) => {
     if (request.resourceType() === 'script') scripts.push(request.url());
   });
+  // Every page has a scene by now; with reduced motion none of them runs.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/contact/');
   await page.waitForLoadState('networkidle');
   expect(scripts.filter((url) => url.includes('three'))).toEqual([]);

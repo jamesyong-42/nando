@@ -301,8 +301,12 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       return;
     }
     const height = window.innerHeight;
+    // Text the page asked to have arrive as it opens, and still withholds (webgl.css):
+    // nobody has seen it yet, so it arrives although it is on the screen.
+    const unseen = first && 'webglArrives' in element.dataset && !isPainted(style);
     block.starts = quads.lines.map((line) => {
       if (!effects.arrival) return SEEN;
+      if (unseen) return WAITING;
       if (first) return box.top + line.baseline - block.fontSize < height ? SEEN : WAITING;
       return waiting ? WAITING : SEEN;
     });
@@ -626,6 +630,12 @@ function resized(box: DOMRect, read: { width: number; height: number }): boolean
   return (
     Math.abs(box.width - read.width) > SAME_SIZE || Math.abs(box.height - read.height) > SAME_SIZE
   );
+}
+
+/** Whether text in this style is painted: the page withholds text by its fill colour alone. */
+function isPainted(style: CSSStyleDeclaration): boolean {
+  const fill = style.getPropertyValue('-webkit-text-fill-color');
+  return !/^(transparent|rgba\(.*,\s*0\))$/.test(fill.trim());
 }
 
 /**

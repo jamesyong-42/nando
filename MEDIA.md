@@ -1,6 +1,6 @@
 # Portfolio media library
 
-24 case studies · 356 site files · 13 of 23 full films on disk
+24 case studies · 357 site files · 13 of 23 full films on disk
 
 Image and poster counts include responsive renditions. Each case study and its homepage previews reference the same library. The source archive preserves the published image files and individual sequence frames for editing.
 
@@ -34,7 +34,7 @@ Image and poster counts include responsive renditions. Each case study and its h
 | [Wonderful Mixes](public/media/projects/wonderful-mixes/) | 3 | 2 | 0 | 1 | [Sources](media-sources/projects/wonderful-mixes/) |
 | [Intro](public/media/site/intro/) | 1 | 0 | 0 | 0 | Stored with site files |
 | [Portfolio identity](public/media/site/identity/) | 2 | 0 | 0 | 0 | [Sources](media-sources/site/identity/) |
-| [Contact](public/media/site/contact/) | 1 | 0 | 0 | 0 | [Sources](media-sources/site/contact/) |
+| [Contact](public/media/site/contact/) | 2 | 0 | 0 | 0 | [Sources](media-sources/site/contact/) |
 | [Playground](public/media/site/playground/) | 2 | 0 | 0 | 0 | [Sources](media-sources/site/playground/) |
 
 ## Full films
@@ -88,6 +88,5 @@ Save each browser-ready MP4 under its reserved path. Create the folder if needed
 
 The [source index](media-sources/index.json) matches each archived image to its web rendition and published source. The [BMW frame sequence](media-sources/projects/bmwf06/frames/) contains 300 individually editable JPEGs in playback order.
 
-- [Contact WeChat QR code](media-sources/site/contact/images/wechat-code.svg) · Retired from the published portfolio
 
 Run `pnpm media:catalog` after changing files or content to refresh this catalog. Run `pnpm media:check` to check references, video files, archived sources and catalog consistency.

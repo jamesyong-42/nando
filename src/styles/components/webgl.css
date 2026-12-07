@@ -76,7 +76,8 @@
   .project-copy {
     position: relative;
   }
-  :is(.home-statement, .archive-row, .project-copy) > .webgl-surface {
+  :is(.home-statement, .archive-row, .project-copy, .bio, .social-links span, .wechat-label)
+    > .webgl-surface {
     inset: -0.6em auto auto -0.6em;
     width: calc(100% + 1.2em);
     height: calc(100% + 1.2em);
@@ -86,6 +87,28 @@
   }
   [data-webgl-text] [data-webgl-kept] {
     -webkit-text-fill-color: currentcolor;
+  }
+  /* Text that arrives as its page opens (`data-webgl-arrives`) is withheld from the first
+     paint, where its scene can be expected to run, until the scene has said otherwise:
+     it then draws the text, or the page does after all. Should neither happen in time
+     (no script, a slow connection), the text is simply there. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    :has(
+        > .webgl-scene[data-webgl-scene='text']:not(
+            [data-webgl-state='running'],
+            [data-webgl-state='off'],
+            [data-webgl-state='failed']
+          )
+      )
+      [data-webgl-arrives] {
+      -webkit-text-fill-color: transparent;
+      animation: webgl-arrives-anyway 0s 3s forwards;
+    }
+  }
+  @keyframes webgl-arrives-anyway {
+    to {
+      -webkit-text-fill-color: currentcolor;
+    }
   }
   /* Selected, such letters are the canvas's to draw as well (lettering/ghost.ts). */
   [data-webgl-text]::selection,
