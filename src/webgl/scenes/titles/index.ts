@@ -43,7 +43,6 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   if (!element) throw new Error('titles needs a title');
   const title = element;
   const effects = titleEffects(window.location.search);
-  const growth = paintedGrowth(navigator.userAgent);
   // Before the web font arrives the page is set in another font's metrics.
   await document.fonts.ready;
   const { font, texture } = await loadAtlas(Number(getComputedStyle(title).fontWeight));
@@ -109,7 +108,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     fontSize = Number.parseFloat(style.fontSize);
     look.ink.value.setStyle(style.color, LinearSRGBColorSpace);
     look.size.value = fontSize * ratio;
-    look.grow.value = growth;
+    look.grow.value = paintedGrowth(navigator.userAgent, fontSize * ratio);
     look.reach.value = fontSize * LENS_REACH;
     const wasShown = shown;
     // By its opacity: while the canvas draws the title, the page hides it another way.

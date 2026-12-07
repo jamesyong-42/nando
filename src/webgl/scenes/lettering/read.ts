@@ -4,8 +4,9 @@
  *
  * Chromium paints a box from the nearest whole device pixel (see pixels.ts) and text on
  * the nearest whole device pixel row, both counted before any `transform` or `translate`
- * that moves them; the move itself is then made in whole device pixels. Across, text
- * keeps its fraction of a pixel.
+ * that moves them; the move itself is then made in whole device pixels for a box, and
+ * for text down the page. Across, text keeps its fraction of a pixel, and that of the
+ * move as well.
  */
 import { snapToPixels } from '../../pixels';
 import { shownCharacter, type Placement } from './layout';
@@ -103,7 +104,7 @@ export function readPlacements(
 ): Reading | undefined {
   const shift = shiftOf(element);
   if (!shift) return undefined;
-  const moved = { x: Math.round(shift.x * ratio) / ratio, y: Math.round(shift.y * ratio) / ratio };
+  const moved = { x: shift.x, y: Math.round(shift.y * ratio) / ratio };
   const style = getComputedStyle(element);
   const size = Number.parseFloat(style.fontSize);
   // A character's box runs from the font's ascent to its descent, and Chromium lays

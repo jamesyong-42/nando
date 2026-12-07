@@ -88,7 +88,6 @@ interface Block {
 export async function create(stage: Stage): Promise<SceneInstance> {
   const effects = textEffects(window.location.search);
   const touched = effects.touches.size > 0;
-  const growth = paintedGrowth(navigator.userAgent);
   // Before the web font arrives the page is set in another font's metrics.
   await document.fonts.ready;
 
@@ -332,7 +331,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     look.size.value = block.fontSize * stage.pixelRatio;
     look.em.value = block.fontSize;
     look.now.value = now;
-    look.grow.value = growth;
+    look.grow.value = paintedGrowth(navigator.userAgent, look.size.value);
     look.reach.value = block.fontSize * REACH;
     look.lens.value.set(
       block.lensX.value,
