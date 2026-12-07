@@ -63,12 +63,20 @@ const shareImage = image && Astro.site ? new URL(image, Astro.site).href : image
           if (path === location.pathname && Date.now() - Number(time) < 8000 && still) {
             const root = document.documentElement;
             root.dataset.wash = 'in';
-            // A scroll in full swing must not carry on down a page that is still covered.
+            // A scroll in full swing must not carry on down a page that is still covered:
+            // neither by wheel nor by the keys that scroll. The wash's scene holds the
+            // page from when it starts (scenes/wash/hold.ts); this is for the time before.
+            const keys = [' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'];
             const hold = (event) => {
-              if (root.dataset.wash !== 'in') removeEventListener('wheel', hold);
-              else if (!event.ctrlKey) event.preventDefault();
+              if (!root.dataset.wash) {
+                removeEventListener('wheel', hold);
+                removeEventListener('keydown', hold);
+              } else if (event.type === 'wheel' ? !event.ctrlKey : keys.includes(event.key)) {
+                event.preventDefault();
+              }
             };
             addEventListener('wheel', hold, { passive: false });
+            addEventListener('keydown', hold);
             // The browser's own page transition would only delay the cover.
             addEventListener('pagereveal', (event) => event.viewTransition?.skipTransition(), {
               once: true,

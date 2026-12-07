@@ -182,6 +182,7 @@ The ink's shapes come from noise that stays put in the window (`noise.ts`): adde
 
 Three things to know:
 
+- **A covered page does not scroll.** While the wash hides any of a page, the wheel and the keys that scroll are stopped, and anything else that moves the page is put back (`hold.ts`). A hand that keeps scrolling through the page change therefore finds the next page at its top, with its heading under the one the wash carries; the page scrolls again once the wash has left it altogether.
 - **Back works as usual.** Before it opens the next page, the scene scrolls the covered page back to the start of its runway, so that is where the browser returns to.
 - **Without the scene, pages change as before.** On touch screens, with reduced motion or without WebGL there is no runway, and a scroll gesture at the end of a page opens the next one (`src/scripts/navigation.ts`). A page that opens covered where its scene cannot run slides the cover away with CSS (`src/scripts/wash.ts`).
 - **The heading is set once.** `.case-header h1` and the copy the wash carries (`.wash-title`, in `Site.astro`) share one CSS rule in `case-study.css`, and both get their lines from `headingLines()` (`src/lib/portfolio.ts`). A test checks that the copy lies exactly on the heading.

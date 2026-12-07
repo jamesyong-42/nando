@@ -640,7 +640,7 @@ test.describe('the wash between pages', () => {
       }).toPass({ timeout: 5000 });
       // Then the wash leaves, and the page is its HTML again.
       await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 10_000 });
-      await expect(root(page)).not.toHaveAttribute('data-wash');
+      await expect(root(page)).not.toHaveAttribute('data-wash', { timeout: 10_000 });
       await expect(page.locator('.wash-title')).toBeHidden();
       await expect(host(page).locator('canvas')).toBeHidden();
       // One heading throughout: the wash's copy lies exactly on the page's own.
@@ -665,6 +665,57 @@ test.describe('the wash between pages', () => {
       const copy = await place('.wash-title');
       expect(copy).toHaveLength(4);
       expect(copy).toEqual(await place('.case-header h1'));
+      expect(errors).toEqual([]);
+    });
+
+    test('the page that opens stays at its top until the wash has left it', async ({
+      page,
+      errors,
+    }) => {
+      await page.goto('/peguinandwhale/');
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      const next = await nextPath(page);
+      await page.mouse.move(700, 600);
+      await page.evaluate((top) => window.scrollTo(0, top - 100), await runwayStart(page));
+      await wheelOn(page);
+      await page.waitForURL((url) => url.pathname === next);
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '', { timeout: 10_000 });
+
+      // Whatever moves the page under the wash, as the scrollbar would, is put back.
+      const jumped = await page.evaluate(async () => {
+        window.scrollTo({ top: 600, behavior: 'instant' });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        return window.scrollY;
+      });
+      expect(jumped).toBe(0);
+
+      // A hand that never stopped scrolling, by wheel and by key: the page stays where
+      // its heading lies under the one the wash carries, for as long as any of it shows.
+      const under: number[] = [];
+      let left = false;
+      for (let i = 0; i < 400 && !left; i++) {
+        await page.mouse.wheel(0, 60);
+        if (i % 5 === 0) await page.keyboard.press('PageDown');
+        const now = await page.evaluate(() => {
+          const scene = document.querySelector<HTMLElement>('[data-webgl-scene="wash"]');
+          return {
+            covered:
+              'wash' in document.documentElement.dataset ||
+              (scene !== null && 'webglActive' in scene.dataset),
+            top: window.scrollY,
+          };
+        });
+        if (now.covered) under.push(now.top);
+        else left = true;
+      }
+      expect(left).toBe(true);
+      // However few looks a busy machine gets in: each one saw the page at its top.
+      expect(under.length).toBeGreaterThan(0);
+      expect(Math.max(...under)).toBe(0);
+
+      // Once the wash has gone, the page scrolls as any page does.
+      await page.mouse.wheel(0, 300);
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
       expect(errors).toEqual([]);
     });
 
@@ -709,7 +760,7 @@ test.describe('the wash between pages', () => {
         // The next page is asked for with the same look.
         await page.waitForURL((url) => url.pathname === next && url.search === `?wash=${look}`);
         await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 10_000 });
-        await expect(root(page)).not.toHaveAttribute('data-wash');
+        await expect(root(page)).not.toHaveAttribute('data-wash', { timeout: 10_000 });
       }
       expect(errors).toEqual([]);
     });
@@ -751,7 +802,7 @@ test.describe('the wash between pages', () => {
       );
       // The page opens covered, and the wash leaves it as it does after a scroll.
       await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 10_000 });
-      await expect(root(page)).not.toHaveAttribute('data-wash');
+      await expect(root(page)).not.toHaveAttribute('data-wash', { timeout: 10_000 });
       await expect(page.locator('.case-header h1')).toBeVisible();
       expect(errors).toEqual([]);
     });

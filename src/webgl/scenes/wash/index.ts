@@ -35,6 +35,7 @@ import { paintedOrigin, readPlacements } from '../lettering/read';
 import { paintedGrowth } from '../lettering/weight';
 import { Drops } from './drops';
 import { Edge, type EdgePhysics } from './edge';
+import { PageHold } from './hold';
 import {
   amble,
   Departure,
@@ -115,8 +116,6 @@ const DENSE = 2.3;
 /** On the page that opens: the wash stays put at least and at most this long, in seconds. */
 const HOLD_LEAST = 0.12;
 const HOLD_MOST = 0.7;
-/** …and the page cannot be scrolled by wheel until this share of the wash has left. */
-const WHEEL_AFTER = 0.4;
 /**
  * A link followed under the wash: the wash spreads from where it was clicked. It starts
  * this close to showing, in CSS pixels, and as a round drop: the ink's pattern has its
@@ -361,20 +360,11 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     frames = 0;
   }
 
-  // The wheel is held back while the wash still hides the page that has just opened: a
-  // scroll in full swing would otherwise carry on down a page nobody has seen yet. The
-  // listener is there for that moment only; it would slow every scroll down.
-  const holdWheel = (event: WheelEvent) => {
-    if (!event.ctrlKey) event.preventDefault();
-  };
-  let wheelHeld = false;
-  function setWheelHeld(held: boolean) {
-    if (held === wheelHeld) return;
-    wheelHeld = held;
-    if (held) window.addEventListener('wheel', holdWheel, { passive: false });
-    else window.removeEventListener('wheel', holdWheel);
-  }
-  if (arriving) setWheelHeld(true);
+  // The page does not scroll while the wash hides any of it. A page that has just opened
+  // stays at its top until the wash has left it altogether: its heading is the last thing
+  // the wash uncovers, and has to be under the one the wash carries until then.
+  const page = new PageHold();
+  if (arriving) page.hold();
 
   /** The scroll position at which the runway begins, and the furthest the page scrolls. */
   const scrollEnd = () => root.scrollHeight - window.innerHeight;
@@ -382,11 +372,10 @@ export async function create(stage: Stage): Promise<SceneInstance> {
 
   function go(to: HTMLAnchorElement) {
     enter('held');
-    setWheelHeld(true);
     // Under the cover, back to where the runway starts: that is where the browser will
     // bring the visitor back to, and from there the page can be left again. A page left
     // by a link stays where it is.
-    if (!stays) window.scrollTo({ top: runwayStart(), behavior: 'instant' });
+    page.hold(stays ? undefined : runwayStart());
     try {
       sessionStorage.setItem(HANDOVER, `${new URL(to.href).pathname}|${Date.now()}`);
     } catch {
@@ -401,7 +390,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   function fallBack() {
     window.clearTimeout(giveUp);
     departure.reset();
-    setWheelHeld(false);
+    page.release();
     if (!stays) window.scrollTo({ top: runwayStart(), behavior: 'instant' });
     travel = edgeTravel(1, span, leadsFor(false));
     enter('recede');
@@ -417,7 +406,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     covered = false;
     stays = phase === 'rest';
     bring(linesOf(to));
-    setWheelHeld(true);
+    page.hold();
     prefetch(to.href);
     if (phase === 'rest' && look !== 'ribbons') {
       spreadFrom(x, y);
@@ -652,7 +641,6 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         const gone = clock / leaveIn;
         travel = edgeTravel(paced(gone), span, leadsFor(true));
         spread = filmSpread(gone);
-        if (gone > WHEEL_AFTER) setWheelHeld(false);
         if (gone >= 1) enter('rest');
       } else if (phase === 'recede') {
         const back = clock / recedeIn;
@@ -673,7 +661,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         lettering.visible = false;
         stage.renderer.render(scene, camera);
         setActive(false);
-        setWheelHeld(false);
+        page.release();
         return false;
       }
       const moved = Number.isFinite(before) && delta > 0 ? (travel - before) / delta : 0;
@@ -711,7 +699,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     },
     dispose() {
       window.clearTimeout(giveUp);
-      setWheelHeld(false);
+      page.release();
       window.removeEventListener('pageswap', onSwap);
       window.removeEventListener('pageshow', onShow);
       window.removeEventListener('scroll', onScroll);
