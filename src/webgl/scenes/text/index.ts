@@ -37,6 +37,8 @@ const REACH = 3;
 /** How quickly that lens follows the pointer, and comes and goes (radians per second). */
 const LENS_FOLLOW = 16;
 const LENS_FADE = 10;
+/** Two sizes of a box that differ by less than this, in CSS pixels, are the same size. */
+const SAME_SIZE = 0.01;
 
 type Look = ReturnType<typeof createTextMaterial>;
 
@@ -417,7 +419,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         if (!block.near) continue;
         let box = block.surface.canvas.getBoundingClientRect();
         // A block whose box changed was laid out afresh.
-        if (block.stale || box.width !== block.width || box.height !== block.height) {
+        if (block.stale || resized(box, block)) {
           measure(block);
           box = block.surface.canvas.getBoundingClientRect();
         }
@@ -505,6 +507,17 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       for (const look of looks.values()) look.dispose();
     },
   };
+}
+
+/**
+ * Whether a block's box is another size than when it was read. A box that a transform
+ * moves (the scroll's parallax) is reported a rounding error larger or smaller from one
+ * frame to the next, which is no change.
+ */
+function resized(box: DOMRect, read: { width: number; height: number }): boolean {
+  return (
+    Math.abs(box.width - read.width) > SAME_SIZE || Math.abs(box.height - read.height) > SAME_SIZE
+  );
 }
 
 /** The geometry that draws `quads`, with each letter's start time in `born`. */

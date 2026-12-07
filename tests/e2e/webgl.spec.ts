@@ -464,6 +464,32 @@ test.describe('the running text', () => {
       expect(errors).toEqual([]);
     });
 
+    test('copy that rides the scroll arrives in its own time, not at once', async ({
+      page,
+      errors,
+    }) => {
+      // The block is moved by the scroll's parallax, which changes its box by rounding
+      // errors: that must not count as a new layout, which ends an arrival.
+      await open(page, '/pocketmustang/?wash=none');
+      const copy = page.locator('.project-copy:not(.phone-only)').first();
+      const drawn = copy.locator('.webgl-surface.showing');
+      await page.mouse.move(30, 300);
+      for (let step = 0; step < 40 && (await drawn.count()) === 0; step++) {
+        await page.mouse.wheel(0, 120);
+        await page.waitForTimeout(80);
+      }
+      await expect(drawn).toHaveCount(1);
+      // A letter takes most of a second: the lines are still coming in half a second on.
+      for (let step = 0; step < 5; step++) {
+        await page.mouse.wheel(0, 40);
+        await page.waitForTimeout(100);
+      }
+      await expect(drawn).toHaveCount(1);
+      await expect(copy).toHaveAttribute('data-webgl-text', '');
+      await expect(copy).not.toHaveAttribute('data-webgl-text', { timeout: 10_000 });
+      expect(errors).toEqual([]);
+    });
+
     test('?text=none leaves the text to HTML', async ({ page, errors }) => {
       await open(page, '/home/?text=none');
       await expect(page.locator('[data-webgl-text]')).toHaveCount(0);
