@@ -65,11 +65,13 @@ Add `?webgl=off` to any URL to see the HTML version, `?webgl=on` to force scenes
 
 With a mouse, three scenes share the spread (`src/components/Intro.astro`), and they open it together:
 
-- **The lettering** (`titles` scene) arrives as hairlines that fatten into letters, one after another. Under the pointer the letters open into outlines and are pulled along with it. As the page scrolls on into the gallery they wear back down to hairlines, and come back when it returns.
+- **The lettering** (`titles` scene) arrives as hairlines that fatten into letters, one after another. Under the pointer the letters open into outlines and are pulled along with it. As the page scrolls on they wear back down to hairlines while they fade, and come back when it returns.
 - **The statement** (`text` scene) arrives line by line a moment after the lettering, and then answers the pointer like the rest of the running text.
 - **The strings** (`intro-strings` scene) are struck from the top one down as the lettering starts. The pointer plucks the ones it crosses, and they lag behind the page when it starts to scroll and swing on when it stops. With the sound on, a plucked string sounds a note of its own (`src/scripts/sound.ts`).
 
-The signature and the word "Scroll" come in with plain CSS (`intro.css`). The timings are at the top of each scene's `index.ts`; the size of the pointer's lens on letters this large is set in `webgl.css` (`--webgl-lens`, `--webgl-drag`).
+The signature and the word "Scroll" come in with plain CSS (`intro.css`).
+
+**Leaving.** As the page scrolls on into the gallery, the spread leaves the way the original does, measured there stretch for stretch (`src/scripts/lib/intro-motion.ts`, in units of the 1024-unit canvas): the lettering fades over the first 50 units of scroll, the statement over 50 units from the 25th, the word "Scroll" over 128, and the signature grows to forty times its size while it fades, over 120. All on the same slow-fast-slow curve. Unlike the original, which lifts the texts as they fade, each text stays exactly where it stands in the window until it is gone: its holder is `position: sticky` for that stretch (`intro.css`), so the browser does the holding and it cannot lag behind the scroll. On phones the spread is several screens long and is read while it scrolls, so nothing is held there and it leaves over its whole length. With reduced motion it simply scrolls away. The timings are at the top of each scene's `index.ts`; the size of the pointer's lens on letters this large is set in `webgl.css` (`--webgl-lens`, `--webgl-drag`).
 
 Where the scenes do not run (touch screens, reduced motion, no WebGL), the spread opens as it always did, with its own fade. Where they are expected but late, the lettering waits for them for at most 3 seconds (see "Text can arrive as its page opens" below).
 

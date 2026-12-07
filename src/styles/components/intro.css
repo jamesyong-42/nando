@@ -1,6 +1,6 @@
 /* The opening spread scrolls directly into selected work. Both sections have
-   standalone URLs (/intro/ and /home/). Scroll progress is written to the custom
-   properties below by src/scripts/intro.ts. */
+   standalone URLs (/intro/ and /home/). How far each part of it has gone with the scroll
+   is written to the custom properties below by src/scripts/intro.ts. */
 @layer components {
   .intro-hero {
     position: relative;
@@ -20,6 +20,28 @@
     background: var(--acid);
     opacity: 0.55;
   }
+  /* The lettering, the statement and the word "Scroll" each sit in a holder that fills
+     the spread. Where the script says so (`data-pinned`: a mouse-sized window, motion
+     allowed), a holder stays at the top of the window for the first `--hold` of the
+     scroll, while what it holds fades (`--fade`); then it scrolls on with the page. The
+     holders lie over one another, as cells of one grid, and take no clicks themselves. */
+  .intro-pins {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    pointer-events: none;
+  }
+  .intro-pin {
+    position: relative;
+    grid-area: 1 / 1;
+    opacity: var(--fade, 1);
+  }
+  .intro-hero[data-pinned] .intro-pin {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: calc(100% - var(--hold, 0px));
+  }
   /* The lettering's font is set here, on what its scene reads (src/webgl/scenes/titles). */
   .intro-type {
     position: absolute;
@@ -30,8 +52,6 @@
     line-height: 0.735;
     text-transform: uppercase;
     transform: translateY(var(--intro-lift, 0));
-    opacity: var(--intro-fade, 1);
-    pointer-events: none;
   }
   .intro-type span {
     position: absolute;
@@ -58,22 +78,15 @@
     top: 10.645cqw;
     width: 12.402%;
   }
-  /* The signature is set down a moment after the page opens, and leans when it is
-     pointed at. Both with `rotate` and `scale`: `transform` is the scroll's. */
+  /* The signature is set down a moment after the page opens. With `rotate` and
+     `scale`: `transform` is the scroll's, which grows it through the window. */
   .intro-signature img {
     width: 100%;
     height: auto;
     opacity: var(--signature-opacity, 1);
     transform: scale(var(--signature-scale, 1));
     pointer-events: none;
-    transition:
-      rotate 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.4),
-      scale 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.4);
     animation: intro-signature-in 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.25) 0.45s backwards;
-  }
-  .intro-signature:is(:hover, :focus-visible) img {
-    rotate: -6deg;
-    scale: 1.08;
   }
   .intro-statement {
     position: absolute;
@@ -87,7 +100,7 @@
     line-height: 1.5;
     letter-spacing: -0.01em;
     transform: translateY(var(--intro-lift, 0));
-    opacity: var(--intro-fade, 1);
+    pointer-events: auto;
     animation: intro-copy-in 1.6s ease-out;
   }
   .intro-scroll {
@@ -104,6 +117,7 @@
     line-height: 1;
     text-transform: uppercase;
     letter-spacing: 0.25em;
+    pointer-events: auto;
     animation: intro-copy-in 1s ease-out 1.6s backwards;
   }
   .intro-scroll:hover {

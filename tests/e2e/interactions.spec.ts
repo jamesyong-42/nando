@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, settleAnimations, test } from './fixtures';
 
 test.describe('desktop', () => {
   test.skip(({ isMobile }) => isMobile, 'mouse and hover interactions');
@@ -19,12 +19,75 @@ test.describe('desktop', () => {
 
   test('scrolling into the gallery fades the opening spread', async ({ page }) => {
     await page.goto('/');
-    await page.mouse.wheel(0, 700);
+    await page.mouse.wheel(0, 30);
     await expect
       .poll(() =>
-        page.locator('.intro-hero').evaluate((hero) => hero.style.getPropertyValue('--intro-fade')),
+        page
+          .locator('.intro-pin[data-pin="type"]')
+          .evaluate((pin) => pin.style.getPropertyValue('--fade')),
       )
       .toMatch(/^0\.\d+$/);
+  });
+
+  test('the spread’s texts fade where they stand, and its signature grows through the window', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const top = (selector: string) =>
+      page.locator(selector).evaluate((element) => element.getBoundingClientRect().top);
+    const fade = (pin: string) =>
+      page
+        .locator(`.intro-pin[data-pin="${pin}"]`)
+        .evaluate((element) => Number(getComputedStyle(element).opacity));
+    const signature = page.locator('.intro-signature img');
+    const width = () => signature.evaluate((element) => element.getBoundingClientRect().width);
+    const texts = ['.creative-first', '.intro-statement', '.intro-scroll'];
+    // Once the signature has been set down: it comes in smaller than it is.
+    await settleAnimations(page);
+    const before = await Promise.all(texts.map(top));
+    const small = await width();
+
+    // A little way on: the lettering is going, and nothing has moved in the window.
+    await page.evaluate(() => window.scrollTo(0, 45));
+    await expect.poll(() => fade('type')).toBeLessThan(0.6);
+    expect(await fade('type')).toBeGreaterThan(0);
+    for (const [index, selector] of texts.entries()) {
+      expect(Math.abs((await top(selector)) - (before[index] ?? 0))).toBeLessThan(1);
+    }
+    expect(await width()).toBeGreaterThan(small * 4);
+
+    // Further: the texts are gone and scroll on with the page; the signature is forty
+    // times its size and gone too.
+    await page.evaluate(() => window.scrollTo(0, 400));
+    for (const pin of ['type', 'copy', 'label']) await expect.poll(() => fade(pin)).toBe(0);
+    expect(await top('.creative-first')).toBeLessThan((before[0] ?? 0) - 200);
+    expect((await width()) / small).toBeCloseTo(40, 0);
+    await expect(signature).toHaveCSS('opacity', '0');
+
+    // And back: all as it was.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => fade('type')).toBe(1);
+    await expect.poll(() => width()).toBeCloseTo(small, 0);
+    expect(await Promise.all(texts.map(top))).toEqual(before);
+  });
+
+  test('with reduced motion the spread scrolls away as it is', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const lettering = page.locator('.creative-first');
+    const before = await lettering.evaluate((element) => element.getBoundingClientRect().top);
+    await page.evaluate(() => window.scrollTo(0, 45));
+    await expect
+      .poll(() => lettering.evaluate((element) => element.getBoundingClientRect().top))
+      .toBeCloseTo(before - 45, 0);
+    await expect(page.locator('.intro-pin[data-pin="type"]')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.intro-hero')).not.toHaveAttribute('data-pinned');
+  });
+
+  test('the signature is a picture, not a link', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.intro-signature img')).toBeVisible();
+    await expect(page.locator('a.intro-signature, .intro-signature a')).toHaveCount(0);
   });
 
   test('scrolling moves parallax cards', async ({ page }) => {
@@ -161,4 +224,22 @@ test.describe('reduced motion', () => {
     );
     expect(playing).toBe(false);
   });
+});
+
+test('on a phone the spread leaves slowly, and nothing is held', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phones only');
+  await page.goto('/');
+  const hero = page.locator('.intro-hero');
+  await page.evaluate(() => window.scrollTo(0, 120));
+  // The page moves under the lettering as usual…
+  await expect(hero).not.toHaveAttribute('data-pinned');
+  // …which has only begun to fade after a scroll that would have taken it away on a desktop.
+  await expect
+    .poll(() =>
+      page
+        .locator('.intro-pin[data-pin="type"]')
+        .evaluate((pin) => Number(getComputedStyle(pin).opacity)),
+    )
+    .toBeGreaterThan(0.8);
+  await expect(page.locator('.intro-pin[data-pin="type"]')).not.toHaveCSS('opacity', '1');
 });

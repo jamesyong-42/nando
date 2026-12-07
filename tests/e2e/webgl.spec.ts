@@ -128,13 +128,28 @@ test.describe('the opening spread’s lettering', () => {
     test.skip(({ isMobile }) => isMobile, 'the lettering needs a mouse or trackpad');
 
     test('arrives as the page opens, then is the page’s HTML again', async ({ page, errors }) => {
-      // The page shows the lettering itself if its scenes take over three seconds to
-      // start. A machine busy with other tests may take longer; here the page waits.
       await page.addInitScript(() => {
         document.addEventListener('DOMContentLoaded', () => {
+          // The page shows the lettering itself if its scenes take over three seconds to
+          // start. A machine busy with other tests may take longer; here the page waits.
           const patience = document.createElement('style');
           patience.textContent = '[data-webgl-arrives] { animation-delay: 60s !important; }';
           document.head.append(patience);
+          // The arrival lasts a second or two, so it is noted as it happens: what the
+          // page paints of the lettering while its canvas draws it, and that the
+          // statement was the text scene's meanwhile.
+          const noted = document.documentElement.dataset;
+          new MutationObserver(() => {
+            const lettering = document.querySelector('.intro-type');
+            if (lettering?.querySelector(':scope > .webgl-scene[data-webgl-active]')) {
+              noted.letteringFill ??= getComputedStyle(lettering).webkitTextFillColor;
+            }
+            if (document.querySelector('.intro-statement[data-webgl-text]')) noted.statement = '';
+          }).observe(document.body, {
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['data-webgl-active', 'data-webgl-text'],
+          });
         });
       });
       await page.goto('/');
@@ -142,13 +157,13 @@ test.describe('the opening spread’s lettering', () => {
       expect(await painted(type(page))).toBe(false);
       expect(await painted(statement(page))).toBe(false);
       await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
-      // The canvas draws the large letters as they fatten from hairlines…
-      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
-      expect(await painted(type(page))).toBe(false);
-      // …and the statement comes after them, line by line.
-      await expect(statement(page)).toHaveAttribute('data-webgl-text', '');
+      // The canvas draws the large letters as they fatten from hairlines, and the
+      // statement comes after them, line by line. Then both are the page's again.
       await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
       await expect(statement(page)).not.toHaveAttribute('data-webgl-text', { timeout: 15_000 });
+      const root = page.locator('html');
+      await expect(root).toHaveAttribute('data-lettering-fill', 'rgba(0, 0, 0, 0)');
+      await expect(root).toHaveAttribute('data-statement', '');
       expect(await painted(type(page))).toBe(true);
       expect(await painted(statement(page))).toBe(true);
       await expect(host(page).locator('canvas')).toBeHidden();
@@ -175,7 +190,8 @@ test.describe('the opening spread’s lettering', () => {
       await page.goto('/');
       await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
       await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
-      await page.evaluate(() => window.scrollTo(0, 240));
+      // Part-way through the lettering's fade.
+      await page.evaluate(() => window.scrollTo(0, 30));
       await expect(host(page)).toHaveAttribute('data-webgl-active', '');
       expect(await painted(type(page))).toBe(false);
       // It stays the canvas's for as long as the page is left there.

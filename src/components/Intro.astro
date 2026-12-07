@@ -24,23 +24,36 @@ const RULES = [
       ))}
     </div>
     <WebGLScene scene="intro-strings" targets=".intro-rules i" mouseOnly urgentWhen=".intro-hero" />
-    {/* Redrawn as lettering, to arrive as the page opens, answer the pointer and wear
-        thin as the page scrolls on (src/webgl/scenes/titles). */}
-    <div class="intro-type" aria-hidden="true" data-webgl-arrives>
-      <span class="creative-first">Creative</span>
-      <span class="creative-second">Creative</span>
-      <WebGLScene scene="titles" mouseOnly urgentWhen=".intro-type" />
-    </div>
-    <a class="intro-signature" href="#work" aria-label="Explore Nando’s work">
+    {/* The signature is a picture, not a link: it grows through the window as the page
+        scrolls on (src/scripts/intro.ts). */}
+    <div class="intro-signature">
       <img src={identity.wordmark} width="127" height="71" alt="" />
-    </a>
-    {/* Arrives as the page opens, a moment after the lettering (the text scene in Home.astro). */}
-    <p class="intro-statement" data-webgl-arrives="0.55">
-      {identity.intro.statement}
-    </p>
-    <a class="intro-scroll" href="#work" aria-label="Scroll to selected work">
-      Scroll
-    </a>
+    </div>
+    {/* Each text is held where it stands while it fades with the scroll, in a holder of
+        its own: they go one after another (intro.css, src/scripts/intro.ts). */}
+    <div class="intro-pins">
+      <div class="intro-pin" data-pin="type">
+        {/* Redrawn as lettering, to arrive as the page opens, answer the pointer and wear
+            thin as it leaves (src/webgl/scenes/titles). */}
+        <div class="intro-type" aria-hidden="true" data-webgl-arrives>
+          <span class="creative-first">Creative</span>
+          <span class="creative-second">Creative</span>
+          <WebGLScene scene="titles" mouseOnly urgentWhen=".intro-type" />
+        </div>
+      </div>
+      <div class="intro-pin" data-pin="copy">
+        {/* Arrives as the page opens, a moment after the lettering (the text scene in
+            Home.astro). */}
+        <p class="intro-statement" data-webgl-arrives="0.55">
+          {identity.intro.statement}
+        </p>
+      </div>
+      <div class="intro-pin" data-pin="label">
+        <a class="intro-scroll" href="#work" aria-label="Scroll to selected work">
+          Scroll
+        </a>
+      </div>
+    </div>
   </div>
   <button hidden type="button" class="sound-toggle" aria-pressed="false" data-sound>
     <span>Sound: </span>
