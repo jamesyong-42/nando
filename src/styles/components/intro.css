@@ -20,19 +20,24 @@
     background: var(--acid);
     opacity: 0.55;
   }
+  /* The lettering's font is set here, on what its scene reads (src/webgl/scenes/titles). */
   .intro-type {
-    color: var(--acid);
-    opacity: var(--intro-fade, 1);
-  }
-  .intro-type span {
     position: absolute;
-    display: block;
+    inset: 0;
+    color: var(--acid);
     font-size: 19.53125cqw;
     font-weight: 312;
     line-height: 0.735;
     text-transform: uppercase;
-    overflow-wrap: anywhere;
     transform: translateY(var(--intro-lift, 0));
+    opacity: var(--intro-fade, 1);
+    pointer-events: none;
+  }
+  .intro-type span {
+    position: absolute;
+    display: block;
+    overflow-wrap: anywhere;
+    pointer-events: auto;
     animation: intro-type-in 0.8s ease-in-out backwards;
   }
   .creative-first {
@@ -53,12 +58,22 @@
     top: 10.645cqw;
     width: 12.402%;
   }
+  /* The signature is set down a moment after the page opens, and leans when it is
+     pointed at. Both with `rotate` and `scale`: `transform` is the scroll's. */
   .intro-signature img {
     width: 100%;
     height: auto;
     opacity: var(--signature-opacity, 1);
     transform: scale(var(--signature-scale, 1));
     pointer-events: none;
+    transition:
+      rotate 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.4),
+      scale 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.4);
+    animation: intro-signature-in 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.25) 0.45s backwards;
+  }
+  .intro-signature:is(:hover, :focus-visible) img {
+    rotate: -6deg;
+    scale: 1.08;
   }
   .intro-statement {
     position: absolute;
@@ -89,6 +104,7 @@
     line-height: 1;
     text-transform: uppercase;
     letter-spacing: 0.25em;
+    animation: intro-copy-in 1s ease-out 1.6s backwards;
   }
   .intro-scroll:hover {
     text-decoration: underline;
@@ -103,6 +119,13 @@
   @keyframes intro-copy-in {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes intro-signature-in {
+    from {
+      opacity: 0;
+      rotate: -14deg;
+      scale: 0.6;
     }
   }
 
@@ -135,11 +158,13 @@
     .intro-rules i {
       top: var(--phone-rule-y);
     }
+    .intro-type {
+      font-size: 62.5cqw;
+    }
     .intro-type .creative-first {
       left: 0;
       top: -2.18cqw;
       width: 93.75%;
-      font-size: 62.5cqw;
     }
     .intro-type .creative-second {
       display: none;

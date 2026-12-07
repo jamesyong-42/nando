@@ -11,6 +11,7 @@ if (hero) {
     pending = false;
     const bounds = hero.getBoundingClientRect();
     const progress = reduce.matches ? 0 : Math.min(1, Math.max(0, -bounds.top / bounds.height));
+    hero.style.setProperty('--intro-leave', String(progress));
     hero.style.setProperty('--intro-fade', String(1 - progress));
     hero.style.setProperty('--intro-lift', `${-5 * progress}vw`);
     hero.style.setProperty('--signature-scale', String(1 + 39 * progress * progress));

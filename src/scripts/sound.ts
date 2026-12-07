@@ -1,7 +1,12 @@
+import { PLUCK_EVENT, pluckNote, pluckOf } from './lib/pluck';
+
 /** A major pentatonic scale from C3 to C5, in Hz. */
 const SCALE = [130.81, 146.83, 164.81, 196, 220, 261.63, 293.66, 329.63, 392, 440, 523.25] as const;
 const ROOT = SCALE[0];
 const ARPEGGIO = [0, 2, 4, 7] as const;
+
+/** How long a plucked string rings, in seconds. */
+const PLUCK_RINGS = 1.6;
 
 type Instrument = (on: boolean) => Promise<void>;
 
@@ -48,6 +53,32 @@ function createInstrument(): Instrument {
   sweep.connect(sweepDepth).connect(delay.delayTime);
   pan.connect(gain).connect(audio.destination);
   for (const oscillator of [root, fifth, vibrato, sweep]) oscillator.start();
+
+  // A plucked string of the opening spread sounds its own note, over the drone.
+  document.addEventListener(PLUCK_EVENT, (event) => {
+    const pluck = pluckOf(event);
+    if (!pluck || !enabled || document.hidden || audio.state !== 'running') return;
+    const now = audio.currentTime;
+    const note = SCALE[pluckNote(pluck.string, pluck.strings, SCALE.length)] ?? ROOT;
+    const string = audio.createOscillator();
+    const tone = audio.createBiquadFilter();
+    const level = audio.createGain();
+    const place = audio.createStereoPanner();
+    string.type = 'triangle';
+    string.frequency.value = note * 2;
+    // A pluck is bright at first and dulls as it rings.
+    tone.type = 'lowpass';
+    tone.frequency.setValueAtTime(note * 12, now);
+    tone.frequency.exponentialRampToValueAtTime(note * 2.5, now + 0.5);
+    level.gain.setValueAtTime(0.0001, now);
+    level.gain.exponentialRampToValueAtTime(0.03 + 0.11 * pluck.strength, now + 0.006);
+    level.gain.exponentialRampToValueAtTime(0.0001, now + PLUCK_RINGS);
+    place.pan.value = Math.max(-0.8, Math.min(0.8, pluck.along * 1.6 - 0.8));
+    string.connect(tone).connect(level).connect(place).connect(audio.destination);
+    string.start(now);
+    string.stop(now + PLUCK_RINGS);
+    string.addEventListener('ended', () => place.disconnect());
+  });
 
   let enabled = false;
   let idle = false;

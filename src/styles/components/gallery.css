@@ -1,6 +1,10 @@
 /* The home gallery: featured project cards, statement, archive rows and the
    expandable project index. Card positions come from src/data/home.json. */
 @layer components {
+  /* Holds the layer of the scene that draws the running text of both parts. */
+  .home-main {
+    position: relative;
+  }
   .work-index {
     position: relative;
   }

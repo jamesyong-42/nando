@@ -90,6 +90,15 @@ export function paintedOrigin(canvas: Element, ratio: number): Point | undefined
   };
 }
 
+/**
+ * Whether text in this style is painted. A page withholds text it wants to have arrive
+ * by its fill colour alone (webgl.css): it stays in place, selectable and searchable.
+ */
+export function isPainted(style: CSSStyleDeclaration): boolean {
+  const fill = style.getPropertyValue('-webkit-text-fill-color');
+  return !/^(transparent|rgba\(.*,\s*0\))$/.test(fill.trim());
+}
+
 /** Whether two computed styles set text in the same font. */
 const sameFont = (a: CSSStyleDeclaration, b: CSSStyleDeclaration) =>
   a.fontFamily === b.fontFamily &&

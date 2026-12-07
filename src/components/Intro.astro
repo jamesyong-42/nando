@@ -23,15 +23,21 @@ const RULES = [
         <i style={{ '--rule-y': desktopCqw(desktop), '--phone-rule-y': phoneCqw(phone) }}></i>
       ))}
     </div>
-    <WebGLScene scene="intro-strings" targets=".intro-rules i" mouseOnly />
-    <div class="intro-type" aria-hidden="true">
+    <WebGLScene scene="intro-strings" targets=".intro-rules i" mouseOnly urgentWhen=".intro-hero" />
+    {/* Redrawn as lettering, to arrive as the page opens, answer the pointer and wear
+        thin as the page scrolls on (src/webgl/scenes/titles). */}
+    <div class="intro-type" aria-hidden="true" data-webgl-arrives>
       <span class="creative-first">Creative</span>
       <span class="creative-second">Creative</span>
+      <WebGLScene scene="titles" mouseOnly urgentWhen=".intro-type" />
     </div>
     <a class="intro-signature" href="#work" aria-label="Explore Nando’s work">
       <img src={identity.wordmark} width="127" height="71" alt="" />
     </a>
-    <p class="intro-statement">{identity.intro.statement}</p>
+    {/* Arrives as the page opens, a moment after the lettering (the text scene in Home.astro). */}
+    <p class="intro-statement" data-webgl-arrives="0.55">
+      {identity.intro.statement}
+    </p>
     <a class="intro-scroll" href="#work" aria-label="Scroll to selected work">
       Scroll
     </a>

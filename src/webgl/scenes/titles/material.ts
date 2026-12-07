@@ -72,6 +72,8 @@ export function createTitleMaterial(
   const grow = uniform(0);
   /** How much of the title has arrived, 0…1. */
   const show = uniform(0);
+  /** Swell: how far the letters are worn back down to hairlines, 0…1. */
+  const wear = uniform(0);
   /** Hollow, thin: where the pointer's lens is (CSS pixels), and how strong (0…1). */
   const lens = uniform(new Vector3(0, 0, 0));
   /** …and how far it reaches, in CSS pixels. */
@@ -153,7 +155,9 @@ export function createTitleMaterial(
     // fattens from there.
     const progress = clamp(show.sub(order.mul(STAGGER)).div(1 - STAGGER), 0, 1);
     const eased = oneMinus(oneMinus(progress).pow(3));
-    inset = inset.add(oneMinus(eased).mul(font.stem * HAIRLINE));
+    // Worn, they go back the way they came, all together.
+    const worn = smoothstep(0, 1, wear);
+    inset = inset.add(max(oneMinus(eased), worn).mul(font.stem * HAIRLINE));
     opacity = smoothstep(0, SOLID_BY, progress);
   } else if (effects.has('flood')) {
     opacity = clamp(show.div(OUTLINES_BY), 0, 1);
@@ -207,6 +211,7 @@ export function createTitleMaterial(
     size,
     grow,
     show,
+    wear,
     lens,
     reach,
     grip,

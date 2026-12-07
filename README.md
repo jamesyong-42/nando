@@ -2,7 +2,7 @@
 
 An Astro portfolio with an animated introduction, a project index, 24 case studies, a contact page and a playground of interaction studies. It builds to static HTML. The site serves its own artwork, clips, image sequence and available full films. Case studies waiting on an original use their Vimeo player and local poster. Reduced-motion and data-saving preferences keep full films paused until the visitor presses play.
 
-A small three.js layer enhances three places: the acid rules of the opening spread become strings you can pluck with the pointer, the featured cards flex with the scroll speed and answer the pointer, and the Playground has a WebGL lens study. All are progressive enhancements. The plain HTML version shows whenever WebGL is unavailable, the visitor prefers reduced motion, or the device is touch-only (for the strings and the cards).
+A small three.js layer enhances the site. On the opening spread the giant lettering arrives from hairlines and the acid rules become strings you can pluck with the pointer, the featured cards flex with the scroll speed and answer the pointer, and the Playground has a WebGL lens study. All are progressive enhancements. The plain HTML version shows whenever WebGL is unavailable, the visitor prefers reduced motion, or the device is touch-only (for the strings and the cards).
 
 ## Develop
 
@@ -61,6 +61,18 @@ Projects with a `phoneLayout` use a 320-unit canvas. Its `height` sets the scrol
 
 Add `?webgl=off` to any URL to see the HTML version, `?webgl=on` to force scenes on regardless of motion and data preferences, or `?webgl=2` to run them on the WebGL 2 fallback. three.js is about 210 KB gzipped and loads only on pages with a scene; `pnpm check:bundle` keeps it that way.
 
+### The opening spread
+
+With a mouse, three scenes share the spread (`src/components/Intro.astro`), and they open it together:
+
+- **The lettering** (`titles` scene) arrives as hairlines that fatten into letters, one after another. Under the pointer the letters open into outlines and are pulled along with it. As the page scrolls on into the gallery they wear back down to hairlines, and come back when it returns.
+- **The statement** (`text` scene) arrives line by line a moment after the lettering, and then answers the pointer like the rest of the running text.
+- **The strings** (`intro-strings` scene) are struck from the top one down as the lettering starts. The pointer plucks the ones it crosses, and they lag behind the page when it starts to scroll and swing on when it stops. With the sound on, a plucked string sounds a note of its own (`src/scripts/sound.ts`).
+
+The signature and the word "Scroll" come in with plain CSS (`intro.css`). The timings are at the top of each scene's `index.ts`; the size of the pointer's lens on letters this large is set in `webgl.css` (`--webgl-lens`, `--webgl-drag`).
+
+Where the scenes do not run (touch screens, reduced motion, no WebGL), the spread opens as it always did, with its own fade. Where they are expected but late, the lettering waits for them for at most 3 seconds (see "Text can arrive as its page opens" below).
+
 ### The featured cards
 
 Two effects need no WebGL and run in the page itself:
@@ -90,10 +102,11 @@ To change the default, edit `DEFAULT_CARD_EFFECTS` in `src/scripts/lib/card-effe
 
 ### The titles
 
-The titles are HTML text and stay so. With a mouse, the `titles` scene (`src/webgl/scenes/titles/`) reads where the browser set each letter and redraws the same lettering from a distance-field atlas of the font (MSDF). It matches the HTML closely enough that swapping one for the other does not show. Drawn that way, a letter can be made lighter or opened into an outline, differently from place to place. The scene runs on two kinds of title:
+The titles are HTML text and stay so. With a mouse, the `titles` scene (`src/webgl/scenes/titles/`) reads where the browser set each letter and redraws the same lettering from a distance-field atlas of the font (MSDF). It matches the HTML closely enough that swapping one for the other does not show. Drawn that way, a letter can be made lighter or opened into an outline, differently from place to place. The scene runs on three kinds of title:
 
 - **The home hover title** (the giant title of the card under the pointer): the canvas draws it for as long as it is up.
 - **Case-study headings:** plain HTML until the pointer comes near.
+- **The opening spread's lettering:** drawn while it arrives, while the pointer is near and while the page is scrolled part-way past it (see "The opening spread").
 
 Five effects are built, and `?title=` picks among them like `?hover=` does for the cards:
 
@@ -106,7 +119,7 @@ Five effects are built, and `?title=` picks among them like `?hover=` does for t
 | `?title=drag`        | The letters near the pointer are pulled along with it and spring back          |
 | `?title=none`        | A plain fade                                                                   |
 
-`swell,hollow,drag` is the default (`DEFAULT_TITLE_EFFECTS` in `effects.ts`). The arrivals only apply to the hover title. Timings and the lens size are at the top of `index.ts`, the shapes at the top of `material.ts`.
+`swell,hollow,drag` is the default (`DEFAULT_TITLE_EFFECTS` in `effects.ts`). The arrivals apply to the hover title and to the opening spread's lettering. Timings and the lens size are at the top of `index.ts`, the shapes at the top of `material.ts`.
 
 ### The running text
 
@@ -134,7 +147,7 @@ Three things to know:
 - **Words in another font stay HTML.** The emphasis in case-study copy is set in Georgia, a system font with no atlas. Those words fade in with their line and move aside for the loupe, but are not redrawn.
 - **Waiting text is still on the page.** Only its paint is withheld (`-webkit-text-fill-color`), so it can be read by assistive technology, selected and found with the browser's search.
 - **Text under 18 px stays HTML**, and so does text in a weight without an atlas or with a character its atlas lacks.
-- **Text can arrive as its page opens.** The contact page marks its words and biography `data-webgl-arrives`. Where the scene can be expected to run (a mouse, no reduced motion or forced colours), `webgl.css` withholds their paint from the first paint, and the scene brings them in as soon as it starts. If the scene is off or fails, the text is painted at once; if nothing has happened after 3 seconds (no script, a slow connection), it is painted anyway, and a scene that starts later leaves it alone.
+- **Text can arrive as its page opens.** The contact page marks its words and biography `data-webgl-arrives`, and the opening spread its lettering and statement. Where the scene can be expected to run (a mouse, no reduced motion or forced colours), `webgl.css` withholds their paint from the first paint, and the scene brings them in as soon as it starts. If the scene is off or fails, the text is painted at once; if nothing has happened after 3 seconds (a slow connection), it is painted anyway, and a scene that starts later leaves it alone. Without scripts it is never withheld (`<noscript>` in `Site.astro`). The attribute may give a number of seconds to wait after the scene starts (`data-webgl-arrives="0.55"`), for text that follows something else.
 
 ### The contact page's cards
 

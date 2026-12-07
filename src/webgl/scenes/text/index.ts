@@ -21,7 +21,7 @@ import { hasAtlas, loadAtlas } from '../lettering/atlas';
 import type { FontData } from '../lettering/font';
 import { buildQuads, isDrawn, type Quads } from '../lettering/layout';
 import { CALM, Picks, stirred, waveDelay } from '../lettering/picks';
-import { paintedOrigin, readPlacements, type Source } from '../lettering/read';
+import { isPainted, paintedOrigin, readPlacements, type Source } from '../lettering/read';
 import { chosenLetters, ghostOf } from '../lettering/selection';
 import { paintedGrowth } from '../lettering/weight';
 import { allArrived, letterStart, progress, SEEN, startLines, WAITING } from './arrival';
@@ -82,6 +82,8 @@ interface Block {
   born: BufferAttribute | undefined;
   /** Every letter is there, as in the HTML. */
   arrived: boolean;
+  /** No line of it starts before this time: text that arrives after something else. */
+  after: number;
   /** The pointer's lens, in the canvas's CSS pixels. */
   lensX: Spring;
   lensY: Spring;
@@ -161,6 +163,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         starts: [],
         born: undefined,
         arrived: true,
+        after: 0,
         lensX: new Spring(LENS_FOLLOW, 1),
         lensY: new Spring(LENS_FOLLOW, 1),
         lensStrength: new Spring(LENS_FADE, 1),
@@ -303,7 +306,9 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     const height = window.innerHeight;
     // Text the page asked to have arrive as it opens, and still withholds (webgl.css):
     // nobody has seen it yet, so it arrives although it is on the screen.
+    // The attribute may say how many seconds later than the scene: after something else.
     const unseen = first && 'webglArrives' in element.dataset && !isPainted(style);
+    if (unseen) block.after = now + (Number(element.dataset.webglArrives) || 0);
     block.starts = quads.lines.map((line) => {
       if (!effects.arrival) return SEEN;
       if (unseen) return WAITING;
@@ -546,7 +551,10 @@ export async function create(stage: Stage): Promise<SceneInstance> {
           block.stir = 0;
         }
 
-        if (!block.arrived) {
+        if (!block.arrived && now < block.after) {
+          // Its turn has yet to come.
+          moving = true;
+        } else if (!block.arrived) {
           const waiting = block.starts.filter((start) => start === WAITING).length;
           lastStart = startLines(
             block.starts,
@@ -630,12 +638,6 @@ function resized(box: DOMRect, read: { width: number; height: number }): boolean
   return (
     Math.abs(box.width - read.width) > SAME_SIZE || Math.abs(box.height - read.height) > SAME_SIZE
   );
-}
-
-/** Whether text in this style is painted: the page withholds text by its fill colour alone. */
-function isPainted(style: CSSStyleDeclaration): boolean {
-  const fill = style.getPropertyValue('-webkit-text-fill-color');
-  return !/^(transparent|rgba\(.*,\s*0\))$/.test(fill.trim());
 }
 
 /**

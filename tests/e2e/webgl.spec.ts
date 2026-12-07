@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, serveStandInImages, test } from './fixtures';
+import { expect, serveStandInImages, settleAnimations, test } from './fixtures';
 
 const strings = '[data-webgl-scene="intro-strings"]';
 const lens = '[data-webgl-scene="lens-frame"]';
@@ -21,6 +21,22 @@ const select = (block: Locator) =>
 const selectionShadow = (block: Locator) =>
   block.evaluate((element) => getComputedStyle(element, '::selection').textShadow);
 
+/**
+ * Waits until the opening spread has opened: its lettering and statement have arrived
+ * and are the page's HTML again, and the strings struck with them have rung out.
+ */
+async function spreadAtRest(page: Page) {
+  for (const scene of [`.intro-type > ${titles}`, strings, text]) {
+    await expect(page.locator(scene)).toHaveAttribute('data-webgl-state', 'running', {
+      timeout: 15_000,
+    });
+  }
+  for (const lettering of ['.intro-type', '.intro-statement']) {
+    await expect.poll(() => painted(page.locator(lettering)), { timeout: 15_000 }).toBe(true);
+  }
+  await expect(page.locator(strings)).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
+}
+
 test.describe('with a mouse', () => {
   test.skip(({ isMobile }) => isMobile, 'the intro strings need a mouse or trackpad');
 
@@ -30,7 +46,9 @@ test.describe('with a mouse', () => {
     await expect(host).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
     await expect(host).toHaveAttribute('data-webgl-backend', /^(webgpu|webgl2)$/);
     await expect(host.locator('canvas')).toHaveCount(1);
-    // At rest the HTML rules show; the strings take over only while they move.
+    // They are struck as the page opens. Once they have rung out the HTML rules show:
+    // the strings take over only while they move.
+    await expect(host).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
     await expect(page.locator(rule)).toBeVisible();
 
     await page.mouse.move(300, 40);
@@ -52,11 +70,43 @@ test.describe('with a mouse', () => {
     const html = await page.screenshot({ clip });
 
     await page.goto('/');
-    await expect(page.locator(strings)).toHaveAttribute('data-webgl-state', 'running', {
-      timeout: 15_000,
-    });
+    // Once the strings struck at the opening have rung out.
+    await spreadAtRest(page);
     const webgl = await page.screenshot({ clip });
     expect(webgl.equals(html), 'the band differs from the page without WebGL').toBe(true);
+  });
+
+  test('the strings are struck as the page opens, and lag behind a scroll', async ({
+    page,
+    errors,
+  }) => {
+    await page.goto('/');
+    const host = page.locator(strings);
+    await expect(host).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+    await expect(host).toHaveAttribute('data-webgl-active', '');
+    await expect(host).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
+    // The pointer is nowhere near them: it is the page's own movement they answer. A
+    // short scroll moves them only for a moment, so it is noted as it happens.
+    await host.evaluate((element) => {
+      new MutationObserver(() => {
+        if (element.hasAttribute('data-webgl-active')) element.dataset.moved = '';
+      }).observe(element, { attributes: true, attributeFilter: ['data-webgl-active'] });
+    });
+    for (let step = 0; step < 6; step++) {
+      await page.mouse.wheel(0, 40);
+      await page.waitForTimeout(16);
+    }
+    await expect(host).toHaveAttribute('data-moved', '');
+    await expect(host).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
+    expect(errors).toEqual([]);
+  });
+
+  test('a page that opens part-way down leaves its strings alone', async ({ page }) => {
+    await page.goto('/#work');
+    const host = page.locator(strings);
+    await expect(host).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+    await page.waitForTimeout(400);
+    await expect(host).not.toHaveAttribute('data-webgl-active');
   });
 
   test('?webgl=off keeps the HTML rules', async ({ page }) => {
@@ -66,6 +116,110 @@ test.describe('with a mouse', () => {
     await expect(host).toHaveAttribute('data-webgl-reason', 'disabled with ?webgl=off');
     await expect(host.locator('canvas')).toHaveCount(0);
     await expect(page.locator(rule)).toBeVisible();
+  });
+});
+
+test.describe('the opening spread’s lettering', () => {
+  const type = (page: Page) => page.locator('.intro-type');
+  const host = (page: Page) => page.locator(`.intro-type > ${titles}`);
+  const statement = (page: Page) => page.locator('.intro-statement');
+
+  test.describe('with a mouse', () => {
+    test.skip(({ isMobile }) => isMobile, 'the lettering needs a mouse or trackpad');
+
+    test('arrives as the page opens, then is the page’s HTML again', async ({ page, errors }) => {
+      // The page shows the lettering itself if its scenes take over three seconds to
+      // start. A machine busy with other tests may take longer; here the page waits.
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => {
+          const patience = document.createElement('style');
+          patience.textContent = '[data-webgl-arrives] { animation-delay: 60s !important; }';
+          document.head.append(patience);
+        });
+      });
+      await page.goto('/');
+      // Withheld from the first paint, for the scenes to bring in.
+      expect(await painted(type(page))).toBe(false);
+      expect(await painted(statement(page))).toBe(false);
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      // The canvas draws the large letters as they fatten from hairlines…
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      expect(await painted(type(page))).toBe(false);
+      // …and the statement comes after them, line by line.
+      await expect(statement(page)).toHaveAttribute('data-webgl-text', '');
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
+      await expect(statement(page)).not.toHaveAttribute('data-webgl-text', { timeout: 15_000 });
+      expect(await painted(type(page))).toBe(true);
+      expect(await painted(statement(page))).toBe(true);
+      await expect(host(page).locator('canvas')).toBeHidden();
+      expect(errors).toEqual([]);
+    });
+
+    test('at rest the spread is exactly its HTML', async ({ page }) => {
+      // Two rows of the lettering and the statement. Below the signature: where that
+      // lies over the letters, Chromium blends their edges a shade differently on a page
+      // where both have run an entrance animation, as the page without WebGL has.
+      const clip = { x: 0, y: 270, width: 1100, height: 380 };
+      await page.goto('/?webgl=off');
+      await settleAnimations(page);
+      const html = await page.screenshot({ clip });
+
+      await page.goto('/');
+      await spreadAtRest(page);
+      await settleAnimations(page);
+      const webgl = await page.screenshot({ clip });
+      expect(webgl.equals(html), 'the spread differs from the page without WebGL').toBe(true);
+    });
+
+    test('wears thin as the page scrolls on, and comes back', async ({ page, errors }) => {
+      await page.goto('/');
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
+      await page.evaluate(() => window.scrollTo(0, 240));
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      expect(await painted(type(page))).toBe(false);
+      // It stays the canvas's for as long as the page is left there.
+      await page.waitForTimeout(600);
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active');
+      expect(await painted(type(page))).toBe(true);
+      expect(errors).toEqual([]);
+    });
+
+    test('opens into outlines under the pointer', async ({ page, errors }) => {
+      // Tall enough to take the pointer out of the lettering's reach.
+      await page.setViewportSize({ width: 1280, height: 1000 });
+      await page.goto('/');
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
+      const box = await page.locator('.creative-second').boundingBox();
+      if (!box) throw new Error('The lettering is not on screen');
+      await page.mouse.move(box.x + box.width / 3, box.y + box.height / 4, { steps: 6 });
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      expect(await painted(type(page))).toBe(false);
+      await page.mouse.move(box.x + box.width / 3, 980, { steps: 6 });
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 10_000 });
+      expect(await painted(type(page))).toBe(true);
+      expect(errors).toEqual([]);
+    });
+
+    test('is the page’s own, in its own way, if the scenes cannot start', async ({ page }) => {
+      await page.route(/three\.webgpu/, (route) => route.abort());
+      await page.goto('/');
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'failed', { timeout: 15_000 });
+      expect(await painted(type(page))).toBe(true);
+      await expect(page.locator(text)).toHaveAttribute('data-webgl-state', 'failed');
+      expect(await painted(statement(page))).toBe(true);
+    });
+  });
+
+  test('is simply there where the scenes do not run', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    expect(await painted(type(page))).toBe(true);
+    expect(await painted(statement(page))).toBe(true);
+    await expect(host(page)).toHaveAttribute('data-webgl-state', 'off');
   });
 });
 

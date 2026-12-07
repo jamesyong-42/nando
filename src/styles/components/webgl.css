@@ -44,6 +44,23 @@
     visibility: hidden;
   }
 
+  /* Opening spread: the lettering. Its canvas fills the spread with it, and is lifted
+     and faded with it as the page scrolls on. The letters are very large, so the
+     pointer's lens and pull reach less far, in ems, than on other titles; and the page
+     says how far it has left the spread behind, for the letters to wear thin by. While
+     the canvas draws them, the HTML's letters are not painted. */
+  .intro-type {
+    --webgl-lens: 0.62;
+    --webgl-drag: 2;
+    --webgl-wear: var(--intro-leave, 0);
+  }
+  .intro-type:has(> .webgl-scene[data-webgl-active]) {
+    -webkit-text-fill-color: transparent;
+  }
+  .intro-type:has(> .webgl-scene[data-webgl-active]) ::selection {
+    text-shadow: none;
+  }
+
   /* Home: the title of the card under the pointer. While its scene runs, the canvas
      does the arriving and leaving, so the HTML title appears and goes at once; and
      while the canvas draws the title, the HTML one is hidden. */
@@ -76,7 +93,15 @@
   .project-copy {
     position: relative;
   }
-  :is(.home-statement, .archive-row, .project-copy, .bio, .social-links span, .wechat-label)
+  :is(
+      .intro-statement,
+      .home-statement,
+      .archive-row,
+      .project-copy,
+      .bio,
+      .social-links span,
+      .wechat-label
+    )
     > .webgl-surface {
     inset: -0.6em auto auto -0.6em;
     width: calc(100% + 1.2em);
@@ -100,9 +125,21 @@
             [data-webgl-state='failed']
           )
       )
-      [data-webgl-arrives] {
+      [data-webgl-arrives],
+    .intro-type[data-webgl-arrives]:has(
+        > .webgl-scene:not(
+            [data-webgl-state='running'],
+            [data-webgl-state='off'],
+            [data-webgl-state='failed']
+          )
+      ) {
       -webkit-text-fill-color: transparent;
       animation: webgl-arrives-anyway 0s 3s forwards;
+    }
+    /* The opening spread's own ways of arriving are for when its scenes do not run. */
+    .intro-type:has(> .webgl-scene:not([data-webgl-state='off'], [data-webgl-state='failed'])) span,
+    :has(> .webgl-scene[data-webgl-scene='text'][data-webgl-state='running']) .intro-statement {
+      animation: none;
     }
   }
   @keyframes webgl-arrives-anyway {

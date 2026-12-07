@@ -50,13 +50,20 @@ const galleryStyle = {
   description={intro ? identity.intro.statement : undefined}
   image={intro ? identity.intro.cover : home.featured[0]?.poster}
 >
-  <main id="main">
+  <main id="main" class="home-main">
+    {/* The running text of both parts, redrawn as lettering (src/webgl/scenes/text). The
+        opening spread's statement arrives as the page opens, so the scene starts at once. */}
+    <WebGLScene
+      scene="text"
+      targets=".intro-statement, .home-statement, .archive-row"
+      mouseOnly
+      urgentWhen=".intro-statement"
+    />
     {intro && <Intro />}
     <div id="work" class="work-index" tabindex="-1">
       <SiteNav inGallery />
       <div class="composition home-composition" style={galleryStyle}>
         {!intro && <h1 class="sr-only">Selected work by Nando Correa</h1>}
-        <WebGLScene scene="text" targets=".home-statement, .archive-row" mouseOnly />
         <section class="featured-work" aria-label="Featured projects">
           <WebGLScene scene="media-cards" targets=".project-card .clip" mouseOnly />
           {home.featured.map((card, i) => (

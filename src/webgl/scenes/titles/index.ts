@@ -21,7 +21,7 @@ import { titleEffects } from './effects';
 import { buildQuads, isDrawn, type Quads } from '../lettering/layout';
 import { CALM, Picks, stirred, waveDelay } from '../lettering/picks';
 import { createTitleMaterial } from './material';
-import { paintedOrigin, readPlacements, type Source } from '../lettering/read';
+import { isPainted, paintedOrigin, readPlacements, type Source } from '../lettering/read';
 import { chosenLetters, ghostOf } from '../lettering/selection';
 import { paintedGrowth } from '../lettering/weight';
 
@@ -31,7 +31,12 @@ export const flat = true;
 /** How long a title takes to arrive and to leave, in seconds. */
 const ARRIVE = 0.75;
 const LEAVE = 0.35;
-/** Hollow, thin: how far around the pointer the letters change, in ems. */
+/** …and to arrive as its page opens: nobody is waiting to read it under the pointer. */
+const OPENING = 1.5;
+/**
+ * Hollow, thin: how far around the pointer the letters change, in ems. Lettering that is
+ * very large says so itself, in `--webgl-lens` (and `--webgl-drag`, for DRAG_SIDE).
+ */
 const LENS_REACH = 1.2;
 /** …how quickly that lens follows the pointer and comes and goes (radians per second). */
 const LENS_FOLLOW = 18;
@@ -40,6 +45,14 @@ const LENS_FADE = 11;
 const DRAG_SIDE = 3;
 /** How quickly the ghosts of selected letters take up a stir, and lose it (a share a second). */
 const STIR_FOLLOW = 9;
+/** A page that wears its title down goes this far (of 0…1) to wear it to hairlines. */
+const WORN_BY = 0.5;
+
+/** A number the page gives in a custom property; `otherwise` if it gives none. */
+function given(style: CSSStyleDeclaration, property: string, otherwise: number): number {
+  const value = Number.parseFloat(style.getPropertyValue(property));
+  return Number.isFinite(value) ? value : otherwise;
+}
 
 export async function create(stage: Stage): Promise<SceneInstance> {
   // The title is the target, or else the element the scene sits in.
@@ -71,6 +84,20 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   /** The lettering as last read from the page; undefined if it cannot be drawn. */
   let quads: Quads | undefined;
   let fontSize = 1;
+  /** How far the lens reaches and how broad a frame the letters give way as, in CSS pixels. */
+  let reach = 1;
+  let side = 1;
+  /**
+   * The page wears this title down as it is left (`--webgl-wear`, 0…1: the opening
+   * spread, as it scrolls away), and how far it has. Such a title is always there: what
+   * the page does to its opacity, it does to the canvas as well.
+   */
+  let wears = false;
+  let wear = 0;
+  /** The page may have changed how far: look again for this many frames. */
+  let wearChecks = 0;
+  /** The title arrives as its page opens, in its own time. */
+  let opening = false;
   /** The page changed: read it again before drawing. */
   let stale = true;
   /** Whether the page shows the title, and how much of it has arrived (0…1). */
@@ -175,10 +202,14 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     look.ink.value.setStyle(style.color, LinearSRGBColorSpace);
     look.size.value = fontSize * ratio;
     look.grow.value = paintedGrowth(navigator.userAgent, fontSize * ratio);
-    look.reach.value = fontSize * LENS_REACH;
+    reach = fontSize * given(style, '--webgl-lens', LENS_REACH);
+    side = fontSize * given(style, '--webgl-drag', DRAG_SIDE);
+    look.reach.value = reach;
+    wears = style.getPropertyValue('--webgl-wear') !== '';
+    readWear(style);
     const wasShown = shown;
     // By its opacity: while the canvas draws the title, the page hides it another way.
-    shown = quads !== undefined && style.opacity !== '0';
+    shown = quads !== undefined && (wears || style.opacity !== '0');
     // Another title starts its arrival afresh.
     const wording = title.textContent;
     if (wording !== text) show = 0;
@@ -201,6 +232,13 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       );
     }
     return shown;
+  }
+
+  /** How far the page has worn the title down. */
+  function readWear(style = getComputedStyle(title)) {
+    if (!wears) return;
+    wear = Math.min(1, Math.max(0, given(style, '--webgl-wear', 0) / WORN_BY));
+    look.wear.value = wear;
   }
 
   /** True while the canvas has something to show that the HTML title cannot. */
@@ -238,9 +276,19 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     stage.wake();
   };
   document.addEventListener('selectionchange', reselect);
+  // The page wears the title down as it scrolls, a frame after the scroll itself.
+  const onScroll = () => {
+    if (!wears) return;
+    wearChecks = 2;
+    stage.wake();
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
 
-  // A title that is already up when the scene starts is taken over as it is.
-  if (measure()) show = 1;
+  // A title that is already up when the scene starts is taken over as it is, unless the
+  // page asked to have it arrive as it opens and still withholds it (webgl.css): then
+  // nobody has seen it yet.
+  opening = 'webglArrives' in title.dataset && !isPainted(getComputedStyle(title));
+  if (measure() && !opening) show = 1;
 
   return {
     resize(width, height) {
@@ -254,12 +302,20 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       now += delta;
       look.now.value = now;
       const target = shown ? 1 : 0;
-      show += Math.max(-delta / LEAVE, Math.min(delta / ARRIVE, target - show));
+      show += Math.max(
+        -delta / LEAVE,
+        Math.min(delta / (opening ? OPENING : ARRIVE), target - show),
+      );
+      if (show === 1) opening = false;
       look.show.value = show;
       let moving = show !== target;
+      if (wearChecks > 0) {
+        wearChecks--;
+        readWear();
+        moving = true;
+      }
 
       // The pointer counts while it is within reach of the lettering.
-      const reach = fontSize * LENS_REACH;
       const near =
         shown &&
         !marked &&
@@ -292,7 +348,6 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       }
 
       if (drag) {
-        const side = fontSize * DRAG_SIDE;
         const speedX =
           pointer && lastPointer && delta > 0 ? (pointer.x - lastPointer.x) / delta : 0;
         const speedY =
@@ -329,16 +384,18 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       if (look.ghost) look.ghost.stir.value = stir;
       pointerMoved = false;
 
-      // Something only the canvas can show: a title part-way in or out, the lens, a
-      // pull, or selected letters out of focus.
+      // Something only the canvas can show: a title part-way in or out (from the first
+      // frame of its arrival, before there is anything of it to see), worn down, the
+      // lens, a pull, or selected letters out of focus.
       const engaged =
         quads !== undefined &&
-        show > 0 &&
-        (show < 1 ||
-          !shown ||
-          (lensed && lensStrength.value > 0) ||
-          drag?.resting === false ||
-          ghosted);
+        ((shown && show < 1) ||
+          (show > 0 &&
+            (!shown ||
+              wear > 0 ||
+              (lensed && lensStrength.value > 0) ||
+              drag?.resting === false ||
+              ghosted)));
       mesh.visible = engaged;
       stage.renderer.render(scene, camera);
       setActive(engaged);
@@ -347,6 +404,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     dispose() {
       observer.disconnect();
       document.removeEventListener('selectionchange', reselect);
+      window.removeEventListener('scroll', onScroll);
       mesh.geometry.dispose();
       look.material.dispose();
       texture.dispose();
