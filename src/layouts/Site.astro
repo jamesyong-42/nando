@@ -118,7 +118,7 @@ const shareImage = image && Astro.site ? new URL(image, Astro.site).href : image
       <WebGLScene
         scene="wash"
         mouseOnly
-        when=":root[data-wash='in'], .neighbors a[data-wash]"
+        when=":root[data-wash='in'], a[data-wash]"
         urgentWhen=":root[data-wash='in']"
       />
     </div>

@@ -111,16 +111,24 @@ export interface Coat {
  */
 export function createInk(colour: Node<'vec3'>, dense: Node<'vec3'>, flow: Node<'float'>) {
   /** What the paper is like at a place in the window (CSS pixels). */
-  function paperAt(place: Node<'vec2'>) {
+  function paperAt(place: Node<'vec2'>, still: Node<'float'>) {
     const at = place.div(SCALE);
     const drift = vec2(0, flow.mul(DRIFT));
     const warp = vec2(noise(at.add(drift)), noise(at.add(vec2(37, 11)).sub(drift)));
     const bent = at.add(warp.mul(WARP));
     const [large, middle, small] = BILLOWS.map(({ by, fine }, index) => {
       const fold = noise(bent.mul(fine).add(vec2(5 + index * 13, 23 - index * 7))).abs();
-      return { fold, lift: fold.sub(MEAN).mul(by * REACH) };
+      return {
+        fold,
+        lift: fold
+          .sub(MEAN)
+          .mul(by * REACH)
+          .mul(still),
+      };
     });
-    const lobes = noise(bent.mul(0.8).add(vec2(11, 4))).mul(LOBES * REACH);
+    const lobes = noise(bent.mul(0.8).add(vec2(11, 4)))
+      .mul(LOBES * REACH)
+      .mul(still);
     const none = { fold: float(1), lift: float(0) };
     return {
       lobes,
@@ -180,9 +188,12 @@ export function createInk(colour: Node<'vec3'>, dense: Node<'vec3'>, flow: Node<
     /**
      * What is drawn on the wash at a place, given its depth behind the body's plain
      * edge: how deep it lies in the pigment, and how much of it the pigment covers.
+     *
+     * @param still How much of the paper's pattern counts here, 0…1: where it is 0 the
+     *   front is the plain edge.
      */
-    under(place: Node<'vec2'>, depth: Node<'float'>) {
-      const paper = paperAt(place);
+    under(place: Node<'vec2'>, depth: Node<'float'>, still: Node<'float'>) {
+      const paper = paperAt(place, still);
       const deep = pigment(place, depth, paper);
       return { depth: deep, cover: covers(deep, paper) };
     },
@@ -196,8 +207,9 @@ export function createInk(colour: Node<'vec3'>, dense: Node<'vec3'>, flow: Node<
       first: Node<'float'>,
       second: Node<'float'>,
       body: Node<'float'>,
+      still: Node<'float'>,
     ): Coat[] {
-      const paper = paperAt(place);
+      const paper = paperAt(place, still);
       const grit = paper.tooth.mul(0.5).add(0.5);
       // Water finds its way more evenly than pigment: it follows the larger shapes only.
       const water = first.add(paper.lobes).add(paper.large.lift);

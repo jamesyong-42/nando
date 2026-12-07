@@ -617,6 +617,46 @@ test.describe('the wash between pages', () => {
       expect(errors).toEqual([]);
     });
 
+    test('a project followed from the gallery opens under the wash', async ({ page, errors }) => {
+      await serveStandInImages(page);
+      await page.goto('/home/');
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      const row = page.locator('.archive-row').first();
+      await row.scrollIntoViewIfNeeded();
+      const link = await row.evaluate((a: HTMLAnchorElement) => ({
+        path: new URL(a.href).pathname,
+        heading: (a.dataset.wash ?? '').replaceAll('\n', ''),
+      }));
+      expect(link.heading).not.toBe('');
+      const top = await page.evaluate(() => window.scrollY);
+      await row.click();
+      // The wash comes up by itself, with the heading of the page the link leads to,
+      // and the page stays where it is: that is where Back returns to.
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      expect(await page.locator('.wash-title').evaluate((el) => el.textContent)).toBe(link.heading);
+      expect(await page.evaluate(() => window.scrollY)).toBe(top);
+      await page.waitForURL((url) => url.pathname === link.path);
+      // The page opens covered, and the wash leaves it as it does after a scroll.
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 10_000 });
+      await expect(root(page)).not.toHaveAttribute('data-wash');
+      await expect(page.locator('.case-header h1')).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+
+    test('a link followed by keyboard goes under the wash too', async ({ page, errors }) => {
+      await serveStandInImages(page);
+      await page.goto('/home/');
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      const card = page.locator('.project-card').first();
+      const path = await card.evaluate((a: HTMLAnchorElement) => new URL(a.href).pathname);
+      await card.focus();
+      await page.keyboard.press('Enter');
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      await page.waitForURL((url) => url.pathname === path);
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 10_000 });
+      expect(errors).toEqual([]);
+    });
+
     test('?wash=none leaves the page change as it is without WebGL', async ({ page, errors }) => {
       await page.goto('/peguinandwhale/?wash=none');
       await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });

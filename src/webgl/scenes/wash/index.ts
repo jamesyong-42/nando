@@ -4,6 +4,9 @@
  * Once it covers the window the next page opens, under it; there the same sheet, drawn
  * by the same scene, moves on and off the far side.
  *
+ * A link that leads to such a page (`a[data-wash]`) is followed under the wash as well:
+ * clicked, the wash spreads from the click until it covers the window by itself.
+ *
  * The sheet carries the next page's heading, set as that page sets it and in the same
  * place, in ink. On the page that opens, the canvas draws it only where the sheet still
  * lies; where the sheet has gone the page's own heading shows, in its own colour. So
@@ -42,6 +45,8 @@ import {
   PLAIN_LEADS,
   RECEDE,
   runwayProgress,
+  spill,
+  spillTime,
   type Leads,
 } from './journey';
 import { INK_AHEAD, INK_BEHIND } from './ink';
@@ -112,6 +117,13 @@ const HOLD_LEAST = 0.12;
 const HOLD_MOST = 0.7;
 /** …and the page cannot be scrolled by wheel until this share of the wash has left. */
 const WHEEL_AFTER = 0.4;
+/**
+ * A link followed under the wash: the wash spreads from where it was clicked. It starts
+ * this close to showing, in CSS pixels, and as a round drop: the ink's pattern has its
+ * full say only this far from the middle.
+ */
+const DROP_START = 40;
+const DROP_ROUND = 300;
 /** If the next page has not opened this long after it was asked for, the wash falls back. */
 const GIVE_UP = 5000;
 /** How the page that is left tells the next one to open covered (see Site.astro). */
@@ -122,6 +134,8 @@ type Phase =
   | 'rest'
   /** The edge follows the scroll through the runway. */
   | 'cover'
+  /** The wash covers the window by itself: a link that it leads through was followed. */
+  | 'flood'
   /** The window is covered and the next page has been asked for. */
   | 'held'
   /** This page opened covered; the wash waits for it to be ready. */
@@ -140,7 +154,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   const arriving = root.dataset.wash === 'in';
   const next = look ? document.querySelector<HTMLAnchorElement>('.neighbors a[data-wash]') : null;
   const runway = document.querySelector<HTMLElement>('.wash-runway');
-  if (!look || (!arriving && !next)) {
+  if (!look || (!arriving && !document.querySelector('a[data-wash]'))) {
     // Nothing to do here; the page changes as it does without the wash. A page that
     // opened covered all the same lets its cover slide away (see scripts/wash.ts).
     if (arriving) stage.host.dataset.washDeclined = '';
@@ -150,6 +164,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
 
   const points = POINTS[look];
   const inked = soaks(look);
+  /** The look's own way: outwards from below the window, or up from its bottom. */
   const dome = spreads(look);
   const films = inked ? INK_LEADS : LEADS;
   /** How far outside the window the edge starts and ends, while the wash leaves and otherwise. */
@@ -197,6 +212,10 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   /** How far the wash has to go to cover the window, and (bloom) where it swells from. */
   let span = 1;
   let middle = { x: 0, y: 0 };
+  /** The wash goes outwards from `middle` now… */
+  let outwards = dome;
+  /** …and all the way round it: it spreads from where a link was clicked. */
+  let ring = false;
   let phase: Phase = arriving ? 'hold' : 'rest';
   /** Seconds in the current phase, and frames drawn in it. */
   let clock = 0;
@@ -211,27 +230,35 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   let stale = true;
   let hasTitle = false;
   let fetched = false;
-  /** The copy of the heading holds the next page's. */
-  let carried = false;
+  /** What the copy of the heading holds: the lines of the page the wash leads to. */
+  let carried: string | undefined;
   let giveUp: number | undefined;
+  /** A flood: the link that was followed, where the edge set out from and how long it takes. */
+  let bound: HTMLAnchorElement | undefined;
+  let floodFrom = start;
+  let floodIn = 1;
+  /** The page that is left stays scrolled where it is (and is not moved to its runway). */
+  let stays = false;
 
   if (next && runway) root.dataset.washRunway = '';
-  /** The next page's heading, line by line: what the wash brings up with it. */
-  const nextLines = (next?.dataset.wash ?? '').split('\n').filter((line) => line !== '');
+  /** The heading of the page a link leads to, line by line: what the wash brings with it. */
+  const linesOf = (link: HTMLAnchorElement | null) =>
+    (link?.dataset.wash ?? '').split('\n').filter((line) => line !== '');
   /**
    * Where the heading is read from. On a page that opens covered, its own heading (which
    * moves if the page scrolls); the copy in the wash's layer stands in for it until the
-   * canvas draws. Afterwards, and on a page that is left, that copy, set to the next
-   * page's heading.
+   * canvas draws. Afterwards, and on a page that is left, that copy, set to the heading
+   * of the page the wash leads to.
    */
   let source =
     (arriving ? document.querySelector<HTMLElement>('.case-header h1') : undefined) ?? label;
-  function bringNext() {
-    if (source === label && carried) return;
+  function bring(lines: readonly string[]) {
+    const key = lines.join('\n');
+    if (source === label && carried === key) return;
     source = label;
-    carried = true;
+    carried = key;
     label.replaceChildren(
-      ...nextLines.flatMap((line, index) =>
+      ...lines.flatMap((line, index) =>
         index > 0 ? [document.createElement('br'), line] : [line],
       ),
     );
@@ -240,8 +267,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
 
   /** Where the way starts at a place along the edge, and which way it leads. */
   function wayAt(along: number) {
-    if (dome) {
-      const angle = along * Math.PI;
+    if (outwards) {
+      const angle = along * Math.PI * (ring ? 2 : 1);
       return { x: middle.x, y: middle.y, towardsX: Math.cos(angle), towardsY: -Math.sin(angle) };
     }
     const across = look === 'ribbons' ? (Math.floor(along * points) + 0.5) / points : along;
@@ -249,7 +276,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   }
   /** A point of the window on the way: how far along, and where along the edge. */
   function onWay(x: number, y: number) {
-    if (dome) {
+    if (outwards) {
       const far = Math.hypot(x - middle.x, y - middle.y);
       const angle = Math.atan2(middle.y - y, x - middle.x);
       return {
@@ -290,14 +317,38 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     materials.dense.value.set(tone.r ** DENSE, tone.g ** DENSE, tone.b ** DENSE);
   }
 
-  /** Bloom: the dome swells from below the window, under the pointer if there is one. */
-  function centre(x: number) {
+  /** The look's own way across a window of this size, for a wash that follows the scroll. */
+  function ownWay(x = width / 2) {
+    outwards = dome;
+    ring = false;
+    materials.radial.value = dome ? 1 : 0;
+    materials.seed.value.set(0, 1);
+    materials.base.value = 0;
+    span = height;
+    if (!dome) return;
+    // The dome swells from below the window, under the pointer if there is one.
     middle = { x, y: height * 1.3 };
     materials.origin.value.set(middle.x, middle.y);
     materials.base.value = height * 0.3;
     span =
       Math.max(Math.hypot(middle.x, middle.y), Math.hypot(width - middle.x, middle.y)) -
       materials.base.value;
+  }
+  /** Outwards from a point in the window, as far as its furthest corner. */
+  function spreadFrom(x: number, y: number) {
+    outwards = true;
+    ring = true;
+    // A hair off whole pixels: no pixel's middle is the point itself, which has no direction.
+    middle = { x: x + 0.013, y: y + 0.013 };
+    materials.radial.value = 1;
+    materials.origin.value.set(middle.x, middle.y);
+    materials.base.value = 0;
+    materials.seed.value.set(1, DROP_ROUND);
+    span = Math.max(
+      ...[0, width].flatMap((cornerX) =>
+        [0, height].map((cornerY) => Math.hypot(cornerX - middle.x, cornerY - middle.y)),
+      ),
+    );
   }
 
   function setActive(active: boolean) {
@@ -329,15 +380,15 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   const scrollEnd = () => root.scrollHeight - window.innerHeight;
   const runwayStart = () => scrollEnd() - (runway?.offsetHeight ?? 0);
 
-  function go() {
-    if (!next) return;
+  function go(to: HTMLAnchorElement) {
     enter('held');
-    // Under the cover, back to where the runway starts: that is where the browser will
-    // bring the visitor back to, and from there the page can be left again.
     setWheelHeld(true);
-    window.scrollTo({ top: runwayStart(), behavior: 'instant' });
+    // Under the cover, back to where the runway starts: that is where the browser will
+    // bring the visitor back to, and from there the page can be left again. A page left
+    // by a link stays where it is.
+    if (!stays) window.scrollTo({ top: runwayStart(), behavior: 'instant' });
     try {
-      sessionStorage.setItem(HANDOVER, `${new URL(next.href).pathname}|${Date.now()}`);
+      sessionStorage.setItem(HANDOVER, `${new URL(to.href).pathname}|${Date.now()}`);
     } catch {
       // Without storage the next page opens uncovered.
     }
@@ -345,17 +396,63 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       // The page is still here: the next one did not open. Let go of the window.
       if (phase === 'held' && !document.hidden) fallBack();
     }, GIVE_UP);
-    window.location.assign(next.href + carriedSearch(window.location.search));
+    window.location.assign(to.href + carriedSearch(window.location.search));
   }
   function fallBack() {
     window.clearTimeout(giveUp);
     departure.reset();
     setWheelHeld(false);
-    window.scrollTo({ top: runwayStart(), behavior: 'instant' });
+    if (!stays) window.scrollTo({ top: runwayStart(), behavior: 'instant' });
     travel = edgeTravel(1, span, leadsFor(false));
     enter('recede');
     stage.wake();
   }
+
+  /**
+   * Follows a link under the wash, which covers the window by itself: from where the
+   * link was clicked, or, if the wash is already on its way up, from where it is.
+   */
+  function flood(to: HTMLAnchorElement, x: number, y: number) {
+    bound = to;
+    covered = false;
+    stays = phase === 'rest';
+    bring(linesOf(to));
+    setWheelHeld(true);
+    prefetch(to.href);
+    if (phase === 'rest' && look !== 'ribbons') {
+      spreadFrom(x, y);
+      floodFrom = -Math.min(leadsFor(false).in, DROP_START);
+    } else {
+      floodFrom = travel;
+    }
+    travel = floodFrom;
+    floodIn = spillTime(edgeTravel(1, span, leadsFor(false)) - floodFrom);
+    enter('flood');
+    stage.wake();
+  }
+  // A plain click on a link the wash leads through. Anything else (a new tab, a
+  // download, a click something else has dealt with) is the browser's.
+  const onClick = (event: MouseEvent) => {
+    if (phase !== 'rest' && phase !== 'cover') return;
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link =
+      event.target instanceof Element
+        ? event.target.closest<HTMLAnchorElement>('a[data-wash]')
+        : null;
+    if (link?.origin !== window.location.origin) return;
+    if (link.target !== '' && link.target !== '_self') return;
+    event.preventDefault();
+    // A link followed from the keyboard has no place of its own: its middle, then.
+    const box = link.getBoundingClientRect();
+    const byPointer = event.detail > 0;
+    flood(
+      link,
+      byPointer ? event.clientX : box.left + box.width / 2,
+      byPointer ? event.clientY : box.top + box.height / 2,
+    );
+  };
+  document.addEventListener('click', onClick);
 
   // The page is left under a full cover: the browser's own page transition has nothing
   // to add, and would show the picture of this page a moment longer than the wash.
@@ -452,6 +549,12 @@ export async function create(stage: Stage): Promise<SceneInstance> {
           ? PULL * (1 - Math.max(0, Math.abs(gap) / PULL_REACH - 0.7) / 0.3) * (film ? 0.6 : 1)
           : 0;
       for (let i = 0; i < points; i++) {
+        // A wash that spreads all the way round has no ends to its edge: it stays
+        // level, or the two would not meet.
+        if (ring) {
+          targets[i] = 0;
+          continue;
+        }
         const share =
           look === 'ribbons'
             ? (bands[i] ?? 0)
@@ -486,8 +589,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       sheetCorners.needsUpdate = true;
       materials.size.value.set(width, height);
       materials.ratio.value = stage.pixelRatio;
-      span = height;
-      if (dome) centre(width / 2);
+      if (ring) spreadFrom(middle.x, middle.y);
+      else ownWay();
       stale = true;
     },
     frame(delta) {
@@ -500,11 +603,14 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       if (phase === 'rest' || phase === 'cover') {
         const verdict = departure.update(progress, covered);
         if (verdict === 'back') window.scrollTo({ top: runwayStart(), behavior: 'instant' });
-        if (verdict === 'go') go();
+        if (verdict === 'go' && next) {
+          stays = false;
+          go(next);
+        }
       }
       if (phase === 'rest' && progress > 0) {
-        bringNext();
-        if (dome) centre(pointer?.x ?? width / 2);
+        bring(linesOf(next));
+        ownWay(pointer?.x ?? width / 2);
         front.value = start;
         front.velocity = 0;
         enter('cover');
@@ -535,6 +641,13 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         if (progress === 0 && travel < start + 1 && edges.every((edge) => edge.settled)) {
           enter('rest');
         }
+      } else if (phase === 'flood') {
+        const share = clock / floodIn;
+        const end = edgeTravel(1, span, leadsFor(false));
+        travel = floodFrom + (end - floodFrom) * spill(share);
+        spread = filmSpread(share);
+        // The window was covered at the last frame: the page can go.
+        if (covered && bound) go(bound);
       } else if (phase === 'leave') {
         const gone = clock / leaveIn;
         travel = edgeTravel(paced(gone), span, leadsFor(true));
@@ -550,6 +663,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         travel = edgeTravel(1, span, leadsFor(false));
       }
       if (phase === 'rest') {
+        if (ring) ownWay();
+        bound = undefined;
         travel = start;
         speed = 0;
         drops.clear();
@@ -600,6 +715,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       window.removeEventListener('pageswap', onSwap);
       window.removeEventListener('pageshow', onShow);
       window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('click', onClick);
       delete root.dataset.washRunway;
       sheetGeometry.dispose();
       lettering.geometry.dispose();

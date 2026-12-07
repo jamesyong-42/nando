@@ -7,6 +7,8 @@ import {
   glide,
   PLAIN_LEADS,
   runwayProgress,
+  spill,
+  spillTime,
 } from './journey';
 
 describe('runwayProgress', () => {
@@ -68,6 +70,21 @@ describe('amble', () => {
     expect(amble(0.5)).toBeCloseTo(0.5);
     expect(amble(0.1)).toBeLessThan(0.05);
     expect(amble(0.55) - amble(0.45)).toBeLessThan(glide(0.55) - glide(0.45));
+  });
+});
+
+describe('spill', () => {
+  it('is fastest at the start and comes to rest at the end', () => {
+    expect(spill(0)).toBe(0);
+    expect(spill(1)).toBe(1);
+    expect(spill(0.1)).toBeGreaterThan(0.12);
+    expect(spill(1) - spill(0.9)).toBeLessThan(spill(0.1) - spill(0));
+  });
+
+  it('takes longer the further there is to go, and never no time at all', () => {
+    expect(spillTime(2800)).toBeCloseTo(2);
+    expect(spillTime(1400)).toBeCloseTo(1);
+    expect(spillTime(10)).toBeGreaterThan(0.4);
   });
 });
 

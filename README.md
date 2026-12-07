@@ -145,6 +145,8 @@ The gallery and the case studies read as one run: scrolling on past a page's foo
 4. **The page change.** At the end of the runway the sheet covers the window, and the next page opens underneath: an ordinary navigation. That page paints the same cover and heading with plain CSS before anything else, and its own `wash` scene takes them over.
 5. **Moving on.** The ink carries on up and off the window, water trailing. The heading stays where it is: above the edge it is still the sheet's, in ink; below it, it is the page's own, in acid. There is one heading from start to end, which changes colour as the edge passes through it.
 
+**Links go under it too.** A link that carries the heading of the page it leads to (`data-wash`: the gallery's cards, archive rows and project index, and every footer's Next link) is followed under the same wash. Clicked, the ink lands as a drop where the click was and spreads from there until it covers the window; followed from the keyboard, it spreads from the link's middle. The page stays scrolled where it is, so Back returns there. A click with a modifier key, or on a link that opens elsewhere, is left to the browser. If the wash is already part-way up when a link is clicked, it carries on up by itself.
+
 `?wash=` picks the look, and is passed on to the next page:
 
 | Address         | Look                                                                     |
@@ -169,7 +171,7 @@ Three things to know:
 - **Back works as usual.** Before it opens the next page, the scene scrolls the covered page back to the start of its runway, so that is where the browser returns to.
 - **Without the scene, pages change as before.** On touch screens, with reduced motion or without WebGL there is no runway, and a scroll gesture at the end of a page opens the next one (`src/scripts/navigation.ts`). A page that opens covered where its scene cannot run slides the cover away with CSS (`src/scripts/wash.ts`).
 - **The heading is set once.** `.case-header h1` and the copy the wash carries (`.wash-title`, in `Site.astro`) share one CSS rule in `case-study.css`, and both get their lines from `headingLines()` (`src/lib/portfolio.ts`). A test checks that the copy lies exactly on the heading.
-- **Contact and Playground are outside the run.** Only footers with `<PageFooter wash>` lead on under the wash. Contact has no heading, so the wash that leads to it carries none.
+- **Contact and Playground are outside the run.** Only footers with `<PageFooter wash>` lead on under the wash, and only links with `data-wash` are followed under it. Contact has no heading, so the wash that leads to it carries none.
 
 ### The font atlases
 

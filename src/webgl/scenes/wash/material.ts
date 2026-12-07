@@ -132,9 +132,19 @@ export function createWashMaterials(
   );
   /** The drops: where each is (CSS pixels) and its radius; 0 for none. */
   const drops = Array.from({ length: DROPS }, () => uniform(new Vector4(0, 0, 0, 0)));
-  /** Bloom: the middle the dome swells from, and how far from it the way starts. */
+  /**
+   * Which way the wash goes: 0 up from the bottom of the window, 1 outwards from a
+   * point. Ribbons only ever go up.
+   */
+  const radial = uniform(spreads(look) ? 1 : 0);
+  /** Outwards: the point it spreads from, and how far from it the way starts. */
   const origin = uniform(new Vector2(0, 0));
   const base = uniform(0);
+  /**
+   * Ink that spreads from a point in the window starts there as a round drop: whether
+   * (1 or 0), and how far from the point the paper's pattern has its full say.
+   */
+  const seed = uniform(new Vector2(0, 1));
   /** The title: device pixels per em, how much it thins towards the edge (0…1)… */
   const em = uniform(1);
   const swell = uniform(1);
@@ -142,18 +152,23 @@ export function createWashMaterials(
   const grow = uniform(0);
 
   function wayOf(place: Node<'vec2'>): Way {
-    if (spreads(look)) {
-      const away = place.sub(origin);
-      const far = length(away);
-      return {
-        travel: far.sub(base),
-        // The angle from the right-hand side round to the left, over the top.
-        along: clamp(atan(away.y.negate(), away.x).div(Math.PI), 0, 1),
-        run: max(far, 1).mul(Math.PI),
-      };
-    }
-    return { travel: size.y.sub(place.y), along: place.x.div(size.x), run: size.x };
+    const up = { travel: size.y.sub(place.y), along: place.x.div(size.x), run: size.x };
+    if (look === 'ribbons') return up;
+    const away = place.sub(origin);
+    const far = length(away);
+    const outwards = radial.greaterThan(0.5);
+    return {
+      travel: select(outwards, far.sub(base), up.travel),
+      // The angle from the right-hand side round to the left, over the top.
+      along: select(outwards, clamp(atan(away.y.negate(), away.x).div(Math.PI), 0, 1), up.along),
+      run: select(outwards, max(far, 1).mul(Math.PI), up.run),
+    };
   }
+  /** How much of the paper's pattern counts at a place: less, close to a drop's middle. */
+  const stillAt = (place: Node<'vec2'>) => {
+    const near = clamp(length(place.sub(origin)).div(seed.y), 0, 1);
+    return mix(1, near.mul(near).mul(near.mul(-2).add(3)), seed.x);
+  };
 
   /** A point's offset in a layer's edge; points past either end count as the end. */
   const offsetOf = (layer: number, index: Node<'float'>) =>
@@ -236,7 +251,7 @@ export function createWashMaterials(
   let body = depthOf(way, 2).depth;
   const coats: Coat[] = [];
   if (ink) {
-    coats.push(...ink.coats(at, first, second, body));
+    coats.push(...ink.coats(at, first, second, body, stillAt(at)));
   } else {
     for (const drop of drops) {
       body = melt(body, drop.z.sub(length(at.sub(drop.xy))), MELT);
@@ -280,7 +295,7 @@ export function createWashMaterials(
   const plain = depthOf(wayOf(titleAt), 2);
   // Under ink the letters go by the ink's own front, which is not its plain edge, and
   // surface in it: there only once the pigment has closed over them some way.
-  const soaked = ink?.under(titleAt, plain.depth);
+  const soaked = ink?.under(titleAt, plain.depth, stillAt(titleAt));
   const shown = soaked
     ? soaked.cover.mul(mix(1, smoothstep(0, SURFACE, soaked.depth), swell))
     : cover(plain.depth);
@@ -318,8 +333,10 @@ export function createWashMaterials(
     travels,
     offsets,
     drops,
+    radial,
     origin,
     base,
+    seed,
     em,
     swell,
     grow,

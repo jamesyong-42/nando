@@ -55,6 +55,24 @@ export function amble(time: number): number {
 }
 
 /**
+ * Fast away and ever slower, as a drop spreads: the share of the way after a share of
+ * the time.
+ */
+export function spill(time: number): number {
+  return 1 - (1 - clamp(time)) ** 1.3;
+}
+
+/** A wash that covers the window by itself goes this fast on average, in CSS pixels a second… */
+const SPILL_RATE = 1400;
+/** …but takes at least this long, in seconds, however little is left to cover. */
+const SPILL_LEAST = 0.45;
+
+/** How long a wash takes to cover `distance` CSS pixels by itself, in seconds. */
+export function spillTime(distance: number): number {
+  return Math.max(SPILL_LEAST, distance / SPILL_RATE);
+}
+
+/**
  * How far ahead of the body a film of the wash runs, 0…1 of its full lead: nothing at
  * either end of the way, so that all of it arrives and all of it leaves.
  */
