@@ -5,6 +5,7 @@ const strings = '[data-webgl-scene="intro-strings"]';
 const lens = '[data-webgl-scene="lens-frame"]';
 const cards = '[data-webgl-scene="media-cards"]';
 const titles = '[data-webgl-scene="titles"]';
+const text = '[data-webgl-scene="text"]';
 // The wrapper has no height of its own, so check an actual rule line.
 const rule = '.intro-rules i >> nth=0';
 
@@ -83,7 +84,7 @@ test('the lens study draws only the lens, over its image', async ({ page, errors
 
 test.describe('the featured cards', () => {
   const host = (page: Page) => page.locator(cards);
-  const showing = (page: Page) => page.locator('.webgl-surface.showing');
+  const showing = (page: Page) => page.locator('.project-card .webgl-surface.showing');
   /** A card that is on screen when the page opens, below the navigation. */
   const firstCard = (page: Page) => page.locator('.project-card').first();
 
@@ -320,6 +321,161 @@ test.describe('the titles', () => {
   });
 });
 
+test.describe('the running text', () => {
+  const host = (page: Page) => page.locator(text);
+  const statement = (page: Page) => page.locator('.home-statement');
+  /** Whether the HTML's own letters are painted, or left to the canvas. */
+  const painted = (block: ReturnType<Page['locator']>) =>
+    block.evaluate(
+      (element) => getComputedStyle(element).webkitTextFillColor !== 'rgba(0, 0, 0, 0)',
+    );
+
+  test.beforeEach(async ({ page }) => {
+    await serveStandInImages(page);
+  });
+
+  test('touch screens keep the HTML text', async ({ page, isMobile, errors }) => {
+    test.skip(!isMobile, 'touch screens only');
+    await page.goto('/home/');
+    await expect(host(page)).toHaveAttribute('data-webgl-reason', 'needs a mouse or trackpad');
+    await expect(page.locator('[data-webgl-text]')).toHaveCount(0);
+    await expect(page.locator('.webgl-surface')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test.describe('with a mouse', () => {
+    test.skip(({ isMobile }) => isMobile, 'the text effects need a mouse or trackpad');
+
+    async function open(page: Page, path: string) {
+      await page.goto(path);
+      await page.mouse.move(2, 2);
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      await expect(host(page)).toHaveAttribute('data-webgl-backend', /^(webgpu|webgl2)$/);
+    }
+
+    /** Scrolls so that `block` starts a quarter of the way down the window. */
+    async function bringIn(block: ReturnType<Page['locator']>) {
+      await block.evaluate((element) => {
+        const top = element.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: Math.round(top - window.innerHeight / 4), behavior: 'instant' });
+      });
+    }
+
+    /** The upper part of a block: the pointer and its trail stay below it. */
+    async function upperPart(block: ReturnType<Page['locator']>) {
+      const box = await block.boundingBox();
+      if (!box) throw new Error('The block is not on screen');
+      return { x: box.x, y: box.y, width: box.width, height: Math.round(box.height / 3) };
+    }
+
+    test('text below the window waits, arrives as it scrolls in and is HTML again', async ({
+      page,
+      errors,
+    }) => {
+      await page.goto('/home/?webgl=off');
+      await bringIn(statement(page));
+      const html = await page.screenshot({ clip: await upperPart(statement(page)) });
+
+      await open(page, '/home/');
+      // It waits unpainted, but it is still there to be read, selected and searched.
+      await expect(statement(page)).toHaveAttribute('data-webgl-text', '');
+      expect(await painted(statement(page))).toBe(false);
+      await expect(statement(page)).toBeVisible();
+      await expect(page.getByText('I believe small groups')).toHaveCount(1);
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active');
+
+      await bringIn(statement(page));
+      // The canvas draws the letters in…
+      await expect(statement(page).locator('.webgl-surface')).toHaveClass(/showing/);
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      // …and then the page is its HTML again, pixel for pixel.
+      await expect(statement(page)).not.toHaveAttribute('data-webgl-text', { timeout: 8_000 });
+      await expect(statement(page).locator('.webgl-surface')).not.toHaveClass(/showing/);
+      expect(await painted(statement(page))).toBe(true);
+      expect(await page.screenshot({ clip: await upperPart(statement(page)) })).toEqual(html);
+      expect(errors).toEqual([]);
+    });
+
+    test('text that is on screen when the scene starts is left as it is', async ({
+      page,
+      errors,
+    }) => {
+      // A window tall enough to show the statement from the start.
+      await page.setViewportSize({ width: 1440, height: 2600 });
+      await open(page, '/home/');
+      await expect(statement(page)).toBeInViewport();
+      await expect(statement(page)).not.toHaveAttribute('data-webgl-text');
+      await expect(statement(page).locator('.webgl-surface')).not.toHaveClass(/showing/);
+      expect(errors).toEqual([]);
+    });
+
+    test('the pointer changes the letters around it, and leaves HTML behind', async ({
+      page,
+      errors,
+    }) => {
+      await page.goto('/home/?webgl=off');
+      await bringIn(statement(page));
+      const html = await page.screenshot({ clip: await upperPart(statement(page)) });
+
+      await open(page, '/home/');
+      await bringIn(statement(page));
+      await expect(statement(page)).not.toHaveAttribute('data-webgl-text', { timeout: 8_000 });
+      const clip = await upperPart(statement(page));
+      expect(await page.screenshot({ clip })).toEqual(html);
+
+      // Just below the compared part: its letters are within the pointer's reach.
+      const y = clip.y + clip.height + 24;
+      await page.mouse.move(clip.x + 40, y);
+      await page.mouse.move(clip.x + 140, y, { steps: 5 });
+      await expect(statement(page)).toHaveAttribute('data-webgl-text', '');
+      await expect(statement(page).locator('.webgl-surface')).toHaveClass(/showing/);
+      await expect
+        .poll(async () => (await page.screenshot({ clip })).equals(html), { timeout: 5_000 })
+        .toBe(false);
+
+      await page.mouse.move(2, 2);
+      await expect(statement(page)).not.toHaveAttribute('data-webgl-text', { timeout: 8_000 });
+      expect(await page.screenshot({ clip })).toEqual(html);
+      expect(errors).toEqual([]);
+    });
+
+    test('case-study copy arrives and is HTML again; emphasis is never redrawn', async ({
+      page,
+      errors,
+    }) => {
+      const copy = (target: Page) => target.locator('.project-copy:not(.phone-only)').first();
+      await page.goto('/cleopatrajeans/?webgl=off');
+      await bringIn(copy(page));
+      const html = await page.screenshot({ clip: await upperPart(copy(page)) });
+
+      await open(page, '/cleopatrajeans/');
+      await expect(copy(page)).toHaveAttribute('data-webgl-text', '');
+      const emphasis = copy(page).locator('em').first();
+      await expect(emphasis).toHaveAttribute('data-webgl-kept', '');
+      // The words in the serif keep their own paint while the rest is left to the canvas.
+      expect(await painted(copy(page))).toBe(false);
+      expect(await painted(emphasis)).toBe(true);
+
+      await bringIn(copy(page));
+      await expect(copy(page)).not.toHaveAttribute('data-webgl-text', { timeout: 10_000 });
+      await expect(emphasis).not.toHaveAttribute('style', /opacity/);
+      expect(await page.screenshot({ clip: await upperPart(copy(page)) })).toEqual(html);
+      expect(errors).toEqual([]);
+    });
+
+    test('?text=none leaves the text to HTML', async ({ page, errors }) => {
+      await open(page, '/home/?text=none');
+      await expect(page.locator('[data-webgl-text]')).toHaveCount(0);
+      await bringIn(statement(page));
+      await page.mouse.move(700, 300);
+      await page.mouse.move(760, 320, { steps: 4 });
+      await expect(page.locator('[data-webgl-text]')).toHaveCount(0);
+      await expect(page.locator('.webgl-surface.showing')).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  });
+});
+
 test('three.js is only requested on pages with a scene', async ({ page }) => {
   const scripts: string[] = [];
   page.on('request', (request) => {
@@ -341,5 +497,9 @@ test.describe('with reduced motion', () => {
     await page.goto('/playground/');
     await expect(page.locator(lens)).toHaveAttribute('data-webgl-state', 'off');
     await expect(page.locator('.lab-lens .artwork')).toBeVisible();
+    // Text that would otherwise wait below the window is simply there.
+    await page.goto('/home/');
+    await expect(page.locator(text)).toHaveAttribute('data-webgl-state', 'off');
+    await expect(page.locator('[data-webgl-text]')).toHaveCount(0);
   });
 });

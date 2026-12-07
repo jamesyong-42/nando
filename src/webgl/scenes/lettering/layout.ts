@@ -1,3 +1,7 @@
+/**
+ * Lettering as geometry: the characters the page set, turned into the boxes a shader
+ * draws them in. Pure, so it can be tested without a browser.
+ */
 import { glyphOf, type FontData } from './font';
 
 /** One character as the page set it. */
@@ -11,6 +15,17 @@ export interface Placement {
   size: number;
 }
 
+/** A run of characters on one baseline. */
+export interface Line {
+  /** Its baseline, and the left and right ends of its characters' boxes. CSS pixels. */
+  baseline: number;
+  left: number;
+  right: number;
+  /** Its characters: the first one's place among those drawn, and how many there are. */
+  first: number;
+  count: number;
+}
+
 /** Two triangles per character, ready for a `BufferGeometry`. */
 export interface Quads {
   /** Corners in CSS pixels (x, y, 0), y down. */
@@ -19,13 +34,23 @@ export interface Quads {
   uvs: Float32Array;
   /** Each character's place in reading order, 0…1, repeated on its four corners. */
   orders: Float32Array;
+  /**
+   * The point a character is moved and scaled about as a whole: the middle of its box,
+   * on its baseline (x, y), repeated on its four corners.
+   */
+  anchors: Float32Array;
   indices: Uint16Array;
+  /** The lines the characters stand on, in reading order. */
+  lines: Line[];
   /** The box around all of it, in CSS pixels. */
   left: number;
   top: number;
   right: number;
   bottom: number;
 }
+
+/** Baselines closer than this share of the font size are one line. */
+const SAME_LINE = 0.25;
 
 const isSpace = (code: number) => /\s/u.test(String.fromCodePoint(code));
 
@@ -51,7 +76,9 @@ export function buildQuads(placements: readonly Placement[], font: FontData): Qu
     positions: new Float32Array(count * 12),
     uvs: new Float32Array(count * 8),
     orders: new Float32Array(count * 4),
+    anchors: new Float32Array(count * 8),
     indices: new Uint16Array(count * 6),
+    lines: [],
     left: Infinity,
     top: Infinity,
     right: -Infinity,
@@ -74,6 +101,20 @@ export function buildQuads(placements: readonly Placement[], font: FontData): Qu
       index * 8,
     );
     quads.orders.fill(count > 1 ? index / (count - 1) : 0, index * 4, index * 4 + 4);
+    const middle = (left + right) / 2;
+    quads.anchors.set(
+      [middle, baseline, middle, baseline, middle, baseline, middle, baseline],
+      index * 8,
+    );
+    // A character well above or below the one before starts a new line.
+    const line = quads.lines.at(-1);
+    if (line && Math.abs(baseline - line.baseline) < size * SAME_LINE) {
+      line.left = Math.min(line.left, left);
+      line.right = Math.max(line.right, right);
+      line.count++;
+    } else {
+      quads.lines.push({ baseline, left, right, first: index, count: 1 });
+    }
     const corner = index * 4;
     quads.indices.set(
       [corner, corner + 2, corner + 1, corner + 1, corner + 2, corner + 3],

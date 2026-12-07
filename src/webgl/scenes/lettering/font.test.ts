@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import light from '../../../assets/fonts/msdf/space-grotesk-312.json';
+import regular from '../../../assets/fonts/msdf/space-grotesk-400.json';
+import medium from '../../../assets/fonts/msdf/space-grotesk-450.json';
 import bold from '../../../assets/fonts/msdf/space-grotesk-700.json';
 import { fieldRange, glyphOf, type FontData } from './font';
 
-const fonts: FontData[] = [light, bold];
+/** The weights titles are set in, in capitals, and the weights of running text. */
+const titles: FontData[] = [light, bold];
+const text: FontData[] = [regular, medium];
+const fonts: FontData[] = [...titles, ...text];
 
 describe('the baked fonts', () => {
   it('have every capital, digit and the punctuation titles use', () => {
@@ -14,8 +19,16 @@ describe('the baked fonts', () => {
     }
   });
 
-  it('have no lower case: such lettering keeps its HTML', () => {
-    for (const font of fonts) expect(glyphOf(font, 0x61)).toBeUndefined();
+  it('have no lower case in the title weights: such lettering keeps its HTML', () => {
+    for (const font of titles) expect(glyphOf(font, 0x61)).toBeUndefined();
+  });
+
+  it('have lower case and accents in the weights of running text', () => {
+    for (const font of text) {
+      for (const character of 'abcdefghijklmnopqrstuvwxyzáçéñöü$“”…') {
+        expect(glyphOf(font, character.codePointAt(0) ?? 0), character).toBeDefined();
+      }
+    }
   });
 
   it('place each character inside the picture, with room for the distance field', () => {
@@ -54,6 +67,7 @@ describe('the baked fonts', () => {
       expect(font.depth).toBeLessThan(fieldRange(font) / 2);
     }
     expect(bold.stem).toBeGreaterThan(light.stem);
+    expect(medium.stem).toBeGreaterThan(regular.stem);
   });
 });
 

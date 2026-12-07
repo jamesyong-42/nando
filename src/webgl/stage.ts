@@ -192,8 +192,9 @@ export async function mountStage(
     const painter = webgpu ? directPainter(surfaceCanvas) : copyPainter(surfaceCanvas);
     const size: SurfaceSize = { width: 0, height: 0, columns: 0, rows: 0, stale: true };
     let allocated = false;
-    surfaceSizes.set(element, size);
-    observeSize(surfaceObserver, element);
+    // The canvas fills its target unless the page's CSS gives it another box.
+    surfaceSizes.set(surfaceCanvas, size);
+    observeSize(surfaceObserver, surfaceCanvas);
     surfaceCleanups.push(() => {
       painter.dispose();
       surfaceCanvas.remove();
@@ -201,11 +202,18 @@ export async function mountStage(
     const hide = () => surfaceCanvas.classList.remove('showing');
     return {
       element,
+      canvas: surfaceCanvas,
       get width() {
         return size.width;
       },
       get height() {
         return size.height;
+      },
+      get columns() {
+        return size.columns;
+      },
+      get rows() {
+        return size.rows;
       },
       get aspect() {
         return size.rows > 0 ? size.columns / size.rows : 0;

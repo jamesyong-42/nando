@@ -21,14 +21,19 @@ export interface Stage {
 }
 
 /**
- * A canvas the stage keeps over one target element, sized to it. It shows from its next
- * `render` until `hide`; hidden, the page's own content shows (see webgl.css).
+ * A canvas the stage keeps over one target element. It fills the element unless the
+ * page's CSS gives it another box (lettering gets room around it, see webgl.css). It
+ * shows from its next `render` until `hide`; hidden, the page's own content shows.
  */
 export interface Surface {
   readonly element: HTMLElement;
-  /** The element's size in CSS pixels, before any transforms. */
+  readonly canvas: HTMLCanvasElement;
+  /** The canvas's size in CSS pixels, before any transforms. */
   readonly width: number;
   readonly height: number;
+  /** The size of its drawing buffer, in the device pixels the canvas is shown in. */
+  readonly columns: number;
+  readonly rows: number;
   /** Width / height of the canvas; 0 while the element is not laid out. */
   readonly aspect: number;
   /** Draws into this surface's canvas and shows it. */

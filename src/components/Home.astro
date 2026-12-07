@@ -50,6 +50,7 @@ const galleryStyle = {
       <SiteNav inGallery />
       <div class="composition home-composition" style={galleryStyle}>
         {!intro && <h1 class="sr-only">Selected work by Nando Correa</h1>}
+        <WebGLScene scene="text" targets=".home-statement, .archive-row" mouseOnly />
         <section class="featured-work" aria-label="Featured projects">
           <WebGLScene scene="media-cards" targets=".project-card .clip" mouseOnly />
           {home.featured.map((card, i) => (

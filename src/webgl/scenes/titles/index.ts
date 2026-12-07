@@ -14,14 +14,14 @@ import {
   Scene,
 } from 'three/webgpu';
 import { Spring } from '../../../scripts/lib/spring';
-import { snapToPixels } from '../../pixels';
 import type { SceneInstance, Stage } from '../../types';
 import { Drag, DRAG_REACH } from '../media-cards/drag';
-import { loadAtlas } from './atlas';
+import { loadAtlas } from '../lettering/atlas';
 import { titleEffects } from './effects';
-import { buildQuads, type Quads } from './layout';
+import { buildQuads, type Quads } from '../lettering/layout';
 import { createTitleMaterial } from './material';
-import { readPlacements } from './read';
+import { paintedOrigin, readPlacements } from '../lettering/read';
+import { paintedGrowth } from '../lettering/weight';
 
 /** Lettering smooths its own edges. */
 export const flat = true;
@@ -43,6 +43,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   if (!element) throw new Error('titles needs a title');
   const title = element;
   const effects = titleEffects(window.location.search);
+  const growth = paintedGrowth(navigator.userAgent);
   // Before the web font arrives the page is set in another font's metrics.
   await document.fonts.ready;
   const { font, texture } = await loadAtlas(Number(getComputedStyle(title).fontWeight));
@@ -99,19 +100,16 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   function measure(): boolean {
     stale = false;
     const style = getComputedStyle(title);
-    const box = stage.host.getBoundingClientRect();
     const ratio = stage.pixelRatio;
     // The canvas starts on a device pixel; the page's positions are measured from there.
-    const origin = {
-      x: snapToPixels(box.left, box.width, ratio).start / ratio,
-      y: snapToPixels(box.top, box.height, ratio).start / ratio,
-    };
-    const placements = readPlacements(title, font.ascender, origin);
+    const origin = paintedOrigin(stage.host, ratio);
+    const placements = origin && readPlacements(title, font.ascender, origin, ratio)?.placements;
     quads = placements?.length ? buildQuads(placements, font) : undefined;
     letter(quads);
     fontSize = Number.parseFloat(style.fontSize);
     look.ink.value.setStyle(style.color, LinearSRGBColorSpace);
     look.size.value = fontSize * ratio;
+    look.grow.value = growth;
     look.reach.value = fontSize * LENS_REACH;
     const wasShown = shown;
     // By its opacity: while the canvas draws the title, the page hides it another way.

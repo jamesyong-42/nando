@@ -113,6 +113,7 @@ const preview =
         </header>
       )}
       <div class="case-panels">
+        <WebGLScene scene="text" targets=".project-copy:not(.phone-only)" mouseOnly />
         {rules?.map((y) => (
           <div aria-hidden="true" class="ruled-line" style={{ top: desktopCqw(y) }}></div>
         ))}

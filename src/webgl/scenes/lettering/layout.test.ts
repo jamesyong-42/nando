@@ -58,6 +58,27 @@ describe('buildQuads', () => {
     expect(quads).toMatchObject({ left: -10, top: 20, right: 140, bottom: 230 });
   });
 
+  it('gives each character the middle of its box on the baseline to move about', () => {
+    const quads = buildQuads([{ code: 65, x: 10, baseline: 200, size: 100 }], font);
+    expect([...(quads?.anchors ?? [])]).toEqual([40, 200, 40, 200, 40, 200, 40, 200]);
+  });
+
+  it('groups the characters into lines by their baselines', () => {
+    const quads = buildQuads(
+      [
+        { code: 65, x: 0, baseline: 100, size: 100 },
+        { code: 32, x: 60, baseline: 100, size: 100 },
+        { code: 66, x: 90, baseline: 100, size: 100 },
+        { code: 65, x: 0, baseline: 220, size: 100 },
+      ],
+      font,
+    );
+    expect(quads?.lines).toEqual([
+      { baseline: 100, left: -10, right: 140, first: 0, count: 2 },
+      { baseline: 220, left: -10, right: 70, first: 2, count: 1 },
+    ]);
+  });
+
   it('is undefined when the font lacks a character', () => {
     expect(buildQuads([{ code: 67, x: 0, baseline: 0, size: 10 }], font)).toBeUndefined();
   });

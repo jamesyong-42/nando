@@ -33,7 +33,7 @@ import {
   type Texture,
 } from 'three/webgpu';
 import type { TitleEffect } from './effects';
-import { fieldRange, type FontData } from './font';
+import { fieldRange, type FontData } from '../lettering/font';
 
 /** Swell: the share of the arrival over which the letters start one after another. */
 const STAGGER = 0.55;
@@ -61,6 +61,8 @@ export function createTitleMaterial(
   const ink = uniform(new Color(1, 1, 1));
   /** Device pixels per em: how many pixels the distance field is spread over. */
   const size = uniform(1);
+  /** How much heavier the browser paints text than its outlines, in device pixels a side. */
+  const grow = uniform(0);
   /** How much of the title has arrived, 0…1. */
   const show = uniform(0);
   /** Hollow, thin: where the pointer's lens is (CSS pixels), and how strong (0…1). */
@@ -98,8 +100,11 @@ export function createTitleMaterial(
   /** How much of a pixel lies beyond `ems` inside the letter: 1 well within, 0 well outside. */
   const cover = (ems: Node<'float'>) => clamp(ems.mul(size).add(0.5), 0, 1);
 
-  /** How far the outline is drawn inside the letter's own, in ems: the letter gets lighter. */
-  let inset: Node<'float'> = float(0);
+  /**
+   * How far the outline is drawn inside the letter's own, in ems: the letter gets
+   * lighter. It starts a little outside, by as much as the browser fattens its text.
+   */
+  let inset: Node<'float'> = grow.div(size).negate();
   /** How much the letter is opened into an outline, 0…1. */
   let open: Node<'float'> = float(0);
   let opacity: Node<'float'>;
@@ -148,5 +153,5 @@ export function createTitleMaterial(
   material.positionNode = vec3(place, 0);
   material.colorNode = ink;
   material.opacityNode = filled.sub(inside).mul(opacity);
-  return { material, ink, size, show, lens, reach, grip, pull, hold, source, span };
+  return { material, ink, size, grow, show, lens, reach, grip, pull, hold, source, span };
 }

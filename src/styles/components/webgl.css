@@ -66,9 +66,40 @@
     visibility: visible;
   }
 
+  /* Running text: the home statement, the archive rows and the case-study copy. Each
+     block's canvas reaches a little past it, for descenders and for letters the pointer
+     moves. While the canvas draws a block, or the block has yet to arrive, the HTML's
+     letters are not painted; they stay in place for layout, selection and assistive
+     technology. Words in another font (emphasis) are not redrawn and stay as they are. */
+  .project-copy {
+    position: relative;
+  }
+  :is(.home-statement, .archive-row, .project-copy) > .webgl-surface {
+    inset: -0.6em auto auto -0.6em;
+    width: calc(100% + 1.2em);
+    height: calc(100% + 1.2em);
+  }
+  [data-webgl-text] {
+    -webkit-text-fill-color: transparent;
+  }
+  [data-webgl-text] [data-webgl-kept] {
+    -webkit-text-fill-color: currentcolor;
+  }
+
   /* Playground: the lens study draws only the lens, over its own image. */
   .lab-lens {
     position: relative;
     touch-action: pan-y;
+  }
+
+  /* Paper shows the page's own text, never a canvas or text that has yet to arrive. */
+  @media print {
+    .webgl-surface,
+    .webgl-canvas {
+      display: none;
+    }
+    [data-webgl-text] {
+      -webkit-text-fill-color: currentcolor;
+    }
   }
 }
