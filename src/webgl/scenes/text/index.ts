@@ -42,7 +42,7 @@ const LENS_FADE = 10;
 /** Two sizes of a box that differ by less than this, in CSS pixels, are the same size. */
 const SAME_SIZE = 0.01;
 /** How quickly the ghosts of selected letters take up a stir, and lose it (a share a second). */
-const STIR_FOLLOW = 5;
+const STIR_FOLLOW = 9;
 
 type Look = ReturnType<typeof createTextMaterial>;
 

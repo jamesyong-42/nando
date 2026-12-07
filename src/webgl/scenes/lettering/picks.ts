@@ -6,14 +6,14 @@
  */
 
 /** How long a letter takes to go out of focus, or to come back, in seconds. */
-export const TURN = 0.5;
+export const TURN = 0.26;
 /**
  * The wave: a letter starts to turn this long after one where the change began, for
  * each em it is away from it, and never later than `most` seconds.
  */
-export const WAVE = { perEm: 0.035, most: 0.3 };
+export const WAVE = { perEm: 0.014, most: 0.12 };
 /** A change stirs the letters that are out of focus; they come to rest in this many seconds. */
-export const CALM = 4.5;
+export const CALM = 3;
 
 /** The start time of a turn that was over long ago. */
 const LONG_AGO = -1e6;
@@ -22,10 +22,13 @@ const EACH = 3;
 /** A letter has four corners, and each carries the letter's numbers. */
 const CORNERS = 4;
 
-/** How far out of focus a letter is at `now`, having started from `from` towards `to` at `since`. */
+/**
+ * How far out of focus a letter is at `now`, having started from `from` towards `to` at
+ * `since`. It sets off at once and eases into place.
+ */
 export function turned(from: number, to: number, since: number, now: number): number {
-  const share = Math.min(1, Math.max(0, (now - since) / TURN));
-  return from + (to - from) * share * share * (3 - 2 * share);
+  const left = 1 - Math.min(1, Math.max(0, (now - since) / TURN));
+  return from + (to - from) * (1 - left * left * left);
 }
 
 /** How long after a change a letter `distance` away from where it began starts to turn. */

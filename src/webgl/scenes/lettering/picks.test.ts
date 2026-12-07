@@ -5,7 +5,8 @@ describe('turned', () => {
   it('goes from one state to the other in the time a turn takes', () => {
     expect(turned(0, 1, 10, 9)).toBe(0);
     expect(turned(0, 1, 10, 10)).toBe(0);
-    expect(turned(0, 1, 10, 10 + TURN / 2)).toBeCloseTo(0.5);
+    // It sets off at once and eases into place: most of the way by half-time.
+    expect(turned(0, 1, 10, 10 + TURN / 2)).toBeCloseTo(0.875);
     expect(turned(0, 1, 10, 10 + TURN)).toBe(1);
     expect(turned(1, 0, 10, 10 + TURN * 3)).toBe(0);
   });
@@ -67,7 +68,7 @@ describe('Picks', () => {
     picks.aim([1], 0, () => 0);
     picks.aim([0], TURN / 2, () => 0);
     const [from, to, since] = corners(picks, 0)[0] ?? [];
-    expect(from).toBeCloseTo(0.5);
+    expect(from).toBeCloseTo(0.875);
     expect(to).toBe(0);
     expect(since).toBeCloseTo(TURN / 2);
     expect(picks.some(TURN / 2 + TURN + 0.01)).toBe(false);

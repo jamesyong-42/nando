@@ -55,14 +55,15 @@ export function createGhost(now: Node<'float'>, em: Node<'float'>, anchor: Node<
   /** Where this letter turns from, where to (0 sharp, 1 out of focus), and since when. */
   const picked = attribute('picked', 'vec3');
   const share = clamp(now.sub(picked.z).div(TURN), 0, 1);
-  const eased = share.mul(share).mul(share.mul(-2).add(3));
+  // As `turned` in picks.ts: it sets off at once and eases into place.
+  const eased = oneMinus(oneMinus(share).pow(3));
   const gone = mix(picked.x, picked.y, eased);
   /** Part-way through a turn: above 0 on the way out of focus, below on the way back. */
   const turn = share.mul(oneMinus(share)).mul(4).mul(picked.y.sub(picked.x));
 
   // Each letter floats on a path of its own, by where it stands.
   const phase = anchor.x.mul(0.031).add(anchor.y.mul(0.047));
-  const float2 = vec2(sin(phase.add(now.mul(1.3))), cos(phase.mul(1.7).sub(now.mul(1.1))))
+  const float2 = vec2(sin(phase.add(now.mul(2.6))), cos(phase.mul(1.7).sub(now.mul(2.2))))
     .mul(em.mul(FLOAT))
     .mul(gone)
     .mul(stir);
@@ -94,7 +95,7 @@ export function createGhost(now: Node<'float'>, em: Node<'float'>, anchor: Node<
     blur: (at: Node<'vec2'>): Node<'float'> =>
       amount
         .mul(BLUR)
-        .mul(float(1).add(stir.mul(BREATH).mul(waft(at, 2.1, 1.7))))
+        .mul(float(1).add(stir.mul(BREATH).mul(waft(at, 2.1, 3.1))))
         // Losing focus, a letter goes past its ghost and settles back, as a lens does.
         .mul(float(1).add(max(turning, 0).mul(PAST))),
     /** How far inside the letter's own its outline is drawn there, in ems. */
@@ -102,7 +103,7 @@ export function createGhost(now: Node<'float'>, em: Node<'float'>, anchor: Node<
       amount
         .mul(stir)
         .mul(WAVER)
-        .mul(waft(at, 9, 2.3))
+        .mul(waft(at, 9, 4))
         .sub(max(turning.negate(), 0).mul(SNAP)),
     /** The colour of a letter that is `colour` when sharp. */
     paint: (colour: Node<'vec3'> | Node<'color'>): Node<'vec3'> => mix(colour, tone, amount),

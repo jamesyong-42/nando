@@ -39,7 +39,7 @@ const LENS_FADE = 11;
 /** Drag: the letters give way as a frame this many ems across would (see drag.ts). */
 const DRAG_SIDE = 3;
 /** How quickly the ghosts of selected letters take up a stir, and lose it (a share a second). */
-const STIR_FOLLOW = 5;
+const STIR_FOLLOW = 9;
 
 export async function create(stage: Stage): Promise<SceneInstance> {
   // The title is the target, or else the element the scene sits in.

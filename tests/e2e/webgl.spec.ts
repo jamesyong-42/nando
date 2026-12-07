@@ -349,7 +349,7 @@ test.describe('the titles', () => {
       expect(await painted(heading)).toBe(false);
       expect(await selectionShadow(heading)).toBe('none');
       // The ghosts come to rest, and the canvas keeps showing them.
-      await page.waitForTimeout(6_500);
+      await page.waitForTimeout(4_500);
       await expect(host(page)).toHaveAttribute('data-webgl-active', '');
       const ghost = await page.screenshot({ clip });
       expect(ghost).not.toEqual(html);
@@ -547,7 +547,7 @@ test.describe('the running text', () => {
       expect(await selectionShadow(copy)).toBe('none');
       expect(await selectionShadow(copy.locator('em').first())).toContain('8px');
       // They come to rest, and the canvas keeps showing them.
-      await page.waitForTimeout(6_500);
+      await page.waitForTimeout(4_500);
       await expect(drawn).toHaveCount(1);
       const ghost = await page.screenshot({ clip });
       expect(ghost).not.toEqual(html);
