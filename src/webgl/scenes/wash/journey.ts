@@ -80,6 +80,67 @@ export function filmSpread(progress: number): number {
   return Math.sin(Math.PI * clamp(progress)) ** 0.6;
 }
 
+/**
+ * The heading the wash carries waits half-way down the window: this far below its own
+ * place on the page, in whole CSS pixels. A heading that already reaches below the
+ * middle stays where it is.
+ *
+ * @param top Where the heading's box starts in the window, and how tall it is.
+ */
+export function titleDrop(windowHeight: number, top: number, height: number): number {
+  return Math.max(0, Math.round(windowHeight / 2 - (top + height / 2)));
+}
+
+/**
+ * The share of its time after which an edge has come `travel` along its way: the
+ * reverse of `edgeTravel`, for an edge that goes at `pace` (`glide`, `amble`).
+ */
+export function reachedAt(
+  travel: number,
+  span: number,
+  leads: Leads,
+  pace: (time: number) => number,
+): number {
+  const share = (travel + leads.in) / (span + leads.in + leads.out);
+  if (share <= 0) return 0;
+  if (share >= 1) return 1;
+  let from = 0;
+  let to = 1;
+  for (let step = 0; step < 24; step++) {
+    const middle = (from + to) / 2;
+    if (pace(middle) < share) from = middle;
+    else to = middle;
+  }
+  return (from + to) / 2;
+}
+
+/**
+ * The heading is brought up to its own place while the wash leaves: in this share of
+ * the leaving at most, and at least…
+ */
+const RISE_MOST = 0.5;
+const RISE_LEAST = 0.2;
+
+/**
+ * The share of the leaving in which the heading is brought up, given the share at which
+ * the wash's edge gets to the heading's place. The heading has to be there first:
+ * behind the edge the page's own heading shows, and the two must be one.
+ */
+export function riseWithin(edgeArrives: number): number {
+  return Math.min(RISE_MOST, Math.max(RISE_LEAST, edgeArrives));
+}
+
+/**
+ * How much of its way up the heading has made (0…1) after a share of the leaving: slow
+ * away and slow home.
+ *
+ * @param within The share of the leaving it has for that (see `riseWithin`).
+ */
+export function rise(gone: number, within: number): number {
+  const t = clamp(gone / within);
+  return t * t * (3 - 2 * t);
+}
+
 /** The runway has to be seen from above this share before it can open the next page. */
 const ARM_BELOW = 0.6;
 

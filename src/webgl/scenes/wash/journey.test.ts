@@ -6,9 +6,13 @@ import {
   filmSpread,
   glide,
   PLAIN_LEADS,
+  reachedAt,
+  rise,
+  riseWithin,
   runwayProgress,
   spill,
   spillTime,
+  titleDrop,
 } from './journey';
 
 describe('runwayProgress', () => {
@@ -122,5 +126,64 @@ describe('Departure', () => {
     expect(departure.update(1, true)).toBe('back');
     expect(departure.update(0.2, false)).toBe('wait');
     expect(departure.update(1, true)).toBe('go');
+  });
+});
+
+describe('titleDrop', () => {
+  it('puts the middle of the heading half-way down the window', () => {
+    // A heading from 86 to 260 has its middle at 173; half a 900-pixel window is 450.
+    expect(titleDrop(900, 86, 174)).toBe(277);
+  });
+
+  it('is a whole number of pixels, so the lettering stays sharp', () => {
+    expect(Number.isInteger(titleDrop(813, 86.4, 173.7))).toBe(true);
+  });
+
+  it('never carries a heading above its own place', () => {
+    expect(titleDrop(600, 86, 520)).toBe(0);
+  });
+});
+
+describe('reachedAt', () => {
+  const leads = { in: 100, out: 200 };
+
+  it('is the reverse of edgeTravel at either pace', () => {
+    for (const pace of [glide, amble]) {
+      for (const time of [0.1, 0.35, 0.5, 0.8]) {
+        const travel = edgeTravel(pace(time), 900, leads);
+        expect(reachedAt(travel, 900, leads, pace)).toBeCloseTo(time, 4);
+      }
+    }
+  });
+
+  it('is 0 for a place the edge starts beyond, and 1 for one it never gets to', () => {
+    expect(reachedAt(-150, 900, leads, amble)).toBe(0);
+    expect(reachedAt(1200, 900, leads, amble)).toBe(1);
+  });
+});
+
+describe('the heading rising', () => {
+  it('is in its place before the edge gets there', () => {
+    const within = riseWithin(0.38);
+    expect(within).toBe(0.38);
+    expect(rise(0, within)).toBe(0);
+    expect(rise(0.38, within)).toBe(1);
+    expect(rise(0.9, within)).toBe(1);
+  });
+
+  it('takes no longer than half the leaving, however late the edge arrives', () => {
+    expect(riseWithin(0.9)).toBe(0.5);
+    expect(rise(0.5, riseWithin(0.9))).toBe(1);
+  });
+
+  it('is not rushed where the edge arrives almost at once', () => {
+    expect(riseWithin(0.02)).toBe(0.2);
+  });
+
+  it('starts and ends slowly', () => {
+    const within = 0.5;
+    expect(rise(0.05, within)).toBeLessThan(0.05);
+    expect(rise(0.25, within)).toBeCloseTo(0.5);
+    expect(rise(0.45, within)).toBeGreaterThan(0.95);
   });
 });

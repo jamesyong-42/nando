@@ -131,6 +131,19 @@ const shareImage = image && Astro.site ? new URL(image, Astro.site).href : image
           ))}
         </p>
       </div>
+      {/* On a page that opens covered, the heading stands half-way down the window from
+          the first paint, as the page before left it (`titleDrop` in the wash's
+          journey.ts works this out the same way for the scene). */}
+      <script is:inline>
+        (() => {
+          const root = document.documentElement;
+          const title = document.querySelector('.wash-title');
+          if (root.dataset.wash !== 'in' || !title) return;
+          const box = title.getBoundingClientRect();
+          const drop = Math.max(0, Math.round(root.clientHeight / 2 - (box.top + box.height / 2)));
+          title.style.setProperty('--wash-title-drop', `${drop}px`);
+        })();
+      </script>
       <WebGLScene
         scene="wash"
         mouseOnly

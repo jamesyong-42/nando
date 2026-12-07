@@ -742,6 +742,12 @@ test.describe('the wash between pages', () => {
         window.innerHeight -
         (document.querySelector<HTMLElement>('.wash-runway')?.offsetHeight ?? 0),
     );
+  /** How far the middle of the heading the wash carries is from the middle of the window. */
+  const titleOffCentre = (page: Page) =>
+    page.locator('.wash-title').evaluate((title) => {
+      const box = title.getBoundingClientRect();
+      return Math.abs(box.top + box.height / 2 - document.documentElement.clientHeight / 2);
+    });
   /** Scrolls on by wheel, as a hand would, until another page opens. */
   async function wheelOn(page: Page) {
     const from = page.url();
@@ -765,6 +771,26 @@ test.describe('the wash between pages', () => {
     test.skip(({ isMobile }) => isMobile, 'the wash needs a mouse or trackpad');
 
     test('scrolling on past the footer opens the next page under it', async ({ page, errors }) => {
+      // Each frame of every page: where the wash's copy of the heading stands, and
+      // whether the wash is still there.
+      await page.addInitScript(() => {
+        const seen: { top: number; middle: number; covered: boolean }[] = [];
+        Object.assign(window, { seen });
+        const look = () => {
+          const title = document.querySelector('.wash-title');
+          const scene = document.querySelector<HTMLElement>('[data-webgl-scene="wash"]');
+          if (title && scene) {
+            const box = title.getBoundingClientRect();
+            seen.push({
+              top: box.top,
+              middle: box.top + box.height / 2 - document.documentElement.clientHeight / 2,
+              covered: 'wash' in document.documentElement.dataset || 'webglActive' in scene.dataset,
+            });
+          }
+          requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      });
       await page.goto('/peguinandwhale/');
       await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
       await expect(root(page)).toHaveAttribute('data-wash-runway');
@@ -781,6 +807,8 @@ test.describe('the wash between pages', () => {
       expect(new URL(page.url()).pathname).toBe('/peguinandwhale/');
       await expect(page.locator('.wash-title')).toHaveText('Visit California');
       await expect(page.locator('.wash-title')).toHaveCSS('font-weight', '312');
+      // It carries the heading half-way down the window.
+      expect(await titleOffCentre(page)).toBeLessThanOrEqual(1);
 
       await wheelOn(page);
       await page.waitForURL((url) => url.pathname === next);
@@ -796,7 +824,31 @@ test.describe('the wash between pages', () => {
       await expect(root(page)).not.toHaveAttribute('data-wash', { timeout: 10_000 });
       await expect(page.locator('.wash-title')).toBeHidden();
       await expect(host(page).locator('canvas')).toBeHidden();
-      // One heading throughout: the wash's copy lies exactly on the page's own.
+
+      // Meanwhile the heading waited half-way down the window and was brought up to its place.
+      const seen = await page.evaluate(
+        () =>
+          (window as unknown as { seen: { top: number; middle: number; covered: boolean }[] }).seen,
+      );
+      const under = seen.filter((look) => look.covered);
+      expect(under.length).toBeGreaterThan(3);
+      // The page opens with the heading where the page before left it…
+      expect(Math.abs(under[0]?.middle ?? 99)).toBeLessThanOrEqual(1);
+      // …from there it only ever goes up…
+      for (const [index, look] of under.entries()) {
+        expect(look.top).toBeLessThanOrEqual((under[index - 1]?.top ?? Infinity) + 0.01);
+      }
+      // …and it is on the page's own heading while the wash is still on its way out.
+      const home = await page.locator('.case-header h1').evaluate((heading) => {
+        return heading.getBoundingClientRect().top;
+      });
+      expect(under[0]?.top).toBeGreaterThan(home + 50);
+      const arrived = under.findIndex((look) => Math.abs(look.top - home) < 0.01);
+      expect(arrived).toBeGreaterThan(0);
+      expect(arrived).toBeLessThan(under.length - 1);
+
+      // One heading throughout: the wash has brought its copy up from the middle of the
+      // window, and it lies exactly on the page's own.
       const heading = page.locator('.case-header h1');
       await expect(heading).toBeVisible();
       await page.evaluate(() => window.scrollTo(0, 0));

@@ -14,13 +14,16 @@
     pointer-events: none;
   }
   /* The heading the wash carries: that of the page it leads to, set exactly as that
-     page sets it (the rule is shared, in case-study.css) and in the same place, so that
-     the one becomes the other as the wash leaves. In ink, for the wash's colour. The
-     canvas draws it; the page only lays it out, except while it stands in for the
-     canvas. */
+     page sets it (the rule is shared, in case-study.css). It is carried half-way down
+     the window, `--wash-title-drop` below the heading's own place (the scene works that
+     out, and on a page that opens covered the script next to it in Site.astro), and the
+     scene brings it up to that place as the wash leaves, so that the one becomes the
+     other. In ink, for the wash's colour. The canvas draws it; the page only lays it
+     out, except while it stands in for the canvas. */
   .wash .wash-title {
     color: var(--ink);
     visibility: hidden;
+    transform: translateY(var(--wash-title-drop, 0px));
   }
 
   /* Room to scroll on past the footer: the wash comes up as this comes in. Only while
@@ -42,9 +45,19 @@
     visibility: visible;
   }
   /* …and if the scene cannot take the cover over, it is wiped away upwards by itself.
-     It does not move, so its heading stays on the page's own until it is gone. */
+     It does not move; its heading goes up to the page's own, and is there before the
+     cover's edge is. */
   :root[data-wash='out'] .wash {
     animation: wash-away 0.7s cubic-bezier(0.77, 0, 0.175, 1) both;
+  }
+  :root[data-wash='out'] .wash-title {
+    animation: wash-title-home 0.7s cubic-bezier(0.5, 0, 0.2, 1) both;
+  }
+  @keyframes wash-title-home {
+    45%,
+    to {
+      transform: none;
+    }
   }
   @keyframes wash-away {
     from {
