@@ -135,6 +135,32 @@ Three things to know:
 - **Waiting text is still on the page.** Only its paint is withheld (`-webkit-text-fill-color`), so it can be read by assistive technology, selected and found with the browser's search.
 - **Text under 18 px stays HTML**, and so does text in a weight without an atlas or with a character its atlas lacks.
 
+### The wash between pages
+
+The gallery and the case studies read as one run: scrolling on past a page's footer leads into the next page. The original site covered each page change with a yellow panel that slid up over the window and on off the top. The `wash` scene (`src/webgl/scenes/wash/`) keeps that idea and makes it something to scroll:
+
+1. **A runway.** With a mouse, each of those pages gets one more window of height below its footer.
+2. **Coming up.** As the visitor scrolls into the runway, a sheet of the original's yellow (`--splash`) comes up the window with the scroll, a little faster than the page moves. It can be scrolled back down. Its edge trails and rolls with the speed, throws drops when it moves fast, and is drawn towards the pointer. Two thin films run ahead of it. It carries the next page's title, which starts as hairlines at the edge and thickens as the sheet closes over it.
+3. **The page change.** At the end of the runway the sheet covers the window, and the next page opens underneath: an ordinary navigation. That page paints the same cover and title with plain CSS before anything else, and its own `wash` scene takes them over.
+4. **Moving on.** The sheet carries on up and off the window, films trailing, and takes the title with it.
+
+`?wash=` picks the sheet's shape, and is passed on to the next page:
+
+| Address         | Shape                                                             |
+| --------------- | ----------------------------------------------------------------- |
+| `?wash=tide`    | A body of liquid with a rolling edge                              |
+| `?wash=ribbons` | Round-ended bands that each climb at their own pace               |
+| `?wash=bloom`   | A dome that swells from below the window, under the pointer       |
+| `?wash=none`    | No wash: a scroll gesture at the end of a page opens the next one |
+
+`tide` is the default (`DEFAULT_WASH_LOOK` in `looks.ts`). Distances and timings are at the top of `journey.ts` and `index.ts`, the edge's springs in `index.ts` (`PHYSICS`), the colours' shading at the top of `material.ts`.
+
+Three things to know:
+
+- **Back works as usual.** Before it opens the next page, the scene scrolls the covered page back to the start of its runway, so that is where the browser returns to.
+- **Without the scene, pages change as before.** On touch screens, with reduced motion or without WebGL there is no runway, and a scroll gesture at the end of a page opens the next one (`src/scripts/navigation.ts`). A page that opens covered where its scene cannot run slides the cover away with CSS (`src/scripts/wash.ts`).
+- **Contact and Playground are outside the run.** Only footers with `<PageFooter wash>` lead on under the wash.
+
 ### The font atlases
 
 They live in `src/assets/fonts/msdf/`: one picture and one JSON file for each font weight that is drawn this way.

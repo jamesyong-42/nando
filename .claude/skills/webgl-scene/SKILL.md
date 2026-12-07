@@ -20,6 +20,7 @@ A scene enhances HTML that already works. That HTML is never removed: it shows w
 3. Place `<WebGLScene scene="<name>" targets="…" />` inside the positioned element it enhances.
    - `targets` is a selector for the HTML the scene reads, looked up within that parent.
    - Add `mouseOnly` if the scene makes no sense on touch screens.
+   - Add `when="<selector>"` if the scene has nothing to do on pages where the selector matches nothing: there it does not load. Add `urgentWhen="<selector>"` if the page is waiting for the scene (the `wash` on a page that opens covered): it then starts without waiting for an idle moment.
    - To draw over many elements (like `media-cards` over the home cards), export `surfaces = true` from the scene module. The stage then keeps a canvas over each target (`stage.surfaces`), and nothing over the host. `surface.render(scene, camera)` draws into a target's canvas and shows it; `surface.hide()` gives the element back to the page. Set `data-webgl-active` on the host while any surface shows.
 4. Draw only while the scene shows something the HTML can't:
    - Set `stage.host.dataset.webglActive = ''` when it starts. Once at rest, render one empty frame and delete the attribute. Without the attribute the canvas is hidden.

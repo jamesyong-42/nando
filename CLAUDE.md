@@ -83,8 +83,13 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - While a block waits or its canvas draws it, the scene sets `data-webgl-text` on it, and `webgl.css` withholds only its paint (`-webkit-text-fill-color`). Never hide such text with `visibility` or `display`: it must stay readable, selectable and searchable.
   - Words in another font (the Georgia emphasis) are not redrawn. The scene marks them `data-webgl-kept` and moves and fades the HTML itself.
   - Text that is on screen when the scene starts never arrives: it is left as it is.
-- **Lettering shared by both** is in `src/webgl/scenes/lettering/` (not a scene): the atlases, the reader and the geometry.
-  - `read.ts` places letters as Chromium paints them: baselines on whole device-pixel rows, counted before any `transform` that moves the text. `weight.ts` adds the weight Apple's text rendering adds. Change either only with a canvas-against-HTML comparison in hand.
+- **The wash between pages** (`wash` scene, in `Site.astro`): scrolling on past the footer of the gallery or a case study brings a sheet of colour up the window, and the next page opens under it (`?wash=` picks its shape, `src/webgl/scenes/wash/looks.ts`).
+  - The page change is an ordinary navigation between two identical pictures. The page that is left ends on a full cover drawn by the canvas. The page that opens paints the same cover with CSS before its first paint (`data-wash="in"`, set by the inline script in `Site.astro`'s head from `sessionStorage`), and its scene takes that over. Change the canvas cover and `wash.css` together.
+  - The runway (`.wash-runway`) exists only while the scene runs on a page whose footer has `<PageFooter wash>`. Everywhere else `src/scripts/navigation.ts` changes pages with a scroll gesture, and `src/scripts/wash.ts` slides a cover away that no scene took over.
+  - Before it navigates, the scene scrolls the covered page back to the start of its runway: that is the position the browser restores on Back. `Departure` (`journey.ts`) also refuses to send on a page that opens at its end.
+  - It starts without waiting for an idle moment on a page that opens covered (`urgentWhen` on `<WebGLScene>`), and does not load at all where there is nothing for it to do (`when`).
+- **Lettering shared by these** is in `src/webgl/scenes/lettering/` (not a scene): the atlases, the reader and the geometry.
+  - `read.ts` places letters as Chromium paints them: baselines on whole device-pixel rows, counted before any `transform` that moves the text; across, text keeps its fraction of a pixel, the move's included. `weight.ts` adds the weight Apple's text rendering adds, except to letters over 256 device pixels, which Chromium draws from their outlines. Change either only with a canvas-against-HTML comparison in hand.
   - A canvas's camera spans its whole device pixels (`Surface.columns` / `rows`), not its CSS size, which is a fraction off.
   - Atlases: weights 312 and 700 hold capitals, digits and punctuation (titles); 400 and 450 add lower case and accents (text). Lettering with another character, or a weight without an atlas, stays HTML.
   - The atlas pictures are not in Git LFS (see `.gitattributes`): tests in CI need them.
@@ -104,6 +109,8 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 - **Look at visual work.** Take Playwright screenshots of the page and inspect them; passing tests are not enough. Headless Chromium has no WebGPU adapter and runs the WebGL 2 backend; installed Chrome (`channel: 'chrome'`) runs WebGPU. Check scenes on both.
 - **Tests of scenes that draw page images** call `serveStandInImages(page)` (`tests/e2e/fixtures.ts`), so they pass without the real media.
 - **Tests that count canvases** (`.webgl-surface.showing`) must name the scene's own targets: the text scene keeps a canvas showing while a block is part-way in or the pointer is near it.
+- **Tests that scroll to the very end of the gallery or a case study with a mouse** enter the wash's runway and open the next page. Scroll to the footer instead, or use `?wash=none`.
+- **Playwright's `mouse.wheel` may never return if the page navigates while it is handled.** Race it against a timeout (see `wheelOn` in `tests/e2e/webgl.spec.ts`).
 - **Screenshot comparisons near the pointer:** the page's own cursor leaves a trail that fades slowly. Keep the pointer's path out of any area a test compares pixel for pixel.
 
 ## Conventions
