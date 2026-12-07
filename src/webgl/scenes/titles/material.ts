@@ -13,6 +13,7 @@ import {
   float,
   max,
   min,
+  mix,
   oneMinus,
   positionGeometry,
   sin,
@@ -34,6 +35,7 @@ import {
 } from 'three/webgpu';
 import type { TitleEffect } from './effects';
 import { fieldRange, type FontData } from '../lettering/font';
+import { createGhost } from '../lettering/ghost';
 
 /** Swell: the share of the arrival over which the letters start one after another. */
 const STAGGER = 0.55;
@@ -52,10 +54,15 @@ const OUTLINES_BY = 0.25;
 /** Thin: how much of their weight the letters lose under the pointer. */
 const THIN = 0.7;
 
+/**
+ * @param ghostly Whether selected letters go out of focus (see ghost.ts), or are left
+ *   to the page to mark.
+ */
 export function createTitleMaterial(
   effects: ReadonlySet<TitleEffect>,
   atlas: Texture,
   font: FontData,
+  ghostly: boolean,
 ) {
   /** The lettering's colour, as the screen's own (encoded) values. */
   const ink = uniform(new Color(1, 1, 1));
@@ -76,15 +83,28 @@ export function createTitleMaterial(
   /** Flood: where the colour starts, and how far it has to go to cover everything (px). */
   const source = uniform(new Vector2(0, 0));
   const span = uniform(1);
+  /** Selections: the time in seconds, and CSS pixels per em. */
+  const now = uniform(0);
+  const em = uniform(1);
 
   // Where this corner of a letter's box is, in CSS pixels from the canvas's top-left.
   let place: Node<'vec2'> = positionGeometry.xy;
+  /** How much larger than life the letter is drawn. */
+  let zoom: Node<'float'> = float(1);
+  // A selected letter swells and floats about the middle of its box, on its baseline.
+  const anchor = attribute('anchor', 'vec2');
+  const ghost = ghostly ? createGhost(now, em, anchor) : undefined;
+  if (ghost) {
+    zoom = ghost.zoom;
+    place = anchor.add(place.sub(anchor).mul(zoom)).add(ghost.shift);
+  }
   if (effects.has('drag')) {
     const away = place.sub(grip);
     const held = exp(dot(away, away).div(hold.mul(hold)).negate());
     place = place.add(pull.mul(held));
   }
   const at = varying(place);
+  const scale = varying(zoom);
   /** The letter's place in reading order, 0…1. */
   const order = attribute('order', 'float');
 
@@ -97,8 +117,26 @@ export function createTitleMaterial(
     .sub(0.5)
     .mul(range);
   const soft = field.a.sub(0.5).mul(range);
-  /** How much of a pixel lies beyond `ems` inside the letter: 1 well within, 0 well outside. */
-  const cover = (ems: Node<'float'>) => clamp(ems.mul(size).add(0.5), 0, 1);
+  /** How far the letter's edge is spread to either side, in ems: out of focus. */
+  const blur: Node<'float'> = ghost ? ghost.blur(at) : float(0);
+  /**
+   * How much of a pixel lies beyond `ems` inside the letter: 1 well within, 0 well
+   * outside. The edge crosses one pixel, or the blur.
+   */
+  const cover = (ems: Node<'float'>) => {
+    if (!ghost) return clamp(ems.mul(size).add(0.5), 0, 1);
+    const pixels = size.mul(scale);
+    const ramp = clamp(
+      ems
+        .mul(pixels)
+        .div(float(1).add(blur.mul(2).mul(pixels)))
+        .add(0.5),
+      0,
+      1,
+    );
+    const eased = ramp.mul(ramp).mul(float(3).sub(ramp.mul(2)));
+    return mix(ramp, eased, smoothstep(0, 0.01, blur));
+  };
 
   /**
    * How far the outline is drawn inside the letter's own, in ems: the letter gets
@@ -133,8 +171,18 @@ export function createTitleMaterial(
     if (effects.has('thin')) inset = inset.add(near.mul(font.stem * THIN));
   }
 
-  // The letter itself, from the sharp field unless it is drawn lighter than it is.
-  const edge = sharp.add(soft.sub(sharp).mul(smoothstep(0, 0.012, inset))).sub(inset);
+  let colour: Node<'color'> | Node<'vec3'> = ink;
+  if (ghost) {
+    inset = inset.add(ghost.inset(at));
+    colour = ghost.paint(colour);
+    opacity = opacity.mul(ghost.opacity);
+  }
+
+  // The letter itself, from the sharp field unless it is drawn lighter than it is or
+  // blurred: further from the outline only the plain distance is reliable.
+  const edge = sharp
+    .add(soft.sub(sharp).mul(smoothstep(0, 0.012, ghost ? max(inset, 0).add(blur) : inset)))
+    .sub(inset);
   const filled = cover(edge);
   // An opened letter keeps a band along its outline and leaves out what lies deeper.
   // Closed, the band is deeper than any letter; it narrows to an outline's thickness,
@@ -151,7 +199,23 @@ export function createTitleMaterial(
     side: DoubleSide,
   });
   material.positionNode = vec3(place, 0);
-  material.colorNode = ink;
+  material.colorNode = colour;
   material.opacityNode = filled.sub(inside).mul(opacity);
-  return { material, ink, size, grow, show, lens, reach, grip, pull, hold, source, span };
+  return {
+    material,
+    ink,
+    size,
+    grow,
+    show,
+    lens,
+    reach,
+    grip,
+    pull,
+    hold,
+    source,
+    span,
+    now,
+    em,
+    ghost,
+  };
 }

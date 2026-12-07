@@ -4,6 +4,11 @@
     --paper: #e6ddcd;
     --ink: #001eff;
     --acid: #eaff00;
+    /* Selected text: a soft ghost of the letters, as in the Readymag original. The
+       WebGL lettering reads these too (src/webgl/scenes/lettering/selection.ts). */
+    --ghost: #000;
+    --ghost-opacity: 0.2;
+    --ghost-blur: 8px;
     color-scheme: light;
     font-family: var(--font-space-grotesk); /* Declared by <Font> in Site.astro */
     color: var(--ink);
@@ -15,8 +20,10 @@
     outline-offset: 5px;
   }
   ::selection {
-    color: var(--ink);
-    background: var(--acid);
+    color: transparent;
+    background: transparent;
+    text-shadow: 0 0 var(--ghost-blur)
+      color-mix(in srgb, var(--ghost) calc(var(--ghost-opacity) * 100%), transparent);
   }
   .skip-link {
     position: fixed;
@@ -40,6 +47,13 @@
     :root {
       --acid: #414800;
       --ink: #001392;
+      /* A selection is marked the plain way. */
+      --ghost-opacity: 0;
+    }
+    ::selection {
+      color: var(--paper);
+      background: var(--ink);
+      text-shadow: none;
     }
   }
 }

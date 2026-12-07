@@ -34,6 +34,7 @@ import {
   type Texture,
 } from 'three/webgpu';
 import { fieldRange, type FontData } from '../lettering/font';
+import { createGhost } from '../lettering/ghost';
 import { DURATION } from './arrival';
 import type { TextEffects } from './effects';
 import { MAGNIFY } from './loupe';
@@ -60,7 +61,16 @@ const CORE = 0.3;
 const TINT_FROM = 0.45;
 const TINT_TO = 0.75;
 
-export function createTextMaterial(effects: TextEffects, atlas: Texture, font: FontData) {
+/**
+ * @param ghostly Whether selected letters go out of focus (see ghost.ts), or are left
+ *   to the page to mark.
+ */
+export function createTextMaterial(
+  effects: TextEffects,
+  atlas: Texture,
+  font: FontData,
+  ghostly: boolean,
+) {
   /** The text's colour and the colour it is tinted, as the screen's own (encoded) values. */
   const ink = uniform(new Color(1, 1, 1));
   const tint = uniform(new Color(1, 1, 1));
@@ -82,6 +92,7 @@ export function createTextMaterial(effects: TextEffects, atlas: Texture, font: F
   const born = attribute('born', 'float');
   const progress = clamp(now.sub(born).div(DURATION), 0, 1);
   const eased = oneMinus(oneMinus(progress).pow(3));
+  const ghost = ghostly ? createGhost(now, em, anchor) : undefined;
 
   // Where this corner of the letter's box is, in CSS pixels from the canvas's top-left.
   let middle: Node<'vec2'> = anchor;
@@ -100,7 +111,9 @@ export function createTextMaterial(effects: TextEffects, atlas: Texture, font: F
     );
     middle = lens.xy.add(away.mul(float(1).add(amount.mul(rest).mul(rest).mul(rest))));
   }
+  if (ghost) zoom = zoom.mul(ghost.zoom);
   let place = middle.add(positionGeometry.xy.sub(anchor).mul(zoom));
+  if (ghost) place = place.add(ghost.shift);
   if (effects.arrival === 'rise') {
     place = place.add(vec2(0, oneMinus(eased).mul(em).mul(RISE)));
   }
@@ -165,6 +178,13 @@ export function createTextMaterial(effects: TextEffects, atlas: Texture, font: F
     }
   }
 
+  if (ghost) {
+    blur = blur.add(ghost.blur(at));
+    inset = inset.add(ghost.inset(at));
+    colour = ghost.paint(colour);
+    opacity = opacity.mul(ghost.opacity);
+  }
+
   // The letter from the sharp field, unless it is drawn lighter or blurred: further
   // from the outline only the plain distance is reliable.
   const far = smoothstep(0, 0.012, max(inset, 0).add(blur));
@@ -185,5 +205,5 @@ export function createTextMaterial(effects: TextEffects, atlas: Texture, font: F
   material.positionNode = vec3(place, 0);
   material.colorNode = colour;
   material.opacityNode = cover.mul(opacity).mul(mask);
-  return { material, ink, tint, size, em, now, grow, lens, reach };
+  return { material, ink, tint, size, em, now, grow, lens, reach, ghost };
 }

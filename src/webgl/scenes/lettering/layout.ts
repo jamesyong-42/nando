@@ -54,6 +54,9 @@ const SAME_LINE = 0.25;
 
 const isSpace = (code: number) => /\s/u.test(String.fromCodePoint(code));
 
+/** Whether a character is drawn: spaces are not, and have no box among the quads. */
+export const isDrawn = (code: number) => !isSpace(code);
+
 /**
  * The character a text shows for `character`, given its `text-transform`. Undefined
  * where that is not a single character (ß in capitals is SS), which the page's own
@@ -70,7 +73,7 @@ export function shownCharacter(character: string, transform: string): string | u
  * lacks one of the others: then the lettering has to stay HTML.
  */
 export function buildQuads(placements: readonly Placement[], font: FontData): Quads | undefined {
-  const drawn = placements.filter(({ code }) => !isSpace(code));
+  const drawn = placements.filter(({ code }) => isDrawn(code));
   const count = drawn.length;
   const quads: Quads = {
     positions: new Float32Array(count * 12),

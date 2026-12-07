@@ -19,8 +19,10 @@ import { Spring } from '../../../scripts/lib/spring';
 import type { SceneInstance, Stage, Surface } from '../../types';
 import { hasAtlas, loadAtlas } from '../lettering/atlas';
 import type { FontData } from '../lettering/font';
-import { buildQuads, type Quads } from '../lettering/layout';
-import { paintedOrigin, readPlacements } from '../lettering/read';
+import { buildQuads, isDrawn, type Quads } from '../lettering/layout';
+import { CALM, Picks, stirred, waveDelay } from '../lettering/picks';
+import { paintedOrigin, readPlacements, type Source } from '../lettering/read';
+import { chosenLetters, ghostOf } from '../lettering/selection';
 import { paintedGrowth } from '../lettering/weight';
 import { allArrived, letterStart, progress, SEEN, startLines, WAITING } from './arrival';
 import { textEffects } from './effects';
@@ -39,6 +41,8 @@ const LENS_FOLLOW = 16;
 const LENS_FADE = 10;
 /** Two sizes of a box that differ by less than this, in CSS pixels, are the same size. */
 const SAME_SIZE = 0.01;
+/** How quickly the ghosts of selected letters take up a stir, and lose it (a share a second). */
+const STIR_FOLLOW = 5;
 
 type Look = ReturnType<typeof createTextMaterial>;
 
@@ -85,11 +89,24 @@ interface Block {
   lensPlaced: boolean;
   /** The canvas draws the text, and the HTML's own letters are not painted. */
   owned: boolean;
+  /** Where each letter drawn is in the page's text, and which of them are selected. */
+  sources: Source[];
+  picks: Picks | undefined;
+  picked: BufferAttribute | undefined;
+  /** The page's selection changed since the letters were last compared with it. */
+  unpicked: boolean;
+  /** Some of it is selected, on a page that marks a selection the plain way: it stays HTML. */
+  marked: boolean;
+  /** When the selection in this block last changed, and how much its ghosts move (0…1). */
+  stirredAt: number;
+  stir: number;
 }
 
 export async function create(stage: Stage): Promise<SceneInstance> {
   const effects = textEffects(window.location.search);
   const touched = effects.touches.size > 0;
+  // Selected letters go out of focus, unless the page marks a selection the plain way.
+  const ghost = ghostOf(getComputedStyle(document.documentElement));
   // Before the web font arrives the page is set in another font's metrics.
   await document.fonts.ready;
 
@@ -106,7 +123,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   await Promise.all(
     [...new Set(weights.values())].filter(hasAtlas).map(async (weight) => {
       const { font, texture } = await loadAtlas(weight);
-      const look = createTextMaterial(effects, texture, font);
+      const look = createTextMaterial(effects, texture, font, ghost !== undefined);
       looks.set(weight, {
         font,
         look,
@@ -149,6 +166,13 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         lensStrength: new Spring(LENS_FADE, 1),
         lensPlaced: false,
         owned: false,
+        sources: [],
+        picks: undefined,
+        picked: undefined,
+        unpicked: false,
+        marked: false,
+        stirredAt: -CALM,
+        stir: 0,
       },
     ];
   });
@@ -158,7 +182,10 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   for (const { font, look } of looks.values()) {
     const quads = buildQuads([{ code: 0x48, x: 0, baseline: 0, size: 16 }], font);
     if (!quads) continue;
-    const warm = new Mesh(geometryOf(quads, new Float32Array(4).fill(WAITING)), look.material);
+    const warm = new Mesh(
+      geometryOf(quads, new Float32Array(4).fill(WAITING), new Picks(1).values),
+      look.material,
+    );
     warm.frustumCulled = false;
     scene.add(warm);
     await stage.renderer.compileAsync(scene, camera).catch(() => undefined);
@@ -172,6 +199,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   let lastStart = SEEN;
   /** The pointer in the window, in CSS pixels. */
   let pointer: { x: number; y: number } | undefined;
+  /** It moved since the last frame. */
+  let pointerMoved = false;
   const tintOf = new Color();
 
   /** Whether the HTML's own letters are painted (false while the canvas draws them). */
@@ -207,6 +236,34 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     born.needsUpdate = true;
   }
 
+  /**
+   * Compares a block's letters with the page's selection.
+   *
+   * @param from Where the change spreads from, in the canvas's CSS pixels; undefined to
+   *   set the letters at once, with nothing to see of the change.
+   */
+  function choose(block: Block, from?: { x: number; y: number }) {
+    block.unpicked = false;
+    const { picks, picked, quads } = block;
+    if (!ghost || !picks || !picked || !quads) return;
+    const changed = picks.aim(
+      chosenLetters(block.sources, document.getSelection()),
+      now,
+      from &&
+        ((letter) =>
+          waveDelay(
+            Math.hypot(
+              (quads.anchors[letter * 8] ?? 0) - from.x,
+              (quads.anchors[letter * 8 + 1] ?? 0) - from.y,
+            ),
+            block.fontSize,
+          )),
+    );
+    if (!changed) return;
+    picked.needsUpdate = true;
+    block.stirredAt = now;
+  }
+
   /** Reads a block from the page. */
   function measure(block: Block) {
     const first = block.quads === undefined && block.starts.length === 0;
@@ -233,6 +290,9 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     block.mesh.geometry.dispose();
     block.born = undefined;
     block.others = [];
+    block.sources = [];
+    block.picks = undefined;
+    block.picked = undefined;
     if (!quads || !reading) {
       block.mesh.geometry = new BufferGeometry();
       block.starts = [];
@@ -247,9 +307,17 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       return waiting ? WAITING : SEEN;
     });
     const born = new Float32Array(quads.orders.length);
-    block.mesh.geometry = geometryOf(quads, born);
+    block.sources = reading.sources.filter((_, index) =>
+      isDrawn(reading.placements[index]?.code ?? 0x20),
+    );
+    block.picks = new Picks(block.sources.length);
+    block.mesh.geometry = geometryOf(quads, born, block.picks.values);
     const attribute = block.mesh.geometry.getAttribute('born');
     block.born = attribute instanceof BufferAttribute ? attribute : undefined;
+    const picked = block.mesh.geometry.getAttribute('picked');
+    block.picked = picked instanceof BufferAttribute ? picked : undefined;
+    // What is selected stays so through a new layout.
+    choose(block);
     writeStarts(block);
     block.arrived = allArrived(block.starts, now);
     block.others = reading.others.flatMap((other): Other[] => {
@@ -335,6 +403,11 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     look.now.value = now;
     look.grow.value = paintedGrowth(navigator.userAgent, look.size.value);
     look.reach.value = block.fontSize * REACH;
+    if (ghost && look.ghost) {
+      look.ghost.tone.value.setStyle(ghost.colour, LinearSRGBColorSpace);
+      look.ghost.sheer.value = ghost.opacity;
+      look.ghost.stir.value = block.stir;
+    }
     look.lens.value.set(
       block.lensX.value,
       block.lensY.value,
@@ -397,10 +470,25 @@ export async function create(stage: Stage): Promise<SceneInstance> {
 
   const wake = () => stage.wake();
   window.addEventListener('scroll', wake, { passive: true });
-  if (touched) {
+  const reselect = () => {
+    const selection = document.getSelection();
+    for (const block of blocks) {
+      block.unpicked = true;
+      // The page's own marking lies under the canvas, and its letters would hide in it.
+      block.marked =
+        !ghost &&
+        selection !== null &&
+        !selection.isCollapsed &&
+        selection.containsNode(block.element, true);
+    }
+    stage.wake();
+  };
+  document.addEventListener('selectionchange', reselect);
+  if (touched || ghost) {
     stage.onPointer((sample) => {
       const usable = sample.inside && sample.type !== 'touch';
       pointer = usable ? { x: sample.clientX, y: sample.clientY } : undefined;
+      pointerMoved = true;
       stage.wake();
     });
   }
@@ -425,6 +513,34 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         }
         const { quads } = block;
         if (!quads) continue;
+        // The pointer within reach of the lettering, in the canvas's CSS pixels.
+        const reach = block.fontSize * REACH * 0.5;
+        const local = pointer && { x: pointer.x - box.left, y: pointer.y - box.top };
+        const near =
+          !block.marked &&
+          local &&
+          local.x > quads.left - reach &&
+          local.x < quads.right + reach &&
+          local.y > quads.top - reach &&
+          local.y < quads.bottom + reach
+            ? local
+            : undefined;
+
+        // A selection spreads from the pointer, or else from the middle of the window.
+        if (block.unpicked) {
+          choose(block, local ?? { x: box.width / 2, y: height / 2 - box.top });
+        }
+        const ghosted = block.picks?.some(now) ?? false;
+        if (ghosted) {
+          // The pointer stirs the ghosts it passes through.
+          if (near && pointerMoved) block.stirredAt = now;
+          const stir = stirred(now - block.stirredAt);
+          block.stir += (stir - block.stir) * Math.min(1, delta * STIR_FOLLOW);
+          if (stir === 0 && block.stir < 0.003) block.stir = 0;
+          if (block.stir > 0 || stir > 0 || block.picks?.turning(now)) moving = true;
+        } else {
+          block.stir = 0;
+        }
 
         if (!block.arrived) {
           const waiting = block.starts.filter((start) => start === WAITING).length;
@@ -446,17 +562,6 @@ export async function create(stage: Stage): Promise<SceneInstance> {
 
         let lensed = false;
         if (touched) {
-          // The pointer counts while it is within reach of the lettering.
-          const reach = block.fontSize * REACH * 0.5;
-          const local = pointer && { x: pointer.x - box.left, y: pointer.y - box.top };
-          const near =
-            local &&
-            local.x > quads.left - reach &&
-            local.x < quads.right + reach &&
-            local.y > quads.top - reach &&
-            local.y < quads.bottom + reach
-              ? local
-              : undefined;
           if (near) {
             if (!block.lensPlaced) {
               block.lensX.value = near.x;
@@ -478,22 +583,25 @@ export async function create(stage: Stage): Promise<SceneInstance> {
           if (effects.touches.has('loupe')) shiftOthers(block);
         }
 
-        // Something only the canvas can show: letters part-way in, or the lens.
+        // Something only the canvas can show: letters part-way in, the lens, or
+        // selected letters out of focus.
         const started = block.starts.some((start) => start !== WAITING);
-        own(block, !block.arrived || lensed);
-        if ((!block.arrived && started) || lensed) {
+        own(block, !block.arrived || lensed || ghosted);
+        if ((!block.arrived && started) || lensed || ghosted) {
           draw(block);
           showing = true;
         } else {
           block.surface.hide();
         }
       }
+      pointerMoved = false;
       if (showing) stage.host.dataset.webglActive = '';
       else delete stage.host.dataset.webglActive;
       return moving;
     },
     dispose() {
       window.removeEventListener('scroll', wake);
+      document.removeEventListener('selectionchange', reselect);
       nearness.disconnect();
       delete stage.host.dataset.webglActive;
       for (const block of blocks) {
@@ -520,13 +628,17 @@ function resized(box: DOMRect, read: { width: number; height: number }): boolean
   );
 }
 
-/** The geometry that draws `quads`, with each letter's start time in `born`. */
-function geometryOf(quads: Quads, born: Float32Array): BufferGeometry {
+/**
+ * The geometry that draws `quads`, with each letter's start time in `born` and how far
+ * it is out of focus for a selection in `picked` (see picks.ts).
+ */
+function geometryOf(quads: Quads, born: Float32Array, picked: Float32Array): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(quads.positions, 3));
   geometry.setAttribute('uv', new BufferAttribute(quads.uvs, 2));
   geometry.setAttribute('anchor', new BufferAttribute(quads.anchors, 2));
   geometry.setAttribute('born', new BufferAttribute(born, 1));
+  geometry.setAttribute('picked', new BufferAttribute(picked, 3));
   geometry.setIndex(new BufferAttribute(quads.indices, 1));
   return geometry;
 }

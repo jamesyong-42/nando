@@ -55,15 +55,17 @@
   }
 
   /* Case studies: the heading. Its canvas sits inside it, with room around the letters
-     for the pointer to pull them into, and stays visible when the heading is hidden. */
+     for the pointer to pull them into. While the canvas draws the heading, the HTML's
+     letters are not painted, selected or not; they stay in place, so that they can
+     still be selected with the pointer. */
   .case-header h1 > .webgl-scene {
     inset: -0.4em;
   }
   .case-header h1:has(> .webgl-scene[data-webgl-active]) {
-    visibility: hidden;
+    -webkit-text-fill-color: transparent;
   }
-  .case-header h1 > .webgl-scene[data-webgl-active] > .webgl-canvas {
-    visibility: visible;
+  .case-header h1:has(> .webgl-scene[data-webgl-active])::selection {
+    text-shadow: none;
   }
 
   /* Running text: the home statement, the archive rows and the case-study copy. Each
@@ -85,6 +87,11 @@
   [data-webgl-text] [data-webgl-kept] {
     -webkit-text-fill-color: currentcolor;
   }
+  /* Selected, such letters are the canvas's to draw as well (lettering/ghost.ts). */
+  [data-webgl-text]::selection,
+  [data-webgl-text] :not([data-webgl-kept], [data-webgl-kept] *)::selection {
+    text-shadow: none;
+  }
 
   /* Playground: the lens study draws only the lens, over its own image. */
   .lab-lens {
@@ -98,7 +105,8 @@
     .webgl-canvas {
       display: none;
     }
-    [data-webgl-text] {
+    [data-webgl-text],
+    .case-header h1:has(> .webgl-scene[data-webgl-active]) {
       -webkit-text-fill-color: currentcolor;
     }
   }

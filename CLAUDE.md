@@ -92,6 +92,13 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - The runway (`.wash-runway`) exists only while the scene runs on a page whose footer has `<PageFooter wash>`. Everywhere else `src/scripts/navigation.ts` changes pages with a scroll gesture, and `src/scripts/wash.ts` slides a cover away that no scene took over.
   - Before it navigates, the scene scrolls the covered page back to the start of its runway: that is the position the browser restores on Back. `Departure` (`journey.ts`) also refuses to send on a page that opens at its end.
   - It starts without waiting for an idle moment on a page that opens covered (`urgentWhen` on `<WebGLScene>`), and does not load at all where there is nothing for it to do (`when`).
+- **Selected text** is a soft grey ghost of the letters, as on the original site: `::selection` in `base.css` for HTML, and `lettering/ghost.ts` for lettering a scene can draw.
+  - While some of a title's or a block's letters are selected, its canvas draws it: the HTML's letters are not painted, and its `::selection` paints no shadow (`webgl.css`). Keep the two together, or a selection shows twice.
+  - `picks.ts` holds each letter's turn (from, to, since) in the `picked` attribute; the shader works the state out from those, so nothing is uploaded while letters turn. Both scenes' geometries must carry `picked` and `anchor`.
+  - A letter that is not selected and not turning must come out of the shader exactly as before: the canvas and the HTML still swap while a title or a block is on screen.
+  - The ghosts move only for a few seconds after a change (`CALM`), then the scene sleeps with the canvas showing.
+  - The case-study heading is hidden with `-webkit-text-fill-color`, not `visibility`, while its canvas draws it: hidden text cannot be selected with the pointer.
+  - `--ghost-opacity: 0` (set under `prefers-contrast: more`) means a selection is marked the plain way; the scenes then leave selected lettering to the page.
 - **Lettering shared by these** is in `src/webgl/scenes/lettering/` (not a scene): the atlases, the reader and the geometry.
   - `read.ts` places letters as Chromium paints them: baselines on whole device-pixel rows, counted before any `transform` that moves the text; across, text keeps its fraction of a pixel, the move's included. `weight.ts` adds the weight Apple's text rendering adds, except to letters over 256 device pixels, which Chromium draws from their outlines. Change either only with a canvas-against-HTML comparison in hand.
   - A canvas's camera spans its whole device pixels (`Surface.columns` / `rows`), not its CSS size, which is a fraction off.

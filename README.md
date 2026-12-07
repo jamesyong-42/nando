@@ -135,6 +135,20 @@ Three things to know:
 - **Waiting text is still on the page.** Only its paint is withheld (`-webkit-text-fill-color`), so it can be read by assistive technology, selected and found with the browser's search.
 - **Text under 18 px stays HTML**, and so does text in a weight without an atlas or with a character its atlas lacks.
 
+### Selected text
+
+Selected text goes out of focus, as on the original site: the letters lose their colour and become a soft grey ghost of themselves. In plain HTML that is one CSS rule (`::selection` in `src/styles/base.css`: transparent letters with a blurred `text-shadow`), and it is what every piece of text does that no scene draws.
+
+Lettering that the `titles` and `text` scenes can draw is handed to its canvas for as long as some of it is selected, and the shader (`src/webgl/scenes/lettering/ghost.ts`) adds the going:
+
+- **A wave:** a selection spreads through the letters from the pointer, each letter turning a little after the ones nearer to it. So does a double or triple click, and Select All.
+- **A lens:** a letter swells as it loses focus and goes a little past its ghost before it settles. Coming back, it tightens and is heavier for a moment.
+- **Smoke:** for a few seconds after a change the ghosts drift and breathe, and the pointer stirs them again when it passes through. Then they come to rest, and nothing is drawn until the next change.
+
+The ghost's colour and opacity are `--ghost` and `--ghost-opacity` in `base.css`, for both the CSS rule and the shader. The amounts of blur and movement are at the top of `ghost.ts`, and the timings (the turn, the wave, how long the smoke takes to settle) at the top of `picks.ts`. The blur can be no wider than the atlas's distance field holds, about a tenth of an em: on small text that is less than the CSS rule's 8 px.
+
+Where more contrast is asked for (`prefers-contrast: more`), a selection is marked the plain way, paper on ink, and the scenes leave selected lettering to the page.
+
 ### The wash between pages
 
 The gallery and the case studies read as one run: scrolling on past a page's footer leads into the next page. The original site covered each page change with a yellow panel that slid up over the window and on off the top. The `wash` scene (`src/webgl/scenes/wash/`) keeps that idea, makes it something to scroll, and paints it as ink soaking into paper, as in a film's title sequence:

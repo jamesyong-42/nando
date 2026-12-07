@@ -11,10 +11,20 @@
 import { snapToPixels } from '../../pixels';
 import { shownCharacter, type Placement } from './layout';
 
+/** Where a character is in the page's text: what a selection is compared with. */
+export interface Source {
+  node: Text;
+  /** The character runs from `start` to `end` in the node's text. */
+  start: number;
+  end: number;
+}
+
 /** What the page set inside an element. */
 export interface Reading {
   /** Each character in the element's own font, where the page paints it. */
   placements: Placement[];
+  /** Where each of those characters is in the page's text. */
+  sources: Source[];
   /** Elements inside it that are set in another font (emphasis in a serif), which stay HTML. */
   others: HTMLElement[];
 }
@@ -111,13 +121,14 @@ export function readPlacements(
   // text out with the ascent in whole device pixels.
   const ascent = Math.round(ascender * size * ratio) / ratio;
   const placements: Placement[] = [];
+  const sources: Source[] = [];
   const others = new Set<HTMLElement>();
   const own = new Map<HTMLElement, boolean>([[element, true]]);
   const range = document.createRange();
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const parent = node.parentElement;
-    if (!parent) continue;
+    if (!parent || !(node instanceof Text)) continue;
     let ours = own.get(parent);
     if (ours === undefined) {
       ours = sameFont(getComputedStyle(parent), style);
@@ -131,6 +142,7 @@ export function readPlacements(
     let start = 0;
     for (const character of text) {
       const end = start + character.length;
+      const source = { node, start, end };
       range.setStart(node, start);
       range.setEnd(node, end);
       start = end;
@@ -146,7 +158,8 @@ export function readPlacements(
         baseline: Math.round((box.top - shift.y + ascent) * ratio) / ratio + moved.y - origin.y,
         size,
       });
+      sources.push(source);
     }
   }
-  return { placements, others: [...others] };
+  return { placements, sources, others: [...others] };
 }

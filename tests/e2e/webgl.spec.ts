@@ -10,6 +10,17 @@ const wash = '[data-webgl-scene="wash"]';
 // The wrapper has no height of its own, so check an actual rule line.
 const rule = '.intro-rules i >> nth=0';
 
+type Locator = ReturnType<Page['locator']>;
+/** Whether the HTML's own letters are painted, or left to a canvas. */
+const painted = (block: Locator) =>
+  block.evaluate((element) => getComputedStyle(element).webkitTextFillColor !== 'rgba(0, 0, 0, 0)');
+/** Selects everything in `block`, as dragging across it does. */
+const select = (block: Locator) =>
+  block.evaluate((element) => document.getSelection()?.selectAllChildren(element));
+/** The shadow the page paints for selected text of `block`: `none` where a canvas draws it. */
+const selectionShadow = (block: Locator) =>
+  block.evaluate((element) => getComputedStyle(element, '::selection').textShadow);
+
 test.describe('with a mouse', () => {
   test.skip(({ isMobile }) => isMobile, 'the intro strings need a mouse or trackpad');
 
@@ -308,14 +319,45 @@ test.describe('the titles', () => {
       await page.mouse.move(clip.x + clip.width / 3, y);
       await page.mouse.move(clip.x + clip.width / 2, y, { steps: 5 });
       await expect(host(page)).toHaveAttribute('data-webgl-active', '');
-      await expect(heading).toBeHidden();
+      // Its own letters are not painted, but stay in place to be selected.
+      await expect(heading).toBeVisible();
+      expect(await painted(heading)).toBe(false);
       await expect(host(page).locator('canvas')).toBeVisible();
       expect(await page.screenshot({ clip })).not.toEqual(html);
 
       // Away from it the letters close and the HTML heading is back, pixel for pixel.
       await page.mouse.move(4, 700);
       await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 8_000 });
-      await expect(heading).toBeVisible();
+      expect(await painted(heading)).toBe(true);
+      expect(await page.screenshot({ clip })).toEqual(html);
+      expect(errors).toEqual([]);
+    });
+
+    test('a selected heading goes out of focus on the canvas, and comes back as HTML', async ({
+      page,
+      errors,
+    }) => {
+      await open(page, '/visitcalifornia/');
+      const heading = page.locator('.case-header h1');
+      const box = await heading.boundingBox();
+      if (!box) throw new Error('The heading is not on screen');
+      const clip = { x: box.x, y: box.y, width: box.width, height: Math.round(box.height / 5) };
+      const html = await page.screenshot({ clip });
+
+      await select(heading);
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      expect(await painted(heading)).toBe(false);
+      expect(await selectionShadow(heading)).toBe('none');
+      // The ghosts come to rest, and the canvas keeps showing them.
+      await page.waitForTimeout(6_500);
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      const ghost = await page.screenshot({ clip });
+      expect(ghost).not.toEqual(html);
+      await page.waitForTimeout(300);
+      expect(await page.screenshot({ clip })).toEqual(ghost);
+
+      await page.evaluate(() => document.getSelection()?.removeAllRanges());
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 8_000 });
       expect(await page.screenshot({ clip })).toEqual(html);
       expect(errors).toEqual([]);
     });
@@ -325,12 +367,6 @@ test.describe('the titles', () => {
 test.describe('the running text', () => {
   const host = (page: Page) => page.locator(text);
   const statement = (page: Page) => page.locator('.home-statement');
-  /** Whether the HTML's own letters are painted, or left to the canvas. */
-  const painted = (block: ReturnType<Page['locator']>) =>
-    block.evaluate(
-      (element) => getComputedStyle(element).webkitTextFillColor !== 'rgba(0, 0, 0, 0)',
-    );
-
   test.beforeEach(async ({ page }) => {
     await serveStandInImages(page);
   });
@@ -487,6 +523,41 @@ test.describe('the running text', () => {
       await expect(drawn).toHaveCount(1);
       await expect(copy).toHaveAttribute('data-webgl-text', '');
       await expect(copy).not.toHaveAttribute('data-webgl-text', { timeout: 10_000 });
+      expect(errors).toEqual([]);
+    });
+
+    test('selected copy goes out of focus on its canvas, and comes back as HTML', async ({
+      page,
+      errors,
+    }) => {
+      const copy = page.locator('.project-copy:not(.phone-only)').first();
+      const drawn = copy.locator('.webgl-surface.showing');
+      await open(page, '/cleopatrajeans/?wash=none');
+      await bringIn(copy);
+      await expect(copy).not.toHaveAttribute('data-webgl-text', { timeout: 10_000 });
+      await expect(drawn).toHaveCount(0);
+      const clip = await upperPart(copy);
+      const html = await page.screenshot({ clip });
+
+      await select(copy);
+      await expect(copy).toHaveAttribute('data-webgl-text', '');
+      await expect(drawn).toHaveCount(1);
+      // The canvas draws the ghosts; the page paints none of its own under them, except
+      // for the words in the serif, which are the page's throughout.
+      expect(await selectionShadow(copy)).toBe('none');
+      expect(await selectionShadow(copy.locator('em').first())).toContain('8px');
+      // They come to rest, and the canvas keeps showing them.
+      await page.waitForTimeout(6_500);
+      await expect(drawn).toHaveCount(1);
+      const ghost = await page.screenshot({ clip });
+      expect(ghost).not.toEqual(html);
+      await page.waitForTimeout(300);
+      expect(await page.screenshot({ clip })).toEqual(ghost);
+
+      await page.evaluate(() => document.getSelection()?.removeAllRanges());
+      await expect(copy).not.toHaveAttribute('data-webgl-text', { timeout: 8_000 });
+      await expect(drawn).toHaveCount(0);
+      expect(await page.screenshot({ clip })).toEqual(html);
       expect(errors).toEqual([]);
     });
 
@@ -654,14 +725,30 @@ test.describe('the wash between pages', () => {
         heading: (a.dataset.wash ?? '').replaceAll('\n', ''),
       }));
       expect(link.heading).not.toBe('');
-      const top = await page.evaluate(() => window.scrollY);
+      // What the page is like as it is left, kept for the page that opens: asking the
+      // page itself races its going.
+      const top = await page.evaluate(() => {
+        window.addEventListener('pagehide', () => {
+          sessionStorage.setItem(
+            'left',
+            JSON.stringify({
+              top: window.scrollY,
+              heading: document.querySelector('.wash-title')?.textContent,
+              active: document
+                .querySelector('[data-webgl-scene="wash"]')
+                ?.hasAttribute('data-webgl-active'),
+            }),
+          );
+        });
+        return window.scrollY;
+      });
       await row.click();
-      // The wash comes up by itself, with the heading of the page the link leads to,
-      // and the page stays where it is: that is where Back returns to.
-      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
-      expect(await page.locator('.wash-title').evaluate((el) => el.textContent)).toBe(link.heading);
-      expect(await page.evaluate(() => window.scrollY)).toBe(top);
       await page.waitForURL((url) => url.pathname === link.path);
+      // The wash came up by itself, with the heading of the page the link leads to,
+      // and the page stayed where it was: that is where Back returns to.
+      expect(await page.evaluate(() => sessionStorage.getItem('left'))).toBe(
+        JSON.stringify({ top, heading: link.heading, active: true }),
+      );
       // The page opens covered, and the wash leaves it as it does after a scroll.
       await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 10_000 });
       await expect(root(page)).not.toHaveAttribute('data-wash');
@@ -723,6 +810,44 @@ test('three.js is only requested on pages with a scene', async ({ page }) => {
   await page.goto('/contact/');
   await page.waitForLoadState('networkidle');
   expect(scripts.filter((url) => url.includes('three'))).toEqual([]);
+});
+
+test.describe('selected text', () => {
+  const statement = (page: Page) => page.locator('.home-statement');
+  const marking = (block: Locator) =>
+    block.evaluate((element) => {
+      const style = getComputedStyle(element, '::selection');
+      return { colour: style.color, ground: style.backgroundColor, shadow: style.textShadow };
+    });
+
+  test('is a soft ghost of the letters in plain HTML', async ({ page }) => {
+    await page.goto('/home/?webgl=off');
+    await select(statement(page));
+    expect(await marking(statement(page))).toEqual({
+      colour: 'rgba(0, 0, 0, 0)',
+      ground: 'rgba(0, 0, 0, 0)',
+      shadow: expect.stringMatching(/0px 0px 8px$/),
+    });
+  });
+
+  test('is marked the plain way where more contrast is asked for', async ({ page, isMobile }) => {
+    await page.emulateMedia({ contrast: 'more' });
+    await page.goto('/home/');
+    const { colour, ground, shadow } = await marking(statement(page));
+    expect(shadow).toBe('none');
+    expect(colour).not.toBe('rgba(0, 0, 0, 0)');
+    expect(ground).not.toBe('rgba(0, 0, 0, 0)');
+    test.skip(isMobile, 'the scenes need a mouse or trackpad');
+    // The scene leaves selected text to the page, under the pointer too.
+    await expect(page.locator(text)).toHaveAttribute('data-webgl-state', 'running', {
+      timeout: 15_000,
+    });
+    await statement(page).scrollIntoViewIfNeeded();
+    await select(statement(page));
+    await statement(page).hover();
+    await page.waitForTimeout(600);
+    await expect(statement(page)).not.toHaveAttribute('data-webgl-text');
+  });
 });
 
 test.describe('with reduced motion', () => {

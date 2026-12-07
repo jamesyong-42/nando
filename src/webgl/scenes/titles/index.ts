@@ -18,9 +18,11 @@ import type { SceneInstance, Stage } from '../../types';
 import { Drag, DRAG_REACH } from '../media-cards/drag';
 import { loadAtlas } from '../lettering/atlas';
 import { titleEffects } from './effects';
-import { buildQuads, type Quads } from '../lettering/layout';
+import { buildQuads, isDrawn, type Quads } from '../lettering/layout';
+import { CALM, Picks, stirred, waveDelay } from '../lettering/picks';
 import { createTitleMaterial } from './material';
-import { paintedOrigin, readPlacements } from '../lettering/read';
+import { paintedOrigin, readPlacements, type Source } from '../lettering/read';
+import { chosenLetters, ghostOf } from '../lettering/selection';
 import { paintedGrowth } from '../lettering/weight';
 
 /** Lettering smooths its own edges. */
@@ -36,6 +38,8 @@ const LENS_FOLLOW = 18;
 const LENS_FADE = 11;
 /** Drag: the letters give way as a frame this many ems across would (see drag.ts). */
 const DRAG_SIDE = 3;
+/** How quickly the ghosts of selected letters take up a stir, and lose it (a share a second). */
+const STIR_FOLLOW = 5;
 
 export async function create(stage: Stage): Promise<SceneInstance> {
   // The title is the target, or else the element the scene sits in.
@@ -49,7 +53,9 @@ export async function create(stage: Stage): Promise<SceneInstance> {
 
   // The shader writes the colour as CSS gives it, and edges blend as the browser's do.
   stage.renderer.outputColorSpace = LinearSRGBColorSpace;
-  const look = createTitleMaterial(effects, texture, font);
+  // Selected letters go out of focus, unless the page marks a selection the plain way.
+  const ghost = ghostOf(getComputedStyle(document.documentElement));
+  const look = createTitleMaterial(effects, texture, font, ghost !== undefined);
   const scene = new Scene();
   const camera = new OrthographicCamera(0, 1, 0, 1, -1, 1);
   const mesh = new Mesh(new BufferGeometry(), look.material);
@@ -75,6 +81,19 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   let lastPointer: { x: number; y: number } | undefined;
   let lensPlaced = false;
   let text = '';
+  /** Where each letter drawn is in the page's text, and which of them are selected. */
+  let sources: Source[] = [];
+  let picks = new Picks(0);
+  let picked: BufferAttribute | undefined;
+  /** The page's selection changed since the letters were last compared with it. */
+  let unpicked = false;
+  /** Some of it is selected, on a page that marks a selection the plain way: it stays HTML. */
+  let marked = false;
+  /** The time selections are timed by, in seconds; when one last changed; how much its ghosts move. */
+  let now = 0;
+  let stirredAt = -CALM;
+  let stir = 0;
+  let pointerMoved = false;
 
   /** Gives the mesh these letters to draw. */
   function letter(drawn: Quads | undefined) {
@@ -84,9 +103,44 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       geometry.setAttribute('position', new BufferAttribute(drawn.positions, 3));
       geometry.setAttribute('uv', new BufferAttribute(drawn.uvs, 2));
       geometry.setAttribute('order', new BufferAttribute(drawn.orders, 1));
+      geometry.setAttribute('anchor', new BufferAttribute(drawn.anchors, 2));
+      picks = new Picks(drawn.orders.length / 4);
+      picked = new BufferAttribute(picks.values, 3);
+      geometry.setAttribute('picked', picked);
       geometry.setIndex(new BufferAttribute(drawn.indices, 1));
+    } else {
+      picks = new Picks(0);
+      picked = undefined;
     }
     mesh.geometry = geometry;
+  }
+
+  /**
+   * Compares the letters with the page's selection.
+   *
+   * @param from Where the change spreads from, in the canvas's CSS pixels; undefined to
+   *   set the letters at once, with nothing to see of the change.
+   */
+  function choose(from?: { x: number; y: number }) {
+    unpicked = false;
+    const drawn = quads;
+    if (!ghost || !picked || !drawn || sources.length !== picks.count) return;
+    const changed = picks.aim(
+      chosenLetters(sources, document.getSelection()),
+      now,
+      from &&
+        ((index) =>
+          waveDelay(
+            Math.hypot(
+              (drawn.anchors[index * 8] ?? 0) - from.x,
+              (drawn.anchors[index * 8 + 1] ?? 0) - from.y,
+            ),
+            fontSize,
+          )),
+    );
+    if (!changed) return;
+    picked.needsUpdate = true;
+    stirredAt = now;
   }
 
   // Build the shader now, with one letter that does not show (nothing has arrived
@@ -102,10 +156,22 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     const ratio = stage.pixelRatio;
     // The canvas starts on a device pixel; the page's positions are measured from there.
     const origin = paintedOrigin(stage.host, ratio);
-    const placements = origin && readPlacements(title, font.ascender, origin, ratio)?.placements;
+    const reading = origin && readPlacements(title, font.ascender, origin, ratio);
+    const placements = reading?.placements;
     quads = placements?.length ? buildQuads(placements, font) : undefined;
+    sources =
+      quads && reading
+        ? reading.sources.filter((_, index) => isDrawn(placements?.[index]?.code ?? 0x20))
+        : [];
     letter(quads);
     fontSize = Number.parseFloat(style.fontSize);
+    look.em.value = fontSize;
+    if (ghost && look.ghost) {
+      look.ghost.tone.value.setStyle(ghost.colour, LinearSRGBColorSpace);
+      look.ghost.sheer.value = ghost.opacity;
+    }
+    // What is selected stays so through a new layout.
+    choose();
     look.ink.value.setStyle(style.color, LinearSRGBColorSpace);
     look.size.value = fontSize * ratio;
     look.grow.value = paintedGrowth(navigator.userAgent, fontSize * ratio);
@@ -160,8 +226,18 @@ export async function create(stage: Stage): Promise<SceneInstance> {
 
   stage.onPointer((sample) => {
     pointer = sample.inside && sample.type !== 'touch' ? { x: sample.x, y: sample.y } : undefined;
+    pointerMoved = true;
     if (shown) stage.wake();
   });
+  const reselect = () => {
+    const selection = document.getSelection();
+    unpicked = true;
+    // The page's own marking lies under the canvas, and its letters would hide in it.
+    marked =
+      !ghost && selection !== null && !selection.isCollapsed && selection.containsNode(title, true);
+    stage.wake();
+  };
+  document.addEventListener('selectionchange', reselect);
 
   // A title that is already up when the scene starts is taken over as it is.
   if (measure()) show = 1;
@@ -175,6 +251,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     },
     frame(delta) {
       if (stale) measure();
+      now += delta;
+      look.now.value = now;
       const target = shown ? 1 : 0;
       show += Math.max(-delta / LEAVE, Math.min(delta / ARRIVE, target - show));
       look.show.value = show;
@@ -184,6 +262,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       const reach = fontSize * LENS_REACH;
       const near =
         shown &&
+        !marked &&
         quads !== undefined &&
         pointer !== undefined &&
         pointer.x > quads.left - reach &&
@@ -227,11 +306,39 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       }
       lastPointer = pointer;
 
-      // Something only the canvas can show: a title part-way in or out, the lens, a pull.
+      // A selection spreads from the pointer, or else from the middle of the lettering.
+      if (unpicked) {
+        choose(
+          pointer ?? {
+            x: ((quads?.left ?? 0) + (quads?.right ?? 0)) / 2,
+            y: ((quads?.top ?? 0) + (quads?.bottom ?? 0)) / 2,
+          },
+        );
+      }
+      const ghosted = picks.some(now);
+      if (ghosted) {
+        // The pointer stirs the ghosts it passes through.
+        if (near && pointerMoved) stirredAt = now;
+        const aim = stirred(now - stirredAt);
+        stir += (aim - stir) * Math.min(1, delta * STIR_FOLLOW);
+        if (aim === 0 && stir < 0.003) stir = 0;
+        if (shown && (stir > 0 || aim > 0 || picks.turning(now))) moving = true;
+      } else {
+        stir = 0;
+      }
+      if (look.ghost) look.ghost.stir.value = stir;
+      pointerMoved = false;
+
+      // Something only the canvas can show: a title part-way in or out, the lens, a
+      // pull, or selected letters out of focus.
       const engaged =
         quads !== undefined &&
         show > 0 &&
-        (show < 1 || !shown || (lensed && lensStrength.value > 0) || drag?.resting === false);
+        (show < 1 ||
+          !shown ||
+          (lensed && lensStrength.value > 0) ||
+          drag?.resting === false ||
+          ghosted);
       mesh.visible = engaged;
       stage.renderer.render(scene, camera);
       setActive(engaged);
@@ -239,6 +346,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     },
     dispose() {
       observer.disconnect();
+      document.removeEventListener('selectionchange', reselect);
       mesh.geometry.dispose();
       look.material.dispose();
       texture.dispose();
