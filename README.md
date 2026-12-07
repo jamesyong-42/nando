@@ -108,7 +108,47 @@ Five effects are built, and `?title=` picks among them like `?hover=` does for t
 
 `swell,hollow,drag` is the default (`DEFAULT_TITLE_EFFECTS` in `effects.ts`). The arrivals only apply to the hover title. Timings and the lens size are at the top of `index.ts`, the shapes at the top of `material.ts`.
 
-**The font atlases** live in `src/assets/fonts/msdf/`: one picture and one JSON file for each font weight that is drawn this way (700 for the hover title, 312 for the headings). They hold capitals, digits and punctuation only; a title with any other character keeps its HTML. To add a weight or characters, edit the lists at the top of `scripts/font-atlas.ts`, run `pnpm font:atlas` (it needs [msdf-atlas-gen](https://github.com/Chlumsky/msdf-atlas-gen): `brew install msdf-atlas-gen`) and add the weight to `atlas.ts`.
+### The running text
+
+The home statement, the archive rows and the case-study copy are HTML text and stay so. With a mouse, the `text` scene (`src/webgl/scenes/text/`) keeps a canvas over each block and redraws its letters from the same kind of atlas as the titles, where the browser set them. It does two things with them:
+
+- **Arriving:** text that lies below the window when the page opens waits unpainted. Each line starts when it has scrolled a tenth of the way up the window, and arrives from its left end to its right. Text that is on screen when the scene starts is left alone.
+- **The pointer:** the letters around it change, and go back when it leaves.
+
+A block is HTML again as soon as its letters have arrived and the pointer is away. `?text=` picks the effects: one arrival, and any of the pointer effects.
+
+| Address       | Effect                                                                |
+| ------------- | --------------------------------------------------------------------- |
+| `?text=focus` | Arrival: the text comes into focus, from a soft blur to sharp letters |
+| `?text=rise`  | Arrival: each letter rises into its line from behind the line's edge  |
+| `?text=swell` | Arrival: hairlines fatten into letters, as the titles do              |
+| `?text=bold`  | Pointer: the letters around it put on weight                          |
+| `?text=loupe` | Pointer: the letters under it grow, and their neighbours make room    |
+| `?text=tint`  | Pointer: the letters around it take the other colour (acid, or ink)   |
+| `?text=none`  | The text is left as HTML sets it                                      |
+
+`focus,bold,loupe` is the default (`DEFAULT_TEXT_EFFECTS` in `effects.ts`); combine others with commas, for example `/home/?text=rise,tint`. The timings are at the top of `arrival.ts`, the loupe's strength in `loupe.ts`, the pointer's reach in `index.ts` and the shapes in `material.ts`.
+
+Three things to know:
+
+- **Words in another font stay HTML.** The emphasis in case-study copy is set in Georgia, a system font with no atlas. Those words fade in with their line and move aside for the loupe, but are not redrawn.
+- **Waiting text is still on the page.** Only its paint is withheld (`-webkit-text-fill-color`), so it can be read by assistive technology, selected and found with the browser's search.
+- **Text under 18 px stays HTML**, and so does text in a weight without an atlas or with a character its atlas lacks.
+
+### The font atlases
+
+They live in `src/assets/fonts/msdf/`: one picture and one JSON file for each font weight that is drawn this way.
+
+| Weight | Used by                              | Characters                            |
+| ------ | ------------------------------------ | ------------------------------------- |
+| 312    | Case-study headings                  | Capitals, digits and punctuation      |
+| 400    | The home statement, the archive rows | The same, with lower case and accents |
+| 450    | Case-study copy                      | The same, with lower case and accents |
+| 700    | The home hover title                 | Capitals, digits and punctuation      |
+
+Lettering with a character its atlas lacks keeps its HTML. To add a weight or characters, edit the lists at the top of `scripts/font-atlas.ts`, run `pnpm font:atlas` (it needs [msdf-atlas-gen](https://github.com/Chlumsky/msdf-atlas-gen): `brew install msdf-atlas-gen`) and add the weight to `src/webgl/scenes/lettering/atlas.ts`.
+
+The code both scenes share is in `src/webgl/scenes/lettering/`. It reads the page as Chrome paints it: text sits on whole device-pixel rows, and Apple systems paint letters a little heavier than their outlines (`weight.ts`). Canvas and HTML text were compared in Chrome on macOS only; on other systems the hand-over between the two may show slightly.
 
 ## Media library
 

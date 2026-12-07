@@ -71,15 +71,22 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 - **Render on demand:** `frame()` returns false once nothing moves; call `stage.wake()` on input.
 - **Read colours and positions from the DOM and CSS**, so contrast modes and layout changes carry over. Geometry that must line up with HTML goes through `snapToPixels` (`src/webgl/pixels.ts`), which matches how Chromium paints boxes.
 - **Textures of page images:** use `pageImageTexture` (`src/webgl/scenes/page-image.ts`). Given an `<img>` element, three.js sizes the texture by its layout width and copies only that corner of the picture.
-- **A canvas per target:** a scene module that exports `surfaces = true` draws into a canvas over each of its targets with one renderer (`Stage.surfaces`). WebGPU draws straight into them; WebGL 2 draws in its own off-page canvas and copies each picture across. A surface shows from `render()` until `hide()`.
+- **A canvas per target:** a scene module that exports `surfaces = true` draws into a canvas over each of its targets with one renderer (`Stage.surfaces`). A canvas fills its target unless CSS gives it another box, as the text's canvases have, to leave room around the letters. WebGPU draws straight into them; WebGL 2 draws in its own off-page canvas and copies each picture across. A surface shows from `render()` until `hide()`.
 - **The home cards** (`media-cards` scene) redraw each card's poster or video exactly as the page places it, then add what a shader can: a flex with the scroll speed, light on a tilted card, and the pointer effects chosen with `?hover=` (`src/scripts/lib/card-effects.ts`; tilt and drag by default).
   - The placement lives in the page: inner parallax (`src/scripts/lib/inner-parallax.ts`, applied by `motion.ts`) and tilt (`src/scripts/lib/tilt.ts`, applied by `card-tilt.ts`) write custom properties on the card, and the scene reads them back. Change the page and the scene together.
   - Posters and videos use separate materials built from the same code (`material.ts`): three.js decodes video colours differently, and differently per backend, and fixes how when a material is built.
   - The scene turns off the renderer's colour conversion and encodes in the shader, so no canvas needs an intermediate buffer.
 - **The titles** (`titles` scene) redraw HTML lettering from an MSDF atlas of its font, so a shader can thin it, outline it and pull it about (`?title=` picks the effects, `src/webgl/scenes/titles/effects.ts`).
-  - The browser does the layout. The scene reads each character's box with a `Range` (`read.ts`) and places the atlas glyph on it, so kerning, letter spacing and line breaks carry over. Canvas and HTML differ in under 0.3% of pixels; keep it that way, because the two swap while the title is on screen.
+  - The browser does the layout. The scene reads each character's box with a `Range` (`lettering/read.ts`) and places the atlas glyph on it, so kerning, letter spacing and line breaks carry over. Canvas and HTML differ in under 0.3% of pixels; keep it that way, because the two swap while the title is on screen.
   - The home hover title's canvas does the arriving and leaving, so `webgl.css` turns off the HTML title's own fade while the scene runs. A case-study heading is HTML until the pointer comes within reach.
-  - Atlases hold capitals, digits and punctuation at weights 312 and 700. Lettering with another character, or a weight without an atlas, stays HTML.
+- **The running text** (`text` scene): the home statement, archive rows and case-study copy, each with a canvas of its own (`surfaces`). Text below the window waits unpainted and arrives line by line as it scrolls in; the pointer changes the letters around it (`?text=` picks the effects, `src/webgl/scenes/text/effects.ts`).
+  - While a block waits or its canvas draws it, the scene sets `data-webgl-text` on it, and `webgl.css` withholds only its paint (`-webkit-text-fill-color`). Never hide such text with `visibility` or `display`: it must stay readable, selectable and searchable.
+  - Words in another font (the Georgia emphasis) are not redrawn. The scene marks them `data-webgl-kept` and moves and fades the HTML itself.
+  - Text that is on screen when the scene starts never arrives: it is left as it is.
+- **Lettering shared by both** is in `src/webgl/scenes/lettering/` (not a scene): the atlases, the reader and the geometry.
+  - `read.ts` places letters as Chromium paints them: baselines on whole device-pixel rows, counted before any `transform` that moves the text. `weight.ts` adds the weight Apple's text rendering adds. Change either only with a canvas-against-HTML comparison in hand.
+  - A canvas's camera spans its whole device pixels (`Surface.columns` / `rows`), not its CSS size, which is a fraction off.
+  - Atlases: weights 312 and 700 hold capitals, digits and punctuation (titles); 400 and 450 add lower case and accents (text). Lettering with another character, or a weight without an atlas, stays HTML.
   - The atlas pictures are not in Git LFS (see `.gitattributes`): tests in CI need them.
 - A scene that smooths its own edges exports `flat = true` and gets a canvas without multisample or depth buffers.
 - Use the `webgl-scene` skill to add or change a scene.
@@ -96,6 +103,7 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - Playwright's `deviceScaleFactor` emulation snaps layout to CSS pixels, but real HiDPI screens snap to device pixels. To check pixel alignment at 2×, launch Chrome with `--force-device-scale-factor=2` and use `viewport: null`.
 - **Look at visual work.** Take Playwright screenshots of the page and inspect them; passing tests are not enough. Headless Chromium has no WebGPU adapter and runs the WebGL 2 backend; installed Chrome (`channel: 'chrome'`) runs WebGPU. Check scenes on both.
 - **Tests of scenes that draw page images** call `serveStandInImages(page)` (`tests/e2e/fixtures.ts`), so they pass without the real media.
+- **Tests that count canvases** (`.webgl-surface.showing`) must name the scene's own targets: the text scene keeps a canvas showing while a block is part-way in or the pointer is near it.
 - **Screenshot comparisons near the pointer:** the page's own cursor leaves a trail that fades slowly. Keep the pointer's path out of any area a test compares pixel for pixel.
 
 ## Conventions
