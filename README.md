@@ -140,9 +140,10 @@ Three things to know:
 The gallery and the case studies read as one run: scrolling on past a page's footer leads into the next page. The original site covered each page change with a yellow panel that slid up over the window and on off the top. The `wash` scene (`src/webgl/scenes/wash/`) keeps that idea and makes it something to scroll:
 
 1. **A runway.** With a mouse, each of those pages gets one more window of height below its footer.
-2. **Coming up.** As the visitor scrolls into the runway, a sheet of the original's yellow (`--splash`) comes up the window with the scroll, a little faster than the page moves. It can be scrolled back down. Its edge trails and rolls with the speed, throws drops when it moves fast, and is drawn towards the pointer. Two thin films run ahead of it. It carries the next page's title, which starts as hairlines at the edge and thickens as the sheet closes over it.
-3. **The page change.** At the end of the runway the sheet covers the window, and the next page opens underneath: an ordinary navigation. That page paints the same cover and title with plain CSS before anything else, and its own `wash` scene takes them over.
-4. **Moving on.** The sheet carries on up and off the window, films trailing, and takes the title with it.
+2. **Coming up.** As the visitor scrolls into the runway, a sheet of the original's yellow (`--splash`) comes up the window with the scroll, a little faster than the page moves. It can be scrolled back down. Its edge trails and rolls with the speed, throws drops when it moves fast, and is drawn towards the pointer. Two thin films run ahead of it.
+3. **The heading.** The sheet brings the next page's heading with it: the same font, size and line breaks, in the place that page gives it, in ink. It starts as hairlines at the edge and thickens as the sheet closes over it.
+4. **The page change.** At the end of the runway the sheet covers the window, and the next page opens underneath: an ordinary navigation. That page paints the same cover and heading with plain CSS before anything else, and its own `wash` scene takes them over.
+5. **Moving on.** The sheet carries on up and off the window, films trailing. The heading stays where it is: above the edge it is still the sheet's, in ink; below it, it is the page's own, in acid. There is one heading from start to end, which changes colour as the edge passes through it.
 
 `?wash=` picks the sheet's shape, and is passed on to the next page:
 
@@ -159,7 +160,8 @@ Three things to know:
 
 - **Back works as usual.** Before it opens the next page, the scene scrolls the covered page back to the start of its runway, so that is where the browser returns to.
 - **Without the scene, pages change as before.** On touch screens, with reduced motion or without WebGL there is no runway, and a scroll gesture at the end of a page opens the next one (`src/scripts/navigation.ts`). A page that opens covered where its scene cannot run slides the cover away with CSS (`src/scripts/wash.ts`).
-- **Contact and Playground are outside the run.** Only footers with `<PageFooter wash>` lead on under the wash.
+- **The heading is set once.** `.case-header h1` and the copy the wash carries (`.wash-title`, in `Site.astro`) share one CSS rule in `case-study.css`, and both get their lines from `headingLines()` (`src/lib/portfolio.ts`). A test checks that the copy lies exactly on the heading.
+- **Contact and Playground are outside the run.** Only footers with `<PageFooter wash>` lead on under the wash. Contact has no heading, so the wash that leads to it carries none.
 
 ### The font atlases
 

@@ -524,10 +524,13 @@ test.describe('the wash between pages', () => {
       await page.mouse.move(700, 600);
       await page.evaluate((top) => window.scrollTo(0, top - 100), await runwayStart(page));
 
-      // Part-way in, the wash is up and the page is still this one.
+      // Part-way in, the wash is up and the page is still this one. The wash brings the
+      // next page's heading with it, set as that page sets it.
       await page.mouse.wheel(0, 400);
       await expect(host(page)).toHaveAttribute('data-webgl-active', '');
       expect(new URL(page.url()).pathname).toBe('/peguinandwhale/');
+      await expect(page.locator('.wash-title')).toHaveText('Visit California');
+      await expect(page.locator('.wash-title')).toHaveCSS('font-weight', '312');
 
       await wheelOn(page);
       await page.waitForURL((url) => url.pathname === next);
@@ -543,6 +546,28 @@ test.describe('the wash between pages', () => {
       await expect(root(page)).not.toHaveAttribute('data-wash');
       await expect(page.locator('.wash-title')).toBeHidden();
       await expect(host(page).locator('canvas')).toBeHidden();
+      // One heading throughout: the wash's copy lies exactly on the page's own.
+      const heading = page.locator('.case-header h1');
+      await expect(heading).toBeVisible();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const place = (selector: string) =>
+        page.locator(selector).evaluate((element) => {
+          // Its lettering only: the heading also holds its scene's canvas.
+          const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+          const texts: Node[] = [];
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) texts.push(node);
+          const first = texts[0];
+          const last = texts.at(-1);
+          if (!first || !last) return [];
+          const range = document.createRange();
+          range.setStart(first, 0);
+          range.setEnd(last, last.nodeValue?.length ?? 0);
+          const box = range.getBoundingClientRect();
+          return [box.left, box.top, box.width, box.height];
+        });
+      const copy = await place('.wash-title');
+      expect(copy).toHaveLength(4);
+      expect(copy).toEqual(await place('.case-header h1'));
       expect(errors).toEqual([]);
     });
 
@@ -572,6 +597,7 @@ test.describe('the wash between pages', () => {
     });
 
     test('the looks all cover and carry on to the next page', async ({ page, errors }) => {
+      test.slow(); // two looks, two page changes each way
       for (const look of ['ribbons', 'bloom']) {
         await page.goto(`/peguinandwhale/?wash=${look}`);
         await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', {

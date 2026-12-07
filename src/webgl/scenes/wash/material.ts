@@ -5,7 +5,9 @@
  * The wash is three layers with one edge each: two thin films and, behind them, the
  * body. Every point of the window knows how deep it lies behind each edge, so the
  * shader can round the edge off, merge drops into it, light its rim and let it cast a
- * shadow, and the title can thicken as the wash closes over it.
+ * shadow, and the title can thicken as the wash closes over it. The title is the next
+ * page's heading, in that heading's place: where the wash has gone, the page's own
+ * heading shows instead.
  */
 import {
   atan,
@@ -121,9 +123,9 @@ export function createWashMaterials(
   /** Bloom: the middle the dome swells from, and how far from it the way starts. */
   const origin = uniform(new Vector2(0, 0));
   const base = uniform(0);
-  /** The title: how far it is moved down the window (CSS pixels), device pixels per em… */
-  const ride = uniform(0);
+  /** The title: device pixels per em, how much it thins towards the edge (0…1)… */
   const em = uniform(1);
+  const swell = uniform(1);
   /** …and how much heavier the browser paints text than its outlines, in device pixels a side. */
   const grow = uniform(0);
 
@@ -250,10 +252,10 @@ export function createWashMaterials(
   sheet.colorNode = paint.div(max(alpha, 0.0001));
   sheet.opacityNode = alpha;
 
-  // The title: lettering from the atlas, there only where the body is, and thinner the
-  // nearer the body's edge.
-  const placed = positionGeometry.xy.add(vec2(0, ride));
-  const titleAt = varying(placed);
+  // The title: lettering from the atlas, there only where the body is. As the wash
+  // comes in, it is thinner the nearer the body's edge; as the wash leaves, it keeps
+  // its weight, to meet the page's own heading where the edge has passed.
+  const titleAt = varying(positionGeometry.xy);
   const under = depthOf(wayOf(titleAt), 2);
   const field = texture(atlas, uv());
   const range = fieldRange(font);
@@ -261,7 +263,7 @@ export function createWashMaterials(
     .sub(0.5)
     .mul(range);
   const soft = field.a.sub(0.5).mul(range);
-  const thin = oneMinus(smoothstep(0, SWELL, under.soak));
+  const thin = oneMinus(smoothstep(0, SWELL, under.soak)).mul(swell);
   const inset = grow
     .div(em)
     .negate()
@@ -273,7 +275,6 @@ export function createWashMaterials(
     depthWrite: false,
     side: DoubleSide,
   });
-  title.positionNode = vec3(placed, 0);
   title.colorNode = ink;
   title.opacityNode = clamp(edge.mul(em).add(0.5), 0, 1).mul(cover(under.depth));
 
@@ -290,8 +291,8 @@ export function createWashMaterials(
     drops,
     origin,
     base,
-    ride,
     em,
+    swell,
     grow,
   };
 }

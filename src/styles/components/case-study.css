@@ -11,7 +11,9 @@
     display: block;
     height: var(--page-height);
   }
-  .case-header h1 {
+  /* The heading, and the copy of the next page's heading that the wash between pages
+     brings with it (wash.css): the two have to be set alike. */
+  :is(.case-header h1, .wash-title) {
     position: absolute;
     z-index: 1;
     left: 18.16%;

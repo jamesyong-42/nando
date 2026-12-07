@@ -14,7 +14,12 @@ export function unknownProjects(links: readonly { project: string }[], slugs: It
   return [...new Set(links.map((link) => link.project))].filter((slug) => !known.has(slug));
 }
 
+/** A case study's heading, line by line: its title, broken where the project says. */
+export function headingLines(project: Project): string[] {
+  return project.data.titleBreaks ?? [project.data.title];
+}
+
 /** The footer link to a case study. */
 export function projectLink(project: Project) {
-  return { href: `/${project.id}/`, title: project.data.title };
+  return { href: `/${project.id}/`, title: project.data.title, heading: headingLines(project) };
 }

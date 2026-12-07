@@ -4,7 +4,7 @@ import ShowcasePanel from '../components/ShowcasePanel.astro';
 import PageFooter from '../components/PageFooter.astro';
 import WebGLScene from '../components/WebGLScene.astro';
 import { desktopCqw, phoneCqw, phoneFrameStyle } from '../lib/layout';
-import { projectLink, projectsInOrder, type Project } from '../lib/portfolio';
+import { headingLines, projectLink, projectsInOrder, type Project } from '../lib/portfolio';
 
 export async function getStaticPaths() {
   const projects = await projectsInOrder();
@@ -19,18 +19,8 @@ interface Props {
   next?: Project | undefined;
 }
 const { project, previous, next } = Astro.props;
-const {
-  title,
-  titleBreaks,
-  height,
-  client,
-  category,
-  credits,
-  awards,
-  rules,
-  panels,
-  phoneLayout,
-} = project.data;
+const { title, height, client, category, credits, awards, rules, panels, phoneLayout } =
+  project.data;
 const phoneHeading = phoneLayout?.heading;
 const firstCopy = panels.filter((p) => p.type === 'copy').find((p) => !p.pullquote);
 const firstMedia = panels.find((p) => 'poster' in p || (p.type === 'image' && p.frame[2] > 200));
@@ -48,6 +38,7 @@ const preview =
   description={firstCopy?.paragraphs[0]?.replaceAll('*', '')}
   image={preview}
   active="projects"
+  heading={headingLines(project)}
 >
   <main id="main" class="case-page">
     <article
@@ -59,14 +50,12 @@ const preview =
     >
       <header class:list={['case-header', { 'desktop-only': phoneHeading }]}>
         <h1>
-          {titleBreaks
-            ? titleBreaks.map((line, i) => (
-                <>
-                  {i > 0 && <br />}
-                  {line}
-                </>
-              ))
-            : title}
+          {headingLines(project).map((line, i) => (
+            <>
+              {i > 0 && <br />}
+              {line}
+            </>
+          ))}
           <WebGLScene scene="titles" mouseOnly />
         </h1>
         {awards && (

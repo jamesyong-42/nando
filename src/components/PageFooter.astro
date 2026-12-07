@@ -2,6 +2,8 @@
 export interface Link {
   href: string;
   title: string;
+  /** The heading of the page it leads to, line by line, if that page has one. */
+  heading?: readonly string[] | undefined;
 }
 interface Props {
   previous?: Link | undefined;
@@ -9,6 +11,8 @@ interface Props {
   /**
    * Scrolling on past this footer leads into the next page under the wash
    * (src/webgl/scenes/wash): the gallery and the case studies, which read as one run.
+   * The link then carries the next page's heading, one line per line, for the wash to
+   * bring with it.
    */
   wash?: boolean;
 }
@@ -25,7 +29,11 @@ const { previous, next, wash = false } = Astro.props;
         </a>
       )}
       {next && (
-        <a href={next.href} rel="next" data-wash={wash ? next.title : undefined}>
+        <a
+          href={next.href}
+          rel="next"
+          data-wash={wash ? (next.heading ?? []).join('\n') : undefined}
+        >
           <small>Next</small>
           {next.title}
         </a>

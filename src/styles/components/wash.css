@@ -13,22 +13,13 @@
     inset: 0;
     pointer-events: none;
   }
-  /* The title the wash carries: the page it leads to. The canvas draws it; the page
-     only lays it out, except while it stands in for the canvas. */
-  .wash-title {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: min(88vw, 16ch);
-    margin: 0;
-    translate: -50% -50%;
-    text-align: center;
+  /* The heading the wash carries: that of the page it leads to, set exactly as that
+     page sets it (the rule is shared, in case-study.css) and in the same place, so that
+     the one becomes the other as the wash leaves. In ink, for the wash's colour. The
+     canvas draws it; the page only lays it out, except while it stands in for the
+     canvas. */
+  .wash .wash-title {
     color: var(--ink);
-    font-size: min(11.6vw, 22vh);
-    font-weight: 700;
-    line-height: 0.85;
-    letter-spacing: -0.06em;
-    text-transform: uppercase;
     visibility: hidden;
   }
 
@@ -50,13 +41,17 @@
   :root:is([data-wash='in'], [data-wash='out']) .wash-title {
     visibility: visible;
   }
-  /* …and if the scene cannot take the cover over, it slides away by itself. */
+  /* …and if the scene cannot take the cover over, it is wiped away upwards by itself.
+     It does not move, so its heading stays on the page's own until it is gone. */
   :root[data-wash='out'] .wash {
     animation: wash-away 0.7s cubic-bezier(0.77, 0, 0.175, 1) both;
   }
   @keyframes wash-away {
+    from {
+      clip-path: inset(0);
+    }
     to {
-      transform: translateY(-100%);
+      clip-path: inset(0 0 100% 0);
     }
   }
 

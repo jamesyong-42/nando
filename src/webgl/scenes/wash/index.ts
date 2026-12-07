@@ -1,8 +1,13 @@
 /**
  * The wash between two pages. Below a page's footer lies a runway, one window tall: as
- * the visitor scrolls into it, a sheet of colour comes up the window with the scroll,
- * carrying the next page's title. Once it covers the window the next page opens, under
- * it; there the same sheet, drawn by the same scene, moves on and off the far side.
+ * the visitor scrolls into it, a sheet of colour comes up the window with the scroll.
+ * Once it covers the window the next page opens, under it; there the same sheet, drawn
+ * by the same scene, moves on and off the far side.
+ *
+ * The sheet carries the next page's heading, set as that page sets it and in the same
+ * place, in ink. On the page that opens, the canvas draws it only where the sheet still
+ * lies; where the sheet has gone the page's own heading shows, in its own colour. So
+ * there is one heading throughout, which changes colour as the wash passes.
  *
  * The page change itself is an ordinary navigation, hidden by two pictures that are the
  * same: the canvas at full cover on the page that is left, and plain CSS on the page
@@ -77,8 +82,6 @@ const THROW_RATE = 9;
 const THROW_PULL = 2600;
 /** …and the fastest it may leave: fast enough to fly a third of a window. */
 const THROW_MOST = 1300;
-/** The title moves with the wash at this share of its speed. */
-const TITLE_RIDE = 0.3;
 /** On the page that opens: the wash stays put at least and at most this long, in seconds. */
 const HOLD_LEAST = 0.12;
 const HOLD_MOST = 0.7;
@@ -174,12 +177,32 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   let stale = true;
   let hasTitle = false;
   let fetched = false;
+  /** The copy of the heading holds the next page's. */
+  let carried = false;
   let giveUp: number | undefined;
 
   if (next && runway) root.dataset.washRunway = '';
-  // The title of the page that is opening, as it came; afterwards the next page's.
-  const nextTitle = next?.dataset.wash ?? '';
-  if (!arriving) label.textContent = nextTitle;
+  /** The next page's heading, line by line: what the wash brings up with it. */
+  const nextLines = (next?.dataset.wash ?? '').split('\n').filter((line) => line !== '');
+  /**
+   * Where the heading is read from. On a page that opens covered, its own heading (which
+   * moves if the page scrolls); the copy in the wash's layer stands in for it until the
+   * canvas draws. Afterwards, and on a page that is left, that copy, set to the next
+   * page's heading.
+   */
+  let source =
+    (arriving ? document.querySelector<HTMLElement>('.case-header h1') : undefined) ?? label;
+  function bringNext() {
+    if (source === label && carried) return;
+    source = label;
+    carried = true;
+    label.replaceChildren(
+      ...nextLines.flatMap((line, index) =>
+        index > 0 ? [document.createElement('br'), line] : [line],
+      ),
+    );
+    stale = true;
+  }
 
   /** Where the way starts at a place along the edge, and which way it leads. */
   function wayAt(along: number) {
@@ -210,7 +233,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     const ratio = stage.pixelRatio;
     const style = getComputedStyle(label);
     const origin = paintedOrigin(stage.host, ratio);
-    const placements = origin && readPlacements(label, font.ascender, origin, ratio)?.placements;
+    const placements = origin && readPlacements(source, font.ascender, origin, ratio)?.placements;
     const quads = placements?.length ? buildQuads(placements, font) : undefined;
     lettering.geometry.dispose();
     const geometry = new BufferGeometry();
@@ -307,7 +330,11 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   const onShow = (event: PageTransitionEvent) => {
     if (event.persisted && phase === 'held') fallBack();
   };
-  const onScroll = () => stage.wake();
+  const onScroll = () => {
+    // The page's own heading moves with the page.
+    if (source !== label) stale = true;
+    stage.wake();
+  };
   window.addEventListener('pageswap', onSwap);
   window.addEventListener('pageshow', onShow);
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -437,11 +464,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         if (verdict === 'back') window.scrollTo({ top: runwayStart(), behavior: 'instant' });
         if (verdict === 'go') go();
       }
-      if (phase === 'rest' && progress > 0 && label.textContent !== nextTitle) {
-        label.textContent = nextTitle;
-        stale = true;
-      }
       if (phase === 'rest' && progress > 0) {
+        bringNext();
         if (look === 'bloom') centre(pointer?.x ?? width / 2);
         front.value = -LEAD_IN;
         front.velocity = 0;
@@ -519,10 +543,9 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       const ends = look === 'ribbons' ? width / points / 2 : 0;
       covered = side === 1 && travel + (body?.least ?? 0) - ends > span + 4;
 
-      // The title rides the wash: it comes up with it, and goes on up as it leaves.
-      const full = edgeTravel(1, span);
-      materials.ride.value =
-        phase === 'leave' ? -TITLE_RIDE * (travel + LEAD_IN) : TITLE_RIDE * (full - travel);
+      // Coming in, the heading thickens as the wash closes over it. Leaving, it keeps its
+      // weight: the page's own heading takes over where the edge has passed.
+      materials.swell.value = phase === 'leave' ? 0 : 1;
       sheet.visible = true;
       lettering.visible = hasTitle;
       stage.renderer.render(scene, camera);
