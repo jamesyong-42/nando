@@ -85,7 +85,8 @@ test.describe('desktop', () => {
   });
 
   test('a fresh scroll at the end of a case study opens the next one', async ({ page }) => {
-    await page.goto('/peguinandwhale/');
+    // Without the wash, whose runway replaces this gesture (see webgl.spec.ts).
+    await page.goto('/peguinandwhale/?wash=none');
     const next = await page.locator('.neighbors a[rel="next"]').getAttribute('href');
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(400); // the gesture must start after a 250 ms pause

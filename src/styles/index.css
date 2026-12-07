@@ -24,6 +24,7 @@
 @import './components/playground.css';
 @import './components/cursor.css';
 @import './components/webgl.css';
+@import './components/wash.css';
 @import './utilities.css';
 
 /* Cross-document view transitions: each new page wipes in from the top. */

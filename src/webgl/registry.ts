@@ -10,6 +10,7 @@ export const scenes = {
   'media-cards': () => import('./scenes/media-cards'),
   text: () => import('./scenes/text'),
   titles: () => import('./scenes/titles'),
+  wash: () => import('./scenes/wash'),
 } satisfies Record<string, () => Promise<SceneModule>>;
 
 export type SceneName = keyof typeof scenes;

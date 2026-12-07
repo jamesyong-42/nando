@@ -6,8 +6,13 @@ export interface Link {
 interface Props {
   previous?: Link | undefined;
   next?: Link | undefined;
+  /**
+   * Scrolling on past this footer leads into the next page under the wash
+   * (src/webgl/scenes/wash): the gallery and the case studies, which read as one run.
+   */
+  wash?: boolean;
 }
-const { previous, next } = Astro.props;
+const { previous, next, wash = false } = Astro.props;
 ---
 
 <footer class="page-footer">
@@ -20,7 +25,7 @@ const { previous, next } = Astro.props;
         </a>
       )}
       {next && (
-        <a href={next.href} rel="next">
+        <a href={next.href} rel="next" data-wash={wash ? next.title : undefined}>
           <small>Next</small>
           {next.title}
         </a>

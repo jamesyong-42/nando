@@ -3,6 +3,8 @@ import { media } from './lib/preferences';
 /**
  * A fresh scroll gesture at the end of a page continues to the next page, matching
  * the original vertical reading order. Links remain the keyboard and no-JS path.
+ * Where the wash runs (src/webgl/scenes/wash), scrolling on through its runway does
+ * this instead.
  */
 export function setupPageNavigation() {
   const next = document.querySelector<HTMLAnchorElement>('.neighbors a[rel="next"]');
@@ -21,6 +23,7 @@ export function setupPageNavigation() {
         event.ctrlKey ||
         event.deltaY <= 0 ||
         !atEnd() ||
+        'washRunway' in document.documentElement.dataset ||
         document.querySelector('dialog[open]')
       ) {
         armed = false;

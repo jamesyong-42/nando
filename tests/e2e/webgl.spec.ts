@@ -6,6 +6,7 @@ const lens = '[data-webgl-scene="lens-frame"]';
 const cards = '[data-webgl-scene="media-cards"]';
 const titles = '[data-webgl-scene="titles"]';
 const text = '[data-webgl-scene="text"]';
+const wash = '[data-webgl-scene="wash"]';
 // The wrapper has no height of its own, so check an actual rule line.
 const rule = '.intro-rules i >> nth=0';
 
@@ -476,6 +477,150 @@ test.describe('the running text', () => {
   });
 });
 
+test.describe('the wash between pages', () => {
+  const root = (page: Page) => page.locator('html');
+  const host = (page: Page) => page.locator(wash);
+  const nextPath = (page: Page) =>
+    page
+      .locator('.neighbors a[rel="next"]')
+      .evaluate((link: HTMLAnchorElement) => new URL(link.href).pathname);
+  /** The scroll position at which the runway below the footer begins. */
+  const runwayStart = (page: Page) =>
+    page.evaluate(
+      () =>
+        document.documentElement.scrollHeight -
+        window.innerHeight -
+        (document.querySelector<HTMLElement>('.wash-runway')?.offsetHeight ?? 0),
+    );
+  /** Scrolls on by wheel, as a hand would, until another page opens. */
+  async function wheelOn(page: Page) {
+    const from = page.url();
+    for (let i = 0; i < 150 && page.url() === from; i++) {
+      // A wheel event that meets a page change may never be answered.
+      await Promise.race([page.mouse.wheel(0, 60), page.waitForTimeout(1000)]);
+      await page.waitForTimeout(16);
+    }
+  }
+
+  test('touch screens change pages without it', async ({ page, isMobile, errors }) => {
+    test.skip(!isMobile, 'touch screens only');
+    await page.goto('/peguinandwhale/');
+    await expect(host(page)).toHaveAttribute('data-webgl-reason', 'needs a mouse or trackpad');
+    await expect(root(page)).not.toHaveAttribute('data-wash-runway');
+    await expect(page.locator('.wash-runway')).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test.describe('with a mouse', () => {
+    test.skip(({ isMobile }) => isMobile, 'the wash needs a mouse or trackpad');
+
+    test('scrolling on past the footer opens the next page under it', async ({ page, errors }) => {
+      await page.goto('/peguinandwhale/');
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      await expect(root(page)).toHaveAttribute('data-wash-runway');
+      // Above the runway the canvas is hidden and the page is its HTML.
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active');
+      const next = await nextPath(page);
+      await page.mouse.move(700, 600);
+      await page.evaluate((top) => window.scrollTo(0, top - 100), await runwayStart(page));
+
+      // Part-way in, the wash is up and the page is still this one.
+      await page.mouse.wheel(0, 400);
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      expect(new URL(page.url()).pathname).toBe('/peguinandwhale/');
+
+      await wheelOn(page);
+      await page.waitForURL((url) => url.pathname === next);
+      // The next page opens covered, by its own styles or by its scene, and at its top.
+      await expect(async () => {
+        const covered =
+          (await root(page).getAttribute('data-wash')) === 'in' ||
+          (await host(page).getAttribute('data-webgl-active')) !== null;
+        expect(covered).toBe(true);
+      }).toPass({ timeout: 5000 });
+      // Then the wash leaves, and the page is its HTML again.
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 10_000 });
+      await expect(root(page)).not.toHaveAttribute('data-wash');
+      await expect(page.locator('.wash-title')).toBeHidden();
+      await expect(host(page).locator('canvas')).toBeHidden();
+      expect(errors).toEqual([]);
+    });
+
+    test('coming back, the page is above its runway and can be left again', async ({ page }) => {
+      await page.goto('/peguinandwhale/');
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      const next = await nextPath(page);
+      await page.mouse.move(700, 600);
+      await page.evaluate((top) => window.scrollTo(0, top - 100), await runwayStart(page));
+      await wheelOn(page);
+      await page.waitForURL((url) => url.pathname === next);
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 10_000 });
+
+      await page.goBack();
+      await page.waitForURL((url) => url.pathname === '/peguinandwhale/');
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      // It stays: the wash has gone and nothing sends the visitor on again.
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 10_000 });
+      await page.waitForTimeout(1500);
+      expect(new URL(page.url()).pathname).toBe('/peguinandwhale/');
+      expect(await page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(
+        (await runwayStart(page)) + 1,
+      );
+
+      await wheelOn(page);
+      await page.waitForURL((url) => url.pathname === next);
+    });
+
+    test('the looks all cover and carry on to the next page', async ({ page, errors }) => {
+      for (const look of ['ribbons', 'bloom']) {
+        await page.goto(`/peguinandwhale/?wash=${look}`);
+        await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', {
+          timeout: 15_000,
+        });
+        const next = await nextPath(page);
+        await page.mouse.move(700, 600);
+        await page.evaluate((top) => window.scrollTo(0, top - 100), await runwayStart(page));
+        await wheelOn(page);
+        // The next page is asked for with the same look.
+        await page.waitForURL((url) => url.pathname === next && url.search === `?wash=${look}`);
+        await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 10_000 });
+        await expect(root(page)).not.toHaveAttribute('data-wash');
+      }
+      expect(errors).toEqual([]);
+    });
+
+    test('?wash=none leaves the page change as it is without WebGL', async ({ page, errors }) => {
+      await page.goto('/peguinandwhale/?wash=none');
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      await expect(root(page)).not.toHaveAttribute('data-wash-runway');
+      await expect(page.locator('.wash-runway')).toBeHidden();
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active');
+      expect(errors).toEqual([]);
+    });
+
+    test('a page outside the run of projects has no runway and loads no scene', async ({
+      page,
+    }) => {
+      await page.goto('/contact/');
+      await expect(host(page)).toHaveAttribute('data-webgl-reason', 'nothing to do on this page');
+      await expect(page.locator('.wash-runway')).toBeHidden();
+    });
+
+    test('a covered page whose scene cannot run lets the cover slide away', async ({ page }) => {
+      // As the page before would have left it: see the script in Site.astro.
+      await page.addInitScript(() => {
+        if (sessionStorage.getItem('arrived')) return;
+        sessionStorage.setItem('arrived', 'yes');
+        sessionStorage.setItem('wash', `${window.location.pathname}|${Date.now()}`);
+      });
+      await page.goto('/visitcalifornia/?webgl=off');
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'off');
+      await expect(root(page)).not.toHaveAttribute('data-wash', { timeout: 5000 });
+      await expect(page.locator('.case-header h1')).toBeVisible();
+    });
+  });
+});
+
 test('three.js is only requested on pages with a scene', async ({ page }) => {
   const scripts: string[] = [];
   page.on('request', (request) => {
@@ -501,5 +646,8 @@ test.describe('with reduced motion', () => {
     await page.goto('/home/');
     await expect(page.locator(text)).toHaveAttribute('data-webgl-state', 'off');
     await expect(page.locator('[data-webgl-text]')).toHaveCount(0);
+    // And there is no runway below the footer for a wash to come up in.
+    await expect(page.locator(wash)).toHaveAttribute('data-webgl-state', 'off');
+    await expect(page.locator('.wash-runway')).toBeHidden();
   });
 });

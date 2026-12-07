@@ -1,6 +1,7 @@
 ---
 import { Font } from 'astro:assets';
 import SiteNav from '../components/SiteNav.astro';
+import WebGLScene from '../components/WebGLScene.astro';
 import { identity } from '../data';
 import '../styles/index.css';
 
@@ -45,6 +46,33 @@ const shareImage = image && Astro.site ? new URL(image, Astro.site).href : image
     {shareImage && <meta property="og:image" content={shareImage} />}
     <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
     <Font cssVariable="--font-space-grotesk" preload />
+    {/* A page reached through the wash (src/webgl/scenes/wash) opens covered, as the
+        page before it was left. Decided here, before the first paint. */}
+    <script is:inline>
+      (() => {
+        try {
+          const [path, time] = (sessionStorage.getItem('wash') ?? '').split('|');
+          sessionStorage.removeItem('wash');
+          const still = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (path === location.pathname && Date.now() - Number(time) < 8000 && still) {
+            const root = document.documentElement;
+            root.dataset.wash = 'in';
+            // A scroll in full swing must not carry on down a page that is still covered.
+            const hold = (event) => {
+              if (root.dataset.wash !== 'in') removeEventListener('wheel', hold);
+              else if (!event.ctrlKey) event.preventDefault();
+            };
+            addEventListener('wheel', hold, { passive: false });
+            // The browser's own page transition would only delay the cover.
+            addEventListener('pagereveal', (event) => event.viewTransition?.skipTransition(), {
+              once: true,
+            });
+          }
+        } catch {
+          // No storage: the page opens as usual.
+        }
+      })();
+    </script>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23e6ddcd'/%3E%3Cpath d='M7 31V9h4l14 16V9h5v22h-4L12 15v16z' fill='%23001eff'/%3E%3C/svg%3E"
@@ -67,7 +95,17 @@ const shareImage = image && Astro.site ? new URL(image, Astro.site).href : image
       <img src={identity.soundIcon} width="30" height="30" alt="" />
     </button>
     <slot />
+    <div class="wash-runway" aria-hidden="true"></div>
     <div class="page-edge" aria-hidden="true"></div>
+    <div class="wash" aria-hidden="true">
+      <p class="wash-title">{title}</p>
+      <WebGLScene
+        scene="wash"
+        mouseOnly
+        when=":root[data-wash='in'], .neighbors a[data-wash]"
+        urgentWhen=":root[data-wash='in']"
+      />
+    </div>
     <script>
       import '../scripts/site';
     </script>

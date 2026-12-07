@@ -5,6 +5,7 @@ import { setupMedia } from './media';
 import { setupScrollMotion } from './motion';
 import { setupDraggableLabels, setupPageNavigation } from './navigation';
 import { setupSound } from './sound';
+import { setupWashArrival } from './wash';
 
 setupMedia();
 setupScrollMotion();
@@ -13,3 +14,4 @@ setupFilms();
 setupSound();
 setupDraggableLabels();
 setupPageNavigation();
+setupWashArrival();

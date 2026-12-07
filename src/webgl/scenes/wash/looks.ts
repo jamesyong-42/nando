@@ -1,0 +1,43 @@
+/**
+ * The shapes the wash between two pages can take. `?wash=` picks one, so they can be
+ * compared in the browser; the scene carries the choice on to the next page.
+ */
+export const WASH_LOOKS = [
+  /** A body of liquid with a rolling surface, thin films running ahead and drops thrown up. */
+  'tide',
+  /** Round-ended bands that climb at their own pace, like the intro's strings stood on end. */
+  'ribbons',
+  /** A dome that swells from below the window until it fills it. */
+  'bloom',
+] as const;
+export type WashLook = (typeof WASH_LOOKS)[number];
+
+export const DEFAULT_WASH_LOOK: WashLook = 'tide';
+
+const isLook = (name: string): name is WashLook => WASH_LOOKS.some((look) => look === name);
+
+/**
+ * The look an address asks for: `?wash=ribbons`. Without the parameter the default;
+ * `?wash=none` (or a name that is not a look) turns the wash off, and pages change as
+ * they do without WebGL.
+ */
+export function washLook(search: string): WashLook | undefined {
+  const choice = new URLSearchParams(search).get('wash');
+  if (choice === null) return DEFAULT_WASH_LOOK;
+  return isLook(choice) ? choice : undefined;
+}
+
+/**
+ * The parameters of `search` that the next page needs to look the same: the look, and
+ * the WebGL switch (`?webgl=2`). As a query string, or '' if there are none.
+ */
+export function carriedSearch(search: string): string {
+  const from = new URLSearchParams(search);
+  const carried = new URLSearchParams();
+  for (const name of ['wash', 'webgl']) {
+    const value = from.get(name);
+    if (value !== null) carried.set(name, value);
+  }
+  const query = carried.toString();
+  return query ? `?${query}` : '';
+}

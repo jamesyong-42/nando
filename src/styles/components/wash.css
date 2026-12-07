@@ -1,0 +1,74 @@
+/* The wash between two pages (src/webgl/scenes/wash): a sheet of colour that comes up
+   over a page as the visitor scrolls past its end, and moves on off the next page. The
+   scene draws it; these rules give it room to scroll in, and stand in for it for the
+   moment in which the next page has opened and the scene has yet to start there. */
+@layer components {
+  :root {
+    /* The original site's page wipe. */
+    --splash: #ffd700;
+  }
+  .wash {
+    position: fixed;
+    z-index: 80;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* The title the wash carries: the page it leads to. The canvas draws it; the page
+     only lays it out, except while it stands in for the canvas. */
+  .wash-title {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(88vw, 16ch);
+    margin: 0;
+    translate: -50% -50%;
+    text-align: center;
+    color: var(--ink);
+    font-size: min(11.6vw, 22vh);
+    font-weight: 700;
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+    text-transform: uppercase;
+    visibility: hidden;
+  }
+
+  /* Room to scroll on past the footer: the wash comes up as this comes in. Only while
+     the scene runs on a page that leads on to another. */
+  .wash-runway {
+    display: none;
+    height: 100vh;
+  }
+  :root[data-wash-runway] .wash-runway {
+    display: block;
+  }
+
+  /* A page reached through the wash opens covered, as the page before it was left
+     (data-wash="in", set before the first paint)… */
+  :root:is([data-wash='in'], [data-wash='out']) .wash {
+    background: var(--splash);
+  }
+  :root:is([data-wash='in'], [data-wash='out']) .wash-title {
+    visibility: visible;
+  }
+  /* …and if the scene cannot take the cover over, it slides away by itself. */
+  :root[data-wash='out'] .wash {
+    animation: wash-away 0.7s cubic-bezier(0.77, 0, 0.175, 1) both;
+  }
+  @keyframes wash-away {
+    to {
+      transform: translateY(-100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-wash] .wash {
+      display: none;
+    }
+  }
+  @media print {
+    .wash,
+    .wash-runway {
+      display: none;
+    }
+  }
+}

@@ -29,7 +29,9 @@ function setupScene(host: HTMLElement, name: SceneName) {
   async function start() {
     setState(host, 'loading');
     try {
-      await whenIdle();
+      // A scene the page is waiting for starts at once; the others when there is time.
+      const urgent = host.dataset.webglUrgentWhen;
+      if (!urgent || !document.querySelector(urgent)) await whenIdle();
       const [{ mountStage }, scene] = await Promise.all([import('./stage'), scenes[name]()]);
       stop = await mountStage(host, scene, {
         onLost: () => setState(host, 'failed', 'GPU device lost'),
@@ -48,6 +50,11 @@ function setupScene(host: HTMLElement, name: SceneName) {
   });
   if (!decision.run) {
     setState(host, 'off', decision.reason);
+    return;
+  }
+  const needs = host.dataset.webglWhen;
+  if (needs && !document.querySelector(needs)) {
+    setState(host, 'off', 'nothing to do on this page');
     return;
   }
   setState(host, 'waiting');
