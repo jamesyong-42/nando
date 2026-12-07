@@ -119,12 +119,7 @@ for (const project of projects) {
     films.push({ ...panel, project, local });
   }
 }
-for (const file of [
-  'src/data/home.json',
-  'src/data/identity.json',
-  'src/data/playground.json',
-  'src/data/contact.json',
-]) {
+for (const file of ['src/data/home.json', 'src/data/identity.json', 'src/data/contact.json']) {
   webReferences(read(file), file);
 }
 
@@ -228,7 +223,6 @@ const groups: [title: string, folder: string][] = [
   ['Intro', 'site/intro'],
   ['Portfolio identity', 'site/identity'],
   ['Contact', 'site/contact'],
-  ['Playground', 'site/playground'],
 ];
 for (const [title, folder] of groups) {
   const base = media + '/' + folder;

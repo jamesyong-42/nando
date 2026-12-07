@@ -6,7 +6,6 @@ import type { SceneModule } from './types';
  */
 export const scenes = {
   'intro-strings': () => import('./scenes/intro-strings'),
-  'lens-frame': () => import('./scenes/lens-frame'),
   'media-cards': () => import('./scenes/media-cards'),
   text: () => import('./scenes/text'),
   titles: () => import('./scenes/titles'),

@@ -15,7 +15,6 @@ export const pageRoutes = [
   '/home/',
   ...projectSlugs.map((slug) => `/${slug}/`),
   '/contact/',
-  '/playground/',
 ];
 
 /** A file-system friendly name for a route, e.g. `/home/` → `home`. */

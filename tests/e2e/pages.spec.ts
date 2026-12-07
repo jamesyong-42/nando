@@ -12,14 +12,14 @@ for (const route of pageRoutes) {
 }
 
 // Readymag addressed each spread by its position: /1 intro, /2 gallery, then the case
-// studies in reading order, then Contact and Playground.
+// studies in reading order, then Contact and the Playground, which this site no longer has.
 const readymagRoutes = {
   '/1/': '/intro/',
   '/2/': '/home/',
   '/3/': '/peguinandwhale/',
   [`/${projectSlugs.length + 2}/`]: '/wonderful-mixes/',
   [`/${projectSlugs.length + 3}/`]: '/contact/',
-  [`/${projectSlugs.length + 4}/`]: '/playground/',
+  [`/${projectSlugs.length + 4}/`]: '/home/',
 };
 for (const [from, to] of Object.entries(readymagRoutes)) {
   test(`Readymag URL ${from} redirects to ${to}`, async ({ page }) => {

@@ -12,7 +12,7 @@ interface Props {
   image?: string | undefined;
   /** The home gallery renders its own sticky navigation. */
   home?: boolean;
-  active?: 'projects' | 'contact' | 'playground' | undefined;
+  active?: 'projects' | 'contact' | undefined;
   /**
    * A case study's heading, line by line. The wash that leads into the page
    * (src/webgl/scenes/wash) carries it, where the page itself sets it.
@@ -104,7 +104,7 @@ const shareImage = image && Astro.site ? new URL(image, Astro.site).href : image
     <a class="skip-link" href="#main">
       Skip to content
     </a>
-    {!home && active !== 'playground' && <SiteNav active={active} />}
+    {!home && <SiteNav active={active} />}
     <button
       hidden
       type="button"

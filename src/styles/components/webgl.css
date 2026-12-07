@@ -153,12 +153,6 @@
     text-shadow: none;
   }
 
-  /* Playground: the lens study draws only the lens, over its own image. */
-  .lab-lens {
-    position: relative;
-    touch-action: pan-y;
-  }
-
   /* Paper shows the page's own text, never a canvas or text that has yet to arrive. */
   @media print {
     .webgl-surface,

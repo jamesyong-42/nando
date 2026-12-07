@@ -3,8 +3,9 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 /**
  * Readymag addressed each spread by its position in the publication: /1 is the intro,
- * /2 the gallery, then one number per case study in reading order, then Contact and
- * Playground. Those numbered URLs keep working as redirects.
+ * /2 the gallery, then one number per case study in reading order, then Contact and a
+ * Playground. Those numbered URLs keep working as redirects; the Playground is gone, and
+ * its number leads to the gallery.
  */
 function readymagRedirects(): Record<string, string> {
   const directory = new URL('./src/content/projects/', import.meta.url);
@@ -21,7 +22,7 @@ function readymagRedirects(): Record<string, string> {
     '/2': '/home/',
     ...Object.fromEntries(projects),
     [`/${projects.length + 3}`]: '/contact/',
-    [`/${projects.length + 4}`]: '/playground/',
+    [`/${projects.length + 4}`]: '/home/',
   };
 }
 

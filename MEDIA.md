@@ -1,6 +1,6 @@
 # Portfolio media library
 
-24 case studies · 357 site files · 13 of 23 full films on disk
+24 case studies · 355 site files · 13 of 23 full films on disk
 
 Image and poster counts include responsive renditions. Each case study and its homepage previews reference the same library. The source archive preserves the published image files and individual sequence frames for editing.
 
@@ -35,7 +35,6 @@ Image and poster counts include responsive renditions. Each case study and its h
 | [Intro](public/media/site/intro/) | 1 | 0 | 0 | 0 | Stored with site files |
 | [Portfolio identity](public/media/site/identity/) | 2 | 0 | 0 | 0 | [Sources](media-sources/site/identity/) |
 | [Contact](public/media/site/contact/) | 2 | 0 | 0 | 0 | [Sources](media-sources/site/contact/) |
-| [Playground](public/media/site/playground/) | 2 | 0 | 0 | 0 | [Sources](media-sources/site/playground/) |
 
 ## Full films
 

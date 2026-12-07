@@ -2,15 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, settleAnimations, test } from './fixtures';
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-const routes = [
-  '/',
-  '/home/',
-  '/peguinandwhale/',
-  '/moonments/',
-  '/showroomonice/',
-  '/contact/',
-  '/playground/',
-];
+const routes = ['/', '/home/', '/peguinandwhale/', '/moonments/', '/showroomonice/', '/contact/'];
 
 for (const route of routes) {
   test(`${route} has no WCAG A/AA violations apart from the brand palette`, async ({ page }) => {

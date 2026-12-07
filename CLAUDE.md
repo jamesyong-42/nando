@@ -24,7 +24,7 @@ Portfolio of creative director Nando Correa: a static Astro 7 site rebuilt pixel
 ## Map
 
 ```
-src/pages/            /, /intro/ (opening spread + gallery), /home/, /[slug]/ (case studies), /contact/, /playground/
+src/pages/            /, /intro/ (opening spread + gallery), /home/, /[slug]/ (case studies), /contact/
 src/layouts/Site.astro  <head>, nav, global script; the only global CSS import
 src/components/       Home, Intro, ShowcasePanel (one case-study panel), Artwork, Clip, WebGLScene…
 src/content/projects/ one JSON file per case study; the file name is the slug
@@ -63,7 +63,7 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 ## WebGL
 
 - **Scenes are progressive enhancement.** The HTML they enhance stays in the DOM.
-  - A scene sets `data-webgl-active` on its host only while it draws something the HTML can't show (a moving string, the lens, a card flexing with the scroll or answering the pointer).
+  - A scene sets `data-webgl-active` on its host only while it draws something the HTML can't show (a moving string, a card flexing with the scroll or answering the pointer).
   - The rest of the time its canvas is clear and hidden, so the page is exactly its HTML. `tests/e2e/webgl.spec.ts` checks this pixel for pixel.
 - **`loader.ts` decides whether a scene runs.** It checks reduced motion, forced colours, save-data, `mouseOnly`, `?webgl=on|off` and GPU availability, then lazy-loads three.js near the viewport. `?webgl=2` forces the WebGL 2 backend, to check the fallback in a browser that has WebGPU.
 - **Renderer and shaders:** `WebGPURenderer` from `three/webgpu`; WebGL 2 fallback is automatic. Shaders are TSL node materials from `three/tsl`. GLSL `ShaderMaterial` does not run on this renderer, and `Clock` is deprecated (the stage uses `Timer`).
@@ -142,7 +142,7 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 ## Conventions
 
 - **TypeScript (strictest):** no `any`, no non-null `!`, no unchecked JSON. Pure logic lives in side-effect-free modules with a `*.test.ts` alongside.
-- **Script structure:** client modules export `setupX()`. Entry modules (`site.ts`, `home.ts`, `intro.ts`, `contact.ts`, `playground.ts`) call them.
+- **Script structure:** client modules export `setupX()`. Entry modules (`site.ts`, `home.ts`, `intro.ts`, `contact.ts`) call them.
 - **No UI framework.** Astro components and plain TypeScript keep pages at about 10 KB of JS; add a framework only for a real need.
 - **Accessibility preferences:** every new effect must respect `prefers-reduced-motion`, `forced-colors`, `prefers-contrast` and save-data.
 - **Formatting is automatic:** a Claude Code hook (`.claude/hooks/format.mjs`) runs Prettier on each file Claude edits, and lefthook formats and lints staged files on commit.

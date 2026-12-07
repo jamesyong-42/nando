@@ -2,7 +2,6 @@ import type { Page } from '@playwright/test';
 import { expect, serveStandInImages, settleAnimations, test } from './fixtures';
 
 const strings = '[data-webgl-scene="intro-strings"]';
-const lens = '[data-webgl-scene="lens-frame"]';
 const cards = '[data-webgl-scene="media-cards"]';
 const titles = '[data-webgl-scene="titles"]';
 const text = '[data-webgl-scene="text"]';
@@ -246,22 +245,6 @@ test('touch screens keep the HTML rules', async ({ page, isMobile }) => {
     'data-webgl-reason',
     'needs a mouse or trackpad',
   );
-});
-
-test('the lens study draws only the lens, over its image', async ({ page, errors }) => {
-  await serveStandInImages(page);
-  await page.goto('/playground/');
-  const frame = page.locator('.lab-lens');
-  await frame.scrollIntoViewIfNeeded();
-  const host = frame.locator(lens);
-  await expect(host).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
-  // The image never hides: the canvas draws the lens and nothing else.
-  await expect(frame.locator('.artwork')).toBeVisible();
-  await frame.hover();
-  await expect(host).toHaveAttribute('data-webgl-active', '');
-  await page.mouse.move(5, 5);
-  await expect(host).not.toHaveAttribute('data-webgl-active', { timeout: 5_000 });
-  expect(errors).toEqual([]);
 });
 
 test.describe('the featured cards', () => {
@@ -1081,9 +1064,6 @@ test.describe('with reduced motion', () => {
     const host = page.locator(strings);
     await expect(host).toHaveAttribute('data-webgl-state', 'off');
     await expect(host).toHaveAttribute('data-webgl-reason', 'prefers-reduced-motion');
-    await page.goto('/playground/');
-    await expect(page.locator(lens)).toHaveAttribute('data-webgl-state', 'off');
-    await expect(page.locator('.lab-lens .artwork')).toBeVisible();
     // Text that would otherwise wait below the window is simply there.
     await page.goto('/home/');
     await expect(page.locator(text)).toHaveAttribute('data-webgl-state', 'off');

@@ -1,8 +1,8 @@
 # Nando Correa — Creative Work
 
-An Astro portfolio with an animated introduction, a project index, 24 case studies, a contact page and a playground of interaction studies. It builds to static HTML. The site serves its own artwork, clips, image sequence and available full films. Case studies waiting on an original use their Vimeo player and local poster. Reduced-motion and data-saving preferences keep full films paused until the visitor presses play.
+An Astro portfolio with an animated introduction, a project index, 24 case studies and a contact page. It builds to static HTML. The site serves its own artwork, clips, image sequence and available full films. Case studies waiting on an original use their Vimeo player and local poster. Reduced-motion and data-saving preferences keep full films paused until the visitor presses play.
 
-A small three.js layer enhances the site. On the opening spread the giant lettering arrives from hairlines and the acid rules become strings you can pluck with the pointer, the featured cards flex with the scroll speed and answer the pointer, and the Playground has a WebGL lens study. All are progressive enhancements. The plain HTML version shows whenever WebGL is unavailable, the visitor prefers reduced motion, or the device is touch-only (for the strings and the cards).
+A small three.js layer enhances the site. On the opening spread the giant lettering arrives from hairlines and the acid rules become strings you can pluck with the pointer, and the featured cards flex with the scroll speed and answer the pointer. All are progressive enhancements. The plain HTML version shows whenever WebGL is unavailable, the visitor prefers reduced motion, or the device is touch-only (for the strings and the cards).
 
 ## Develop
 
@@ -44,7 +44,6 @@ Browser tests need Chromium once: `pnpm exec playwright install chromium`.
 | Opening statement, signature, sound icon and share image | `src/data/identity.json` and `src/components/Intro.astro`         |
 | Featured films, order, hover titles and archive links    | `src/data/home.json`                                              |
 | Biography, social links and contact artwork              | `src/data/contact.json`                                           |
-| The Playground studies                                   | `src/data/playground.json` and `src/pages/playground.astro`       |
 | Type, colours, desktop compositions and phone layouts    | `src/styles/`, one partial per part of the site (see `index.css`) |
 | Audio, cursor gestures, scroll motion and media controls | `src/scripts/`                                                    |
 | WebGL scenes                                             | `src/webgl/` (see [WebGL](#webgl))                                |
@@ -57,7 +56,7 @@ Projects with a `phoneLayout` use a 320-unit canvas. Its `height` sets the scrol
 
 ## WebGL
 
-`<WebGLScene scene="…" />` places a three.js layer over the HTML it enhances. `src/webgl/loader.ts` decides whether to run it and loads three.js only when the scene nears the viewport. The renderer uses WebGPU where available and falls back to WebGL 2. A scene draws only while it shows something the HTML can't, such as a moving string or the lens. At rest its canvas is hidden and the page is exactly its HTML.
+`<WebGLScene scene="…" />` places a three.js layer over the HTML it enhances. `src/webgl/loader.ts` decides whether to run it and loads three.js only when the scene nears the viewport. The renderer uses WebGPU where available and falls back to WebGL 2. A scene draws only while it shows something the HTML can't, such as a moving string or a card flexing with the scroll. At rest its canvas is hidden and the page is exactly its HTML.
 
 Add `?webgl=off` to any URL to see the HTML version, `?webgl=on` to force scenes on regardless of motion and data preferences, or `?webgl=2` to run them on the WebGL 2 fallback. three.js is about 210 KB gzipped and loads only on pages with a scene; `pnpm check:bundle` keeps it that way.
 
@@ -210,8 +209,9 @@ Three things to know:
 - **A covered page does not scroll.** While the wash hides any of a page, the wheel and the keys that scroll are stopped, and anything else that moves the page is put back (`hold.ts`). A hand that keeps scrolling through the page change therefore finds the next page at its top, with its heading under the one the wash carries; the page scrolls again once the wash has left it altogether.
 - **Back works as usual.** Before it opens the next page, the scene scrolls the covered page back to the start of its runway, so that is where the browser returns to.
 - **Without the scene, pages change as before.** On touch screens, with reduced motion or without WebGL there is no runway, and a scroll gesture at the end of a page opens the next one (`src/scripts/navigation.ts`). A page that opens covered where its scene cannot run slides the cover away with CSS (`src/scripts/wash.ts`).
-- **The heading is set once.** `.case-header h1` and the copy the wash carries (`.wash-title`, in `Site.astro`) share one CSS rule in `case-study.css`, and both get their lines from `headingLines()` (`src/lib/portfolio.ts`). A test checks that the copy lies exactly on the heading.
-- **Contact and Playground are outside the run.** Only footers with `<PageFooter wash>` lead on under the wash, and only links with `data-wash` are followed under it. Contact has no heading, so the wash that leads to it carries none.
+- **The heading is set once.** `.case-header h1` and the copy the wash carries (`.wash-title`, in `Site.astro`) share one CSS rule in `case-study.css`, and both get their lines from `headingLines()` (`src/lib/portfolio.ts`).
+- **The heading rides half-way down the window.** While the wash comes up and the page changes, the heading it carries stands in the middle of the window (`--wash-title-drop` on the copy, worked out by `titleDrop` in `journey.ts`). As the wash leaves the page that opened, the scene brings it up to the page's own heading, and has it there before the edge arrives (`riseWithin`): behind the edge the page's own heading shows. A test checks that the copy starts in the middle, only goes up, and ends exactly on the heading.
+- **Contact is outside the run.** Only footers with `<PageFooter wash>` lead on under the wash, and only links with `data-wash` are followed under it. Contact has no heading, so the wash that leads to it carries none.
 
 ### The font atlases
 
@@ -237,7 +237,7 @@ The [media catalog](MEDIA.md) links to every project folder, full film and image
 | Case artwork, slides and responsive images                     | `public/media/projects/<slug>/images/`                                  |
 | Film and clip poster images                                    | `public/media/projects/<slug>/posters/`                                 |
 | Full films, motion clips, gallery previews and scrub sequences | `public/media/projects/<slug>/videos/{films,clips,previews,sequences}/` |
-| Intro, shared identity, Contact and Playground artwork         | `public/media/site/<section>/`                                          |
+| Intro, shared identity and Contact artwork                     | `public/media/site/<section>/`                                          |
 | Published source images and the BMW’s 300 JPEG frames          | `media-sources/`                                                        |
 
 Video, raster images and Lottie files are stored in Git LFS (see `.gitattributes`). Commit them normally; Git LFS takes over from there.
@@ -250,7 +250,7 @@ For new films, set the film panel’s `src` to its local or reserved path. Its `
 
 `pnpm media:check` checks file references, archived sources, video headers and catalog consistency.
 
-The opening spread is available at `/` and `/intro/`. Scrolling continues into the gallery, which also opens directly at `/home/`. The original case-study slugs are preserved, including `/peguinandwhale/`. All 28 numbered routes follow the updated Readymag order. The final four open Extraordinary Fractions, Wonderful Mixes, Contact and Playground.
+The opening spread is available at `/` and `/intro/`. Scrolling continues into the gallery, which also opens directly at `/home/`. The original case-study slugs are preserved, including `/peguinandwhale/`. All 28 numbered routes follow the updated Readymag order. The final four open Extraordinary Fractions, Wonderful Mixes, Contact and, where Readymag had its Playground, the gallery.
 
 ## Visual regression
 

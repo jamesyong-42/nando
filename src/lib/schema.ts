@@ -181,11 +181,6 @@ export const contact = z.strictObject({
   chevron: mediaPath,
 });
 
-/** The parallax studies on /playground/: src/data/playground.json. */
-export const playground = z.array(
-  z.strictObject({ src: mediaPath, crop: rectangle, alt: z.string() }),
-);
-
 /**
  * Intrinsic sizes of the published images, plus an optional smaller rendition used
  * in `srcset`: src/data/images.json.
