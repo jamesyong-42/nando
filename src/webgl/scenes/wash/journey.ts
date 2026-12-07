@@ -7,10 +7,15 @@
  * the tide, from the bottom of the window upwards.
  */
 
-/** The edge starts this far short of the window, out of sight… */
-export const LEAD_IN = 30;
-/** …and ends this far past the other side: room for the waves on it to clear the window. */
-export const LEAD_OUT = 150;
+/** How far outside the window the edge starts and ends, in CSS pixels. */
+export interface Leads {
+  /** It starts this far short of the window, out of sight… */
+  in: number;
+  /** …and ends this far past the other side: room for what trails behind it to clear the window. */
+  out: number;
+}
+/** The leads of a wash with a plain edge: room for the waves on it. */
+export const PLAIN_LEADS: Leads = { in: 30, out: 150 };
 /** How long the wash takes to leave the next page, in seconds. */
 export const LEAVE = 1.05;
 /** How long it takes to fall back when the visitor returns to a page it covered. */
@@ -33,14 +38,20 @@ export function runwayProgress(scroll: number, end: number, runway: number): num
 }
 
 /** Where the edge is after `progress` (0…1) of its way across a window `span` deep. */
-export function edgeTravel(progress: number, span: number): number {
-  return -LEAD_IN + clamp(progress) * (span + LEAD_IN + LEAD_OUT);
+export function edgeTravel(progress: number, span: number, leads: Leads = PLAIN_LEADS): number {
+  return -leads.in + clamp(progress) * (span + leads.in + leads.out);
 }
 
 /** Slow away, fast across, slow home: the share of the way after a share of the time. */
 export function glide(time: number): number {
   const t = clamp(time);
   return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+}
+
+/** Evenly across, with a gentle start and end: for a wash that should be seen passing. */
+export function amble(time: number): number {
+  const t = clamp(time);
+  return t * t * (3 - 2 * t);
 }
 
 /**

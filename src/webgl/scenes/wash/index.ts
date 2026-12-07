@@ -33,24 +33,30 @@ import { paintedGrowth } from '../lettering/weight';
 import { Drops } from './drops';
 import { Edge, type EdgePhysics } from './edge';
 import {
+  amble,
   Departure,
   edgeTravel,
   filmSpread,
   glide,
-  LEAD_IN,
   LEAVE,
+  PLAIN_LEADS,
   RECEDE,
   runwayProgress,
+  type Leads,
 } from './journey';
-import { carriedSearch, washLook, type WashLook } from './looks';
+import { INK_AHEAD, INK_BEHIND } from './ink';
+import { carriedSearch, soaks, spreads, washLook, type WashLook } from './looks';
 import { createWashMaterials, DROPS, LAYERS } from './material';
 
 /** The wash smooths its own edges. */
 export const flat = true;
 
 /** How many points each layer's edge has: for ribbons, how many bands there are. */
-const POINTS: Record<WashLook, number> = { tide: 36, ribbons: 17, bloom: 30 };
+const POINTS: Record<WashLook, number> = { ink: 36, blot: 30, tide: 36, ribbons: 17, bloom: 30 };
 const PHYSICS: Record<WashLook, EdgePhysics> = {
+  // Ink does not slosh: its edge is slower to answer and quick to come to rest.
+  ink: { stiffness: 110, coupling: 2600, damping: 5.5, limit: 120 },
+  blot: { stiffness: 110, coupling: 1800, damping: 5.5, limit: 110 },
   tide: { stiffness: 150, coupling: 2600, damping: 3.2, limit: 120 },
   ribbons: { stiffness: 190, coupling: 0, damping: 4.6, limit: 130 },
   bloom: { stiffness: 150, coupling: 1800, damping: 3.4, limit: 110 },
@@ -71,6 +77,23 @@ const LEADS = [
   { rest: 74, speed: 0.05, most: 190 },
   { rest: 34, speed: 0.024, most: 95 },
 ] as const;
+/** The same for ink: the water that runs ahead of it, and the thin ink between the two. */
+const INK_LEADS = [
+  { rest: 96, speed: 0.06, most: 230 },
+  { rest: 30, speed: 0.03, most: 100 },
+] as const;
+/**
+ * Ink reaches ahead of its plain edge and settles some way behind it: that much further
+ * outside the window the edge has to start and end. Coming in, the reach leads; going
+ * out, what has settled does.
+ */
+const INK_IN: Leads = { in: INK_AHEAD, out: INK_BEHIND + 50 };
+const INK_OUT: Leads = { in: INK_BEHIND, out: INK_AHEAD + 50 };
+/**
+ * Ink has further to go, and is worth watching as it goes: it takes this many times as
+ * long to leave or fall back, at an even pace.
+ */
+const INK_SLOWER = 1.8;
 /** The pointer draws the edge to itself from this far away, over this width (CSS pixels). */
 const PULL_REACH = 150;
 const PULL_WIDTH = 120;
@@ -82,6 +105,8 @@ const THROW_RATE = 9;
 const THROW_PULL = 2600;
 /** …and the fastest it may leave: fast enough to fly a third of a window. */
 const THROW_MOST = 1300;
+/** Ink: how much deeper its colour is where the pigment has collected (a power of it). */
+const DENSE = 2.3;
 /** On the page that opens: the wash stays put at least and at most this long, in seconds. */
 const HOLD_LEAST = 0.12;
 const HOLD_MOST = 0.7;
@@ -124,6 +149,15 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   }
 
   const points = POINTS[look];
+  const inked = soaks(look);
+  const dome = spreads(look);
+  const films = inked ? INK_LEADS : LEADS;
+  /** How far outside the window the edge starts and ends, while the wash leaves and otherwise. */
+  const leadsFor = (leaving: boolean) => (inked ? (leaving ? INK_OUT : INK_IN) : PLAIN_LEADS);
+  const start = -leadsFor(false).in;
+  const leaveIn = LEAVE * (inked ? INK_SLOWER : 1);
+  const recedeIn = RECEDE * (inked ? INK_SLOWER : 1);
+  const paced = inked ? amble : glide;
   await document.fonts.ready;
   const { font, texture } = await loadAtlas(Number(getComputedStyle(label).fontWeight));
   stage.renderer.outputColorSpace = LinearSRGBColorSpace;
@@ -156,7 +190,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   const drops = new Drops(DROPS);
   const tone = new Color();
   const departure = new Departure();
-  const front = new Spring(FOLLOW, 1, -LEAD_IN);
+  const front = new Spring(FOLLOW, 1, start);
 
   let width = 1;
   let height = 1;
@@ -169,7 +203,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   let frames = 0;
   let time = 0;
   /** Where the body's edge is on its way and how fast it moves (CSS pixels, per second). */
-  let travel = arriving ? Infinity : -LEAD_IN;
+  let travel = arriving ? Infinity : start;
   let speed = 0;
   let covered = false;
   let pointer: { x: number; y: number } | undefined;
@@ -206,7 +240,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
 
   /** Where the way starts at a place along the edge, and which way it leads. */
   function wayAt(along: number) {
-    if (look === 'bloom') {
+    if (dome) {
       const angle = along * Math.PI;
       return { x: middle.x, y: middle.y, towardsX: Math.cos(angle), towardsY: -Math.sin(angle) };
     }
@@ -215,7 +249,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   }
   /** A point of the window on the way: how far along, and where along the edge. */
   function onWay(x: number, y: number) {
-    if (look === 'bloom') {
+    if (dome) {
       const far = Math.hypot(x - middle.x, y - middle.y);
       const angle = Math.atan2(middle.y - y, x - middle.x);
       return {
@@ -252,6 +286,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       LinearSRGBColorSpace,
     );
     materials.colour.value.set(tone.r, tone.g, tone.b);
+    // Where pigment collects, a colour is deeper: each part of it by the same power.
+    materials.dense.value.set(tone.r ** DENSE, tone.g ** DENSE, tone.b ** DENSE);
   }
 
   /** Bloom: the dome swells from below the window, under the pointer if there is one. */
@@ -316,7 +352,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     departure.reset();
     setWheelHeld(false);
     window.scrollTo({ top: runwayStart(), behavior: 'instant' });
-    travel = edgeTravel(1, span);
+    travel = edgeTravel(1, span, leadsFor(false));
     enter('recede');
     stage.wake();
   }
@@ -356,6 +392,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
 
   /** Throws drops off the body's edge while it moves fast. */
   function throwDrops(delta: number) {
+    // Ink has its own spatter, in the paper.
+    if (inked) return;
     const leaving = phase === 'leave';
     if (speed < THROW_ABOVE * (leaving ? 0.6 : 1)) return;
     if (Math.random() > delta * THROW_RATE * Math.min(2, speed / 1500)) return;
@@ -401,7 +439,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     const near = pointer && onWay(pointer.x, pointer.y);
     const lead = Math.abs(speed);
     for (const [index, edge] of edges.entries()) {
-      const film = LEADS[index];
+      const film = films[index];
       // The films run ahead of the body as it comes in, and stay behind as it leaves.
       const place =
         travel + (film ? side * spread * Math.min(film.most, film.rest + lead * film.speed) : 0);
@@ -449,7 +487,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       materials.size.value.set(width, height);
       materials.ratio.value = stage.pixelRatio;
       span = height;
-      if (look === 'bloom') centre(width / 2);
+      if (dome) centre(width / 2);
       stale = true;
     },
     frame(delta) {
@@ -466,8 +504,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       }
       if (phase === 'rest' && progress > 0) {
         bringNext();
-        if (look === 'bloom') centre(pointer?.x ?? width / 2);
-        front.value = -LEAD_IN;
+        if (dome) centre(pointer?.x ?? width / 2);
+        front.value = start;
         front.velocity = 0;
         enter('cover');
       }
@@ -480,7 +518,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         if (frames === 3) delete root.dataset.wash;
         const ready = document.readyState === 'complete' || clock > HOLD_MOST;
         if (frames > 3 && ready && clock > HOLD_LEAST) {
-          travel = -LEAD_IN;
+          travel = -leadsFor(true).in;
           for (const edge of edges) edge.rest();
           enter('leave');
         }
@@ -491,28 +529,28 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       const before = travel;
       let spread = 0;
       if (phase === 'cover') {
-        front.step(edgeTravel(progress, span), delta);
+        front.step(edgeTravel(progress, span, leadsFor(false)), delta);
         travel = front.value;
-        spread = filmSpread((travel + LEAD_IN) / (span + LEAD_IN));
-        if (progress === 0 && travel < -LEAD_IN + 1 && edges.every((edge) => edge.settled)) {
+        spread = filmSpread((travel - start) / (span - start));
+        if (progress === 0 && travel < start + 1 && edges.every((edge) => edge.settled)) {
           enter('rest');
         }
       } else if (phase === 'leave') {
-        const gone = clock / LEAVE;
-        travel = edgeTravel(glide(gone), span);
+        const gone = clock / leaveIn;
+        travel = edgeTravel(paced(gone), span, leadsFor(true));
         spread = filmSpread(gone);
         if (gone > WHEEL_AFTER) setWheelHeld(false);
         if (gone >= 1) enter('rest');
       } else if (phase === 'recede') {
-        const back = clock / RECEDE;
-        travel = edgeTravel(1 - glide(back), span);
+        const back = clock / recedeIn;
+        travel = edgeTravel(1 - paced(back), span, leadsFor(false));
         spread = filmSpread(1 - back);
         if (back >= 1) enter('rest');
       } else if (phase === 'held' || phase === 'hold') {
-        travel = edgeTravel(1, span);
+        travel = edgeTravel(1, span, leadsFor(false));
       }
       if (phase === 'rest') {
-        travel = -LEAD_IN;
+        travel = start;
         speed = 0;
         drops.clear();
         for (const edge of edges) edge.rest();
@@ -541,7 +579,10 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       }
       // Ribbons end in half circles, which have to clear the window as well.
       const ends = look === 'ribbons' ? width / points / 2 : 0;
-      covered = side === 1 && travel + (body?.least ?? 0) - ends > span + 4;
+      // Ink has to have settled as well: only then is the window one even colour.
+      const settled = inked ? INK_BEHIND : 0;
+      covered = side === 1 && travel + (body?.least ?? 0) - ends - settled > span + 4;
+      materials.flow.value = time;
 
       // Coming in, the heading thickens as the wash closes over it. Leaving, it keeps its
       // weight: the page's own heading takes over where the edge has passed.

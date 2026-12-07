@@ -1,8 +1,12 @@
 /**
- * The shapes the wash between two pages can take. `?wash=` picks one, so they can be
+ * The looks the wash between two pages can take. `?wash=` picks one, so they can be
  * compared in the browser; the scene carries the choice on to the next page.
  */
 export const WASH_LOOKS = [
+  /** Ink soaking up through paper: a feathered front, a pale wet margin ahead of it, dark lines where it dries. */
+  'ink',
+  /** The same ink, let fall below the window: it spreads from under the pointer. */
+  'blot',
   /** A body of liquid with a rolling surface, thin films running ahead and drops thrown up. */
   'tide',
   /** Round-ended bands that climb at their own pace, like the intro's strings stood on end. */
@@ -12,7 +16,12 @@ export const WASH_LOOKS = [
 ] as const;
 export type WashLook = (typeof WASH_LOOKS)[number];
 
-export const DEFAULT_WASH_LOOK: WashLook = 'tide';
+export const DEFAULT_WASH_LOOK: WashLook = 'ink';
+
+/** Looks painted as ink in paper; the others are a flat sheet of colour with a lit rim. */
+export const soaks = (look: WashLook) => look === 'ink' || look === 'blot';
+/** Looks that spread from a point below the window; the others rise level from its bottom. */
+export const spreads = (look: WashLook) => look === 'blot' || look === 'bloom';
 
 const isLook = (name: string): name is WashLook => WASH_LOOKS.some((look) => look === name);
 

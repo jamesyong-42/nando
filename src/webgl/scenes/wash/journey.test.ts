@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  amble,
   Departure,
   edgeTravel,
   filmSpread,
   glide,
-  LEAD_IN,
-  LEAD_OUT,
+  PLAIN_LEADS,
   runwayProgress,
 } from './journey';
 
@@ -32,13 +32,20 @@ describe('runwayProgress', () => {
 
 describe('edgeTravel', () => {
   it('starts out of sight and ends past the far side', () => {
-    expect(edgeTravel(0, 900)).toBe(-LEAD_IN);
-    expect(edgeTravel(1, 900)).toBe(900 + LEAD_OUT);
-    expect(edgeTravel(2, 900)).toBe(900 + LEAD_OUT);
+    expect(edgeTravel(0, 900)).toBe(-PLAIN_LEADS.in);
+    expect(edgeTravel(1, 900)).toBe(900 + PLAIN_LEADS.out);
+    expect(edgeTravel(2, 900)).toBe(900 + PLAIN_LEADS.out);
   });
 
   it('moves faster than the page scrolls', () => {
     expect(edgeTravel(0.5, 900) - edgeTravel(0.4, 900)).toBeGreaterThan(90);
+  });
+
+  it('takes the leads it is given', () => {
+    const leads = { in: 200, out: 320 };
+    expect(edgeTravel(0, 900, leads)).toBe(-200);
+    expect(edgeTravel(1, 900, leads)).toBe(1220);
+    expect(edgeTravel(0.5, 900, leads)).toBeCloseTo(510);
   });
 });
 
@@ -51,6 +58,16 @@ describe('glide', () => {
     expect(glide(0.9)).toBeGreaterThan(0.98);
     expect(glide(-1)).toBe(0);
     expect(glide(3)).toBe(1);
+  });
+});
+
+describe('amble', () => {
+  it('starts and ends gently, and is never as fast as a glide across the middle', () => {
+    expect(amble(0)).toBe(0);
+    expect(amble(1)).toBe(1);
+    expect(amble(0.5)).toBeCloseTo(0.5);
+    expect(amble(0.1)).toBeLessThan(0.05);
+    expect(amble(0.55) - amble(0.45)).toBeLessThan(glide(0.55) - glide(0.45));
   });
 });
 

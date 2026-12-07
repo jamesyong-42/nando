@@ -572,6 +572,7 @@ test.describe('the wash between pages', () => {
     });
 
     test('coming back, the page is above its runway and can be left again', async ({ page }) => {
+      test.slow(); // two page changes and a Back
       await page.goto('/peguinandwhale/');
       await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
       const next = await nextPath(page);
@@ -597,8 +598,9 @@ test.describe('the wash between pages', () => {
     });
 
     test('the looks all cover and carry on to the next page', async ({ page, errors }) => {
-      test.slow(); // two looks, two page changes each way
-      for (const look of ['ribbons', 'bloom']) {
+      test.slow(); // three looks, a page change each
+      // Between them (and the default, above): ink and flat colour, level and spreading, bands.
+      for (const look of ['blot', 'tide', 'ribbons']) {
         await page.goto(`/peguinandwhale/?wash=${look}`);
         await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', {
           timeout: 15_000,

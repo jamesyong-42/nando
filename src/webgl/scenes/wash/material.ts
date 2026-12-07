@@ -8,6 +8,10 @@
  * shadow, and the title can thicken as the wash closes over it. The title is the next
  * page's heading, in that heading's place: where the wash has gone, the page's own
  * heading shows instead.
+ *
+ * The looks that soak (see looks.ts) are painted as ink in paper instead: ink.ts turns
+ * each layer's plain edge into a front that has crept through the paper, and says what
+ * to paint behind it.
  */
 import {
   atan,
@@ -43,7 +47,8 @@ import {
   type Texture,
 } from 'three/webgpu';
 import { fieldRange, type FontData } from '../lettering/font';
-import type { WashLook } from './looks';
+import { createInk, type Coat } from './ink';
+import { soaks, spreads, type WashLook } from './looks';
 
 /** The layers, back to front in the order they arrive: two films, then the body. */
 export const LAYERS = 3;
@@ -69,6 +74,9 @@ const SHADOW_TONE = 0.6;
 const SWELL = 190;
 /** …starting as a line this much thinner than its strokes (1 is no line at all). */
 const HAIRLINE = 0.86;
+/** Under ink it thins less, and surfaces instead: all there this deep in the pigment. */
+const INK_HAIRLINE = 0.4;
+const SURFACE = 80;
 
 /** Where a point of the window lies on the wash's way. */
 interface Way {
@@ -106,9 +114,13 @@ export function createWashMaterials(
   /** The window, in CSS pixels, and the device pixels in one of them. */
   const size = uniform(new Vector2(1, 1));
   const ratio = uniform(1);
-  /** The wash's colour and the title's, as the screen's own (encoded) values. */
+  /** The wash's colour and the title's, as the screen's own (encoded) values… */
   const colour = uniform(new Vector3(1, 1, 0));
-  const ink = uniform(new Color(0, 0, 1));
+  /** …and, for ink, the colour of a place where its pigment has collected. */
+  const dense = uniform(new Vector3(1, 0.7, 0));
+  /** Ink: seconds that have passed, for what moves by itself. */
+  const flow = uniform(0);
+  const letters = uniform(new Color(0, 0, 1));
   /** 1 while the wash comes in (it lies behind its edge), -1 while it leaves (ahead of it). */
   const side = uniform(1);
   /** Where each layer's edge is on the way, in CSS pixels. */
@@ -130,7 +142,7 @@ export function createWashMaterials(
   const grow = uniform(0);
 
   function wayOf(place: Node<'vec2'>): Way {
-    if (look === 'bloom') {
+    if (spreads(look)) {
       const away = place.sub(origin);
       const far = length(away);
       return {
@@ -214,33 +226,42 @@ export function createWashMaterials(
   /** How much of a pixel lies deeper than `pixels` inside: 1 well within, 0 well outside. */
   const cover = (pixels: Node<'float'>) => clamp(pixels.mul(ratio).add(0.5), 0, 1);
 
+  const ink = soaks(look) ? createInk(colour, dense, flow) : undefined;
+
   // The wash: a sheet over the whole window.
   const at = varying(positionGeometry.xy);
   const way = wayOf(at);
   const first = depthOf(way, 0).depth;
   const second = depthOf(way, 1).depth;
   let body = depthOf(way, 2).depth;
-  for (const drop of drops) {
-    body = melt(body, drop.z.sub(length(at.sub(drop.xy))), MELT);
+  const coats: Coat[] = [];
+  if (ink) {
+    coats.push(...ink.coats(at, first, second, body));
+  } else {
+    for (const drop of drops) {
+      body = melt(body, drop.z.sub(length(at.sub(drop.xy))), MELT);
+    }
+    const shadowOf = (depth: Node<'float'>, strength: number) =>
+      exp(min(depth, 0).div(SHADOW_WIDTH))
+        .mul(oneMinus(cover(depth)))
+        .mul(strength);
+    const dark = colour.mul(SHADOW_TONE);
+    const lit = mix(colour, vec3(1, 1, 1), exp(max(body, 0).div(-RIM_WIDTH)).mul(RIM));
+    coats.push(
+      { tone: colour, amount: cover(first).mul(FILMS[0]) },
+      { tone: dark, amount: shadowOf(second, FILM_SHADOW) },
+      { tone: colour, amount: cover(second).mul(FILMS[1]) },
+      { tone: dark, amount: shadowOf(body, SHADOW) },
+      { tone: lit, amount: cover(body) },
+    );
   }
-  // Painted back to front, each over what is there: film, shadow, film, shadow, body.
+  // Painted back to front, each coat over what is there.
   let paint: Node<'vec3'> = vec3(0, 0, 0);
   let alpha: Node<'float'> = float(0);
-  const over = (tone: Node<'vec3'>, amount: Node<'float'>) => {
+  for (const { tone, amount } of coats) {
     paint = paint.mul(oneMinus(amount)).add(tone.mul(amount));
     alpha = alpha.mul(oneMinus(amount)).add(amount);
-  };
-  const shadowOf = (depth: Node<'float'>, strength: number) =>
-    exp(min(depth, 0).div(SHADOW_WIDTH))
-      .mul(oneMinus(cover(depth)))
-      .mul(strength);
-  const dark = colour.mul(SHADOW_TONE);
-  over(colour, cover(first).mul(FILMS[0]));
-  over(dark, shadowOf(second, FILM_SHADOW));
-  over(colour, cover(second).mul(FILMS[1]));
-  over(dark, shadowOf(body, SHADOW));
-  const lit = mix(colour, vec3(1, 1, 1), exp(max(body, 0).div(-RIM_WIDTH)).mul(RIM));
-  over(lit, cover(body));
+  }
 
   const sheet = new MeshBasicNodeMaterial({
     transparent: true,
@@ -256,18 +277,24 @@ export function createWashMaterials(
   // comes in, it is thinner the nearer the body's edge; as the wash leaves, it keeps
   // its weight, to meet the page's own heading where the edge has passed.
   const titleAt = varying(positionGeometry.xy);
-  const under = depthOf(wayOf(titleAt), 2);
+  const plain = depthOf(wayOf(titleAt), 2);
+  // Under ink the letters go by the ink's own front, which is not its plain edge, and
+  // surface in it: there only once the pigment has closed over them some way.
+  const soaked = ink?.under(titleAt, plain.depth);
+  const shown = soaked
+    ? soaked.cover.mul(mix(1, smoothstep(0, SURFACE, soaked.depth), swell))
+    : cover(plain.depth);
   const field = texture(atlas, uv());
   const range = fieldRange(font);
   const sharp = max(min(field.r, field.g), min(max(field.r, field.g), field.b))
     .sub(0.5)
     .mul(range);
   const soft = field.a.sub(0.5).mul(range);
-  const thin = oneMinus(smoothstep(0, SWELL, under.soak)).mul(swell);
+  const thin = oneMinus(smoothstep(0, SWELL, plain.soak)).mul(swell);
   const inset = grow
     .div(em)
     .negate()
-    .add(thin.mul(font.stem * HAIRLINE));
+    .add(thin.mul(font.stem * (ink ? INK_HAIRLINE : HAIRLINE)));
   const edge = sharp.add(soft.sub(sharp).mul(smoothstep(0, 0.012, inset))).sub(inset);
   const title = new MeshBasicNodeMaterial({
     transparent: true,
@@ -275,8 +302,8 @@ export function createWashMaterials(
     depthWrite: false,
     side: DoubleSide,
   });
-  title.colorNode = ink;
-  title.opacityNode = clamp(edge.mul(em).add(0.5), 0, 1).mul(cover(under.depth));
+  title.colorNode = letters;
+  title.opacityNode = clamp(edge.mul(em).add(0.5), 0, 1).mul(shown);
 
   return {
     sheet,
@@ -284,7 +311,9 @@ export function createWashMaterials(
     size,
     ratio,
     colour,
-    ink,
+    dense,
+    flow,
+    ink: letters,
     side,
     travels,
     offsets,

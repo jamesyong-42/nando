@@ -137,24 +137,32 @@ Three things to know:
 
 ### The wash between pages
 
-The gallery and the case studies read as one run: scrolling on past a page's footer leads into the next page. The original site covered each page change with a yellow panel that slid up over the window and on off the top. The `wash` scene (`src/webgl/scenes/wash/`) keeps that idea and makes it something to scroll:
+The gallery and the case studies read as one run: scrolling on past a page's footer leads into the next page. The original site covered each page change with a yellow panel that slid up over the window and on off the top. The `wash` scene (`src/webgl/scenes/wash/`) keeps that idea, makes it something to scroll, and paints it as ink soaking into paper, as in a film's title sequence:
 
 1. **A runway.** With a mouse, each of those pages gets one more window of height below its footer.
-2. **Coming up.** As the visitor scrolls into the runway, a sheet of the original's yellow (`--splash`) comes up the window with the scroll, a little faster than the page moves. It can be scrolled back down. Its edge trails and rolls with the speed, throws drops when it moves fast, and is drawn towards the pointer. Two thin films run ahead of it.
-3. **The heading.** The sheet brings the next page's heading with it: the same font, size and line breaks, in the place that page gives it, in ink. It starts as hairlines at the edge and thickens as the sheet closes over it.
+2. **Coming up.** As the visitor scrolls into the runway, ink in the original's yellow (`--splash`) soaks up the window with the scroll, faster than the page moves. It can be scrolled back down. Its front billows and curls as it creeps through the paper, runs ahead in places, leaves islands and gaps that close, and is drawn towards the pointer. Water runs ahead of it as a pale margin, then thin ink, then the pigment, which dries darkest in a line along its edge and in veins behind it. It seeps a little even when the scroll is still.
+3. **The heading.** The sheet brings the next page's heading with it: the same font, size and line breaks, in the place that page gives it, in ink. It surfaces as the pigment closes over it.
 4. **The page change.** At the end of the runway the sheet covers the window, and the next page opens underneath: an ordinary navigation. That page paints the same cover and heading with plain CSS before anything else, and its own `wash` scene takes them over.
-5. **Moving on.** The sheet carries on up and off the window, films trailing. The heading stays where it is: above the edge it is still the sheet's, in ink; below it, it is the page's own, in acid. There is one heading from start to end, which changes colour as the edge passes through it.
+5. **Moving on.** The ink carries on up and off the window, water trailing. The heading stays where it is: above the edge it is still the sheet's, in ink; below it, it is the page's own, in acid. There is one heading from start to end, which changes colour as the edge passes through it.
 
-`?wash=` picks the sheet's shape, and is passed on to the next page:
+`?wash=` picks the look, and is passed on to the next page:
 
-| Address         | Shape                                                             |
-| --------------- | ----------------------------------------------------------------- |
-| `?wash=tide`    | A body of liquid with a rolling edge                              |
-| `?wash=ribbons` | Round-ended bands that each climb at their own pace               |
-| `?wash=bloom`   | A dome that swells from below the window, under the pointer       |
-| `?wash=none`    | No wash: a scroll gesture at the end of a page opens the next one |
+| Address         | Look                                                                     |
+| --------------- | ------------------------------------------------------------------------ |
+| `?wash=ink`     | Ink soaking up through paper from below the window                       |
+| `?wash=blot`    | The same ink, spreading from a point below the window, under the pointer |
+| `?wash=tide`    | A flat sheet of colour with a rolling, lit edge and drops thrown ahead   |
+| `?wash=ribbons` | Flat, round-ended bands that each climb at their own pace                |
+| `?wash=bloom`   | A flat dome that swells from below the window, under the pointer         |
+| `?wash=none`    | No wash: a scroll gesture at the end of a page opens the next one        |
 
-`tide` is the default (`DEFAULT_WASH_LOOK` in `looks.ts`). Distances and timings are at the top of `journey.ts` and `index.ts`, the edge's springs in `index.ts` (`PHYSICS`), the colours' shading at the top of `material.ts`.
+`ink` is the default (`DEFAULT_WASH_LOOK` in `looks.ts`). Where to change things:
+
+- **The ink:** the constants at the top of `ink.ts`. `SCALE` makes its shapes larger or smaller, `REACH` is how far the front strays from a level line, and the rest are its tones: the water's and thin ink's opacity, the dark line and the veins, how deep in the colour has settled (`SETTLED`).
+- **The flat looks' shading:** the top of `material.ts`.
+- **Distances, timings and the edge's springs:** the top of `journey.ts` and `index.ts`.
+
+The ink's shapes come from noise that stays put in the window (`noise.ts`): added to each point's depth behind a level edge, it lets the ink arrive early in some places and late in others, so the front creeps through a fixed pattern as the edge moves on. Deep inside, the ink is one even colour, which is what the next page opens with; that is why the edge starts and ends further outside the window than the flat looks' does (`INK_AHEAD`, `INK_BEHIND`).
 
 Three things to know:
 

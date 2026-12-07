@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { carriedSearch, DEFAULT_WASH_LOOK, washLook } from './looks';
+import { carriedSearch, DEFAULT_WASH_LOOK, soaks, spreads, WASH_LOOKS, washLook } from './looks';
 
 describe('washLook', () => {
   it('is the default when the address does not say', () => {
@@ -16,6 +16,17 @@ describe('washLook', () => {
     expect(washLook('?wash=none')).toBeUndefined();
     expect(washLook('?wash=splat')).toBeUndefined();
     expect(washLook('?wash=')).toBeUndefined();
+  });
+});
+
+describe('the kinds of look', () => {
+  it('tells ink from flat colour, and a spreading wash from a rising one', () => {
+    expect(WASH_LOOKS.filter(soaks)).toEqual(['ink', 'blot']);
+    expect(WASH_LOOKS.filter(spreads)).toEqual(['blot', 'bloom']);
+  });
+
+  it('defaults to ink', () => {
+    expect(soaks(DEFAULT_WASH_LOOK)).toBe(true);
   });
 });
 
