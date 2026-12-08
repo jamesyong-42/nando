@@ -223,11 +223,12 @@ The cursor's trail is a pen, and the site has a secret for whoever draws a heart
 
 - The pen never lifts, so a heart is first a loop: the path coming back to a point it passed, after going far enough round. What was drawn on the way there, or is drawn afterwards, does not count, and neither does a pause.
 - The loop is read at 128 points and laid over five hearts: the schoolbook one, and the one a hand draws (two round lobes and straight sides down to a point), deeper, shallower, and with either lobe the larger. It is tried from every starting point and both ways round.
-- A hand does not draw the schoolbook's heart. It leans it, slants it (the point pulled to one side) and makes it wider or narrower, so each heart is fitted to the loop with those three left free, within limits (`HEART.leans`, `slants`, `stretches`: 40°, 0.55 of the height, 1.6 times). The fit is least squares, mended three times from the points of the two that lie nearest each other.
+- A hand does not draw the schoolbook's heart. It leans it, slants it (the point pulled to one side) and makes it wider or narrower, so each heart is fitted to the loop with those three left free, within limits (`HEART.leans`, `slants`, `stretches`: 40°, 0.55 of the height, 1.6 times). The fit is least squares: roughly for all five hearts, then mended three times, from the points that lie nearest each other, for the two that fit best.
 - The loop then has to lie near the fitted heart all the way round (`HEART.off`: hearts drawn by hand lie 0.04 to 0.07 from one, a circle 0.1).
 - It also has to have what makes a heart one, and be 90 pixels across at least:
   - a cleft: the outline's deepest dent, measured from its hull, has to be deep enough and near the top (`HEART.cleft`, `deepest`). A drop, a triangle and one loop of an ∞ fail here. The further the loop lies from a heart, the deeper the cleft has to be (`HEART.sure`, `deeper`): a triangle with a dip in its top lies as near a heart as a sloppy heart does, but a sloppy heart has a deep cleft.
   - a point underneath: the lowest sixth has to be narrow (`HEART.point`), measured with the slant and stretch taken out.
+- The pen is read at every movement of the mouse, on every page, so reading it has to cost next to nothing. The path is read only where the pen has moved on. A loop without a cleft, which is most loops a pen makes, is not fitted at all. The fitting runs on plain rows of numbers. A point of a heart being drawn costs about half a millisecond.
 - A heart counts when its loop closes no further: the pen moves away from where it began, or rests.
 
 **The answer** (`src/scripts/heart.ts`; the clock is `BEAT` in `src/scripts/lib/heart-beat.ts`) is one motion of about two and a half seconds:
@@ -238,6 +239,7 @@ The cursor's trail is a pen, and the site has a secret for whoever draws a heart
    - Over the page the words would be lost among its own text, so the same beat floods the window with the page's ink, from the heart and in its shape (`FLOOD`, `flood()`): acid on ink is the strongest pair the site has. The heart is filled outright while the ink is up.
    - The flood grows by the same share each moment, so it is seen as a heart before it is too large to be seen whole. As the words leave it goes back the same way, into the heart on the cursor.
    - It is drawn on the heart's own canvas, under the words and over everything else, the navigation and the sound included: nothing of the page is restyled.
+   - While the window is all ink and nothing moves on it, the canvas is not drawn again. Each standing letter is a layer of its own, and the weight the jelly gives it is set in half pixels (`Jelly.grain`): at this size a letter painted anew at every frame is what costs.
 4. **Kept.** The heart goes to the pointer and takes the place of the cursor's dot for the rest of the visit (`sessionStorage`), where it beats now and then. It is the heart that was drawn, not a stock one.
 
 Like the cursor itself, none of this happens on touch screens, with reduced motion or in forced colours. What watches the pen and answers is loaded once the mouse has moved, so no page is heavier for it as it opens.

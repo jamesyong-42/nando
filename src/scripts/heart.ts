@@ -32,6 +32,8 @@ const FOLLOW = 16;
 const SHRINK = { frequency: 13, swing: 0.85 } as const;
 /** The words are as large as the opening lettering, and reached as it is (webgl.css). */
 const REACH = { lens: 0.62, drag: 2 } as const;
+/** Their letters are painted anew whenever their weight changes: in half pixels, then. */
+const GRAIN = 0.5;
 /** How much of a beat shows as a fill, and how much at most. */
 const FLUSH = { per: 2.5, most: 0.35 } as const;
 
@@ -72,6 +74,7 @@ function build(): Stage | undefined {
   const jelly = new Jelly(message);
   jelly.reach = REACH.lens;
   jelly.side = REACH.drag;
+  jelly.grain = GRAIN;
   stage = { canvas, context, message, jelly, letters: letters.length };
   return stage;
 }
@@ -150,13 +153,16 @@ export function watchHeart(pen: Pen): (point: Point) => void {
 
   // A heart counts once its loop closes no further: the pen moves on, or rests.
   return (point) => {
-    extend(path, point);
-    const found = answering && !debug ? undefined : readHeart(path);
-    debug?.(point, found);
+    // The path is read only where the pen has moved on, and in full only for the readout.
+    const grown = extend(path, point);
+    const found = grown && (debug || !answering) ? readHeart(path, Boolean(debug)) : undefined;
+    if (grown) debug?.(point, found);
     if (answering) return;
     window.clearTimeout(settles);
-    if (found?.heart && (!closed || found.gap <= closed.gap)) closed = found;
-    else if (closed && (!found?.heart || found.gap > closed.gap + 2)) answer();
+    if (grown) {
+      if (found?.heart && (!closed || found.gap <= closed.gap)) closed = found;
+      else if (closed && (!found?.heart || found.gap > closed.gap + 2)) answer();
+    }
     if (closed) settles = window.setTimeout(answer, SETTLES);
   };
 }
@@ -207,6 +213,8 @@ function playHeart(
   let before = performance.now();
   let beats = 0;
   let kept = false;
+  /** What the canvas shows, while that is nothing that moves: it is not drawn again. */
+  let shown = '';
 
   return new Promise((resolve) => {
     function frame(now: number) {
@@ -248,7 +256,6 @@ function playHeart(
         }
       }
 
-      context.clearRect(0, 0, innerWidth, innerHeight);
       // The flood: the heart, grown until its narrowest part reaches the furthest corner.
       const within = Math.max(
         0.12 * Math.min(heart.width, heart.height),
@@ -259,19 +266,34 @@ function playHeart(
           [0, innerHeight].map((cy) => Math.hypot(cx - x.value, cy - y.value)),
         ),
       );
-      const ink = flood(age - BEAT.dub, (1.15 * corner) / within, least);
-      if (ink) {
-        trace(
-          context,
-          shape.map((point) => ({
-            x: x.value + (point.x - about.x) * ink.scale,
-            y: y.value + (point.y - about.y) * ink.scale,
-          })),
-        );
-        context.globalAlpha = ink.alpha;
-        context.fillStyle = INK;
-        context.fill();
-        context.fillStyle = ACID;
+      const cover = (1.15 * corner) / within;
+      const ink = flood(age - BEAT.dub, cover, least);
+      const covers = ink !== undefined && ink.scale >= 0.999 * cover && ink.alpha >= FLOOD.alpha;
+      // Once the heart is kept and the echoes have gone, the window is all ink or all
+      // clear for a while: one picture, drawn once.
+      const moving = !kept || echoes.some((sent) => echo(age - sent.born, reach));
+      const still = moving || (ink && !covers) ? '' : ink ? 'ink' : 'clear';
+      const drawn = still !== '' && still === shown;
+      shown = still;
+      if (!drawn) {
+        context.clearRect(0, 0, innerWidth, innerHeight);
+        if (ink) {
+          context.globalAlpha = ink.alpha;
+          context.fillStyle = INK;
+          if (covers) {
+            context.fillRect(0, 0, innerWidth, innerHeight);
+          } else {
+            trace(
+              context,
+              shape.map((point) => ({
+                x: x.value + (point.x - about.x) * ink.scale,
+                y: y.value + (point.y - about.y) * ink.scale,
+              })),
+            );
+            context.fill();
+          }
+          context.fillStyle = ACID;
+        }
       }
       for (const sent of echoes) {
         const now = echo(age - sent.born, reach);

@@ -258,7 +258,15 @@ describe('judge', () => {
   it('says what a loop lacks', () => {
     expect(judge(draw(shapes.heart())).lacks).toBe('');
     expect(judge(draw(shapes.heart(), { size: 60 })).lacks).toBe('size');
-    expect(judge(draw(shapes.circle())).lacks).toBe('likeness');
+    expect(judge(draw(shapes.circle())).lacks).toBe('cleft');
+    expect(judge(draw(shapes.star())).lacks).toBe('likeness');
+  });
+
+  it('does not lay a loop without a cleft over the hearts, unless asked to', () => {
+    const circle = draw(shapes.circle());
+    expect(judge(circle).off).toBe(Infinity);
+    expect(judge(circle, 0, true).off).toBeGreaterThan(HEART.off);
+    expect(judge(circle, 0, true).lacks).toBe('cleft');
   });
 
   it('lays the heart it is most like over the loop, point for point', () => {
@@ -294,9 +302,9 @@ describe('closing', () => {
 describe('extend', () => {
   it('keeps a point only where the pen has moved on, and forgets what is old', () => {
     const path: Point[] = [];
-    extend(path, { x: 0, y: 0, time: 0 });
-    extend(path, { x: 1, y: 1, time: 10 });
-    extend(path, { x: 10, y: 0, time: 20 });
+    expect(extend(path, { x: 0, y: 0, time: 0 })).toBe(true);
+    expect(extend(path, { x: 1, y: 1, time: 10 })).toBe(false);
+    expect(extend(path, { x: 10, y: 0, time: 20 })).toBe(true);
     expect(path).toHaveLength(2);
     extend(path, { x: 20, y: 0, time: HEART.remembers + 15 });
     expect(path.map((point) => point.x)).toEqual([10, 20]);

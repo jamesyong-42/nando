@@ -100,6 +100,11 @@
     white-space: nowrap;
     text-transform: uppercase;
   }
+  /* While the words stand, each letter is a layer of its own: the jelly then moves it
+     without its being painted again, which at this size costs. */
+  .heart-message[data-said] .jelly-letter {
+    will-change: transform;
+  }
   .heart-glyph {
     position: relative;
     display: inline-block;

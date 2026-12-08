@@ -160,9 +160,18 @@ export class Jelly {
   /** How far the lens and the pull reach, in ems: very large lettering needs less. */
   reach: number = REACH;
   side: number = DRAG_SIDE;
+  /** The weight a letter puts on is set in steps of this many pixels; 0 sets it exactly.
+   *  Very large lettering is painted anew at every change of it, which costs. */
+  grain = 0;
 
   /** Each letter, and where its middle rests from the host's middle. */
-  private letters: { element: HTMLElement; x: number; y: number; moved: boolean }[] = [];
+  private letters: {
+    element: HTMLElement;
+    x: number;
+    y: number;
+    moved: boolean;
+    weight?: number;
+  }[] = [];
   private size = 16;
   private readonly lensX = new Spring(LENS_FOLLOW, 1);
   private readonly lensY = new Spring(LENS_FOLLOW, 1);
@@ -311,10 +320,12 @@ export class Jelly {
       }
       const { a, b, c, d, x, y } = pose;
       letter.element.style.transform = `matrix(${a}, ${b}, ${c}, ${d}, ${x}, ${y})`;
-      letter.element.style.setProperty(
-        '-webkit-text-stroke-width',
-        `${pose.weight * 2 * BOLD * this.size}px`,
-      );
+      const exact = pose.weight * 2 * BOLD * this.size;
+      const weight = this.grain ? Math.round(exact / this.grain) * this.grain : exact;
+      if (weight !== letter.weight) {
+        letter.element.style.setProperty('-webkit-text-stroke-width', `${weight}px`);
+        letter.weight = weight;
+      }
       letter.moved = true;
     }
 
@@ -346,10 +357,11 @@ export class Jelly {
     this.measure();
   }
 
-  private release(letter: { element: HTMLElement; moved: boolean }) {
+  private release(letter: { element: HTMLElement; moved: boolean; weight?: number }) {
     letter.element.style.removeProperty('transform');
     letter.element.style.removeProperty('-webkit-text-stroke-width');
     letter.moved = false;
+    delete letter.weight;
   }
 }
 

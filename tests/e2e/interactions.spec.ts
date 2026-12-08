@@ -175,7 +175,7 @@ test.describe('desktop', () => {
     const readout = page.locator('.heart-debug pre');
     await expect(readout).toContainText('no loop closed yet');
     await drawWithMouse(page, circleOutline, { x: 420, y: 420, size: 110 });
-    await expect(readout).toContainText('no: likeness');
+    await expect(readout).toContainText('no: cleft');
     await expect(page.locator('.heart-message')).toHaveCount(0);
     await expect(page.locator('.cursor-kept')).toHaveCount(0);
   });
