@@ -1,10 +1,10 @@
 // Entry point loaded on every page by src/layouts/Site.astro.
 import { setupCursor } from './cursor';
 import { setupFilms } from './films';
+import { setupJelly } from './jelly';
 import { setupMedia } from './media';
 import { setupScrollMotion } from './motion';
 import { setupDraggableLabels, setupPageNavigation } from './navigation';
-import { setupRoll } from './roll';
 import { setupScrollCue } from './scroll-cue';
 import { setupSound } from './sound';
 import { setupWashArrival } from './wash';
@@ -14,7 +14,7 @@ setupScrollMotion();
 setupCursor();
 setupFilms();
 setupSound();
-setupRoll();
+setupJelly();
 setupScrollCue();
 setupDraggableLabels();
 setupPageNavigation();

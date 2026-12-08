@@ -1,12 +1,20 @@
 /* The two sound buttons (src/components/SoundToggle.astro, src/scripts/sound.ts): the
-   one at the top of every page and the one on the opening spread. The script says on the
+   bars at the top of every page and the pill on the opening spread. The script says on the
    document whether the sound is on (`data-audio`), and whether it can be heard just now
    (`data-audio="playing"`); the bars show that. */
 @layer components {
-  .sound {
+  /* The bars at the top of every page, over whatever scrolls by, in the navigation's
+     type. */
+  .sound-indicator {
+    position: fixed;
+    top: 0;
+    right: 3.55%;
+    z-index: 30;
     display: inline-flex;
     align-items: center;
-    gap: 0.9em;
+    justify-content: center;
+    width: max(36px, 3vw);
+    height: max(36px, 3.9vw);
     border: 0;
     padding: 0;
     background: transparent;
@@ -26,10 +34,12 @@
     gap: 0.3em;
     height: 1.5em;
     font-size: 1.35em;
-    transition: scale 0.18s cubic-bezier(0.3, 0.7, 0.2, 1);
+    /* Pressed in at once; let go, they swing back and past, like jelly. */
+    transition: scale 0.45s cubic-bezier(0.3, 2.2, 0.4, 1);
   }
-  .sound:active .sound-bars {
-    scale: 0.82;
+  .sound-indicator:active .sound-bars {
+    scale: 0.78;
+    transition-duration: 0.08s;
   }
   /* A bar is as tall as it can get, and shows as much of itself as it should: a stub
      when nothing sounds, all four alike. Cut with `clip-path`, so that its ends stay
@@ -80,8 +90,8 @@
     --l4: 36%;
   }
   /* Under the pointer they stand up: what a click will start. */
-  .sound[data-hot] .sound-bars i,
-  .sound:focus-visible .sound-bars i {
+  .sound-indicator[data-hot] .sound-bars i,
+  .sound-indicator:focus-visible .sound-bars i {
     clip-path: inset(var(--peak) 0 round 1em);
   }
   /* On, with nothing to hear just now (the pointer rests, or a film plays): they breathe. */
@@ -121,49 +131,11 @@
     }
   }
 
-  /* The word that says which is not set in letters, since it changes: it rolls whole,
-     after the letters before it. A new one comes up from below. */
-  .sound-state {
-    display: inline-block;
-    clip-path: inset(-0.2em -0.5em);
-  }
-  .sound-state > span {
-    display: inline-block;
-  }
-  .sound[data-roll-ready] .sound-state > span {
-    text-shadow: 0 var(--roll-by, 1.5em) 0 currentcolor;
-    transition: transform 0.46s cubic-bezier(0.7, 0, 0.2, 1) calc(7 * var(--roll-step, 18ms));
-  }
-  .sound[data-hot] .sound-state > span {
-    transform: translateY(calc(-1 * var(--roll-by, 1.5em)));
-  }
-  .sound-state > [data-changed] {
-    animation: sound-said 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  /* With `translate`, on top of where the roll has it. */
-  @keyframes sound-said {
-    from {
-      translate: 0 var(--roll-by, 1.5em);
-    }
-  }
-  /* Its words have no rule drawn under them: the bars answer the pointer. */
-  .sound .roll-line {
-    background: none;
-  }
-
-  /* At the top of every page, over whatever scrolls by. */
-  .sound-indicator {
-    position: fixed;
-    top: 0;
-    right: 3.55%;
-    z-index: 30;
-    justify-content: center;
-    width: max(36px, 3vw);
-    height: max(36px, 3.9vw);
-  }
   /* Its words stand to the left of it, and show only while the pointer or the keyboard is
      on it, or for a moment after a change (`data-said`). They take no room and no
-     pointer: reaching for them must not turn them on. */
+     pointer: reaching for them must not turn them on. The pointer moves their letters
+     as it does a link's (jelly.ts), which reads them where they lie: so they only fade,
+     and are never scaled or moved here. */
   .sound-indicator .sound-label {
     position: absolute;
     right: 100%;
@@ -171,21 +143,102 @@
     translate: 0 -50%;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s 0.25s;
+    transition: opacity 0.25s;
   }
   .sound-indicator:is([data-hot], [data-said], :focus-visible) .sound-label {
     opacity: 1;
-    transition: none;
+    transition: opacity 0.12s;
   }
-  /* They roll up into view, and down out of it again. */
-  .sound-indicator .roll-letter,
-  .sound-indicator .sound-state > span {
-    transform: translateY(var(--roll-by, 1.5em));
-    text-shadow: none;
+  /* The word that says which: a new one lands with a wobble. */
+  [data-sound-state] {
+    display: inline-block;
   }
-  .sound-indicator:is([data-hot], [data-said], :focus-visible) .roll-letter,
-  .sound-indicator:is([data-hot], [data-said], :focus-visible) .sound-state > span {
-    transform: none;
+  [data-sound-state][data-changed] {
+    animation: sound-said 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  @keyframes sound-said {
+    0% {
+      transform: scale(1.5, 0.4);
+    }
+    40% {
+      transform: scale(0.86, 1.22);
+    }
+    70% {
+      transform: scale(1.07, 0.95);
+    }
+  }
+
+  /* The dark pill on the opening spread (its colours and shape are the media pills', in
+     controls.css): at the foot of the first window, under the statement's side of the
+     spread, never over it. It is jelly as a whole: the script swells it under the
+     pointer, pushes it in when pressed and lets it follow the pointer's pull (jelly.ts),
+     so it has no transition of its own on `scale` or `translate`. */
+  .sound-toggle {
+    position: absolute;
+    z-index: 30;
+    right: 2.42vw;
+    top: max(100svh - 7.5rem, 44.5vw);
+    font-size: clamp(12px, 1.16vw, 22px);
+    padding: 0.8em 1.55em;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgb(0 0 0 / 0.27);
+    backdrop-filter: blur(6px);
+    transition:
+      background-size 0.32s cubic-bezier(0.3, 0.7, 0.2, 1),
+      background-color 0.25s,
+      color 0.2s 0.06s;
+  }
+  .sound-toggle:focus-visible {
+    background-size: 100% 100%;
+    color: #141414;
+  }
+  @media (hover: hover) {
+    .sound-toggle:hover {
+      background-size: 100% 100%;
+      color: #141414;
+    }
+  }
+  .sound-toggle[aria-pressed='true'] {
+    color: #141414;
+    background-color: #e2ff3b;
+  }
+  /* Around it, rings go out as sound does: one under the pointer, as an invitation; a
+     slow one while the sound is on with nothing to hear; one after another while it
+     sounds. */
+  .sound-toggle::before,
+  .sound-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid #141414;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sound-toggle[data-hot]::before {
+    animation: sound-ring 0.9s cubic-bezier(0.2, 0.6, 0.3, 1);
+  }
+  :root[data-audio] .sound-toggle::before {
+    animation: sound-ring 3.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  }
+  :root[data-audio='playing'] .sound-toggle::before,
+  :root[data-audio='playing'] .sound-toggle::after {
+    animation: sound-ring 1.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  }
+  :root[data-audio='playing'] .sound-toggle::after {
+    animation-delay: 0.75s;
+  }
+  @keyframes sound-ring {
+    from {
+      inset: -1px;
+      opacity: 0.55;
+    }
+    to {
+      inset: -1.5em;
+      opacity: 0;
+    }
   }
 
   @media (max-width: 700px) {
@@ -198,6 +251,12 @@
     .sound-indicator[data-said]:not(:focus-visible) .sound-label {
       opacity: 0;
     }
+    /* Above the statement, on its side of the spread. */
+    .sound-toggle {
+      right: 6.25vw;
+      top: 136vw;
+      font-size: max(12px, 3.75vw);
+    }
   }
   /* Without motion the bars still say that the sound is on. */
   @media (prefers-reduced-motion: reduce) {
@@ -206,7 +265,7 @@
     }
   }
   @media (forced-colors: active) {
-    .sound {
+    .sound-indicator {
       color: ButtonText;
     }
     .sound-bars i {

@@ -66,10 +66,10 @@
     white-space: nowrap;
     pointer-events: auto;
   }
-  /* Lettering that rolls instead (`data-roll-ready`, src/scripts/roll.ts) draws its own
-     rule: controls.css. */
-  .site-nav a:not([data-roll-ready]):hover,
-  .site-nav a:not([data-roll-ready]):focus-visible,
+  /* Lettering that answers the pointer itself (`data-jelly-ready`, src/scripts/jelly.ts)
+     has no rule: an underline does not reach into letters set one by one. */
+  .site-nav a:not([data-jelly-ready]):hover,
+  .site-nav a:not([data-jelly-ready]):focus-visible,
   .site-nav a[aria-current] {
     text-decoration: underline;
     text-underline-offset: 0.3em;
@@ -110,7 +110,7 @@
     flex-wrap: wrap;
     font-size: clamp(1rem, 1.6vw, 1.65rem);
   }
-  .page-footer a:not([data-roll-ready]):hover {
+  .page-footer a:not([data-jelly-ready]):hover {
     text-decoration: underline;
     text-underline-offset: 0.12em;
   }

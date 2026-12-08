@@ -18,7 +18,7 @@ describe('introMotion', () => {
   const unit = 1440 / 1024;
 
   it('leaves everything as it is at the top of the page', () => {
-    expect(introMotion(0, unit)).toMatchObject({ type: 0, copy: 0, label: 0, logo: 0, worn: 0 });
+    expect(introMotion(0, unit)).toMatchObject({ type: 0, copy: 0, logo: 0, worn: 0 });
     expect(introMotion(-40, unit)).toMatchObject({ type: 0, logo: 0 });
   });
 
@@ -37,16 +37,14 @@ describe('introMotion', () => {
     expect(1 - introMotion(80, unit).logo).toBeCloseTo(0.54, 1);
   });
 
-  it('lets the statement and the label follow the lettering', () => {
+  it('lets the statement follow the lettering', () => {
     const early = introMotion(30, unit);
     expect(early.type).toBeGreaterThan(0);
     expect(early.copy).toBe(0);
-    expect(early.label).toBe(0);
-    const later = introMotion(110, unit);
-    expect(later.copy).toBe(1);
-    expect(later.label).toBeGreaterThan(0);
-    expect(later.label).toBeLessThan(1);
-    expect(introMotion(220, unit).label).toBe(1);
+    const later = introMotion(70, unit);
+    expect(later.copy).toBeGreaterThan(0);
+    expect(later.copy).toBeLessThan(1);
+    expect(introMotion(110, unit).copy).toBe(1);
   });
 
   it('holds each text until it is gone, and no longer', () => {
@@ -54,8 +52,7 @@ describe('introMotion', () => {
     expect(holds.type).toBeCloseTo(LEAVING.type.over * unit);
     expect(introMotion(holds.type, unit).type).toBe(1);
     expect(introMotion(holds.copy, unit).copy).toBe(1);
-    expect(introMotion(holds.label, unit).label).toBe(1);
-    expect(introMotion(holds.label - 10, unit).label).toBeLessThan(1);
+    expect(introMotion(holds.copy - 10, unit).copy).toBeLessThan(1);
   });
 
   it('wears the lettering evenly over its stretch', () => {
@@ -64,7 +61,7 @@ describe('introMotion', () => {
   });
 
   it('does nothing in a window with no width', () => {
-    expect(introMotion(100, 0)).toMatchObject({ type: 0, copy: 0, label: 0, logo: 0 });
+    expect(introMotion(100, 0)).toMatchObject({ type: 0, copy: 0, logo: 0 });
   });
 });
 

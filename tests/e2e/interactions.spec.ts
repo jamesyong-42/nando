@@ -41,7 +41,7 @@ test.describe('desktop', () => {
         .evaluate((element) => Number(getComputedStyle(element).opacity));
     const signature = page.locator('.intro-signature img');
     const width = () => signature.evaluate((element) => element.getBoundingClientRect().width);
-    const texts = ['.creative-first', '.intro-statement', '.sound-toggle'];
+    const texts = ['.creative-first', '.intro-statement'];
     // Once the signature has been set down: it comes in smaller than it is.
     await settleAnimations(page);
     const before = await Promise.all(texts.map(top));
@@ -59,7 +59,7 @@ test.describe('desktop', () => {
     // Further: the texts are gone and scroll on with the page; the signature is forty
     // times its size and gone too.
     await page.evaluate(() => window.scrollTo(0, 400));
-    for (const pin of ['type', 'copy', 'label']) await expect.poll(() => fade(pin)).toBe(0);
+    for (const pin of ['type', 'copy']) await expect.poll(() => fade(pin)).toBe(0);
     expect(await top('.creative-first')).toBeLessThan((before[0] ?? 0) - 200);
     expect((await width()) / small).toBeCloseTo(40, 0);
     await expect(signature).toHaveCSS('opacity', '0');
@@ -115,14 +115,15 @@ test.describe('desktop', () => {
     // it happens, since the moment may be over before this test looks.
     await indicator.evaluate((button) => {
       new MutationObserver(() => {
-        const shown = getComputedStyle(button.querySelector('.sound-label') ?? button).opacity;
-        if ('said' in button.dataset && shown === '1') button.dataset.wasSaid = '';
+        if ('said' in button.dataset) button.dataset.wasSaid = '';
       }).observe(button, { attributes: true, attributeFilter: ['data-said'] });
     });
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(toggle.locator('[data-sound-state]')).toHaveText('On');
     await expect(toggle).toHaveAccessibleName('Sound: On');
+    // The pill is the original's: dark while the sound is off, acid while it is on.
+    await expect(toggle).toHaveCSS('background-color', 'rgb(226, 255, 59)');
     await expect(indicator).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('html')).toHaveAttribute('data-audio', /^(on|playing)$/);
     await expect(indicator).toHaveAttribute('data-was-said', '');
@@ -168,7 +169,7 @@ test.describe('desktop', () => {
     await expect(indicator).toHaveAccessibleName('Sound: Off');
   });
 
-  test('a link’s lettering rolls under the pointer, and lies exactly where it lay', async ({
+  test('a link’s lettering swells under the pointer, and lies exactly where it lay after', async ({
     page,
   }) => {
     await page.goto('/peguinandwhale/');
@@ -189,26 +190,45 @@ test.describe('desktop', () => {
       return boxes;
     });
     expect(before).toHaveLength('MoreWork'.length);
-    await expect(link.locator('.roll-letter')).toHaveCount(0);
+    await expect(link.locator('.jelly-letter')).toHaveCount(0);
 
     await link.hover();
     await expect(link).toHaveAttribute('data-hot', '');
-    const letters = link.locator('.roll-letter');
+    const letters = link.locator('.jelly-letter');
     await expect(letters).toHaveCount(before.length);
     await expect(link).toHaveAccessibleName('More Work');
-    // Rolled over: each letter has gone up, and its copy stands in its place.
-    await expect
-      .poll(() =>
-        letters.first().evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).f),
-      )
-      .toBeLessThan(-10);
+    // The letter under the pointer has grown and put on weight; the script moves it.
+    const first = await letters.first().boundingBox();
+    await page.mouse.move(
+      (first?.x ?? 0) + (first?.width ?? 0) / 2,
+      (first?.y ?? 0) + (first?.height ?? 0) / 2,
+      { steps: 4 },
+    );
+    const largest = () =>
+      letters.evaluateAll((elements) =>
+        Math.max(
+          ...elements.map((element) => new DOMMatrix(getComputedStyle(element).transform).a),
+        ),
+      );
+    await expect.poll(largest).toBeGreaterThan(1.15);
+    expect(
+      await letters.evaluateAll((elements) =>
+        Math.max(
+          ...elements.map((element) =>
+            Number.parseFloat(getComputedStyle(element).webkitTextStrokeWidth),
+          ),
+        ),
+      ),
+    ).toBeGreaterThan(0.1);
 
     await page.mouse.move(700, 500);
     await expect(link).not.toHaveAttribute('data-hot');
-    await settleAnimations(page);
+    // …and they come to rest with nothing done to them.
     await expect
-      .poll(() => letters.first().evaluate((element) => getComputedStyle(element).transform))
-      .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+      .poll(() =>
+        letters.evaluateAll((elements) => elements.every((element) => !element.style.transform)),
+      )
+      .toBe(true);
     const after = await letters.evaluateAll((elements) =>
       elements.map((element) => {
         const { left, width } = element.getBoundingClientRect();
@@ -222,7 +242,7 @@ test.describe('desktop', () => {
     }
   });
 
-  test('the link to the page that is open does not roll', async ({ page }) => {
+  test('the link to the page that is open is left alone', async ({ page }) => {
     await page.goto('/contact/');
     const link = page.locator('.site-nav a[aria-current]');
     await link.hover();
@@ -230,7 +250,7 @@ test.describe('desktop', () => {
       'data-hot',
     );
     await expect(link).not.toHaveAttribute('data-hot');
-    await expect(link.locator('.roll-letter')).toHaveCount(0);
+    await expect(link.locator('.jelly-letter')).toHaveCount(0);
     await expect(link).toHaveCSS('text-decoration-line', 'underline');
   });
 
@@ -240,7 +260,7 @@ test.describe('desktop', () => {
     const link = page.locator('.site-nav a', { hasText: 'More Work' });
     await link.hover();
     await expect(link).toHaveCSS('text-decoration-line', 'underline');
-    await expect(link.locator('.roll-letter')).toHaveCount(0);
+    await expect(link.locator('.jelly-letter')).toHaveCount(0);
   });
 
   test('a slideshow steps forward and pauses', async ({ page }) => {

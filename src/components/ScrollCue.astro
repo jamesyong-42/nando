@@ -3,17 +3,16 @@
  * The word "Scroll" at the foot of the window: a reminder to scroll on, on every page,
  * for as long as there is somewhere to scroll to and the visitor is not scrolling
  * (src/scripts/scroll-cue.ts). Not a control, and nothing a screen reader needs to say.
- * Set letter by letter here, for each to move by itself (scroll-cue.css).
+ * Set letter by letter here: its letters move as a link's do under the pointer
+ * (src/scripts/jelly.ts), with nobody's pointer on them.
  */
 const WORD = 'Scroll';
 ---
 
 <div class="scroll-cue" aria-hidden="true" data-scroll-cue>
   <span class="scroll-cue-word">
-    {[...WORD].map((letter, index) => (
-      <span style={{ '--i': index }}>
-        <i>{letter}</i>
-      </span>
+    {[...WORD].map((letter) => (
+      <span class="jelly-letter">{letter}</span>
     ))}
   </span>
 </div>

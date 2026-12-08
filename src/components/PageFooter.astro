@@ -23,7 +23,7 @@ const { previous, next, wash = false } = Astro.props;
   {(previous || next) && (
     <nav aria-label="Browse projects" class="neighbors">
       {previous && (
-        <a href={previous.href} rel="prev" data-roll>
+        <a href={previous.href} rel="prev" data-jelly>
           <small>Previous</small>
           {previous.title}
         </a>
@@ -32,7 +32,7 @@ const { previous, next, wash = false } = Astro.props;
         <a
           href={next.href}
           rel="next"
-          data-roll
+          data-jelly
           data-wash={wash ? (next.heading ?? []).join('\n') : undefined}
         >
           <small>Next</small>
@@ -42,13 +42,13 @@ const { previous, next, wash = false } = Astro.props;
     </nav>
   )}
   <nav class="footer-links" aria-label="Footer">
-    <a href="/" data-roll>
+    <a href="/" data-jelly>
       Nando Correa
     </a>
-    <a href="/home/#project-index" data-roll>
+    <a href="/home/#project-index" data-jelly>
       Projects
     </a>
-    <a href="/contact/" data-roll>
+    <a href="/contact/" data-jelly>
       Contact
     </a>
   </nav>

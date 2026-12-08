@@ -140,13 +140,13 @@ const galleryStyle = {
       </div>
       <section class="all-projects" id="project-index" aria-label="Project index">
         <details>
-          <summary data-roll>
+          <summary data-jelly>
             All projects <span aria-hidden="true">+</span>
           </summary>
           <ul>
             {projects.map((project) => (
               <li>
-                <a href={`/${project.id}/`} data-wash={washOf(project.id)} data-roll>
+                <a href={`/${project.id}/`} data-wash={washOf(project.id)} data-jelly>
                   {project.data.title}
                 </a>
               </li>

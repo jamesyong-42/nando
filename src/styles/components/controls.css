@@ -1,47 +1,30 @@
-/* What links and buttons do under the pointer or the keyboard: lettering that rolls
-   over (src/scripts/roll.ts), and the dark pill of every media control. */
+/* What links and buttons do under the pointer or the keyboard: lettering that swells and
+   is pulled about like jelly (src/scripts/jelly.ts), and the dark pill of every media and
+   sound control. */
 @layer components {
-  /* Lettering that rolls. The script sets the text of anything marked `data-roll` letter
-     by letter the first time it is needed (`data-roll-ready`), and says while the pointer
-     or the keyboard is on it (`data-hot`). Each letter carries a copy of itself a line
-     below, as its shadow: rolling a letter up brings the copy to where the letter was.
-     A word shows only its own line, so the copy waits unseen. */
-  .roll-word {
+  /* Lettering that answers the pointer letter by letter (src/scripts/jelly.ts): the
+     script sets the text of anything marked `data-jelly` in letters the first time it is
+     needed (`data-jelly-ready`), says while the pointer or the keyboard is on it
+     (`data-hot`), and moves each letter. A word does not break, and a letter is a box of
+     the room it had in the text. */
+  .jelly-word {
     display: inline-block;
     white-space: nowrap;
-    clip-path: inset(-0.2em -0.5em);
   }
-  .roll-letter {
+  /* Nothing else is said of a letter here: left alone, it has to be painted exactly as
+     the text was. The script moves it, and draws the weight it puts on around it
+     (`-webkit-text-stroke-width`, in the letter's own colour). */
+  .jelly-letter {
     display: inline-block;
-    text-shadow: 0 var(--roll-by, 1.5em) 0 currentcolor;
-    transition: transform 0.46s cubic-bezier(0.7, 0, 0.2, 1);
-    transition-delay: calc(var(--i, 0) * var(--roll-step, 18ms));
   }
-  [data-hot] .roll-letter {
-    transform: translateY(calc(-1 * var(--roll-by, 1.5em)));
-  }
-  /* A rule is drawn under the lettering from its start, and goes on off its end. On the
-     line itself, so it carries on through lettering that runs over several lines. */
-  .roll-line {
-    background: linear-gradient(currentcolor, currentcolor) no-repeat 100% 100% / 0
-      var(--roll-rule, max(1px, 0.05em));
-    transition: background-size 0.5s cubic-bezier(0.7, 0, 0.2, 1);
-  }
-  [data-hot] .roll-line {
-    background-position: 0 100%;
-    background-size: 100% var(--roll-rule, max(1px, 0.05em));
-  }
-  /* A selected letter is a ghost of itself (base.css): its copy must not come along.
-     Nor the text kept beside the letters for screen readers. */
-  .roll-letter::selection {
-    text-shadow: none;
-  }
-  .roll > .sr-only {
+  /* The text kept beside the letters for screen readers is not for selecting. */
+  .jelly > .sr-only {
     user-select: none;
   }
 
   /* The dark pill of the media controls. Under the pointer it fills from below, as the
      wash fills the window, and it gives a little when pressed. */
+  .sound-toggle,
   .media-control,
   .slide-controls button {
     border: 1px solid rgb(255 255 255 / 0.25);
@@ -52,16 +35,18 @@
     transition:
       background-size 0.32s cubic-bezier(0.3, 0.7, 0.2, 1),
       color 0.2s 0.06s,
-      scale 0.18s cubic-bezier(0.3, 0.7, 0.2, 1);
+      scale 0.45s cubic-bezier(0.3, 2.2, 0.4, 1);
   }
   .media-control:focus-visible,
   .slide-controls button:focus-visible {
     background-size: 100% 100%;
     color: #141414;
   }
+  /* Pressed in at once; let go, it swings back and past, like jelly. */
   .media-control:active,
   .slide-controls button:active {
-    scale: 0.94;
+    scale: 0.92;
+    transition-duration: 0.32s, 0.2s, 0.08s;
   }
   @media (hover: hover) {
     .media-control:hover,
@@ -72,6 +57,7 @@
   }
 
   @media (forced-colors: active) {
+    .sound-toggle,
     .media-control,
     .slide-controls button {
       background: ButtonFace;

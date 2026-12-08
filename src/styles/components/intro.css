@@ -20,7 +20,7 @@
     background: var(--acid);
     opacity: 0.55;
   }
-  /* The lettering, the statement and the sound button each sit in a holder that fills
+  /* The lettering and the statement each sit in a holder that fills
      the spread. Where the script says so (`data-pinned`: a mouse-sized window, motion
      allowed), a holder stays at the top of the window for the first `--hold` of the
      scroll, while what it holds fades (`--fade`); then it scrolls on with the page. The
@@ -103,19 +103,6 @@
     pointer-events: auto;
     animation: intro-copy-in 1.6s ease-out;
   }
-  /* The invitation to turn the sound on (sound.css): at the head of the spread, on the
-     line of the button at the top of every page and of the navigation other pages have
-     there, where no text lies and no window is too short to show it. It comes in last,
-     and is held and fades with the scroll as the word "Scroll" did, whose holder it has. */
-  .sound-toggle {
-    position: absolute;
-    z-index: 2;
-    left: 2.3%;
-    top: 0;
-    min-height: max(36px, 3.9cqw);
-    pointer-events: auto;
-    animation: intro-copy-in 1s ease-out 1.6s backwards;
-  }
   @keyframes intro-type-in {
     from {
       opacity: 0;
@@ -163,12 +150,6 @@
       top: 152.53cqw;
       width: 47.16%;
       font-size: 6.25cqw;
-    }
-    .sound-toggle {
-      left: 50%;
-      top: 8.125cqw;
-      translate: -50% 0;
-      min-height: 44px;
     }
   }
 }

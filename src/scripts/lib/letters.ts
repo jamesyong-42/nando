@@ -8,7 +8,7 @@ export interface Word {
 
 /**
  * The words of a text, each with its characters and where they lie in it. For lettering
- * that moves letter by letter (src/scripts/roll.ts): white space between words stays
+ * that moves letter by letter (src/scripts/jelly.ts): white space between words stays
  * text, so that lines still break there.
  */
 export function wordsOf(text: string): Word[] {
@@ -24,17 +24,4 @@ export function wordsOf(text: string): Word[] {
     words.push({ letters, offsets });
   }
   return words;
-}
-
-/** The longest a wave may take to get from the first letter to the last, in ms. */
-const WAVE_MOST = 220;
-/** The time between one letter and the next, where there is room for it, in ms. */
-const WAVE_STEP = 18;
-
-/**
- * The time between two letters of a wave that runs through `count` of them, in ms: long
- * lettering takes no longer than short, so that no link feels slow to answer.
- */
-export function waveStep(count: number): number {
-  return count > 1 ? Math.min(WAVE_STEP, WAVE_MOST / (count - 1)) : 0;
 }

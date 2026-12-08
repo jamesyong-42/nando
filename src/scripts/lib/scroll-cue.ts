@@ -9,6 +9,28 @@ export const CUE = {
 } as const;
 
 /**
+ * What passes through the cue's word to move its letters, as a pointer would: how often
+ * (ms), for how long (s), how far to either side of the word it starts and ends, and how
+ * far down it goes on the way (ems). Down, the way the page is to go.
+ */
+export const CUE_PASS = { every: 2400, takes: 0.75, beyond: 1.6, drops: 0.7 } as const;
+
+/**
+ * Where that is, `time` seconds into a pass over a word `width` wide, from the word's
+ * middle, in the unit `width` is in; undefined once it is over.
+ */
+export function cuePass(
+  time: number,
+  width: number,
+  size: number,
+): { x: number; y: number } | undefined {
+  if (time < 0 || time > CUE_PASS.takes) return undefined;
+  const along = time / CUE_PASS.takes;
+  const half = width / 2 + CUE_PASS.beyond * size;
+  return { x: -half + 2 * half * along, y: (along - 0.5) * CUE_PASS.drops * size };
+}
+
+/**
  * Less than this left to scroll counts as the end of the page, in CSS pixels. More than
  * the last row of the footer takes: the cue lies in the middle of the window's foot, and
  * must be gone before the footer's links come up under it.

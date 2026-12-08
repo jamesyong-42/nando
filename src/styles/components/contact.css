@@ -210,7 +210,7 @@
   .instagram-viewer footer a::after {
     content: ' ↗';
   }
-  .instagram-viewer :is(button, a):not([data-roll-ready]):is(:hover, :focus-visible) {
+  .instagram-viewer :is(button, a):not([data-jelly-ready]):is(:hover, :focus-visible) {
     text-decoration: underline;
     text-underline-offset: 0.3em;
   }

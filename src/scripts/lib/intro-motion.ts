@@ -1,9 +1,10 @@
 /**
  * How the opening spread leaves as the page scrolls on, measured on the original site:
  * each thing goes on the same curve, over its own stretch of the scroll, in units of the
- * 1024-unit canvas. The lettering goes first, then the statement, the label more slowly
- * (the original's word "Scroll"; the sound button now), and the signature grows through
- * the window as it fades. Pure, so it can be tested.
+ * 1024-unit canvas. The lettering goes first, then the statement, and the signature grows
+ * through the window as it fades. (The original's word "Scroll" went more slowly, over
+ * 128 units from the 25th; the site's own cue has taken its place.) Pure, so it can be
+ * tested.
  */
 
 /** A stretch of the scroll, in canvas units from the top of the page. */
@@ -15,7 +16,6 @@ interface Stretch {
 export const LEAVING = {
   type: { from: 0, over: 50 },
   copy: { from: 25, over: 50 },
-  label: { from: 25, over: 128 },
   logo: { from: 0, over: 120 },
 } as const satisfies Record<string, Stretch>;
 
@@ -37,7 +37,6 @@ export interface IntroMotion {
   /** How far each has gone, 0 (there) … 1 (gone). */
   type: number;
   copy: number;
-  label: number;
   logo: number;
   /** How far the lettering's stretch has been scrolled, 0…1, evenly: what its letters wear thin by. */
   worn: number;
@@ -45,7 +44,7 @@ export interface IntroMotion {
    * How far the page may scroll with each text held where it is, in CSS pixels: the end
    * of its stretch. It leaves from where it stands.
    */
-  holds: { type: number; copy: number; label: number };
+  holds: { type: number; copy: number };
 }
 
 /**
@@ -58,10 +57,9 @@ export function introMotion(scrolled: number, unit: number): IntroMotion {
   return {
     type: easeInOut(along(LEAVING.type, units)),
     copy: easeInOut(along(LEAVING.copy, units)),
-    label: easeInOut(along(LEAVING.label, units)),
     logo: easeInOut(along(LEAVING.logo, units)),
     worn: along(LEAVING.type, units),
-    holds: { type: end(LEAVING.type), copy: end(LEAVING.copy), label: end(LEAVING.label) },
+    holds: { type: end(LEAVING.type), copy: end(LEAVING.copy) },
   };
 }
 

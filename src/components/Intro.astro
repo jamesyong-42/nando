@@ -49,13 +49,12 @@ const RULES = [
           {identity.intro.statement}
         </p>
       </div>
-      {/* The invitation to turn the sound on. (The word "Scroll" that the original held
-          here is the site's own cue now: ScrollCue.astro.) */}
-      <div class="intro-pin" data-pin="label">
-        <SoundToggle place="intro" />
-      </div>
     </div>
   </div>
+  {/* The invitation to turn the sound on: at the foot of the first window, clear of the
+      statement (sound.css). The word "Scroll" that the original set on this spread is
+      the site's own cue now (ScrollCue.astro). */}
+  <SoundToggle place="intro" />
 </section>
 <script>
   import '../scripts/intro';

@@ -161,8 +161,8 @@
   .all-projects summary::-webkit-details-marker {
     display: none;
   }
-  /* The plus turns as the list opens. Not the lettering's own span (`.roll`), which the
-     summary also holds once its letters roll. */
+  /* The plus turns as the list opens. Not the lettering's own span (`.jelly`), which the
+     summary also holds once its letters are set one by one. */
   .all-projects summary > span[aria-hidden] {
     transition: rotate 0.4s cubic-bezier(0.3, 1.4, 0.4, 1);
   }
@@ -181,7 +181,7 @@
     padding: 0.3rem 0;
     font-size: clamp(1rem, 1.5vw, 1.5rem);
   }
-  .all-projects a:not([data-roll-ready]):hover {
+  .all-projects a:not([data-jelly-ready]):hover {
     text-decoration: underline;
     text-underline-offset: 0.12em;
   }

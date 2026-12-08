@@ -1,7 +1,7 @@
-import { CUE, cueDeclined, cueTurn, roomBelow } from './lib/scroll-cue';
+import { Jelly, wake } from './jelly';
+import { media, REDUCED_MOTION } from './lib/preferences';
+import { CUE, CUE_PASS, cueDeclined, cuePass, cueTurn, roomBelow } from './lib/scroll-cue';
 
-/** How long the cue takes to go (its transition in scroll-cue.css), with a frame to spare. */
-const GOES = 260;
 /** Where `?cue=off` is kept for the pages that follow in this tab. */
 const KEPT = 'cue';
 
@@ -19,7 +19,7 @@ function declined(): boolean {
  * The word "Scroll" at the foot of the window (src/components/ScrollCue.astro): a
  * reminder, not a control. It shows on any page that has somewhere left to scroll to,
  * once the visitor has not scrolled for a while, and goes at the first scroll. Its
- * letters move by themselves (scroll-cue.css). The footer counts as a page's end: the
+ * letters move by themselves, as a link's do under the pointer (jelly.ts). The footer counts as a page's end: the
  * cue lies where the footer's links come to rest.
  */
 export function setupScrollCue() {
@@ -28,7 +28,28 @@ export function setupScrollCue() {
   const root = document.documentElement;
   const runway = document.querySelector<HTMLElement>('.wash-runway');
   let timer = 0;
-  let going = 0;
+
+  // Something passes through the word every little while, as a pointer would, and its
+  // letters answer as a link's do.
+  const word = cue.querySelector<HTMLElement>('.scroll-cue-word') ?? cue;
+  const jelly = new Jelly(word);
+  const still = media(REDUCED_MOTION);
+  let passes = 0;
+  let passed = Infinity;
+  jelly.lead = (seconds) => {
+    passed += seconds;
+    const box = word.getBoundingClientRect();
+    const at = cuePass(passed, box.width, Number.parseFloat(getComputedStyle(word).fontSize));
+    jelly.aim = at && {
+      x: box.left + box.width / 2 + at.x,
+      y: box.top + box.height / 2 + at.y,
+    };
+  };
+  const pass = () => {
+    if (still.matches || !cue.hasAttribute('data-show')) return;
+    passed = 0;
+    wake(jelly);
+  };
 
   const blocked = () =>
     document.hidden || 'wash' in root.dataset || document.querySelector('dialog[open]') !== null;
@@ -39,15 +60,18 @@ export function setupScrollCue() {
   function look() {
     const room = roomBelow(scrollY, innerHeight, root.scrollHeight, runway?.offsetHeight);
     const turn = cueTurn(room, blocked());
-    if (turn === 'show') cue?.setAttribute('data-show', '');
-    else if (turn === 'wait') wait(CUE.looks);
+    if (turn === 'show' && cue && !cue.hasAttribute('data-show')) {
+      cue.setAttribute('data-show', '');
+      clearInterval(passes);
+      passes = window.setInterval(pass, CUE_PASS.every);
+      // The first, once the word has come in.
+      window.setTimeout(pass, CUE_PASS.every / 3);
+    } else if (turn === 'wait') wait(CUE.looks);
   }
   const hide = () => {
     if (cue.hasAttribute('data-show')) {
       cue.removeAttribute('data-show');
-      cue.setAttribute('data-going', '');
-      clearTimeout(going);
-      going = window.setTimeout(() => cue.removeAttribute('data-going'), GOES);
+      clearInterval(passes);
     }
     wait(CUE.rests);
   };

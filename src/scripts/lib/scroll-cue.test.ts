@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CUE, CUE_ROOM, cueDeclined, cueTurn, roomBelow } from './scroll-cue';
+import { CUE, CUE_PASS, CUE_ROOM, cueDeclined, cuePass, cueTurn, roomBelow } from './scroll-cue';
 
 describe('the room below the window', () => {
   it('is what is left of the page', () => {
@@ -44,5 +44,27 @@ describe('the scroll cue', () => {
     expect(cueDeclined(null, 'off')).toBe(true);
     expect(cueDeclined('on', 'off')).toBe(false);
     expect(cueDeclined(null, null)).toBe(false);
+  });
+});
+
+describe('what passes through the cue', () => {
+  const width = 70;
+  const size = 14;
+
+  it('goes from one side of the word to the other, and down on the way', () => {
+    const start = cuePass(0, width, size);
+    const middle = cuePass(CUE_PASS.takes / 2, width, size);
+    const end = cuePass(CUE_PASS.takes, width, size);
+    expect(start?.x).toBeLessThan(-width / 2);
+    expect(middle?.x).toBeCloseTo(0);
+    expect(middle?.y).toBeCloseTo(0);
+    expect(end?.x).toBeCloseTo(-(start?.x ?? 0));
+    expect(end?.y).toBeGreaterThan(start?.y ?? 0);
+  });
+
+  it('is over after its time, and comes again later', () => {
+    expect(cuePass(CUE_PASS.takes + 0.01, width, size)).toBeUndefined();
+    expect(cuePass(-0.01, width, size)).toBeUndefined();
+    expect(CUE_PASS.every).toBeGreaterThan(CUE_PASS.takes * 1000);
   });
 });
