@@ -1,3 +1,4 @@
+import { setupGate } from './gate';
 import { introMotion, LOGO_GROWTH, phoneIntroMotion } from './lib/intro-motion';
 import { media, PHONE, REDUCED_MOTION } from './lib/preferences';
 
@@ -7,6 +8,8 @@ import { media, PHONE, REDUCED_MOTION } from './lib/preferences';
 // window as it fades: the original's motion, stretch for stretch (lib/intro-motion.ts).
 // The holding is the browser's own (`position: sticky`, intro.css), so it cannot lag
 // behind the scroll; this only says for how long, and how far each has gone.
+
+setupGate();
 
 const hero = document.querySelector<HTMLElement>('.intro-hero');
 const canvas = hero?.querySelector<HTMLElement>('.intro-canvas');

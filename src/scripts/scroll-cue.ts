@@ -52,7 +52,10 @@ export function setupScrollCue() {
   };
 
   const blocked = () =>
-    document.hidden || 'wash' in root.dataset || document.querySelector('dialog[open]') !== null;
+    document.hidden ||
+    'wash' in root.dataset ||
+    'gate' in root.dataset ||
+    document.querySelector('dialog[open]') !== null;
   const wait = (time: number) => {
     clearTimeout(timer);
     timer = window.setTimeout(look, time);

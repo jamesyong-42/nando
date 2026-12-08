@@ -139,6 +139,14 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - The words are created by the script, hidden again when they have left (`hidden`), and never in the page's HTML: a search of the page must not find them.
   - Each letter's ink is in a `.heart-glyph` inside its `.jelly-letter`: the jelly owns the letter's `transform` and stroke, the arriving and leaving belong to the glyph.
   - The cursor wears the heart that was drawn, kept as an SVG path in `sessionStorage`. `isKeepsake` checks that string before it goes into the page.
+- **The gate** holds the opening page back until its first windows are loaded (the README has the full account): the signature in the middle of the window, a bar filling along the top, then one motion that opens the page.
+  - The root's `data-gate` runs `loading` → `falling` → `open` → absent. The script in `Site.astro`'s head sets it before the first paint (only for an arrival at the top of the page); `src/scripts/gate.ts` moves it on. All of `gate.css` hangs on the attribute: without it the page must be pixel for pixel what it was.
+  - `gate.css` is imported after `webgl.css`: both withhold the lettering's paint, and the gate's rule has to win.
+  - What the gate waits for is counted in `pageLoading` (`src/scripts/lib/loading.ts`). A script that loads something the first window needs says so there before `DOMContentLoaded`, as `loader.ts` does for the scenes a page is waiting for (`urgentWhen`). Something waited for that never reports keeps every visitor at the gate for its full 12 seconds.
+  - The spread's scenes are ready before the gate opens and hold their entrance until it does: `gateHolds()` in the titles, text and strings scenes, and the `gate:opens` event to wake a scene that sleeps. An entrance added to the spread has to do the same, or it plays behind the gate.
+  - The signature's way to the middle of the window is worked out in CSS from its place in the spread (`--gate-x`, `--gate-y` in `gate.css`): move the signature in `intro.css` and change those with it (`tests/e2e/gate.spec.ts` checks the middle).
+  - It is one motion (bar full, bar falls, signature leaves, bar lands, strings and lettering): film a cold load (`recordVideo`, or frames under CDP throttling) before and after changing `GATE`.
+  - Browser tests run without the gate (`gate` in `tests/e2e/fixtures.ts`, `?gate=off`), and so do the visual tests.
 - **The contact page's cards** (`contact.css`, `src/scripts/contact-cards.ts`) are not scenes: the WeChat code beside its word, and Instagram's embed in a `<dialog>`.
   - While one shows, the rest of the page is blurred by `filter` on a list of elements, not by a backdrop: the word "wechat" has to stay sharp. An element added to the page or to `Site.astro`'s body has to join that list.
   - The hover rules sit in `@media (hover: hover)`: on touch screens a tap would leave them on.

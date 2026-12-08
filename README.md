@@ -74,6 +74,19 @@ The signature comes in with plain CSS (`intro.css`). The word "Scroll" that the 
 
 Where the scenes do not run (touch screens, reduced motion, no WebGL), the spread opens as it always did, with its own fade. Where they are expected but late, the lettering waits for them for at most 3 seconds (see "Text can arrive as its page opens" below).
 
+### The gate
+
+The opening page (`/` and `/intro/`) waits behind a gate until its first windows have what they need. Meanwhile it shows only the signature, in the middle of the window, and an acid bar that fills along the top edge. Then it opens in one motion: the full bar drops to the spread's first rule and thins to it, the signature goes to its place, and as the bar lands the strings are struck, the lettering arrives and the rest of the spread comes up. From then on the page scrolls.
+
+- **What it waits for:** the web font, the pictures of the first two windows (the signature, the first cards' posters), and, where the scenes run, three.js, the font atlases of the lettering and the statement, and the three scenes of the spread drawing. Films are not waited for: their posters stand in. `src/webgl/loader.ts` says what the scenes need, `src/scripts/gate.ts` the rest; both count it in `pageLoading` (`src/scripts/lib/loading.ts`).
+- **The bar** follows what has arrived, by weight (`SHARE`). It crosses the window in no less than half a second however fast everything came, creeps on while it waits, and is full only when everything is there (`advance()` in `src/scripts/lib/gate.ts`, with the timings in `GATE`).
+- **When there is a gate:** only for an arrival at the top of the page. A page that is come back to, reached at a `#place`, reloaded while scrolled down, or opened under the wash, is shown as it is. The script in `Site.astro`'s head decides this before the first paint and sets `data-gate` on the root; everything in `gate.css` hangs on that attribute, so a page without a gate is exactly the page it was.
+- **It cannot shut anyone out.** After 12 seconds the page opens with what it has. Should the script never arrive, the head script opens the page after 8. Without JavaScript there is no gate.
+- **Less motion:** the signature waits in its own place and the bar fades where it is; nothing travels.
+- `?gate=off` turns it off for the tab (`?gate=on` back on). The browser tests run without it, except its own (`tests/e2e/gate.spec.ts`).
+
+On a fast line the gate takes about a second from the first paint to the lettering; on a 9 Mbit/s line about two.
+
 ### The cards
 
 The home gallery's featured cards, and the pictures and loops of each case study.

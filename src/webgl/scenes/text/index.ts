@@ -15,6 +15,7 @@ import {
   OrthographicCamera,
   Scene,
 } from 'three/webgpu';
+import { GATE_OPENS, gateHolds } from '../../../scripts/lib/gate';
 import { Spring } from '../../../scripts/lib/spring';
 import type { SceneInstance, Stage, Surface } from '../../types';
 import { hasAtlas, loadAtlas } from '../lettering/atlas';
@@ -479,6 +480,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
 
   const wake = () => stage.wake();
   window.addEventListener('scroll', wake, { passive: true });
+  // Behind a gate nothing moves: the scene sleeps until the gate opens.
+  document.addEventListener(GATE_OPENS, wake);
   const reselect = () => {
     const selection = document.getSelection();
     for (const block of blocks) {
@@ -510,6 +513,9 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     frame(delta) {
       now += delta;
       const height = window.innerHeight;
+      // A page that opens behind a gate (src/scripts/gate.ts): what arrives as the page
+      // opens counts its wait from when the gate does.
+      const held = gateHolds(document.documentElement.dataset.gate);
       let showing = false;
       let moving = false;
       for (const block of blocks) {
@@ -551,9 +557,12 @@ export async function create(stage: Stage): Promise<SceneInstance> {
           block.stir = 0;
         }
 
+        if (held && !block.arrived && 'webglArrives' in block.element.dataset) {
+          block.after = now + (Number(block.element.dataset.webglArrives) || 0);
+        }
         if (!block.arrived && now < block.after) {
           // Its turn has yet to come.
-          moving = true;
+          if (!held) moving = true;
         } else if (!block.arrived) {
           const waiting = block.starts.filter((start) => start === WAITING).length;
           lastStart = startLines(
@@ -613,6 +622,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     },
     dispose() {
       window.removeEventListener('scroll', wake);
+      document.removeEventListener(GATE_OPENS, wake);
       document.removeEventListener('selectionchange', reselect);
       nearness.disconnect();
       delete stage.host.dataset.webglActive;

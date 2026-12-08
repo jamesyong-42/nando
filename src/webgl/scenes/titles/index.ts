@@ -13,6 +13,7 @@ import {
   OrthographicCamera,
   Scene,
 } from 'three/webgpu';
+import { GATE_OPENS, gateHolds } from '../../../scripts/lib/gate';
 import { Spring } from '../../../scripts/lib/spring';
 import type { SceneInstance, Stage } from '../../types';
 import { Drag, DRAG_REACH } from '../media-cards/drag';
@@ -276,6 +277,11 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     stage.wake();
   };
   document.addEventListener('selectionchange', reselect);
+  // A page that opens behind a gate holds its title back until the gate opens
+  // (src/scripts/gate.ts): nothing moves meanwhile, so the scene has to be told.
+  const root = document.documentElement;
+  const onGateOpens = () => stage.wake();
+  document.addEventListener(GATE_OPENS, onGateOpens);
   // The page wears the title down as it scrolls, a frame after the scroll itself.
   const onScroll = () => {
     if (!wears) return;
@@ -301,7 +307,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       if (stale) measure();
       now += delta;
       look.now.value = now;
-      const target = shown ? 1 : 0;
+      const target = shown && !gateHolds(root.dataset.gate) ? 1 : 0;
       show += Math.max(
         -delta / LEAVE,
         Math.min(delta / (opening ? OPENING : ARRIVE), target - show),
@@ -404,6 +410,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     dispose() {
       observer.disconnect();
       document.removeEventListener('selectionchange', reselect);
+      document.removeEventListener(GATE_OPENS, onGateOpens);
       window.removeEventListener('scroll', onScroll);
       mesh.geometry.dispose();
       look.material.dispose();

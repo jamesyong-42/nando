@@ -7,10 +7,13 @@ import { test as base, expect, type Page } from '@playwright/test';
  * - The scroll cue (src/scripts/scroll-cue.ts) is turned off: it comes and goes by the
  *   clock, over pictures that tests compare. A test of the cue itself asks for it with
  *   `test.use({ cue: true })`.
+ * - The opening page's gate (src/scripts/gate.ts) is turned off too: it holds the page
+ *   back for a moment that depends on what loads. Its own tests use `{ gate: true }`.
  */
-export const test = base.extend<{ errors: string[]; cue: boolean }>({
+export const test = base.extend<{ errors: string[]; cue: boolean; gate: boolean }>({
   cue: [false, { option: true }],
-  page: async ({ page, cue }, use) => {
+  gate: [false, { option: true }],
+  page: async ({ page, cue, gate }, use) => {
     await page.route(/\.(mp4|webm)(\?|$)/, (route) => route.abort());
     await page.route(/vimeo\.com/, (route) => route.abort());
     if (!cue) {
@@ -19,6 +22,15 @@ export const test = base.extend<{ errors: string[]; cue: boolean }>({
           sessionStorage.setItem('cue', 'off');
         } catch {
           // A page without storage (about:blank) has no cue either.
+        }
+      });
+    }
+    if (!gate) {
+      await page.addInitScript(() => {
+        try {
+          sessionStorage.setItem('gate', 'off');
+        } catch {
+          // A page without storage has no gate either.
         }
       });
     }

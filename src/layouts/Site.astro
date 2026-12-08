@@ -13,6 +13,8 @@ interface Props {
   image?: string | undefined;
   /** The home gallery renders its own sticky navigation. */
   home?: boolean;
+  /** The page opens behind a gate, where it is a first arrival (src/scripts/gate.ts). */
+  gate?: boolean;
   active?: 'projects' | 'contact' | undefined;
   /**
    * A case study's heading, line by line. The wash that leads into the page
@@ -25,6 +27,7 @@ const {
   description = 'Creative direction, art direction and design by Nando Correa.',
   image,
   home = false,
+  gate = false,
   active,
   heading = [],
 } = Astro.props;
@@ -88,6 +91,52 @@ const shareImage = image && Astro.site ? new URL(image, Astro.site).href : image
         }
       })();
     </script>
+    {/* The opening page waits behind a gate until its first windows have what they need
+        (src/scripts/gate.ts, gate.css): decided here, before the first paint. Only for
+        an arrival at the top of the page: one that comes back to it, or to a place in
+        it, finds the page as it is. */}
+    {gate && <script is:inline>
+      (() => {
+        try {
+          const root = document.documentElement;
+          const asked = new URLSearchParams(location.search).get('gate');
+          if (asked) sessionStorage.setItem('gate', asked);
+          const type = performance.getEntriesByType('navigation')[0]?.type;
+          const arrives =
+            type === 'navigate' ||
+            (type === 'reload' && sessionStorage.getItem('gate-top') !== '0');
+          const declined = sessionStorage.getItem('gate') === 'off';
+          if (declined || !arrives || location.hash || root.dataset.wash) return;
+          root.dataset.gate = 'loading';
+          // The page stays at its top until the gate opens; the script holds it there
+          // from when it starts (PageHold), this is for the time before.
+          const keys = [' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'];
+          const held = () => root.dataset.gate === 'loading' || root.dataset.gate === 'falling';
+          const hold = (event) => {
+            if (!held()) {
+              removeEventListener('wheel', hold);
+              removeEventListener('touchmove', hold);
+              removeEventListener('keydown', hold);
+            } else if (event.type === 'keydown' ? keys.includes(event.key) : !event.ctrlKey) {
+              event.preventDefault();
+            }
+          };
+          addEventListener('wheel', hold, { passive: false });
+          addEventListener('touchmove', hold, { passive: false });
+          addEventListener('keydown', hold);
+          // The last resort: should the script that opens the gate never arrive (it
+          // marks the bar when it does), the page opens by itself.
+          setTimeout(() => {
+            const bar = document.querySelector('.gate-bar');
+            if (root.dataset.gate !== 'loading' || bar?.hasAttribute('aria-valuenow')) return;
+            delete root.dataset.gate;
+            document.dispatchEvent(new Event('gate:opens'));
+          }, 8000);
+        } catch {
+          // No storage: the page opens as it always has.
+        }
+      })();
+    </script>}
     {/* The sound stays on from page to page (src/scripts/sound.ts): its buttons show
         that from the first paint. */}
     <script is:inline>

@@ -18,6 +18,7 @@ import {
   OrthographicCamera,
   Scene,
 } from 'three/webgpu';
+import { GATE_OPENS, gateHolds } from '../../../scripts/lib/gate';
 import { announcePluck, scrollPush } from '../../../scripts/lib/pluck';
 import { snapToPixels } from '../../pixels';
 import type { PointerSample, SceneInstance, Stage } from '../../types';
@@ -232,6 +233,8 @@ export function create(stage: Stage): SceneInstance {
     push(speed);
   };
   window.addEventListener('scroll', onScroll, { passive: true });
+  const onGateOpens = () => stage.wake();
+  document.addEventListener(GATE_OPENS, onGateOpens);
 
   // Crossing a string plucks it in the pointer's direction, harder when faster.
   let previous: PointerSample | undefined;
@@ -276,7 +279,12 @@ export function create(stage: Stage): SceneInstance {
     },
     frame(delta) {
       age += delta;
-      if (struckFrom === undefined && (letteringStarted() || age > OPENING_WAIT)) struckFrom = age;
+      // Behind a gate (src/scripts/gate.ts) the page has yet to open: its bar strikes
+      // the first string as it lands.
+      const held = gateHolds(document.documentElement.dataset.gate);
+      if (struckFrom === undefined && !held && (letteringStarted() || age > OPENING_WAIT)) {
+        struckFrom = age;
+      }
       while (struckFrom !== undefined && opening[0] && struckFrom + opening[0].at <= age) {
         const struck = opening.shift();
         if (struck) pluck(struck.string, struck.along, struck.strength);
@@ -289,10 +297,12 @@ export function create(stage: Stage): SceneInstance {
       if (mesh.visible) layOut();
       stage.renderer.render(scene, camera);
       if (field.settled) delete stage.host.dataset.webglActive;
-      return !field.settled || opening.length > 0 || scroll.speed !== 0;
+      // Behind a gate the strings wait asleep: its opening wakes them.
+      return !field.settled || (opening.length > 0 && !held) || scroll.speed !== 0;
     },
     dispose() {
       window.removeEventListener('scroll', onScroll);
+      document.removeEventListener(GATE_OPENS, onGateOpens);
       contrast.removeEventListener('change', onContrastChange);
       geometry.dispose();
       material.dispose();

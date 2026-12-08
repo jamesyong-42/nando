@@ -4,6 +4,7 @@
 //
 // The host's `data-webgl-state` tracks progress for CSS and tests:
 //   waiting → loading → running, or off / failed (with `data-webgl-reason`).
+import { pageLoading, SHARE } from '../scripts/lib/loading';
 import { media, REDUCED_MOTION } from '../scripts/lib/preferences';
 import { decide, readEnvironment } from './capabilities';
 import { isSceneName, scenes, type SceneName } from './registry';
@@ -50,23 +51,37 @@ function fetchAtlases(host: HTMLElement, name: SceneName, urgent: boolean) {
     Number(getComputedStyle(element).fontWeight),
   );
   for (const weight of new Set(weights)) {
+    if (!hasAtlas(weight)) continue;
     // A failure is the scene's to report: it asks again.
-    if (hasAtlas(weight)) atlasFiles(weight, rank).catch(() => undefined);
+    const files = atlasFiles(weight, rank).catch(() => undefined);
+    if (urgent && !awaited.has(weight)) {
+      awaited.add(weight);
+      pageLoading.until(SHARE.atlas, files);
+    }
   }
 }
 
+/** The atlases the page waits for before it opens (src/scripts/gate.ts), each once. */
+const awaited = new Set<number>();
+/** three.js has arrived, or will not: said once, by the first scene the page waits for. */
+let engineArrived: (() => void) | undefined;
+
 function setupScene(host: HTMLElement, name: SceneName) {
   let stop: (() => void) | undefined;
+
+  /** What the page waits for, if it waits for this scene: three.js, and the scene drawing. */
+  let arrived: { engine: () => void; scene: () => void } | undefined;
 
   async function start() {
     setState(host, 'loading');
     try {
       // A scene the page is waiting for starts at once; the others when there is time.
-      const selector = host.dataset.webglUrgentWhen;
-      const urgent = Boolean(selector && document.querySelector(selector));
-      fetchAtlases(host, name, urgent);
-      if (!urgent) await whenIdle();
+      if (!urgent) {
+        fetchAtlases(host, name, false);
+        await whenIdle();
+      }
       const [{ mountStage }, scene] = await Promise.all([import('./stage'), scenes[name]()]);
+      arrived?.engine();
       stop = await mountStage(host, scene, {
         onLost: () => setState(host, 'failed', 'GPU device lost'),
         forceWebGL: environment.forceWebGL,
@@ -76,6 +91,8 @@ function setupScene(host: HTMLElement, name: SceneName) {
       setState(host, 'failed', error instanceof Error ? error.message : String(error));
       console.warn(`WebGL scene “${name}” could not start; showing the HTML version.`, error);
     }
+    arrived?.engine();
+    arrived?.scene();
   }
 
   const environment = readEnvironment();
@@ -92,6 +109,15 @@ function setupScene(host: HTMLElement, name: SceneName) {
     return;
   }
   setState(host, 'waiting');
+  const selector = host.dataset.webglUrgentWhen;
+  const urgent = Boolean(selector && document.querySelector(selector));
+  if (urgent) {
+    // Said now, before anything is loaded: a page that opens behind a gate has to know
+    // from the start what it waits for.
+    engineArrived ??= pageLoading.wait(SHARE.engine);
+    arrived = { engine: engineArrived, scene: pageLoading.wait(SHARE.scene) };
+    fetchAtlases(host, name, true);
+  }
   const observer = new IntersectionObserver(
     (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -108,6 +134,8 @@ function setupScene(host: HTMLElement, name: SceneName) {
     observer.disconnect();
     stop?.();
     setState(host, 'off', 'prefers-reduced-motion');
+    arrived?.engine();
+    arrived?.scene();
   });
 }
 
