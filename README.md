@@ -2,7 +2,7 @@
 
 An Astro portfolio with an animated introduction, a project index, 24 case studies and a contact page. It builds to static HTML. The site serves its own artwork, clips, image sequence and available full films. Case studies waiting on an original use their Vimeo player and local poster. Reduced-motion and data-saving preferences keep full films paused until the visitor presses play.
 
-A small three.js layer enhances the site. On the opening spread the giant lettering arrives from hairlines and the acid rules become strings you can pluck with the pointer, and the featured cards flex with the scroll speed and answer the pointer. All are progressive enhancements. The plain HTML version shows whenever WebGL is unavailable, the visitor prefers reduced motion, or the device is touch-only (for the strings and the cards).
+A small three.js layer enhances the site. On the opening spread the giant lettering arrives from hairlines and the acid rules become strings you can pluck with the pointer, and the featured cards, like the pictures and loops of each case study, flex with the scroll speed and answer the pointer. All are progressive enhancements. The plain HTML version shows whenever WebGL is unavailable, the visitor prefers reduced motion, or the device is touch-only (for the strings and the cards).
 
 ## Develop
 
@@ -74,11 +74,13 @@ The signature and the word "Scroll" come in with plain CSS (`intro.css`).
 
 Where the scenes do not run (touch screens, reduced motion, no WebGL), the spread opens as it always did, with its own fade. Where they are expected but late, the lettering waits for them for at most 3 seconds (see "Text can arrive as its page opens" below).
 
-### The featured cards
+### The cards
+
+The home gallery's featured cards, and the pictures and loops of each case study.
 
 Two effects need no WebGL and run in the page itself:
 
-- **Inner parallax:** each card's poster and video drift inside the frame as it crosses the screen (`src/scripts/lib/inner-parallax.ts`; `INNER_TRAVEL` sets the strength, and the media is enlarged by twice that so its edges never show).
+- **Inner parallax** (featured cards only): each card's poster and video drift inside the frame as it crosses the screen (`src/scripts/lib/inner-parallax.ts`; `INNER_TRAVEL` sets the strength, and the media is enlarged by twice that so its edges never show).
 - **Tilt:** with a mouse, the card leans away in 3D under the pointer and its media shifts against the lean (`src/scripts/lib/tilt.ts`: `TILT_ANGLE`, `TILT_DEPTH`, `TILT_ZOOM`).
 
 The `media-cards` scene (`src/webgl/scenes/media-cards/`) redraws the same pictures in a canvas over each card and adds what a shader can. Its constants are at the top of `material.ts`:
@@ -99,7 +101,20 @@ Tilt and drag together are the default. Two more pointer effects are built, and 
 | `/home/?hover=tilt,ripple` | Any combination (`tilt,drag` is the default)                               |
 | `/home/?hover=none`        | No pointer effect                                                          |
 
-To change the default, edit `DEFAULT_CARD_EFFECTS` in `src/scripts/lib/card-effects.ts`.
+To change the default, edit `DEFAULT_CARD_EFFECTS` in `src/scripts/lib/card-effects.ts`. `?hover=` works on a case study as well.
+
+**In a case study.** `panelCard()` in `src/lib/cards.ts` decides which panels are cards, and `ShowcasePanel.astro` marks them `data-card`:
+
+| Panel                                                       | What it does                                                                          |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| A picture or silent loop that stands on the page (`framed`) | Flexes with the scroll, is dragged by the pointer, and leans under it with light      |
+| One that runs off the sides of the page (`bleed`)           | Flexes and is dragged, but does not lean: its sides would come away from the window's |
+| A cut-out, a drawing (SVG) or an animation (GIF)            | Left to the page: it is not a rectangle of picture that a canvas could redraw         |
+| A film, a slideshow or the image sequence                   | Left to the page: it has controls of its own                                          |
+
+- **No inner parallax here.** It enlarges the media by a third to have room to drift, which would crop the work; the case studies keep Readymag's own parallax (`motion` in the project file).
+- **Cut-outs are marked by hand:** `"cutout": true` on the picture in `src/data/images.json`. `pnpm media:check` fails if a picture with see-through parts is not marked, or an opaque one is.
+- **The canvas has to look like the picture it stands in for**, because the two swap while the picture is on screen. Three things make it so, all in `media-cards/`: the part of the picture that shows is worked out from the whole device pixels the page paints the frame and the picture in (`paintedFit` in `cover.ts`); a still is drawn from its halved copies as Chromium draws a picture it scales down (`SHARPER` in `material.ts`); and the scroll's parallax moves panels in whole device pixels (`motionStyle` in `src/scripts/lib/scroll-motion.ts`), since a canvas a fraction of a pixel off comes out soft.
 
 ### The titles
 

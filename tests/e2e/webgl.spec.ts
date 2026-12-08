@@ -46,8 +46,9 @@ test.describe('with a mouse', () => {
     await expect(host).toHaveAttribute('data-webgl-backend', /^(webgpu|webgl2)$/);
     await expect(host.locator('canvas')).toHaveCount(1);
     // They are struck as the page opens. Once they have rung out the HTML rules show:
-    // the strings take over only while they move.
-    await expect(host).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
+    // the strings take over only while they move. (Not merely "not active": on a busy
+    // machine that is also true before they are struck.)
+    await spreadAtRest(page);
     await expect(page.locator(rule)).toBeVisible();
 
     await page.mouse.move(300, 40);
@@ -91,11 +92,17 @@ test.describe('with a mouse', () => {
         if (element.hasAttribute('data-webgl-active')) element.dataset.moved = '';
       }).observe(element, { attributes: true, attributeFilter: ['data-webgl-active'] });
     });
-    for (let step = 0; step < 6; step++) {
-      await page.mouse.wheel(0, 40);
-      await page.waitForTimeout(16);
-    }
-    await expect(host).toHaveAttribute('data-moved', '');
+    // Down a little and back up, until a change of speed has been seen to push them: on
+    // a busy machine a scroll can pass between two frames and leave no speed to measure.
+    await expect(async () => {
+      for (const way of [1, -1]) {
+        for (let step = 0; step < 6; step++) {
+          await page.mouse.wheel(0, way * 40);
+          await page.waitForTimeout(16);
+        }
+      }
+      await expect(host).toHaveAttribute('data-moved', '', { timeout: 1_500 });
+    }).toPass({ timeout: 20_000 });
     await expect(host).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
     expect(errors).toEqual([]);
   });
@@ -367,6 +374,172 @@ test.describe('the featured cards', () => {
       await expect(host(page)).toHaveAttribute('data-webgl-backend', 'webgl2');
       await expect(firstCard(page).locator('.webgl-surface')).toHaveClass(/showing/);
       expect(errors).toEqual([]);
+    });
+  });
+});
+
+test.describe("a case study's pictures and loops", () => {
+  const host = (page: Page) => page.locator(cards);
+  /** The frame of each card: what leans, and what holds the canvas. */
+  const frames = '.panel[data-card] :is(.card-frame, .clip)';
+  const showing = (page: Page) => page.locator(`${frames} > .webgl-surface.showing`);
+  /** A picture that stands on the page, and one that runs off its sides. */
+  const framed = (page: Page) => page.locator('.panel[data-card="framed"]').first();
+  const bleed = (page: Page) => page.locator('.panel[data-card="bleed"]').first();
+
+  test.beforeEach(async ({ page }) => {
+    await serveStandInImages(page);
+  });
+
+  test("touch screens keep the page's own pictures", async ({ page, isMobile, errors }) => {
+    test.skip(!isMobile, 'touch screens only');
+    await page.goto('/bmwmseries/');
+    await expect(host(page)).toHaveAttribute('data-webgl-reason', 'needs a mouse or trackpad');
+    await expect(page.locator(`${frames} > .webgl-surface`)).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test.describe('with a mouse', () => {
+    test.skip(({ isMobile }) => isMobile, 'the card effects need a mouse or trackpad');
+
+    /** Puts a card in the middle of the window, all at once. */
+    const bring = (card: Locator) =>
+      card.evaluate((panel) => {
+        const box = panel.querySelector('.card-frame, .clip')?.getBoundingClientRect();
+        if (!box) throw new Error('The panel is not a card');
+        window.scrollBy({ top: box.top - (innerHeight - box.height) / 2, behavior: 'instant' });
+      });
+    /** Where a card's frame is in the window, in whole pixels inside it. */
+    async function boxOf(card: Locator) {
+      const box = await card.locator('.card-frame, .clip').boundingBox();
+      if (!box) throw new Error('The card is not on screen');
+      return {
+        x: Math.ceil(box.x) + 1,
+        y: Math.ceil(box.y) + 1,
+        width: Math.floor(box.width) - 2,
+        height: Math.floor(box.height) - 2,
+      };
+    }
+    async function open(page: Page, query = '') {
+      // Without the wash: these tests scroll about the page, and must stay on it.
+      await page.goto(`/bmwmseries/?wash=none${query}`);
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+    }
+
+    test('at rest they are plain HTML; their canvases draw while the page scrolls', async ({
+      page,
+      errors,
+    }) => {
+      await page.goto('/bmwmseries/?wash=none&webgl=off');
+      await page.mouse.move(5, 5);
+      await bring(framed(page));
+      const clip = await boxOf(framed(page));
+      const html = await page.screenshot({ clip });
+
+      await open(page);
+      await page.mouse.move(5, 5);
+      await bring(framed(page));
+      // The jump itself was a scroll: its flex comes to rest, and the page shows its own.
+      await expect(showing(page)).toHaveCount(0, { timeout: 8_000 });
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active');
+      expect(await boxOf(framed(page))).toEqual(clip);
+      await expect(async () => {
+        expect(await page.screenshot({ clip })).toEqual(html);
+      }).toPass({ timeout: 8_000 });
+
+      // Scroll steadily for a second, as a wheel or trackpad would.
+      await page.evaluate(() => {
+        let last = performance.now();
+        const end = last + 1000;
+        const tick = (now: number) => {
+          scrollBy(0, (now - last) * 0.5);
+          last = now;
+          if (now < end) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      await expect(showing(page).first()).toBeVisible();
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 8_000 });
+      await expect(showing(page)).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+
+    test('a picture that stands on the page leans under the pointer, with light on it', async ({
+      page,
+      errors,
+    }) => {
+      await open(page);
+      const card = framed(page);
+      await bring(card);
+      await expect(showing(page)).toHaveCount(0, { timeout: 8_000 });
+      const frame = card.locator('.card-frame, .clip');
+      const transform = () => frame.evaluate((element) => getComputedStyle(element).transform);
+      expect(await transform()).toBe('none');
+
+      const box = await boxOf(card);
+      await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.3, { steps: 4 });
+      await expect(card).toHaveAttribute('data-tilt', '');
+      await expect.poll(transform).toMatch(/^matrix3d\(/);
+      await expect(frame.locator('> .webgl-surface')).toHaveClass(/showing/);
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+
+      await page.mouse.move(5, 5);
+      await expect(card).not.toHaveAttribute('data-tilt', { timeout: 8_000 });
+      expect(await transform()).toBe('none');
+      await expect(showing(page)).toHaveCount(0);
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active');
+      expect(errors).toEqual([]);
+    });
+
+    test('one that runs off the page is pulled about, but does not lean', async ({
+      page,
+      errors,
+    }) => {
+      await open(page);
+      const card = bleed(page);
+      await bring(card);
+      await expect(showing(page)).toHaveCount(0, { timeout: 8_000 });
+      const box = await boxOf(card);
+      for (let step = 0; step <= 20; step++) {
+        await page.mouse.move(box.x + 200 + step * 14, box.y + box.height / 3 + step * 3);
+        await page.waitForTimeout(10);
+      }
+      await expect(card.locator('.clip > .webgl-surface')).toHaveClass(/showing/);
+      await expect(card).not.toHaveAttribute('data-tilt');
+
+      await page.mouse.move(5, 5);
+      await expect(showing(page)).toHaveCount(0, { timeout: 8_000 });
+      expect(errors).toEqual([]);
+    });
+
+    test('?hover=none leaves them alone under the pointer', async ({ page, errors }) => {
+      await open(page, '&hover=none');
+      const card = framed(page);
+      await bring(card);
+      await expect(showing(page)).toHaveCount(0, { timeout: 8_000 });
+      const box = await boxOf(card);
+      await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.3, { steps: 6 });
+      await page.waitForTimeout(300);
+      await expect(card).not.toHaveAttribute('data-tilt');
+      await expect(showing(page)).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('they stay as the page sets them', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'the card effects need a mouse or trackpad');
+      await page.goto('/bmwmseries/');
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'off');
+      const card = framed(page);
+      await card.scrollIntoViewIfNeeded();
+      await card.hover();
+      await page.waitForTimeout(300);
+      await expect(card).not.toHaveAttribute('data-tilt');
+      await expect(page.locator(`${frames} > .webgl-surface`)).toHaveCount(0);
     });
   });
 });

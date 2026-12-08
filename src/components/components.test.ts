@@ -77,3 +77,52 @@ describe('ShowcasePanel films', () => {
     expect(html).toContain('href="https://vimeo.com/456409469"');
   });
 });
+
+describe('ShowcasePanel cards', () => {
+  const position = { frame: [18, 1080, 484, 275], layer: 5 } satisfies Partial<Panel>;
+  const picture = {
+    ...position,
+    type: 'image',
+    src: '/media/projects/bmwmseries/images/orange-1m.webp',
+    alt: 'An orange BMW 1M.',
+  } satisfies Panel;
+  const render = (panel: Panel) =>
+    container.renderToString(ShowcasePanel, { props: { index: 1, panel } });
+
+  it('frames a picture that stands on the page, for it to lean in', async () => {
+    const html = await render(picture);
+    expect(html).toContain('data-card="framed"');
+    expect(html).toMatch(/<div class="card-frame"[^>]*>\s*<picture/);
+  });
+
+  it('tells apart a picture that runs off the sides of the page', async () => {
+    const html = await render({ ...picture, frame: [-2, 420, 1028, 720] });
+    expect(html).toContain('data-card="bleed"');
+    expect(html).toContain('class="card-frame"');
+  });
+
+  it('makes a card of a silent loop, in the frame it has', async () => {
+    const html = await render({
+      ...position,
+      type: 'clip',
+      src: '/media/projects/bmwmseries/videos/clips/heliport.mp4',
+      label: 'A heliport',
+      loop: true,
+      autoplay: true,
+      muted: true,
+    });
+    expect(html).toContain('data-card="framed"');
+    expect(html).not.toContain('card-frame');
+  });
+
+  it('leaves a cut-out and a drawing as the page sets them', async () => {
+    for (const src of [
+      '/media/projects/haiermien/images/mushroom-hat-characters.webp',
+      '/media/projects/bmwmseries/images/launch-art.svg',
+    ]) {
+      const html = await render({ ...picture, src });
+      expect(html).not.toContain('data-card');
+      expect(html).not.toContain('card-frame');
+    }
+  });
+});

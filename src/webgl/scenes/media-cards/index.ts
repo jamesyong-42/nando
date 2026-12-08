@@ -1,7 +1,9 @@
 /**
- * The featured cards in motion. Each card's poster or video is redrawn in a canvas over
- * it, placed exactly as the page places it (inner parallax and tilt, see
- * scripts/lib/inner-parallax.ts and scripts/lib/tilt.ts), with what only a shader can add:
+ * The cards in motion: the home gallery's featured cards, and a case study's pictures
+ * and loops (those ShowcasePanel marks `data-card`, see lib/cards.ts). Each card's
+ * picture or video is redrawn in a canvas over it, placed exactly as the page places it
+ * (inner parallax and tilt, see scripts/lib/inner-parallax.ts and scripts/lib/tilt.ts;
+ * a crop, see cover.ts), with what only a shader can add:
  * - while the page scrolls, the picture flexes with the scroll speed: its middle trails
  *   its edges in a soft curve, and on a fast flick red and blue part by a hair;
  * - on a tilted card, light falls on the side under the pointer;
@@ -13,6 +15,7 @@
 import {
   DataTexture,
   LinearFilter,
+  LinearMipmapLinearFilter,
   LinearSRGBColorSpace,
   Mesh,
   MirroredRepeatWrapping,
@@ -32,7 +35,9 @@ import { readInner } from '../../../scripts/lib/inner-parallax';
 import { isOver, readTilt, type Tilt } from '../../../scripts/lib/tilt';
 import type { SceneInstance, Stage, Surface } from '../../types';
 import { pageImageTexture } from '../page-image';
-import { coverFit } from './cover';
+import { snapToPixels } from '../../pixels';
+import { shiftOf } from '../lettering/read';
+import { coverBox, coverFit, cropFit, layoutUnits, paintedFit, type Box, type Fit } from './cover';
 import { Drag, DRAG_REACH, type Place } from './drag';
 import { createCardMaterial } from './material';
 import { mediaPose } from './pose';
@@ -59,20 +64,29 @@ type Look = ReturnType<typeof createCardMaterial> & { scene: Scene };
 
 interface Picture {
   map: Texture;
-  /** Width / height. */
-  aspect: number;
   /** A video that is running. */
   playing: boolean;
+  /** The part of it that the frame shows. */
+  fit: Fit;
   look: Look;
 }
 
 interface Card {
   surface: Surface;
-  /** The link that carries the parallax and tilt properties (see scripts/motion.ts). */
+  /**
+   * The element that carries the parallax and tilt properties (see scripts/motion.ts,
+   * scripts/card-tilt.ts): the gallery's link, a case study's panel.
+   */
   link: HTMLElement;
   poster: HTMLImageElement | null;
+  /** How the page crops the poster, if it does (a case study's cropped artwork). */
+  crop: Fit | undefined;
+  /** The part of the poster its frame shows, as measured in a frame and for a poster of this shape. */
+  painted: { fit: Fit; width: number; height: number; aspect: number } | undefined;
   video: HTMLVideoElement | null;
   posterTexture: Texture | undefined;
+  /** Width / height of the poster's own pixels. */
+  posterAspect: number;
   /** True while the poster's pixels are being read. */
   posterPending: boolean;
   videoTexture: VideoTexture | undefined;
@@ -86,16 +100,29 @@ interface Card {
   drawn: readonly number[] | undefined;
 }
 
-/** Pictures are shown close to their own size, so they need no smaller copies. */
-function prepare<T extends Texture>(map: T): T {
+/**
+ * A still gets smaller copies of itself (mipmaps): a case study's picture can be shown
+ * well below its size, and has to look as the page's own does, which Chromium draws
+ * from such copies (see `SHARPER` in material.ts). A video is shown close to its own
+ * size, and gets none.
+ */
+function prepare<T extends Texture>(map: T, still: boolean): T {
   map.colorSpace = SRGBColorSpace;
-  map.generateMipmaps = false;
-  map.minFilter = LinearFilter;
+  map.generateMipmaps = still;
+  map.minFilter = still ? LinearMipmapLinearFilter : LinearFilter;
   // The effects reach a little past the edges of a picture; mirroring hides that.
   map.wrapS = MirroredRepeatWrapping;
   map.wrapT = MirroredRepeatWrapping;
   map.needsUpdate = true;
   return map;
+}
+
+/** The crop the page gives a picture (`cropStyle()` in lib/layout.ts), if it has one. */
+function cropOf(image: HTMLImageElement | null): Fit | undefined {
+  const artwork = image?.closest<HTMLElement>('.artwork.cropped');
+  if (!artwork) return undefined;
+  const percent = (property: string) => Number.parseFloat(artwork.style.getPropertyValue(property));
+  return cropFit(percent('--left'), percent('--top'), percent('--w'), percent('--h'));
 }
 
 /** One value per string (see strings.ts); each string shows as a hard-edged strip. */
@@ -123,9 +150,9 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   const blank = new Texture();
   const slack = stringTexture(Uint8Array.of(128));
   const looks: Look[] = [];
-  const makeLook = (sample: Texture): Look => {
+  const makeLook = (sample: Texture, still: boolean): Look => {
     const scene = new Scene();
-    const look = { ...createCardMaterial(effects, sample, slack), scene };
+    const look = { ...createCardMaterial(effects, sample, slack, still), scene };
     scene.add(new Mesh(geometry, look.material));
     looks.push(look);
     return look;
@@ -134,7 +161,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   // Posters and videos each get a material of their own, because three.js brings a
   // video's colours into linear light differently (and differently on each backend),
   // and decides how when a material is built.
-  const posterLook = makeLook(blank);
+  const posterLook = makeLook(blank, true);
   // Compile now and draw once into the renderer's own canvas, which is not on the page:
   // the first scroll then waits neither for the shader nor for the GPU to set it up.
   await stage.renderer.compileAsync(posterLook.scene, camera);
@@ -145,7 +172,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   function askForVideoLook(sample: VideoTexture) {
     if (videoLookAsked) return;
     videoLookAsked = true;
-    const look = makeLook(sample);
+    const look = makeLook(sample, false);
     stage.renderer
       .compileAsync(look.scene, camera)
       // If that fails the material compiles when it is first drawn instead.
@@ -161,15 +188,19 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   /** The scroll speed the cards flex with in this frame, −1…1 (see ScrollSpeed). */
   let flex = 0;
   const cards = stage.surfaces.flatMap((surface): Card[] => {
-    const link = surface.element.closest<HTMLElement>('.project-card');
+    const link = surface.element.closest<HTMLElement>('.project-card, .panel');
     if (!link) return [];
+    const poster = surface.element.querySelector('img');
     return [
       {
         surface,
         link,
-        poster: surface.element.querySelector('img'),
+        poster,
+        crop: cropOf(poster),
+        painted: undefined,
         video: surface.element.querySelector('video'),
         posterTexture: undefined,
+        posterAspect: 1,
         posterPending: false,
         videoTexture: undefined,
         visible: false,
@@ -197,10 +228,57 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     ) {
       return undefined;
     }
-    card.videoTexture = prepare(new VideoTexture(video));
+    card.videoTexture = prepare(new VideoTexture(video), false);
     stage.renderer.initTexture(card.videoTexture);
     askForVideoLook(card.videoTexture);
     return card.videoTexture;
+  }
+
+  /**
+   * The part of a poster that its frame shows, pixel for pixel as the page paints the
+   * two: Chromium paints the frame and the picture's box in whole device pixels each.
+   * That can only be measured while the card lies flat and at its own size; until then,
+   * and under a transform that turns or scales it, the numbers reckoned from the styles
+   * have to do.
+   *
+   * @param aspect Width / height of the poster.
+   */
+  function posterFit(card: Card, aspect: number): Fit {
+    const { surface, poster, painted } = card;
+    const reckoned = card.crop ?? coverFit(surface.aspect, aspect);
+    if (!poster) return reckoned;
+    if (
+      painted?.width === surface.width &&
+      painted.height === surface.height &&
+      painted.aspect === aspect
+    ) {
+      return painted.fit;
+    }
+    const shift = 'tilt' in card.link.dataset ? undefined : shiftOf(surface.element);
+    if (!shift) return reckoned;
+    const ratio = window.devicePixelRatio;
+    const laid = (box: DOMRect): Box => ({
+      left: layoutUnits(box.left - shift.x),
+      top: layoutUnits(box.top - shift.y),
+      width: layoutUnits(box.width),
+      height: layoutUnits(box.height),
+    });
+    const pixels = (box: Box) => ({
+      x: snapToPixels(box.left, box.width, ratio),
+      y: snapToPixels(box.top, box.height, ratio),
+    });
+    const frame = laid(surface.element.getBoundingClientRect());
+    const framePixels = pixels(frame);
+    // The canvas knows its own pixels exactly, where it has one for each of the screen's.
+    if (ratio === stage.pixelRatio && surface.columns > 0 && surface.rows > 0) {
+      framePixels.x.length = surface.columns;
+      framePixels.y.length = surface.rows;
+    }
+    const box = card.crop ? laid(poster.getBoundingClientRect()) : coverBox(frame, aspect);
+    const fit = paintedFit(framePixels, pixels(box));
+    if (!fit) return reckoned;
+    card.painted = { fit, width: surface.width, height: surface.height, aspect };
+    return fit;
   }
 
   /** The picture the page is showing: the video once it has a frame, the poster until then. */
@@ -213,18 +291,19 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       const playing = !video.paused && !video.ended;
       // Without that callback nothing says when the video has a new frame, so every one counts.
       if (!HEARS_FRAMES && playing) videoTexture.needsUpdate = true;
+      const aspect = video.videoWidth / video.videoHeight;
       return {
         map: videoTexture,
-        aspect: video.videoWidth / video.videoHeight,
         playing,
+        fit: coverFit(card.surface.aspect, aspect),
         look: videoLook,
       };
     }
     if (card.posterTexture && poster) {
       return {
         map: card.posterTexture,
-        aspect: poster.naturalWidth / poster.naturalHeight,
         playing: false,
+        fit: posterFit(card, card.posterAspect),
         look: posterLook,
       };
     }
@@ -237,12 +316,13 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     if (!poster || card.posterTexture || card.posterPending) return;
     card.posterPending = true;
     pageImageTexture(poster)
-      .then((map) => {
+      .then(({ map, aspect }) => {
         if (!card.visible) {
           map.dispose();
           return;
         }
-        card.posterTexture = prepare(map);
+        card.posterTexture = prepare(map, true);
+        card.posterAspect = aspect;
         // Upload it now, not in the middle of the first scroll.
         stage.renderer.initTexture(card.posterTexture);
         stage.wake();
@@ -318,7 +398,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     const { surface } = card;
     const { look } = picture;
     const pose = mediaPose(readInner(card.link), tilt);
-    const share = coverFit(surface.aspect, picture.aspect);
+    const share = picture.fit;
     const values = [
       picture.map.id,
       // Counts up with each new frame of a video.
@@ -328,6 +408,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       pose.scale,
       share.x,
       share.y,
+      share.centreX,
+      share.centreY,
       tilt.leanX,
       tilt.leanY,
       surface.width,
@@ -343,6 +425,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     look.shift.value.set(pose.shiftX, pose.shiftY);
     look.scale.value = pose.scale;
     look.fit.value.set(share.x, share.y);
+    look.centre.value.set(share.centreX, share.centreY);
     look.size.value.set(surface.width, surface.height);
     look.lean.value.set(tilt.leanX, tilt.leanY);
     if (card.drag) {

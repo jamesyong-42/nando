@@ -50,6 +50,12 @@ const RIPPLE_BREADTH = 55;
 const RIPPLE_GLINT = 0.1;
 /** Ripple: where that light comes from: above and to the left. */
 const RIPPLE_LIGHT = [-Math.SQRT1_2, -Math.SQRT1_2] as const;
+/**
+ * A still that is shown smaller than it is: Chromium draws it from its halved copies
+ * (mipmaps), blending the two nearest in size, and half a level sharper than the size
+ * alone would say. The shader does the same.
+ */
+const SHARPER = -0.5;
 /** Strum: how far a string slides at most, in CSS pixels. */
 const STRUM_TRAVEL = 26;
 /** Strum: how much lighter or darker a string is at the end of its travel. */
@@ -60,19 +66,22 @@ const STRUM_GLINT = 0.1;
  *   the shader for this kind of texture: a material built with a still picture is for
  *   still pictures, one built with a video texture is for videos.
  * @param slack Stands in for a card's strings (see strings.ts): one texel at rest.
+ * @param still The pictures are stills, which come with smaller copies of themselves.
  */
 export function createCardMaterial(
   effects: ReadonlySet<CardEffect>,
   standIn: Texture,
   slack: Texture,
+  still: boolean,
 ) {
   /** The followed scroll speed, −1…1 (see ScrollSpeed). */
   const amount = uniform(0);
   /** How the page places the media: scaled about its centre, then shifted (see pose.ts). */
   const shift = uniform(new Vector2(0, 0));
   const scale = uniform(1);
-  /** The share of the picture that `object-fit: cover` shows. */
+  /** The share of the picture that the frame shows, and where on the picture its middle lies (see cover.ts). */
   const fit = uniform(new Vector2(1, 1));
+  const centre = uniform(new Vector2(0.5, 0.5));
   /** The frame's size in CSS pixels. */
   const size = uniform(new Vector2(1, 1));
   /** Tilt: where the pointer is on the card, −1…1 each way. */
@@ -151,10 +160,12 @@ export function createCardMaterial(
   const bend = amount.mul(BEND).mul(oneMinus(across.mul(across)));
   const bent = vec2(media.x, media.y.sub(bend));
   const split = vec2(0, amount.mul(abs(amount)).mul(SPLIT)).add(fringe.div(size).div(scale));
-  // `object-fit: cover`, then into texture coordinates, where v runs upwards.
+  // The part of the picture that the frame shows (`object-fit: cover`, or a crop), then
+  // into texture coordinates, where v runs upwards.
   const sample = (at: Node<'vec2'>) => {
-    const covered = at.sub(0.5).mul(fit).add(0.5);
-    return texture(standIn, vec2(covered.x, oneMinus(covered.y)));
+    const covered = at.sub(0.5).mul(fit).add(centre);
+    const picture = texture(standIn, vec2(covered.x, oneMinus(covered.y)));
+    return still ? picture.bias(float(SHARPER)) : picture;
   };
   const pictures = [sample(bent.sub(split)), sample(bent), sample(bent.add(split))] as const;
   // Textures give linear light. The shader turns it back into the screen's encoding
@@ -185,6 +196,7 @@ export function createCardMaterial(
     shift,
     scale,
     fit,
+    centre,
     size,
     lean,
     grip,

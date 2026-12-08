@@ -35,6 +35,13 @@ describe('motionStyle', () => {
       '--rotate': '5deg',
     });
   });
+
+  it('moves in whole device pixels', () => {
+    // A third of the way along 100 units, at 1.4 px a unit: 46.67 px.
+    const moved = (ratio: number) => motionStyle({ y: 100 }, 1.4, 1 / 3, ratio)['--move-y'];
+    expect(moved(1)).toBe('47px');
+    expect(moved(2)).toBe('46.5px');
+  });
 });
 
 describe('parseMotion', () => {

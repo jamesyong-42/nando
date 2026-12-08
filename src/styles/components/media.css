@@ -55,7 +55,9 @@
     padding: 0.45em 0.85em;
     font-size: 0.85rem;
   }
+  /* Above the canvas that redraws a clip while it answers the scroll or the pointer. */
   .clip-toggle {
+    z-index: 1;
     opacity: 0;
   }
   .clip:is(:hover, :focus-within) .clip-toggle {

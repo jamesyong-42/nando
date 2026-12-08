@@ -135,6 +135,25 @@
     font-weight: 400;
   }
 
+  /* The pictures and loops that are cards (`data-card`, see src/lib/cards.ts): a still's
+     frame is `.card-frame`, a loop's its `.clip`. Like the home gallery's cards, a card
+     that stands on the page leans away under the pointer (src/scripts/card-tilt.ts),
+     and its media grows a little and shifts against the lean. The script marks a panel
+     only while it is tilted, so all of this is `none` the rest of the time. The frame
+     also holds the canvas that redraws the picture (src/webgl/scenes/media-cards). */
+  .card-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .panel[data-tilt] :is(.card-frame, .panel-content > .clip) {
+    overflow: hidden;
+    transform: perspective(var(--tilt-distance)) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+  }
+  .panel[data-tilt] :is(.card-frame, .panel-content > .clip) > :is(.artwork, video) {
+    transform: translate(var(--tilt-shift-x), var(--tilt-shift-y)) scale(var(--tilt-zoom));
+  }
+
   @media (max-width: 700px) {
     .case-composition::before {
       display: none;

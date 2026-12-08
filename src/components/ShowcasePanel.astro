@@ -1,6 +1,7 @@
 ---
 import { existsSync } from 'node:fs';
 import { publicDir } from 'astro:config/server';
+import { panelCard } from '../lib/cards';
 import { imageInfo } from '../lib/images';
 import { desktopCqw, frameStyle, phoneFrameStyle } from '../lib/layout';
 import type { Panel } from '../lib/portfolio';
@@ -22,6 +23,8 @@ const localFilm =
     ? panel.src
     : undefined;
 const smallPoster = panel.type === 'film' && localFilm ? imageInfo(panel.poster)?.small : undefined;
+// Whole pictures and silent loops answer the scroll and the pointer as the home cards do.
+const card = panelCard(panel, panel.type === 'image' && imageInfo(panel.src)?.cutout);
 const sizes = `(max-width: 700px) 100vw, ${Math.min(100, Math.ceil(panel.frame[2] / 10.24))}vw`;
 const style = {
   ...frameStyle(panel.frame),
@@ -51,6 +54,7 @@ const style = {
   ]}
   style={style}
   data-motion={panel.motion ? JSON.stringify(panel.motion) : undefined}
+  data-card={card}
 >
   <div class="panel-content">
     {panel.type === 'copy' && (
@@ -65,7 +69,13 @@ const style = {
         )}
       </>
     )}
-    {panel.type === 'image' && <Artwork {...panel} sizes={sizes} eager={index === 0} />}
+    {panel.type === 'image' && !card && <Artwork {...panel} sizes={sizes} eager={index === 0} />}
+    {panel.type === 'image' && card && (
+      // The frame that leans under the pointer, and holds the canvas that redraws the picture.
+      <div class="card-frame">
+        <Artwork {...panel} sizes={sizes} eager={index === 0} />
+      </div>
+    )}
     {panel.type === 'clip' && <Clip {...panel} sizes={sizes} eager={index === 0} />}
     {panel.type === 'film' && localFilm && (
       <div class="film" data-clip>

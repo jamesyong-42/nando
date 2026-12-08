@@ -25,11 +25,21 @@ export function motionProgress(motion: Motion, view: Viewport): number {
   return t * t * (3 - 2 * t);
 }
 
-/** The custom properties read by `.panel-content` and `.card-surface` transforms. */
-export function motionStyle(motion: Motion, scale: number, progress: number) {
+/**
+ * The custom properties read by `.panel-content` and `.card-surface` transforms.
+ *
+ * The move is made in whole device pixels. Chromium paints what a page moves that way
+ * anyway, but not a canvas inside it: left a fraction of a pixel off, the canvas that
+ * redraws a card's picture (src/webgl/scenes/media-cards) would come out softer than
+ * the picture it stands in for.
+ *
+ * @param ratio Device pixels per CSS pixel.
+ */
+export function motionStyle(motion: Motion, scale: number, progress: number, ratio = 1) {
+  const whole = (pixels: number) => Math.round(pixels * ratio) / ratio;
   return {
-    '--move-x': `${(motion.x ?? 0) * scale * progress}px`,
-    '--move-y': `${(motion.y ?? 0) * scale * progress}px`,
+    '--move-x': `${whole((motion.x ?? 0) * scale * progress)}px`,
+    '--move-y': `${whole((motion.y ?? 0) * scale * progress)}px`,
     '--scale': String(1 + ((motion.scale ?? 100) / 100 - 1) * progress),
     '--rotate': `${(motion.rotate ?? 0) * progress}deg`,
   };

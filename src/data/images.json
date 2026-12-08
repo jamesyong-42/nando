@@ -63,7 +63,8 @@
     "width": 1725,
     "height": 1802,
     "small": "/media/projects/haiermien/images/mushroom-hat-characters-720w.webp",
-    "smallWidth": 720
+    "smallWidth": 720,
+    "cutout": true
   },
   "/media/projects/incomingnotification/posters/motor-3d.webp": {
     "width": 980,
@@ -105,7 +106,8 @@
     "width": 2200,
     "height": 1711,
     "small": "/media/projects/visitcalifornia/images/illustrated-monster-cast-720w.webp",
-    "smallWidth": 720
+    "smallWidth": 720,
+    "cutout": true
   },
   "/media/projects/visitcalifornia/posters/guide-animation-01.webp": {
     "width": 624,
@@ -273,7 +275,8 @@
     "width": 1600,
     "height": 840,
     "small": "/media/projects/monolithproject/images/pastel-landscape-720w.webp",
-    "smallWidth": 720
+    "smallWidth": 720,
+    "cutout": true
   },
   "/media/projects/monolithproject/images/orange-monolith.webp": {
     "width": 1600,
@@ -325,7 +328,8 @@
     "width": 1045,
     "height": 720,
     "small": "/media/projects/pocketmustang/images/smartphone-driving-game-720w.webp",
-    "smallWidth": 720
+    "smallWidth": 720,
+    "cutout": true
   },
   "/media/projects/pocketmustang/posters/driving-study-01.webp": {
     "width": 280,
@@ -697,7 +701,8 @@
     "width": 1765,
     "height": 2137,
     "small": "/media/projects/haiermien/images/yellow-hat-character-720w.webp",
-    "smallWidth": 720
+    "smallWidth": 720,
+    "cutout": true
   },
   "/media/projects/haiermien/images/illustrated-companions.webp": {
     "width": 2200,
@@ -715,7 +720,8 @@
     "width": 886,
     "height": 1075,
     "small": "/media/projects/brainversusbrawn/images/desktop-interface-720w.webp",
-    "smallWidth": 720
+    "smallWidth": 720,
+    "cutout": true
   },
   "/media/projects/brainversusbrawn/images/responsive-pages.webp": {
     "width": 1869,
@@ -751,13 +757,15 @@
     "width": 1279,
     "height": 861,
     "small": "/media/projects/moreofless/images/hand-painted-lettering-720w.webp",
-    "smallWidth": 720
+    "smallWidth": 720,
+    "cutout": true
   },
   "/media/projects/moreofless/images/village-phone-grid.webp": {
     "width": 2062,
     "height": 1425,
     "small": "/media/projects/moreofless/images/village-phone-grid-720w.webp",
-    "smallWidth": 720
+    "smallWidth": 720,
+    "cutout": true
   },
   "/media/projects/extraordinaryeveryday/images/everest-country-road.webp": {
     "width": 1920,

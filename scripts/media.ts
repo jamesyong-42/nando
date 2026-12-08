@@ -199,6 +199,66 @@ for (const file of web.filter((name) => name.endsWith('.mp4'))) {
     problems.push(`Unreadable video: ${file}`);
   }
 }
+// A picture with see-through parts is a cut-out, and has to be marked as one: a panel
+// that shows it is then left to the page, where otherwise a canvas would redraw it as
+// an opaque card (src/lib/cards.ts).
+const cutouts = imagesSchema.parse(read('src/data/images.json'));
+/** Whether the file says it has an alpha channel at all: WebP (VP8X flags) and PNG (colour type). */
+function mayBeSeeThrough(file: string): boolean {
+  const head = readFileSync(path.join(root, file)).subarray(0, 32);
+  if (file.endsWith('.webp')) {
+    return head.subarray(12, 16).toString('latin1') === 'VP8X' && ((head[20] ?? 0) & 0x10) !== 0;
+  }
+  return file.endsWith('.png') && [4, 6].includes(head[25] ?? 0);
+}
+/** How opaque a picture is on average, 0…255, read by FFmpeg. */
+function opacity(file: string): number {
+  const output = execFileSync(
+    'ffmpeg',
+    [
+      '-v',
+      'error',
+      '-i',
+      path.join(root, file),
+      '-vf',
+      'alphaextract,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-',
+      '-frames:v',
+      '1',
+      '-f',
+      'null',
+      '-',
+    ],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+  );
+  const average = /YAVG=([\d.]+)/.exec(output)?.[1];
+  if (average === undefined) throw new Error('No alpha channel read');
+  return Number(average);
+}
+const pictures = new Set(
+  projects.flatMap((project) =>
+    project.panels.flatMap((panel) => (panel.type === 'image' ? [panel.src] : [])),
+  ),
+);
+for (const src of pictures) {
+  const file = 'public' + src;
+  if (!exists(file)) continue;
+  let seeThrough: boolean;
+  try {
+    // As much as a five-hundredth of it clear: a stray pixel or a soft edge alone does
+    // not make a cut-out.
+    seeThrough = mayBeSeeThrough(file) && opacity(file) < 254.5;
+  } catch {
+    problems.push(`Unreadable picture: ${file}`);
+    continue;
+  }
+  const marked = cutouts[src]?.cutout === true;
+  if (seeThrough && !marked) {
+    problems.push(`${src} has see-through parts: mark it "cutout": true in src/data/images.json`);
+  } else if (marked && !seeThrough) {
+    problems.push(`${src} is marked as a cut-out in src/data/images.json, but is opaque`);
+  }
+}
+
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);

@@ -27,8 +27,18 @@ interface Card {
 }
 
 /**
- * Featured cards lean in 3D under the pointer (see lib/tilt). Mouse and trackpad only,
- * stopped by a reduced-motion preference and by `?hover=` without `tilt`.
+ * The cards that lean, and in each the part that keeps its place while the frame inside
+ * it leans: the home gallery's featured cards, and a case study's pictures and loops
+ * that stand on the page (`framed`, see lib/cards.ts).
+ */
+const CARDS = [
+  { card: '.featured-work .project-card', surface: '.card-surface' },
+  { card: '.case-panels .panel[data-card="framed"]', surface: '.panel-content' },
+] as const;
+
+/**
+ * Cards lean in 3D under the pointer (see lib/tilt). Mouse and trackpad only, stopped
+ * by a reduced-motion preference and by `?hover=` without `tilt`.
  */
 export function setupCardTilt() {
   if (!cardEffects(location.search).has('tilt')) return;
@@ -93,31 +103,33 @@ export function setupCardTilt() {
     raf = requestAnimationFrame(frame);
   }
 
-  for (const link of document.querySelectorAll<HTMLElement>('.featured-work .project-card')) {
-    const surface = link.querySelector<HTMLElement>('.card-surface');
-    if (!surface) continue;
-    const card: Card = {
-      link,
-      surface,
-      leanX: new Spring(FOLLOW, SWING),
-      leanY: new Spring(FOLLOW, SWING),
-      hover: new Spring(FOLLOW, 1),
-      held: false,
-      size: 0,
-    };
-    const follow = (event: PointerEvent) => {
-      if (!allowed.matches || event.pointerType === 'touch') return;
-      pointer = { x: event.clientX, y: event.clientY };
-      card.held = true;
-      live.add(card);
-      wake();
-    };
-    link.addEventListener('pointerenter', follow);
-    link.addEventListener('pointermove', follow, { passive: true });
-    link.addEventListener('pointerleave', () => {
-      card.held = false;
-      wake();
-    });
+  for (const kind of CARDS) {
+    for (const link of document.querySelectorAll<HTMLElement>(kind.card)) {
+      const surface = link.querySelector<HTMLElement>(kind.surface);
+      if (!surface) continue;
+      const card: Card = {
+        link,
+        surface,
+        leanX: new Spring(FOLLOW, SWING),
+        leanY: new Spring(FOLLOW, SWING),
+        hover: new Spring(FOLLOW, 1),
+        held: false,
+        size: 0,
+      };
+      const follow = (event: PointerEvent) => {
+        if (!allowed.matches || event.pointerType === 'touch') return;
+        pointer = { x: event.clientX, y: event.clientY };
+        card.held = true;
+        live.add(card);
+        wake();
+      };
+      link.addEventListener('pointerenter', follow);
+      link.addEventListener('pointermove', follow, { passive: true });
+      link.addEventListener('pointerleave', () => {
+        card.held = false;
+        wake();
+      });
+    }
   }
   window.addEventListener(
     'scroll',

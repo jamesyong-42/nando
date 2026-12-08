@@ -43,7 +43,7 @@ export function setupScrollMotion() {
           viewportHeight: innerHeight,
           scale,
         });
-        Object.assign(style, motionStyle(entry.motion, scale, progress));
+        Object.assign(style, motionStyle(entry.motion, scale, progress, devicePixelRatio));
         moveY = (entry.motion.y ?? 0) * scale * progress;
       }
       if (entry.inner && inner) {

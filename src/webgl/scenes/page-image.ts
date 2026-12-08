@@ -10,12 +10,21 @@ import { SRGBColorSpace, Texture } from 'three/webgpu';
  *
  * Disposing the texture frees the bitmap too.
  */
-export async function pageImageTexture(image: HTMLImageElement): Promise<Texture> {
+export async function pageImageTexture(image: HTMLImageElement): Promise<PageImage> {
   await image.decode();
   const bitmap = await createImageBitmap(image);
   const map = new Texture(bitmap);
   map.colorSpace = SRGBColorSpace;
   map.needsUpdate = true;
   map.addEventListener('dispose', () => bitmap.close());
-  return map;
+  return { map, aspect: bitmap.width / bitmap.height };
+}
+
+export interface PageImage {
+  map: Texture;
+  /**
+   * Width / height of the picture, from its own pixels. The element's `naturalWidth`
+   * and `naturalHeight` are whole CSS pixels, and a little off for a `srcset` rendition.
+   */
+  aspect: number;
 }

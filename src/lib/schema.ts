@@ -183,7 +183,7 @@ export const contact = z.strictObject({
 
 /**
  * Intrinsic sizes of the published images, plus an optional smaller rendition used
- * in `srcset`: src/data/images.json.
+ * in `srcset`, and which of them are cut-outs: src/data/images.json.
  */
 export const images = z.record(
   mediaPath,
@@ -193,6 +193,11 @@ export const images = z.record(
       height: z.number().int().positive(),
       small: mediaPath.optional(),
       smallWidth: z.number().int().positive().optional(),
+      /**
+       * The picture has see-through parts: an object cut out of its background. Such a
+       * panel is not one of the cards that a canvas redraws (see lib/cards.ts).
+       */
+      cutout: z.literal(true).optional(),
     })
     .refine((image) => (image.small === undefined) === (image.smallWidth === undefined), {
       error: '`small` and `smallWidth` must be set together',

@@ -103,6 +103,14 @@ const preview =
       )}
       <div class="case-panels">
         <WebGLScene scene="text" targets=".project-copy:not(.phone-only)" mouseOnly />
+        {/* Pictures and loops flex with the scroll and answer the pointer, as the home
+            cards do (ShowcasePanel marks them `data-card`). */}
+        <WebGLScene
+          scene="media-cards"
+          targets=".panel[data-card] :is(.card-frame, .clip)"
+          mouseOnly
+          when=".panel[data-card]"
+        />
         {rules?.map((y) => (
           <div aria-hidden="true" class="ruled-line" style={{ top: desktopCqw(y) }}></div>
         ))}
@@ -117,4 +125,7 @@ const preview =
     next={next ? projectLink(next) : { href: '/contact/', title: 'Contact' }}
     wash
   />
+  <script>
+    import '../scripts/case-study';
+  </script>
 </Site>

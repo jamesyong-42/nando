@@ -25,6 +25,7 @@ Media is stored in Git LFS. Check that `.gitattributes` covers any new file type
 - **Images:**
   - publish images as WebP;
   - record their size, and the optional 720w `small` rendition, in `src/data/images.json`;
+  - mark a picture with see-through parts (an object cut out of its background) `"cutout": true` there. Whole pictures and silent loops answer the scroll and the pointer as the home cards do (`src/lib/cards.ts`), and a canvas cannot redraw a cut-out; `pnpm media:check` fails on a wrong mark;
   - archive originals in `media-sources/` and list them in `media-sources/index.json`.
 - **Films:**
   - `vimeo` (the ID) is always required;
