@@ -95,6 +95,8 @@ const SPATTER = { cell: 120, share: 0.45, least: 1.4, most: 7, ahead: 120, rate:
 export const INK_AHEAD = Math.ceil(
   Math.max(RUNS - WATER.from, SPATTER.ahead + REACH * LOBES * MOST) + EDGE.wet,
 );
+/** …this far behind it there is ink everywhere, if not yet evenly… */
+export const INK_COVERS = Math.ceil(FALLS + EDGE.wet);
 /** …and only this far behind it is the ink sure to be one even colour. */
 export const INK_BEHIND = Math.ceil(FALLS + SETTLED);
 

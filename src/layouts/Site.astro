@@ -142,6 +142,10 @@ const shareImage = image && Astro.site ? new URL(image, Astro.site).href : image
           const box = title.getBoundingClientRect();
           const drop = Math.max(0, Math.round(root.clientHeight / 2 - (box.top + box.height / 2)));
           title.style.setProperty('--wash-title-drop', `${drop}px`);
+          // The page's own heading goes up with it (wash.css).
+          document
+            .querySelector('.case-header')
+            ?.style.setProperty('--wash-title-drop', `${drop}px`);
         })();
       </script>
       <WebGLScene

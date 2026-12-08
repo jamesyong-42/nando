@@ -16,13 +16,19 @@
   /* The heading the wash carries: that of the page it leads to, set exactly as that
      page sets it (the rule is shared, in case-study.css). It is carried half-way down
      the window, `--wash-title-drop` below the heading's own place (the scene works that
-     out, and on a page that opens covered the script next to it in Site.astro), and the
-     scene brings it up to that place as the wash leaves, so that the one becomes the
-     other. In ink, for the wash's colour. The canvas draws it; the page only lays it
-     out, except while it stands in for the canvas. */
+     out, and on a page that opens covered the script next to it in Site.astro). As the
+     wash leaves, the scene brings that number down to nothing, as its edge comes by. In
+     ink, for the wash's colour. The canvas draws it; the page only lays it out, except
+     while it stands in for the canvas. */
   .wash .wash-title {
     color: var(--ink);
     visibility: hidden;
+    transform: translateY(var(--wash-title-drop, 0px));
+  }
+  /* The page's own heading goes with it for as long as the scene says so: where the
+     wash has gone it is that heading that shows, and the two have to be one. Said on
+     the header, which the heading's own scene does not watch (see titles/index.ts). */
+  .case-header[data-wash-carried] h1 {
     transform: translateY(var(--wash-title-drop, 0px));
   }
 
@@ -45,16 +51,27 @@
     visibility: visible;
   }
   /* …and if the scene cannot take the cover over, it is wiped away upwards by itself.
-     It does not move; its heading goes up to the page's own, and is there before the
-     cover's edge is. */
+     Its heading and the page's own go up to the heading's place together as the cover's
+     edge comes by, so that the edge passes through one heading. (Where the heading is
+     set as a phone's, the two are not alike, and the page's stays put.) */
   :root[data-wash='out'] .wash {
     animation: wash-away 0.7s cubic-bezier(0.77, 0, 0.175, 1) both;
   }
   :root[data-wash='out'] .wash-title {
-    animation: wash-title-home 0.7s cubic-bezier(0.5, 0, 0.2, 1) both;
+    animation: wash-title-home 0.7s both;
+  }
+  @media (min-width: 701px) {
+    :root[data-wash='out'] .case-header h1 {
+      animation: wash-title-home 0.7s both;
+    }
   }
   @keyframes wash-title-home {
-    45%,
+    from,
+    36% {
+      transform: translateY(var(--wash-title-drop, 0px));
+      animation-timing-function: cubic-bezier(0.3, 0.6, 0.2, 1);
+    }
+    78%,
     to {
       transform: none;
     }

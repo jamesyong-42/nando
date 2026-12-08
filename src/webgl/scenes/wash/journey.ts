@@ -59,17 +59,21 @@ export function amble(time: number): number {
  * the time.
  */
 export function spill(time: number): number {
-  return 1 - (1 - clamp(time)) ** 1.3;
+  return 1 - (1 - clamp(time)) ** 1.15;
 }
 
 /** A wash that covers the window by itself goes this fast on average, in CSS pixels a second… */
-const SPILL_RATE = 1400;
+const SPILL_RATE = 3200;
 /** …but takes at least this long, in seconds, however little is left to cover. */
-const SPILL_LEAST = 0.45;
+const SPILL_LEAST = 0.4;
 
-/** How long a wash takes to cover `distance` CSS pixels by itself, in seconds. */
-export function spillTime(distance: number): number {
-  return Math.max(SPILL_LEAST, distance / SPILL_RATE);
+/**
+ * How long a wash takes to cover `distance` CSS pixels by itself, in seconds.
+ *
+ * @param least The least it takes, for a wash that only has to finish what a scroll began.
+ */
+export function spillTime(distance: number, least = SPILL_LEAST): number {
+  return Math.max(least, distance / SPILL_RATE);
 }
 
 /**
@@ -92,62 +96,82 @@ export function titleDrop(windowHeight: number, top: number, height: number): nu
 }
 
 /**
- * The share of its time after which an edge has come `travel` along its way: the
- * reverse of `edgeTravel`, for an edge that goes at `pace` (`glide`, `amble`).
+ * A sweep sets out from well outside the window (see `Leads`): this share of its way
+ * shows nothing yet, and is got through in this share of its time.
  */
-export function reachedAt(
-  travel: number,
-  span: number,
-  leads: Leads,
-  pace: (time: number) => number,
-): number {
-  const share = (travel + leads.in) / (span + leads.in + leads.out);
-  if (share <= 0) return 0;
-  if (share >= 1) return 1;
-  let from = 0;
-  let to = 1;
-  for (let step = 0; step < 24; step++) {
-    const middle = (from + to) / 2;
-    if (pace(middle) < share) from = middle;
-    else to = middle;
-  }
-  return (from + to) / 2;
+const SWEEP_UNSEEN = { way: 0.14, time: 0.08 };
+/** What shows is up to speed after about this share of the time… */
+const SWEEP_START = 0.06;
+/** …then slows, by this power, but for this share of the way goes evenly: its end is out of sight too. */
+const SWEEP_SLOWS = 2;
+const SWEEP_EVEN = 0.3;
+
+/**
+ * The wash's leaving, as ink: in the window almost at once, quickest early on and ever
+ * slower, as ink runs out. The page waits covered until it shows, so it must not creep
+ * up to the window: the share of the way after a share of the time.
+ */
+export function sweep(time: number): number {
+  const t = clamp(time);
+  const unseen = 1 - (1 - Math.min(1, t / SWEEP_UNSEEN.time)) ** 2;
+  const under = ((1 + SWEEP_START) * t * t) / (t + SWEEP_START);
+  const seen = SWEEP_EVEN * under + (1 - SWEEP_EVEN) * (1 - (1 - under) ** SWEEP_SLOWS);
+  return SWEEP_UNSEEN.way * unseen + (1 - SWEEP_UNSEEN.way) * seen;
 }
 
-/**
- * The heading is brought up to its own place while the wash leaves: in this share of
- * the leaving at most, and at least…
- */
-const RISE_MOST = 0.5;
-const RISE_LEAST = 0.2;
+/** The edge goes at least this many times as far as the heading it carries. */
+const CARRY_ROOM = 2;
+/** The heading is taken up quickly and set down slowly: how much earlier than evenly. */
+const CARRY_EARLY = 1.3;
 
 /**
- * The share of the leaving in which the heading is brought up, given the share at which
- * the wash's edge gets to the heading's place. The heading has to be there first:
- * behind the edge the page's own heading shows, and the two must be one.
- */
-export function riseWithin(edgeArrives: number): number {
-  return Math.min(RISE_MOST, Math.max(RISE_LEAST, edgeArrives));
-}
-
-/**
- * How much of its way up the heading has made (0…1) after a share of the leaving: slow
- * away and slow home.
+ * The wash takes the heading with it as it leaves. The heading starts for its own place
+ * as the edge comes up to its foot, and is there once the edge is past where its top
+ * belongs: between those two places on the edge's way.
  *
- * @param within The share of the leaving it has for that (see `riseWithin`).
+ * The edge has to go at least `CARRY_ROOM` times as far as the heading does. Then the
+ * heading never goes faster than the edge, and the edge passes through its letters once,
+ * from the bottom up.
+ *
+ * @param foot Where the heading's foot is on the wash's way while it waits, and…
+ * @param top …where its top is in its own place.
+ * @param drop How far the heading has to go.
+ * @param reach The wash lets the page show this far ahead of its edge…
+ * @param tail …and its last is gone this far behind it.
  */
-export function rise(gone: number, within: number): number {
-  const t = clamp(gone / within);
-  return t * t * (3 - 2 * t);
+export function carryWay(
+  foot: number,
+  top: number,
+  drop: number,
+  reach: number,
+  tail: number,
+): { from: number; to: number } {
+  const from = foot - reach;
+  return { from, to: Math.max(top + tail, from + CARRY_ROOM * drop) };
+}
+/**
+ * How much of its way up the heading has been carried (0…1) when the edge has come
+ * `travel` along its own: taken up as the edge gets to it, set down gently behind it.
+ */
+export function carriedBy(travel: number, way: { from: number; to: number }): number {
+  const u = clamp((travel - way.from) / (way.to - way.from));
+  const early = 1 - (1 - u) ** CARRY_EARLY;
+  return early * early * (3 - 2 * early);
 }
 
 /** The runway has to be seen from above this share before it can open the next page. */
 const ARM_BELOW = 0.6;
+/**
+ * The next page opens from this share of the runway on. Not only at its very end: a
+ * scroll runs out slowly, and its last pixels would be waited for under a wash that
+ * already hides the window.
+ */
+const GO_FROM = 0.9;
 
 /**
- * Decides when scrolling to the end of the runway opens the next page. Only a visitor
- * who scrolled there does: a page that opens at its end (the browser restored the
- * scroll position, as after Back) must not send them straight on again.
+ * Decides when scrolling down the runway opens the next page. Only a visitor who
+ * scrolled there does: a page that opens at its end (the browser restored the scroll
+ * position, as after Back) must not send them straight on again.
  */
 export class Departure {
   private armed = false;
@@ -160,18 +184,19 @@ export class Departure {
   }
 
   /**
-   * Takes the runway's progress and whether the wash covers the whole window.
+   * Takes the runway's progress and whether the wash is ready for the page to change:
+   * it covers the whole window, or can go on to by itself.
    *
    * - `back`: the page opened part-way down its runway; scroll back to its start.
    * - `go`: open the next page. Said once.
    */
-  update(progress: number, covered: boolean): 'wait' | 'back' | 'go' {
+  update(progress: number, ready: boolean): 'wait' | 'back' | 'go' {
     if (this.left) return 'wait';
     if (!this.armed) {
       if (progress >= ARM_BELOW) return 'back';
       this.armed = true;
     }
-    if (progress >= 1 && covered) {
+    if (progress >= GO_FROM && ready) {
       this.left = true;
       return 'go';
     }

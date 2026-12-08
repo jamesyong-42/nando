@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
   amble,
+  carriedBy,
+  carryWay,
   Departure,
   edgeTravel,
   filmSpread,
   glide,
   PLAIN_LEADS,
-  reachedAt,
-  rise,
-  riseWithin,
   runwayProgress,
   spill,
   spillTime,
+  sweep,
   titleDrop,
 } from './journey';
 
@@ -81,14 +81,14 @@ describe('spill', () => {
   it('is fastest at the start and comes to rest at the end', () => {
     expect(spill(0)).toBe(0);
     expect(spill(1)).toBe(1);
-    expect(spill(0.1)).toBeGreaterThan(0.12);
+    expect(spill(0.1)).toBeGreaterThan(0.11);
     expect(spill(1) - spill(0.9)).toBeLessThan(spill(0.1) - spill(0));
   });
 
   it('takes longer the further there is to go, and never no time at all', () => {
-    expect(spillTime(2800)).toBeCloseTo(2);
-    expect(spillTime(1400)).toBeCloseTo(1);
-    expect(spillTime(10)).toBeGreaterThan(0.4);
+    expect(spillTime(6400)).toBeCloseTo(2);
+    expect(spillTime(3200)).toBeCloseTo(1);
+    expect(spillTime(10)).toBeGreaterThan(0.3);
   });
 });
 
@@ -101,13 +101,20 @@ describe('filmSpread', () => {
 });
 
 describe('Departure', () => {
-  it('opens the next page once the visitor has scrolled to the end and the wash covers', () => {
+  it('opens the next page once the visitor has scrolled to the end and the wash is ready', () => {
     const departure = new Departure();
     expect(departure.update(0, false)).toBe('wait');
     expect(departure.update(0.7, false)).toBe('wait');
     expect(departure.update(1, false)).toBe('wait');
     expect(departure.update(1, true)).toBe('go');
     expect(departure.update(1, true)).toBe('wait');
+  });
+
+  it('does not wait for the last of the scroll', () => {
+    const departure = new Departure();
+    expect(departure.update(0.5, true)).toBe('wait');
+    expect(departure.update(0.85, true)).toBe('wait');
+    expect(departure.update(0.92, true)).toBe('go');
   });
 
   it('sends a page that opens at its end back to the start of the runway', () => {
@@ -144,46 +151,67 @@ describe('titleDrop', () => {
   });
 });
 
-describe('reachedAt', () => {
-  const leads = { in: 100, out: 200 };
+describe('sweep', () => {
+  it('goes from one end to the other, always onwards', () => {
+    expect(sweep(0)).toBe(0);
+    expect(sweep(1)).toBeCloseTo(1, 10);
+    for (let time = 0.02; time <= 1; time += 0.02) {
+      expect(sweep(time)).toBeGreaterThan(sweep(time - 0.02));
+    }
+  });
 
-  it('is the reverse of edgeTravel at either pace', () => {
-    for (const pace of [glide, amble]) {
-      for (const time of [0.1, 0.35, 0.5, 0.8]) {
-        const travel = edgeTravel(pace(time), 900, leads);
-        expect(reachedAt(travel, 900, leads, pace)).toBeCloseTo(time, 4);
+  it('is under way at once, where an amble has hardly started', () => {
+    expect(sweep(0.1)).toBeGreaterThan(8 * amble(0.1));
+  });
+
+  it('is quickest early and still moving at the end', () => {
+    const speed = (time: number) => (sweep(time + 0.01) - sweep(time - 0.01)) / 0.02;
+    expect(speed(0.2)).toBeGreaterThan(speed(0.6));
+    expect(speed(0.6)).toBeGreaterThan(speed(0.95));
+    expect(speed(0.98)).toBeGreaterThan(0.2);
+  });
+});
+
+describe('the heading the wash takes with it', () => {
+  // A window 900 deep; a heading of two lines that waits with its foot 620 down and
+  // belongs with its top 85 down: 193 further up.
+  const way = carryWay(900 - 620, 900 - 85, 193, 130, 170);
+
+  it('starts as the edge comes up to its foot and is home once the edge is past its top', () => {
+    expect(way).toEqual({ from: 150, to: 985 });
+    expect(carriedBy(-400, way)).toBe(0);
+    expect(carriedBy(150, way)).toBe(0);
+    expect(carriedBy(985, way)).toBe(1);
+    expect(carriedBy(1200, way)).toBe(1);
+  });
+
+  it('goes as the edge goes: on when it goes on, and nowhere when it stands', () => {
+    for (let travel = 160; travel <= 985; travel += 15) {
+      expect(carriedBy(travel, way)).toBeGreaterThan(carriedBy(travel - 15, way));
+    }
+    expect(carriedBy(500, way)).toBe(carriedBy(500, way));
+  });
+
+  it('is taken up quickly and set down slowly', () => {
+    const middle = (way.from + way.to) / 2;
+    expect(carriedBy(middle, way)).toBeGreaterThan(0.6);
+    expect(carriedBy(way.from + 20, way)).toBeLessThan(0.01);
+    expect(1 - carriedBy(way.to - 60, way)).toBeLessThan(0.01);
+  });
+
+  it('never goes faster than the edge, however far it has to go', () => {
+    for (const drop of [20, 193, 280, 600]) {
+      // A heading of one line, in a window that is tall for it.
+      const far = carryWay(300, 300 + drop + 170, drop, 100, 110);
+      for (let travel = far.from; travel < far.to; travel += 2) {
+        const gain = drop * (carriedBy(travel + 2, far) - carriedBy(travel, far));
+        expect(gain).toBeLessThanOrEqual(2);
       }
     }
   });
 
-  it('is 0 for a place the edge starts beyond, and 1 for one it never gets to', () => {
-    expect(reachedAt(-150, 900, leads, amble)).toBe(0);
-    expect(reachedAt(1200, 900, leads, amble)).toBe(1);
-  });
-});
-
-describe('the heading rising', () => {
-  it('is in its place before the edge gets there', () => {
-    const within = riseWithin(0.38);
-    expect(within).toBe(0.38);
-    expect(rise(0, within)).toBe(0);
-    expect(rise(0.38, within)).toBe(1);
-    expect(rise(0.9, within)).toBe(1);
-  });
-
-  it('takes no longer than half the leaving, however late the edge arrives', () => {
-    expect(riseWithin(0.9)).toBe(0.5);
-    expect(rise(0.5, riseWithin(0.9))).toBe(1);
-  });
-
-  it('is not rushed where the edge arrives almost at once', () => {
-    expect(riseWithin(0.02)).toBe(0.2);
-  });
-
-  it('starts and ends slowly', () => {
-    const within = 0.5;
-    expect(rise(0.05, within)).toBeLessThan(0.05);
-    expect(rise(0.25, within)).toBeCloseTo(0.5);
-    expect(rise(0.45, within)).toBeGreaterThan(0.95);
+  it('makes room for a heading with far to go', () => {
+    const far = carryWay(300, 500, 600, 100, 110);
+    expect(far.to - far.from).toBe(1200);
   });
 });
