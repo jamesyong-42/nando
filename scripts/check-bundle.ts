@@ -80,6 +80,9 @@ for (const page of pages(dist)) {
 const threeChunks = readdirSync(path.join(dist, '_astro'))
   .map((name) => path.join(dist, '_astro', name))
   .filter((file) => file.endsWith('.js') && isThree(file));
+// Its chunk is named in astro.config.ts. If none is found, nothing below measures it.
+if (threeChunks.length === 0)
+  problems.push('No three.js chunk found: is it still named "three.…"?');
 for (const chunk of threeChunks) {
   const size = gzipped(readFileSync(chunk));
   console.log(

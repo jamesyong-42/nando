@@ -41,7 +41,19 @@ export default defineConfig({
   vite: {
     // three/webgpu is one ~800 KB module, loaded lazily by WebGL scenes only.
     // `pnpm check:bundle` enforces the real budgets (eager JS per page, three.js size).
-    build: { chunkSizeWarningLimit: 900 },
+    build: {
+      chunkSizeWarningLimit: 900,
+      rolldownOptions: {
+        output: {
+          // three.js gets a chunk to itself, under its own name. Left to the bundler, the
+          // chunk is named after whatever small module of ours happens to share it, and
+          // the tests and the bundle check that look for three.js by name find nothing.
+          codeSplitting: {
+            groups: [{ name: 'three.webgpu', test: /node_modules[\\/]three[\\/]/ }],
+          },
+        },
+      },
+    },
   },
   fonts: [
     {
