@@ -226,7 +226,7 @@ The cursor's trail is a pen, and the site has a secret for whoever draws a heart
 - A hand does not draw the schoolbook's heart. It leans it, slants it (the point pulled to one side) and makes it wider or narrower, so each heart is fitted to the loop with those three left free, within limits (`HEART.leans`, `slants`, `stretches`: 40°, 0.55 of the height, 1.6 times). The fit is least squares, mended three times from the points of the two that lie nearest each other.
 - The loop then has to lie near the fitted heart all the way round (`HEART.off`: hearts drawn by hand lie 0.04 to 0.07 from one, a circle 0.1).
 - It also has to have what makes a heart one, and be 90 pixels across at least:
-  - a cleft: the outline's deepest dent, measured from its hull, has to be deep enough and near the top (`HEART.cleft`, `deepest`). A drop, a triangle and one loop of an ∞ fail here.
+  - a cleft: the outline's deepest dent, measured from its hull, has to be deep enough and near the top (`HEART.cleft`, `deepest`). A drop, a triangle and one loop of an ∞ fail here. The further the loop lies from a heart, the deeper the cleft has to be (`HEART.sure`, `deeper`): a triangle with a dip in its top lies as near a heart as a sloppy heart does, but a sloppy heart has a deep cleft.
   - a point underneath: the lowest sixth has to be narrow (`HEART.point`), measured with the slant and stretch taken out.
 - A heart counts when its loop closes no further: the pen moves away from where it began, or rests.
 
@@ -241,7 +241,7 @@ Like the cursor itself, none of this happens on touch screens, with reduced moti
 
 **Tuning it.** `?heart=debug` shows, at the foot of the window, how the last loop was judged: what it measured against each limit, and its outline over the heart it was laid on. It also collects drawings to tune the limits by: draw, then press H if that was meant as a heart or N if it was not (Z takes the last one back), and S saves them all as `heart-drawings.json`. The file is a list of `{ heart, path }`, the path as x, y and milliseconds.
 
-The limits were set on thirty hearts drawn by hand, kept in `src/scripts/lib/heart-drawings.json`, one to an entry; the unit tests replay them, and their mirror images for the other hand, beside shapes that must not pass. Twenty-nine are recognised. Before changing a limit or a heart, add drawings to that file (hearts and what was not meant as one), then see which pass.
+The limits were set on drawings by hand, kept in `src/scripts/lib/heart-drawings.json`: 35 hearts, and 20 that were not meant as one (circles, petals, triangles with a dip in their top, scribbles). The unit tests replay them all, and the hearts mirrored for the other hand, beside shapes that must not pass. All but one of the hearts are recognised, and none of the others is taken for one. Before changing a limit or a heart, add drawings to that file, then see which pass.
 
 ### The wash between pages
 

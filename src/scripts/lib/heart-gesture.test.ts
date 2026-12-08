@@ -4,8 +4,10 @@ import recorded from './heart-drawings.json';
 import { closing, extend, HEART, judge, readHeart, resample, type Point } from './heart-gesture';
 
 /**
- * Hearts drawn by hand with a mouse, one to an entry, as `?heart=debug` saves them: the
- * pen's path as x, y and milliseconds. Add to them before changing a limit.
+ * What a hand drew with a mouse, as `?heart=debug` saves it: whether it was meant as a
+ * heart, and the pen's path as x, y and milliseconds. Hearts, and what must not pass for
+ * one: circles, petals, triangles with a dip in their top, scribbles. Add to them before
+ * changing a limit.
  */
 const drawings = z
   .array(
@@ -230,13 +232,13 @@ describe('readHeart', () => {
   });
 });
 
-describe('hearts drawn by hand', () => {
-  // The fourth is the one heart of the thirty that is not seen: its right side stops
-  // well short of the point, and one lobe is half the other's size.
+describe('drawings by hand', () => {
+  // The fourth is the one heart that is not seen: its right side stops well short of the
+  // point, and one lobe is half the other's size.
   const unseen = [3];
   const hearts = drawings.map((drawing, index) => ({ drawing, index }));
 
-  it('are recognised', () => {
+  it('hearts are recognised', () => {
     const missed = hearts.filter(({ drawing }) => drawing.heart && !seen(pen(drawing)));
     expect(missed.map(({ index }) => index)).toEqual(unseen);
   });

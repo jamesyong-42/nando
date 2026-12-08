@@ -7,8 +7,8 @@
  * of them all the way round. It also has to show what makes a heart one: a cleft between
  * two lobes (`dent`), and a point underneath (`foot`).
  *
- * The limits were set on hearts drawn by hand (heart-drawings.json, beside the tests)
- * and on shapes that must not pass.
+ * The limits were set on drawings by hand, hearts and what was not meant as one
+ * (heart-drawings.json, beside the tests), and on shapes that must not pass.
  */
 
 export interface Point {
@@ -50,6 +50,11 @@ export const HEART = {
    *  under the top it reaches at most. */
   cleft: 0.18,
   deepest: 0.6,
+  /** A loop that lies further from a heart than `sure` has to show a deeper cleft for
+   *  it: by `deeper` for each 1 it lies further off. A triangle with a dip in its top
+   *  lies as near a heart as a sloppy heart does, but a sloppy heart's cleft is deep. */
+  sure: 0.05,
+  deeper: 4,
   /** How wide the lowest sixth of it may be: a point, not a bowl. */
   point: 0.5,
 } as const;
@@ -567,7 +572,8 @@ export function judge(path: readonly Point[], start = 0): Verdict {
         ? 'size'
         : off > HEART.off
           ? 'likeness'
-          : cleft.depth < HEART.cleft || cleft.under > HEART.deepest
+          : cleft.depth < HEART.cleft + HEART.deeper * Math.max(0, off - HEART.sure) ||
+              cleft.under > HEART.deepest
             ? 'cleft'
             : point.wide > HEART.point || Math.abs(point.lowest - 0.5) > 0.3
               ? 'point'
