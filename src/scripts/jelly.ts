@@ -135,9 +135,10 @@ function plainTexts(host: HTMLElement): Text[] {
 }
 
 /**
- * Sets a host's lettering in letters. True if anything was set that was not before.
+ * Sets a host's text letter by letter, where it is not yet. True if anything was set.
+ * The host has to be laid out, and its lettering where it will stay.
  */
-function prepare(host: HTMLElement): boolean {
+export function prepare(host: HTMLElement): boolean {
   let changed = false;
   for (const text of plainTexts(host)) if (setInLetters(text)) changed = true;
   if (changed) host.dataset.jellyReady = '';
@@ -156,6 +157,9 @@ export class Jelly {
   pressed = false;
   /** Called before every step, for whoever leads the pointer by hand. */
   lead: ((seconds: number) => void) | undefined;
+  /** How far the lens and the pull reach, in ems: very large lettering needs less. */
+  reach: number = REACH;
+  side: number = DRAG_SIDE;
 
   /** Each letter, and where its middle rests from the host's middle. */
   private letters: { element: HTMLElement; x: number; y: number; moved: boolean }[] = [];
@@ -280,7 +284,7 @@ export class Jelly {
     const settled = this.strength.settle(wanted, 0.004, 0.02);
     if (!at && settled) this.placed = false;
 
-    const side = this.size * DRAG_SIDE;
+    const side = this.size * this.side;
     const speedX = this.aim && this.last ? (this.aim.x - this.last.x) / seconds : 0;
     const speedY = this.aim && this.last ? (this.aim.y - this.last.y) / seconds : 0;
     this.drag.step(this.centred ? undefined : at, speedX, speedY, side, seconds);
@@ -289,7 +293,7 @@ export class Jelly {
     const lens = {
       x: this.lensX.value,
       y: this.lensY.value,
-      reach: this.size * REACH,
+      reach: this.size * this.reach,
       strength: this.strength.value,
     };
     const grip = {

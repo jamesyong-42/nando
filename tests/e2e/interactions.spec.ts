@@ -1,4 +1,31 @@
+import type { Page } from '@playwright/test';
 import { expect, settleAnimations, test } from './fixtures';
+
+/** The schoolbook heart, clockwise from its cleft: `turn` runs from 0 to 1 round it. */
+function heartOutline(turn: number) {
+  const t = 2 * Math.PI * turn;
+  return {
+    x: Math.sin(t) ** 3,
+    y: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16,
+  };
+}
+
+function circleOutline(turn: number) {
+  return { x: Math.cos(2 * Math.PI * turn), y: Math.sin(2 * Math.PI * turn) };
+}
+
+/** Draws an outline with the mouse, once round and a little past its start. */
+async function drawWithMouse(
+  page: Page,
+  outline: (turn: number) => { x: number; y: number },
+  at: { x: number; y: number; size: number },
+) {
+  await page.mouse.move(at.x - 200, at.y + 150);
+  for (let step = 0; step <= 84; step++) {
+    const point = outline(step / 80);
+    await page.mouse.move(at.x + at.size * point.x, at.y + at.size * point.y);
+  }
+}
 
 test.describe('desktop', () => {
   test.skip(({ isMobile }) => isMobile, 'mouse and hover interactions');
@@ -105,6 +132,55 @@ test.describe('desktop', () => {
     await page.mouse.move(430, 320);
     await expect(page.locator('html')).toHaveClass(/has-cursor/);
     await expect(page.locator('.cursor-trail')).toHaveCount(1);
+  });
+
+  test('a heart drawn with the cursor is answered, and the cursor keeps it', async ({
+    page,
+    errors,
+  }) => {
+    await page.goto('/contact/?webgl=off');
+    await drawWithMouse(page, heartOutline, { x: 420, y: 420, size: 110 });
+    const words = page.locator('.heart-message');
+    await expect(words).toHaveAttribute('data-said', 'in');
+    await expect(words).toHaveAttribute('aria-hidden', 'true');
+    await expect(words.locator('.sr-only')).toHaveText('I LUV U 2!');
+    // The heart goes to the pointer: the cursor wears it in place of its dot.
+    const worn = page.locator('.cursor-ring.has-heart .cursor-kept path');
+    await expect(worn).toHaveAttribute('d', /^M\d+ \d+(L\d+ \d+)+Z$/);
+    // The words leave again, and nothing of them is left to find.
+    await expect(words).toBeHidden();
+    await expect(words).not.toHaveAttribute('data-said');
+    // The heart is kept for the visit.
+    const outline = await worn.getAttribute('d');
+    await page.goto('/home/?webgl=off');
+    await page.mouse.move(400, 300);
+    await page.mouse.move(430, 320);
+    await expect(page.locator('.cursor-kept path')).toHaveAttribute('d', outline ?? '');
+    expect(errors).toEqual([]);
+  });
+
+  test('a circle drawn with the cursor is not a heart', async ({ page }) => {
+    await page.goto('/contact/?webgl=off&heart=debug');
+    // What watches the pen is loaded at the mouse's first movement.
+    await page.mouse.move(200, 600);
+    const readout = page.locator('.heart-debug pre');
+    await expect(readout).toContainText('no loop closed yet');
+    await drawWithMouse(page, circleOutline, { x: 420, y: 420, size: 110 });
+    await expect(readout).toContainText('no: likeness');
+    await expect(page.locator('.heart-message')).toHaveCount(0);
+    await expect(page.locator('.cursor-kept')).toHaveCount(0);
+  });
+
+  test('?heart=debug says how a loop was judged, and collects drawings', async ({ page }) => {
+    await page.goto('/contact/?webgl=off&heart=debug');
+    const readout = page.locator('.heart-debug pre');
+    await drawWithMouse(page, heartOutline, { x: 420, y: 420, size: 110 });
+    await expect(readout).toContainText('HEART');
+    await page.keyboard.press('h');
+    await expect(readout).toContainText('hearts 1 · others 0');
+    await expect(readout).toContainText('kept as a heart (was recognised)');
+    await page.keyboard.press('z');
+    await expect(readout).toContainText('hearts 0 · others 0');
   });
 
   test('generative sound can be switched on', async ({ page }) => {

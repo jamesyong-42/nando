@@ -1,12 +1,25 @@
-import { isHeart, type Point } from './lib/heart-gesture';
+import { isKeepsake } from './lib/heart-beat';
+import type { Point } from './lib/heart-gesture';
 import { media } from './lib/preferences';
 
 const TRAIL_LIFETIME = 1600;
+/** Where the heart the visitor drew is kept for the visit: the cursor wears it. */
+const KEPT = 'heart';
+
+function kept(): string | null {
+  try {
+    return sessionStorage.getItem(KEPT);
+  } catch {
+    return null;
+  }
+}
 
 /**
- * Replaces the mouse cursor with an acid-green ring and a fading trail, and shows
- * "I LUV U 2!" when the visitor draws a heart. Mouse only; disabled for touch,
- * reduced motion and forced colours (see cursor.css).
+ * Replaces the mouse cursor with an acid-green ring and a fading trail. The trail is a
+ * pen: when the visitor draws a heart with it, the page answers, and the cursor wears
+ * that heart for the rest of the visit (src/scripts/heart.ts, which watches the pen and
+ * is loaded once the mouse has moved). Mouse only; disabled for touch, reduced motion
+ * and forced colours (see cursor.css).
  */
 export function setupCursor() {
   const preference = media(
@@ -21,17 +34,58 @@ export function setupCursor() {
   const ring = document.createElement('div');
   ring.className = 'cursor-ring';
   ring.setAttribute('aria-hidden', 'true');
-  const message = document.createElement('div');
-  message.className = 'heart-message';
-  message.textContent = 'I LUV U 2!';
-  message.setAttribute('aria-hidden', 'true');
-  document.body.append(canvas, ring, message);
+  document.body.append(canvas, ring);
 
   const trail: Point[] = [];
-  let gesture: Point[] = [];
+  let pointer: Point | undefined;
   let raf = 0;
-  let idle = 0;
-  let lastHeart = -5000;
+  /** What watches the pen for a heart, once it is loaded; `false` until it is asked for. */
+  let watch: ((point: Point) => void) | false | undefined = false;
+  /** What the pen draws while that loads: told as soon as it has. */
+  const early: Point[] = [];
+
+  /** The cursor wears a heart in place of its dot: an outline as heart-beat.ts keeps it. */
+  function wear(outline: string | null) {
+    if (!isKeepsake(outline)) return;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.classList.add('cursor-kept');
+    svg.append(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+    svg.firstElementChild?.setAttribute('d', outline);
+    ring.replaceChildren(svg);
+    ring.classList.add('has-heart');
+  }
+
+  /** Loads what watches the pen: nothing of it is needed before the mouse moves. */
+  function watchPen() {
+    watch = undefined;
+    const loading = import('./heart').then(({ watchHeart }) => {
+      const loaded = watchHeart({
+        pointer: () => (ring.hidden ? undefined : pointer),
+        // The line is the heart's now: the trail gives up what it holds of it.
+        lift(since) {
+          let from = trail.length;
+          while (from > 0 && (trail[from - 1]?.time ?? 0) >= since) from--;
+          trail.length = from;
+        },
+        keep(outline) {
+          wear(outline);
+          try {
+            sessionStorage.setItem(KEPT, outline);
+          } catch {
+            // Without storage the heart is worn on this page only.
+          }
+        },
+      });
+      for (const point of early.splice(0)) loaded(point);
+      watch = loaded;
+    });
+    // Without it the cursor is a cursor still.
+    loading.catch(() => {
+      early.length = 0;
+      watch = () => undefined;
+    });
+  }
 
   function resize() {
     const density = Math.min(devicePixelRatio, 2);
@@ -73,6 +127,7 @@ export function setupCursor() {
 
   window.addEventListener('resize', resize);
   resize();
+  wear(kept());
   window.addEventListener(
     'pointermove',
     (event) => {
@@ -92,18 +147,11 @@ export function setupCursor() {
       const target = event.target instanceof Element ? event.target : null;
       ring.classList.toggle('over-link', !!target?.closest('a, button, input, summary'));
       trail.push(point);
-      gesture.push(point);
-      if (gesture.length > 1600) gesture.shift();
+      pointer = point;
+      if (watch === false) watchPen();
+      if (watch) watch(point);
+      else early.push(point);
       if (!raf) raf = requestAnimationFrame(paint);
-      clearTimeout(idle);
-      idle = window.setTimeout(() => {
-        if (time - lastHeart > 4000 && isHeart(gesture)) {
-          lastHeart = time;
-          message.classList.add('visible');
-          window.setTimeout(() => message.classList.remove('visible'), 2000);
-        }
-        gesture = [];
-      }, 300);
     },
     { passive: true },
   );

@@ -215,6 +215,28 @@ None of these is a scene, but they move as the scenes' lettering and cards do: t
 - **The three dots at the top right of every page** are the original's too, in its grey and its measures, drawn in CSS so that they can show what the sound is doing. As a page opens they play the original's figure once: twice up into bars and back. Under the pointer they stand up as bars. With the sound on they are darker, as the original's were; they breathe while there is nothing to hear (the pointer rests, the tab is hidden, a film plays with its own sound) and play the figure over and over while it sounds. Their words ("Sound: off") show only under the pointer or the keyboard, and for a moment after a change.
 - **The choice holds for the visit.** It is kept in `sessionStorage`, and a page opened with the sound on shows that from its first paint (the script in `Site.astro`'s head) and goes on sounding. A browser starts no sound on a page before the visitor has done something there. Chrome counts a click or a scroll-through from the page before; elsewhere, and after a reload, the sound comes back at the first press or key.
 
+### The heart
+
+The cursor's trail is a pen, and the site has a secret for whoever draws a heart with it. Nothing on the pages says so.
+
+**Recognising it** (`src/scripts/lib/heart-gesture.ts`, no model and no library):
+
+- The pen never lifts, so a heart is first a loop: the path coming back to a point it passed, after going far enough round. What was drawn on the way there, or is drawn afterwards, does not count, and neither does a pause.
+- The loop is read at 128 points and laid over seven hearts (the schoolbook one, narrower, wider and slanted, and the one of two round lobes and straight sides), from every starting point, both ways round, leaning up to 32°. It has to lie near one of them all the way round (`HEART.off`: a circle lies half as far again from a heart as is allowed).
+- It also has to have what makes a heart one: a cleft between two lobes, and a point underneath (`HEART.cleft`, `HEART.point`), and be 90 pixels across at least.
+- A heart counts when its loop closes no further: the pen moves away from where it began, or rests.
+
+**The answer** (`src/scripts/heart.ts`; the clock is `BEAT` in `src/scripts/lib/heart-beat.ts`) is one motion of about two and a half seconds:
+
+1. **Caught.** The line stops fading, is drawn full, and is taken part of the way to the heart it is most like (`TIGHT`): still the visitor's handwriting.
+2. **Two beats.** It swells and gives twice, on the spring of the sound's pill, and flushes with each beat. Each beat sends an echo of the line out across the window.
+3. **The words.** On the second beat the page says "I LUV U 2!", as the original site did, in the opening lettering's face and size. Each letter arrives as a hairline and fills. While the words stand they are in the jelly, as a link's letters are (`src/scripts/jelly.ts`).
+4. **Kept.** The heart goes to the pointer and takes the place of the cursor's dot for the rest of the visit (`sessionStorage`), where it beats now and then. It is the heart that was drawn, not a stock one.
+
+Like the cursor itself, none of this happens on touch screens, with reduced motion or in forced colours. What watches the pen and answers is loaded once the mouse has moved, so no page is heavier for it as it opens.
+
+**Tuning it.** `?heart=debug` shows, at the foot of the window, how the last loop was judged: what it measured against each limit, and its outline over the heart it was laid on. It also collects drawings to tune the limits by: draw, then press H if that was meant as a heart or N if it was not (Z takes the last one back), and S saves them all as `heart-drawings.json`.
+
 ### The wash between pages
 
 The gallery and the case studies read as one run: scrolling on past a page's footer leads into the next page. The original site covered each page change with a yellow panel that slid up over the window and on off the top. The `wash` scene (`src/webgl/scenes/wash/`) keeps that idea, makes it something to scroll, and paints it as ink soaking into paper, as in a film's title sequence:

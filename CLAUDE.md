@@ -129,6 +129,13 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - The scroll cue (`ScrollCue.astro`, `src/scripts/scroll-cue.ts`) shows by the clock, so browser tests run without it (`cue` in `tests/e2e/fixtures.ts`; `?cue=off`) and the visual tests hide it. It is `mix-blend-mode: difference` in a colour worked out from `--paper` and `--ink`: change those and it changes.
   - The sound's state is on the document (`data-audio`: absent, `on`, `playing`), not on its buttons, so both of them and the head script agree. Never name that attribute `data-sound`: that marks the buttons.
   - The choice of sound is kept for the visit (`sessionStorage`). The audio context is made as the page opens when the sound is on, which logs a warning in Chrome where no activation was carried over (a reload); that is expected.
+- **The heart** is the site's secret: a heart drawn with the cursor's trail is answered (the README has the full account). Nothing on a page may give it away.
+  - `src/scripts/lib/heart-gesture.ts` finds a loop in the pen's path and judges it; its limits are in `HEART`. Change one only with drawings in hand: `?heart=debug` shows what each loop measured and collects them, and the unit tests draw hearts and the shapes that must not pass.
+  - What watches the pen and answers (`src/scripts/heart.ts`, its clock in `lib/heart-beat.ts`) is loaded once the mouse has moved, never with the page: `cursor.ts` may import nothing from it or from `heart-gesture.ts` but types.
+  - It is one motion, each part set off by the one before (caught, two beats, the words on the second, the heart to the pointer). A new part goes on that clock, not after it.
+  - The words are created by the script, hidden again when they have left (`hidden`), and never in the page's HTML: a search of the page must not find them.
+  - Each letter's ink is in a `.heart-glyph` inside its `.jelly-letter`: the jelly owns the letter's `transform` and stroke, the arriving and leaving belong to the glyph.
+  - The cursor wears the heart that was drawn, kept as an SVG path in `sessionStorage`. `isKeepsake` checks that string before it goes into the page.
 - **The contact page's cards** (`contact.css`, `src/scripts/contact-cards.ts`) are not scenes: the WeChat code beside its word, and Instagram's embed in a `<dialog>`.
   - While one shows, the rest of the page is blurred by `filter` on a list of elements, not by a backdrop: the word "wechat" has to stay sharp. An element added to the page or to `Site.astro`'s body has to join that list.
   - The hover rules sit in `@media (hover: hover)`: on touch screens a tap would leave them on.
