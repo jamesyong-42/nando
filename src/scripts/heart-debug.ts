@@ -50,7 +50,7 @@ export function setupHeartDebug(): (point: Point, verdict: Verdict | undefined) 
           `off    ${best.off.toFixed(3)}  (≤ ${HEART.off})`,
           `cleft  ${best.cleft.toFixed(3)}  (≥ ${HEART.cleft})`,
           `point  ${best.foot.toFixed(3)}  (≤ ${HEART.point})`,
-          `lean   ${((best.lean * 180) / Math.PI).toFixed(0)}°`,
+          `lean   ${((best.lean * 180) / Math.PI).toFixed(0)}°  slant ${best.slant.toFixed(2)}  wide ${best.stretch.toFixed(2)}`,
           `size   ${best.width.toFixed(0)} × ${best.height.toFixed(0)}`,
         ]
       : ['no loop closed yet'];

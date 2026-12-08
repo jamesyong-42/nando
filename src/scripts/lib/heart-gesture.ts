@@ -2,10 +2,13 @@
  * Recognises a heart drawn with the mouse, for the cursor's easter egg
  * (src/scripts/cursor.ts). The pen never lifts, so a heart is first a loop found in
  * the path (`closing`): what was drawn on the way to it does not count. The loop is then
- * laid over a few hearts, from every starting point, drawn either way round and tilted a
- * little (`align`), and must lie near one of them all the way round (`apart`). It also
- * has to show what makes a heart one: two lobes with a cleft between them, and a point
- * underneath (`form`).
+ * laid over a few hearts, from every starting point and drawn either way round, each
+ * leant, slanted and stretched to fit as a hand does (`align`), and must lie near one
+ * of them all the way round. It also has to show what makes a heart one: a cleft between
+ * two lobes (`dent`), and a point underneath (`foot`).
+ *
+ * The limits were set on hearts drawn by hand (heart-drawings.json, beside the tests)
+ * and on shapes that must not pass.
  */
 
 export interface Point {
@@ -29,16 +32,23 @@ export const HEART = {
   smallest: 90,
   /** How far apart a loop's ends may lie, as a share of its diagonal. */
   closes: 0.14,
-  /** How far a heart may lean, in radians. */
-  leans: (32 * Math.PI) / 180,
+  /** How far a heart may lean, in radians; how far it may slant, as a share of its height;
+   *  and how much wider or narrower than the schoolbook's it may be. */
+  leans: (40 * Math.PI) / 180,
+  slants: 0.55,
+  stretches: 1.6,
+  /** How often the lay of a heart on a loop is mended. */
+  mends: 3,
+  /** How many points along the heart a point of the loop may lie from its opposite. */
+  slips: 10,
   /** How far from the nearest of the hearts its outline may lie, on average, where the
-   *  outline's points lie 1 from its middle. A circle lies 0.12 from a heart. */
-  off: 0.08,
-  /** Width to height, at least and at most. */
-  slim: 0.6,
-  broad: 1.8,
-  /** How far the cleft dips under the lower lobe, at least, and under the top at most. */
-  cleft: 0.05,
+   *  outline's points lie 1 from its middle. Hearts drawn by hand lie 0.04 to 0.07 from
+   *  one, a circle 0.1. */
+  off: 0.075,
+  /** How deep the cleft is at least: how far the outline's deepest dent lies inside its
+   *  hull, against the hull's size (hearts drawn by hand: 0.2 to 0.43). And how far
+   *  under the top it reaches at most. */
+  cleft: 0.18,
   deepest: 0.6,
   /** How wide the lowest sixth of it may be: a point, not a bowl. */
   point: 0.5,
@@ -152,109 +162,255 @@ function level(points: readonly Place[]): { points: Place[]; middle: Place; size
 }
 
 /** The heart of the schoolbook, clockwise on the screen from its cleft. */
-function classic(wide: number, slant: number): Place[] {
+function classic(): Place[] {
   return Array.from({ length: 240 }, (_, index) => {
     const t = (2 * Math.PI * index) / 240;
-    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-    return { x: wide * 16 * Math.sin(t) ** 3 + slant * y, y };
+    return {
+      x: 16 * Math.sin(t) ** 3,
+      y: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)),
+    };
   });
 }
 
-/** The heart as most hands draw it: two round lobes, and straight sides down to a point. */
-function drawn(deep: number): Place[] {
-  const reach = Math.hypot(1, deep);
-  // Where a side leaves its lobe: the line from the point touches the circle there.
-  const leaves = Math.atan2(-deep, -1) + Math.acos(1 / reach);
-  const half: Place[] = [];
-  for (let index = 0; index <= 60; index++) {
-    const angle = Math.PI + ((leaves - Math.PI) * index) / 60;
-    half.push({ x: 1 + Math.cos(angle), y: -Math.sin(angle) });
-  }
-  const other = half
+/**
+ * The heart as most hands draw it: two round lobes that meet in the cleft, and straight
+ * sides down to a point. The lobes need not be of a size: a hand often makes one larger.
+ */
+function drawn(deep: number, left = 1, right = 1): Place[] {
+  /** One lobe from the cleft over its top to where its side leaves it: the line from the
+   *  point touches the circle there. */
+  const lobe = (radius: number) => {
+    const leaves = Math.atan2(-deep, -radius) + Math.acos(radius / Math.hypot(radius, deep));
+    return Array.from({ length: 61 }, (_, index) => {
+      const angle = Math.PI + ((leaves - Math.PI) * index) / 60;
+      return { x: radius * (1 + Math.cos(angle)), y: -radius * Math.sin(angle) };
+    });
+  };
+  const other = lobe(left)
     .slice(1)
     .reverse()
     .map((point) => ({ x: -point.x, y: point.y }));
-  return [...half, { x: 0, y: deep }, ...other];
+  return [...lobe(right), { x: 0, y: deep }, ...other];
 }
 
-let hearts: Place[][] | undefined;
+interface Heart {
+  points: Place[];
+  /** The sums of xx, xy and yy over the points a loop is first laid on (every other one). */
+  spread: [number, number, number];
+}
+
+let hearts: Heart[] | undefined;
 /** The hearts a loop is laid over, each at `HEART.samples` points. */
-function templates(): Place[][] {
-  hearts ??= [
-    classic(1, 0),
-    classic(0.78, 0),
-    classic(1.25, 0),
-    classic(1, 0.22),
-    classic(1, -0.22),
-    drawn(2.4),
-    drawn(3.2),
-  ].map((outline) => level(resample(outline, HEART.samples)).points);
+function templates(): Heart[] {
+  hearts ??= [classic(), drawn(2.4), drawn(3.2), drawn(2.6, 0.7, 1.3), drawn(2.6, 1.3, 0.7)].map(
+    (outline) => {
+      const points = level(resample(outline, HEART.samples)).points;
+      const spread: [number, number, number] = [0, 0, 0];
+      for (let index = 0; index < points.length; index += 2) {
+        const point = points[index];
+        if (!point) continue;
+        spread[0] += point.x * point.x;
+        spread[1] += point.x * point.y;
+        spread[2] += point.y * point.y;
+      }
+      return { points, spread };
+    },
+  );
   return hearts;
 }
 
-interface Fit {
-  alike: number;
+/**
+ * How a heart is laid on a loop: turned by `turn`, then slanted, stretched and sized.
+ * A point (x, y) of the heart lies at `size` × (`stretch` x + `slant` y, y), turned.
+ */
+interface Lay {
+  turn: number;
+  slant: number;
+  stretch: number;
+  size: number;
+  /** How much of the loop it accounts for; the more the better. */
+  holds: number;
+}
+
+/**
+ * The best way to lay a heart on a loop, given the sums over their paired points:
+ * `m` of loop × heart (xx, xy, yx, yy) and `s` of heart × heart (xx, xy, yy). Least
+ * squares, with the lean, the slant and the stretch held within what a heart may have.
+ */
+function lay(
+  m: readonly [number, number, number, number],
+  s: readonly [number, number, number],
+): Lay | undefined {
+  const det = s[0] * s[2] - s[1] * s[1];
+  if (det <= 0) return undefined;
+  // The first column of the unbound fit says how far the heart is turned.
+  const free = Math.atan2(m[2] * s[2] - m[3] * s[1], m[0] * s[2] - m[1] * s[1]);
+  const turn = Math.max(-HEART.leans, Math.min(HEART.leans, free));
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  // The loop stood up; across is then fitted on both of the heart's axes, down on one.
+  const xx = cos * m[0] + sin * m[2];
+  const xy = cos * m[1] + sin * m[3];
+  const yy = -sin * m[1] + cos * m[3];
+  const down = yy / s[2];
+  if (down <= 0) return undefined;
+  const wide = (xx * s[2] - xy * s[1]) / det / down;
+  const leant = (xy * s[0] - xx * s[1]) / det / down;
+  const stretch = Math.max(1 / HEART.stretches, Math.min(HEART.stretches, wide));
+  const slant = Math.max(-HEART.slants, Math.min(HEART.slants, leant));
+  const shared = stretch * xx + slant * xy + yy;
+  const own = stretch * stretch * s[0] + 2 * stretch * slant * s[1] + slant * slant * s[2] + s[2];
+  if (shared <= 0 || own <= 0) return undefined;
+  return { turn, slant, stretch, size: shared / own, holds: (shared * shared) / own };
+}
+
+/** A heart's points as a lay puts them on the loop. */
+function laid(heart: readonly Place[], by: Lay): Place[] {
+  const cos = Math.cos(by.turn);
+  const sin = Math.sin(by.turn);
+  return heart.map((point) => {
+    const x = by.size * (by.stretch * point.x + by.slant * point.y);
+    const y = by.size * point.y;
+    return { x: x * cos - y * sin, y: x * sin + y * cos };
+  });
+}
+
+/** The point of an outline nearest to a place: which, and how far off, squared. */
+function nearest(place: Place, outline: readonly Place[]): { index: number; gap: number } {
+  let index = 0;
+  let gap = Infinity;
+  for (let other = 0; other < outline.length; other++) {
+    const point = outline[other];
+    if (!point) continue;
+    const far = (place.x - point.x) ** 2 + (place.y - point.y) ** 2;
+    if (far < gap) {
+      gap = far;
+      index = other;
+    }
+  }
+  return { index, gap };
+}
+
+interface Fit extends Lay {
   /** The loop's point 0 lies on the heart's point `from`; `way` is 1 or -1 round it. */
   from: number;
   way: number;
-  /** How far the loop has to be turned to stand as the heart does, in radians. */
-  turn: number;
+  /** How far the loop lies from the heart so laid: see `HEART.off`. */
+  off: number;
+  /** The heart as laid, about the loop's middle, where the loop's points lie 1 from it. */
+  ideal: Place[];
 }
 
 /**
- * Lays a levelled loop over a levelled heart: from every other starting point and both
- * ways round, turned as far as helps but no further than a heart may lean.
+ * Lays a heart over a levelled loop. First point for point: from every other starting
+ * point and both ways round, as `lay` puts it. A hand slants and stretches a heart, so
+ * the points do not stay opposite each other; the lay is then mended a few times from
+ * the points that lie nearest each other. What is left between the two is `off`.
  */
-function align(loop: readonly Place[], heart: readonly Place[]): Fit {
+function align(loop: readonly Place[], heart: Heart): Fit | undefined {
   const count = loop.length;
-  let fit: Fit = { alike: -1, from: 0, way: 1, turn: 0 };
-  for (const way of [1, -1]) {
-    for (let from = 0; from < count; from += 2) {
-      let along = 0;
-      let across = 0;
+  let best: Lay | undefined;
+  let from = 0;
+  let way = 1;
+  for (const round of [1, -1]) {
+    for (let start = 0; start < count; start += 2) {
+      const m: [number, number, number, number] = [0, 0, 0, 0];
       for (let index = 0; index < count; index += 2) {
         const p = loop[index];
-        const t = heart[(((from + way * index) % count) + count) % count];
+        const t = heart.points[(((start + round * index) % count) + count) % count];
         if (!p || !t) continue;
-        along += p.x * t.x + p.y * t.y;
-        across += p.x * t.y - p.y * t.x;
+        m[0] += p.x * t.x;
+        m[1] += p.x * t.y;
+        m[2] += p.y * t.x;
+        m[3] += p.y * t.y;
       }
-      const turn = Math.max(-HEART.leans, Math.min(HEART.leans, Math.atan2(across, along)));
-      const alike = (along * Math.cos(turn) + across * Math.sin(turn)) / (count / 2);
-      if (alike > fit.alike) fit = { alike, from, way, turn };
+      const found = lay(m, heart.spread);
+      if (found && (!best || found.holds > best.holds)) {
+        best = found;
+        from = start;
+        way = round;
+      }
     }
   }
-  return fit;
+  if (!best) return undefined;
+
+  let now = { lay: best, ideal: laid(heart.points, best) };
+  let kept = now;
+  let off = Infinity;
+  for (let mend = 0; ; mend++) {
+    const m: [number, number, number, number] = [0, 0, 0, 0];
+    const s: [number, number, number] = [0, 0, 0];
+    let sum = 0;
+    let pairs = 0;
+    const pair = (p: Place, t: Place, gap: number) => {
+      m[0] += p.x * t.x;
+      m[1] += p.x * t.y;
+      m[2] += p.y * t.x;
+      m[3] += p.y * t.y;
+      s[0] += t.x * t.x;
+      s[1] += t.x * t.y;
+      s[2] += t.y * t.y;
+      sum += Math.sqrt(gap);
+      pairs++;
+    };
+    // Each point of the loop with the nearest of the heart's, and the other way about.
+    for (let index = 0; index < count; index += 2) {
+      const p = loop[index];
+      const at = p && nearest(p, now.ideal);
+      const t = at && heart.points[at.index];
+      if (p && at && t) pair(p, t, at.gap);
+    }
+    for (let index = 0; index < count; index += 2) {
+      const t = now.ideal[index];
+      const own = heart.points[index];
+      const at = t && nearest(t, loop);
+      const p = at && loop[at.index];
+      if (at && p && own) pair(p, own, at.gap);
+    }
+    const apart = sum / Math.max(1, pairs);
+    // A mend that leaves the two further apart is not kept.
+    if (apart >= off) break;
+    off = apart;
+    kept = now;
+    const mended = mend < HEART.mends ? lay(m, s) : undefined;
+    if (!mended) break;
+    now = { lay: mended, ideal: laid(heart.points, mended) };
+  }
+  return { ...kept.lay, from, way, off, ideal: kept.ideal };
+}
+
+/** The corners of the smallest outline without a dent that holds all the points. */
+function hull(points: readonly Place[]): Place[] {
+  const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const turns = (o: Place, a: Place, b: Place) =>
+    (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const half = (from: readonly Place[]) => {
+    const edge: Place[] = [];
+    for (const point of from) {
+      for (;;) {
+        const a = edge.at(-2);
+        const b = edge.at(-1);
+        if (!a || !b || turns(a, b, point) > 0) break;
+        edge.pop();
+      }
+      edge.push(point);
+    }
+    return edge.slice(0, -1);
+  };
+  return [...half(sorted), ...half(sorted.reverse())];
 }
 
 /**
- * How far two levelled outlines lie apart where they lie nearest: from each point of
- * either to the other, on average. Unlike `align`, this does not mind which point of
- * the one was drawn at which point of the other.
+ * The cleft of an upright outline: its deepest dent, which is as far as any of its
+ * points lies inside its hull. `depth` is against the hull's size (the root of its
+ * area), `under` is how far below the top the dent reaches, as a share of the height.
+ * Also the size of the outline's box.
  */
-function apart(loop: readonly Place[], heart: readonly Place[]): number {
-  const one = (from: readonly Place[], to: readonly Place[]) => {
-    let sum = 0;
-    let count = 0;
-    for (let index = 0; index < from.length; index += 2) {
-      const p = from[index];
-      if (!p) continue;
-      let nearest = Infinity;
-      for (const t of to) nearest = Math.min(nearest, (p.x - t.x) ** 2 + (p.y - t.y) ** 2);
-      sum += Math.sqrt(nearest);
-      count++;
-    }
-    return sum / Math.max(1, count);
-  };
-  return (one(loop, heart) + one(heart, loop)) / 2;
-}
-
-/** How deep the cleft of an upright outline is, and how wide its foot, in its own box. */
-function form(points: readonly Place[]) {
-  let left = Infinity;
-  let right = -Infinity;
+function dent(points: readonly Place[]) {
   let top = Infinity;
   let bottom = -Infinity;
+  let left = Infinity;
+  let right = -Infinity;
   for (const point of points) {
     left = Math.min(left, point.x);
     right = Math.max(right, point.x);
@@ -263,11 +419,54 @@ function form(points: readonly Place[]) {
   }
   const width = right - left || 1;
   const height = bottom - top || 1;
-  // The outline's upper edge, column by column.
-  const columns = 40;
-  const edge = new Array<number>(columns).fill(Infinity);
-  let footLeft = Infinity;
-  let footRight = -Infinity;
+  const round = hull(points);
+  let area = 0;
+  let depth = 0;
+  let under = 0;
+  round.forEach((a, index) => {
+    const b = round[(index + 1) % round.length];
+    if (b) area += (a.x * b.y - b.x * a.y) / 2;
+  });
+  for (const point of points) {
+    let inside = Infinity;
+    round.forEach((a, index) => {
+      const b = round[(index + 1) % round.length];
+      if (!b) return;
+      const x = b.x - a.x;
+      const y = b.y - a.y;
+      const along = Math.max(
+        0,
+        Math.min(1, ((point.x - a.x) * x + (point.y - a.y) * y) / (x * x + y * y || 1)),
+      );
+      inside = Math.min(inside, Math.hypot(point.x - a.x - along * x, point.y - a.y - along * y));
+    });
+    if (Number.isFinite(inside) && inside > depth) {
+      depth = inside;
+      under = (point.y - top) / height;
+    }
+  }
+  return { width, height, depth: depth / Math.sqrt(Math.abs(area) || 1), under };
+}
+
+/**
+ * The foot of an upright outline: how wide its lowest sixth is, and where across its
+ * very lowest point lies, both as shares of the width.
+ */
+function foot(points: readonly Place[]) {
+  let top = Infinity;
+  let bottom = -Infinity;
+  let left = Infinity;
+  let right = -Infinity;
+  for (const point of points) {
+    left = Math.min(left, point.x);
+    right = Math.max(right, point.x);
+    top = Math.min(top, point.y);
+    bottom = Math.max(bottom, point.y);
+  }
+  const width = right - left || 1;
+  const height = bottom - top || 1;
+  let from = Infinity;
+  let to = -Infinity;
   let lowest = 0.5;
   for (let index = 0; index < points.length; index++) {
     const a = points[index];
@@ -277,30 +476,14 @@ function form(points: readonly Place[]) {
     for (let step = 0; step < steps; step++) {
       const u = (a.x + ((b.x - a.x) * step) / steps - left) / width;
       const v = (a.y + ((b.y - a.y) * step) / steps - top) / height;
-      const column = Math.min(columns - 1, Math.floor(u * columns));
-      edge[column] = Math.min(edge[column] ?? Infinity, v);
       if (v >= 5 / 6) {
-        footLeft = Math.min(footLeft, u);
-        footRight = Math.max(footRight, u);
+        from = Math.min(from, u);
+        to = Math.max(to, u);
       }
       if (v >= 0.999) lowest = u;
     }
   }
-  // The cleft: the place in the upper edge that lies deepest under the tops on both sides.
-  let cleft = 0;
-  let dip = 0;
-  for (let column = 1; column < columns - 1; column++) {
-    const here = edge[column] ?? Infinity;
-    if (!Number.isFinite(here)) continue;
-    const before = Math.min(...edge.slice(0, column));
-    const after = Math.min(...edge.slice(column + 1));
-    const under = here - Math.max(before, after);
-    if (under > cleft) {
-      cleft = under;
-      dip = here;
-    }
-  }
-  return { width, height, cleft, dip, foot: footRight - footLeft, lowest };
+  return { wide: to - from, lowest };
 }
 
 export interface Verdict {
@@ -311,6 +494,8 @@ export interface Verdict {
    *  its foot. */
   off: number;
   lean: number;
+  slant: number;
+  stretch: number;
   cleft: number;
   foot: number;
   /** How far apart its ends were left, in pixels, and when the loop was begun. */
@@ -333,57 +518,69 @@ export function judge(path: readonly Point[], start = 0): Verdict {
   const last = loop.at(-1);
   const outline = resample(loop, HEART.samples);
   const levelled = level(outline);
-  let fit: Fit = { alike: -1, from: 0, way: 1, turn: 0 };
-  let like: readonly Place[] = [];
-  let off = Infinity;
-  let upright: Place[] = levelled.points;
+  let fit: Fit | undefined;
   for (const heart of templates()) {
     const found = align(levelled.points, heart);
-    const c = Math.cos(found.turn);
-    const s = Math.sin(found.turn);
-    const stood = levelled.points.map((p) => ({ x: p.x * c - p.y * s, y: p.x * s + p.y * c }));
-    const away = apart(stood, heart);
-    if (away < off) {
-      off = away;
-      fit = found;
-      like = heart;
-      upright = stood;
-    }
+    if (found && (!fit || found.off < fit.off)) fit = found;
   }
-  const cos = Math.cos(fit.turn);
-  const sin = Math.sin(fit.turn);
-  const shape = form(upright);
-  const width = shape.width * levelled.size;
-  const height = shape.height * levelled.size;
+  const turn = fit?.turn ?? 0;
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  // The loop stood up, and then with the hand's slant and stretch taken out of it: the
+  // cleft and the point are looked for in the heart's own proportions.
+  const upright = levelled.points.map((p) => ({
+    x: p.x * cos + p.y * sin,
+    y: -p.x * sin + p.y * cos,
+  }));
+  const plain = fit
+    ? upright.map((p) => ({ x: (p.x - fit.slant * p.y) / fit.stretch, y: p.y }))
+    : upright;
+  const cleft = dent(upright);
+  const point = foot(plain);
+  const width = cleft.width * levelled.size;
+  const height = cleft.height * levelled.size;
   const count = outline.length;
+  // The heart under each point of the loop: the nearest part of it, looked for about
+  // where it lies if both are walked at one pace.
   const ideal = outline.map((_, index) => {
-    const t = like[(((fit.from + fit.way * index) % count) + count) % count] ?? { x: 0, y: 0 };
+    const own = levelled.points[index];
+    let under: Place | undefined;
+    let least = Infinity;
+    for (let near = -HEART.slips; fit && own && near <= HEART.slips; near++) {
+      const t = fit.ideal[(((fit.from + fit.way * index + near) % count) + count) % count];
+      const gap = t ? (t.x - own.x) ** 2 + (t.y - own.y) ** 2 : Infinity;
+      if (t && gap < least) {
+        least = gap;
+        under = t;
+      }
+    }
     return {
-      x: levelled.middle.x + (t.x * cos + t.y * sin) * levelled.size,
-      y: levelled.middle.y + (-t.x * sin + t.y * cos) * levelled.size,
+      x: levelled.middle.x + (under ?? own ?? { x: 0 }).x * levelled.size,
+      y: levelled.middle.y + (under ?? own ?? { y: 0 }).y * levelled.size,
     };
   });
+  const off = fit?.off ?? Infinity;
   const lacks =
     loop.length < 16
       ? 'points'
       : width < HEART.smallest || height < HEART.smallest
         ? 'size'
-        : width / height < HEART.slim || width / height > HEART.broad
-          ? 'proportion'
-          : off > HEART.off
-            ? 'likeness'
-            : shape.cleft < HEART.cleft || shape.dip > HEART.deepest
-              ? 'cleft'
-              : shape.foot > HEART.point || Math.abs(shape.lowest - 0.5) > 0.3
-                ? 'point'
-                : '';
+        : off > HEART.off
+          ? 'likeness'
+          : cleft.depth < HEART.cleft || cleft.under > HEART.deepest
+            ? 'cleft'
+            : point.wide > HEART.point || Math.abs(point.lowest - 0.5) > 0.3
+              ? 'point'
+              : '';
   return {
     heart: lacks === '',
     lacks,
     off,
-    lean: -fit.turn,
-    cleft: shape.cleft,
-    foot: shape.foot,
+    lean: turn,
+    slant: fit?.slant ?? 0,
+    stretch: fit?.stretch ?? 1,
+    cleft: cleft.depth,
+    foot: point.wide,
     gap: first && last ? Math.hypot(last.x - first.x, last.y - first.y) : 0,
     since: first?.time ?? 0,
     middle: levelled.middle,

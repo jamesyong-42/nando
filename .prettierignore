@@ -8,3 +8,6 @@ pnpm-lock.yaml
 # Static media and the source archive
 public/
 media-sources/
+
+# Drawings recorded with ?heart=debug: a point to a line would run to thousands of lines.
+src/scripts/lib/heart-drawings.json

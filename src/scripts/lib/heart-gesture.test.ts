@@ -1,5 +1,27 @@
+import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
+import recorded from './heart-drawings.json';
 import { closing, extend, HEART, judge, readHeart, resample, type Point } from './heart-gesture';
+
+/**
+ * Hearts drawn by hand with a mouse, one to an entry, as `?heart=debug` saves them: the
+ * pen's path as x, y and milliseconds. Add to them before changing a limit.
+ */
+const drawings = z
+  .array(
+    z.object({
+      heart: z.boolean(),
+      path: z.array(z.tuple([z.number(), z.number(), z.number()])),
+    }),
+  )
+  .parse(recorded);
+
+/** A recorded drawing as the cursor's pen, or as the other hand would have drawn it. */
+function pen(drawing: (typeof drawings)[number], mirrored = false): Point[] {
+  const path: Point[] = [];
+  for (const [x, y, time] of drawing.path) extend(path, { x: mirrored ? 2000 - x : x, y, time });
+  return path;
+}
 
 interface Place {
   x: number;
@@ -156,7 +178,7 @@ describe('readHeart', () => {
   });
 
   it('leaning, but not lying on its side or upside down', () => {
-    for (const tilt of [-25, -12, 12, 25]) expect(seen(draw(shapes.heart(), { tilt }))).toBe(true);
+    for (const tilt of [-35, -12, 12, 35]) expect(seen(draw(shapes.heart(), { tilt }))).toBe(true);
     for (const tilt of [-90, 90, 180]) expect(seen(draw(shapes.heart(), { tilt }))).toBe(false);
   });
 
@@ -208,6 +230,28 @@ describe('readHeart', () => {
   });
 });
 
+describe('hearts drawn by hand', () => {
+  // The fourth is the one heart of the thirty that is not seen: its right side stops
+  // well short of the point, and one lobe is half the other's size.
+  const unseen = [3];
+  const hearts = drawings.map((drawing, index) => ({ drawing, index }));
+
+  it('are recognised', () => {
+    const missed = hearts.filter(({ drawing }) => drawing.heart && !seen(pen(drawing)));
+    expect(missed.map(({ index }) => index)).toEqual(unseen);
+  });
+
+  it('and as the other hand draws them', () => {
+    const missed = hearts.filter(({ drawing }) => drawing.heart && !seen(pen(drawing, true)));
+    expect(missed.map(({ index }) => index)).toEqual(unseen);
+  });
+
+  it('and what was not meant as one is not', () => {
+    const taken = hearts.filter(({ drawing }) => !drawing.heart && seen(pen(drawing)));
+    expect(taken.map(({ index }) => index)).toEqual([]);
+  });
+});
+
 describe('judge', () => {
   it('says what a loop lacks', () => {
     expect(judge(draw(shapes.heart())).lacks).toBe('');
@@ -224,7 +268,8 @@ describe('judge', () => {
       return Math.hypot(point.x - to.x, point.y - to.y);
     });
     expect(Math.max(...apart)).toBeLessThan(0.1 * verdict.width);
-    expect((verdict.lean * 180) / Math.PI).toBeCloseTo(10, 0);
+    // A lean can as well be read as a slant: the two together stand the heart up.
+    expect(Math.abs((verdict.lean * 180) / Math.PI - 10)).toBeLessThan(6);
   });
 });
 
