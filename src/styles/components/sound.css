@@ -7,7 +7,8 @@
      drawn here so that they can show what the sound is doing. Its measures are those of
      the original's picture, a hundredth of the button's width to the unit (`--u`): dots
      6.5 across and 13 apart in grey, a little left of the button's middle, which stretch
-     into bars of 21, 16 and 25. */
+     into bars of 21, 16 and 25. Only its height is not the original's: that is the
+     navigation's. */
   .sound-indicator {
     position: fixed;
     top: 0;
@@ -17,7 +18,9 @@
     align-items: center;
     justify-content: center;
     width: max(36px, 3vw);
-    height: max(36px, 3.9vw);
+    /* As tall as the navigation's links (layout.css), so that its bars and its words
+       stand level with theirs. */
+    height: max(32px, 3vw);
     border: 0;
     padding: 0;
     background: transparent;
