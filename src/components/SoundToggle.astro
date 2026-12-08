@@ -6,9 +6,9 @@
 interface Props {
   /**
    * `intro`: the dark pill on the opening spread, with its words, as the invitation.
-   * `corner`: at the top of every page, four bars that are stubs while the sound is off
-   * and move while it sounds; its words show only under the pointer and for a moment
-   * after a change.
+   * `corner`: at the top of every page, the original's three dots, which stretch into
+   * bars while it sounds; its words show only under the pointer and for a moment after
+   * a change.
    */
   place: 'corner' | 'intro';
 }
@@ -32,7 +32,6 @@ const { place } = Astro.props;
 ) : (
   <button hidden type="button" class="sound-indicator" aria-pressed="false" data-sound data-jelly>
     <span class="sound-bars" aria-hidden="true">
-      <i />
       <i />
       <i />
       <i />

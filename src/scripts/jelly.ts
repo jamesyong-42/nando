@@ -1,5 +1,14 @@
 import { Drag, DRAG_REACH } from '../webgl/scenes/media-cards/drag';
-import { atRest, BOLD, DRAG_SIDE, letterPose, REACH, type Point } from './lib/jelly';
+import {
+  atRest,
+  BOLD,
+  DRAG_SIDE,
+  letterPose,
+  REACH,
+  type Grip,
+  type Lens,
+  type Point,
+} from './lib/jelly';
 import { wordsOf } from './lib/letters';
 import { media } from './lib/preferences';
 import { Spring } from './lib/spring';
@@ -20,6 +29,10 @@ const BODY = { hot: 1.04, pressed: 0.93, frequency: 15, swing: 0.3 } as const;
 /** …how far it goes with the pull on its letters, and how much its wobble flattens it. */
 const BODY_FOLLOWS = 0.7;
 const BODY_SQUASH = 0.012;
+/** The rule under a link: how thick, in ems (at least a pixel), and a point of it every so many. */
+const RULE = { thick: 0.05, every: 0.3 } as const;
+/** How long a rule takes to run off its end (controls.css), in ms: it is followed that long. */
+const RULE_GOES = 420;
 /** The longest step between two frames that is taken at face value, in seconds. */
 const LONGEST_STEP = 1 / 30;
 
@@ -155,14 +168,44 @@ export class Jelly {
   private placed = false;
   private last: Point | undefined;
   private shift: Point = { x: 0, y: 0 };
+  /** The lines of the lettering, from the host's middle: where a rule runs under each. */
+  private lines: { from: number; to: number; y: number }[] = [];
+  private rule: SVGPathElement | undefined;
+  private ruled = false;
+  private followed = 0;
 
   /**
    * @param body The host is a button that swells, gives and follows as a whole.
+   * @param link The host leads somewhere: a rule is drawn under its lettering while the
+   *   pointer or the keyboard is on it, and is in the jelly with the letters.
    */
   constructor(
     readonly host: HTMLElement,
     private readonly body = false,
+    private readonly link = false,
   ) {}
+
+  /** Draws the rule under the lettering, or lets it run off its end. */
+  underline(on: boolean) {
+    if (!this.link || on === this.ruled) return;
+    this.ruled = on;
+    this.rule ??= rules().appendChild(
+      document.createElementNS('http://www.w3.org/2000/svg', 'path'),
+    );
+    this.rule.setAttribute('pathLength', '1');
+    if (on) {
+      const style = getComputedStyle(this.host);
+      this.rule.style.stroke = style.color;
+      this.rule.style.strokeWidth = `${Math.max(1, RULE.thick * Number.parseFloat(style.fontSize))}px`;
+      // From its start, every time: put back there before it is drawn.
+      delete this.rule.dataset.rule;
+      this.rule.getBoundingClientRect();
+      this.rule.dataset.rule = 'in';
+    } else {
+      this.rule.dataset.rule = 'out';
+      this.followed = performance.now() + RULE_GOES;
+    }
+  }
 
   /** Reads where the letters rest. Only while nothing has moved them. */
   measure() {
@@ -178,6 +221,35 @@ export class Jelly {
         moved: false,
       };
     });
+    // A line of lettering is a box of its own: one rule under each.
+    this.lines = [...this.host.querySelectorAll<HTMLElement>('.jelly-line')].flatMap((line) =>
+      [...line.getClientRects()]
+        .filter((part) => part.width > 0)
+        .map((part) => ({
+          from: part.left - middle.x,
+          to: part.right - middle.x,
+          y: part.bottom - middle.y,
+        })),
+    );
+  }
+
+  /** The rule's path: each of its points goes where a letter there would. */
+  private trace(middle: Point, lens: Lens, grip: Grip): string {
+    const every = Math.max(3, RULE.every * this.size);
+    return this.lines
+      .map((line) => {
+        const count = Math.max(1, Math.ceil((line.to - line.from) / every));
+        let path = '';
+        for (let index = 0; index <= count; index++) {
+          const x = line.from + ((line.to - line.from) * index) / count;
+          const pose = letterPose({ x, y: line.y }, lens, grip);
+          const px = (middle.x + x + pose.x).toFixed(2);
+          const py = (middle.y + line.y + pose.y).toFixed(2);
+          path += `${index === 0 ? 'M' : 'L'}${px} ${py}`;
+        }
+        return path;
+      })
+      .join('');
   }
 
   /** Moves on by `seconds`. False once everything has come to rest. */
@@ -242,6 +314,9 @@ export class Jelly {
       letter.moved = true;
     }
 
+    const following = this.ruled || performance.now() < this.followed;
+    if (this.rule && following) this.rule.setAttribute('d', this.trace(middle, lens, grip));
+
     let swelling = false;
     if (this.body) {
       const full = at ? (this.pressed ? BODY.pressed : BODY.hot) : 1;
@@ -258,7 +333,7 @@ export class Jelly {
       if (idle) this.shift = { x: 0, y: 0 };
     }
 
-    return Boolean(at) || !settled || !this.drag.resting || swelling;
+    return Boolean(at) || !settled || !this.drag.resting || swelling || following;
   }
 
   /** Puts every letter back and reads them again: the host's text has been set anew. */
@@ -272,6 +347,18 @@ export class Jelly {
     letter.element.style.removeProperty('-webkit-text-stroke-width');
     letter.moved = false;
   }
+}
+
+let sheet: SVGSVGElement | undefined;
+/** Where the rules are drawn: over the window, since a link may lie in anything. */
+function rules(): SVGSVGElement {
+  if (!sheet) {
+    sheet = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    sheet.classList.add('jelly-rules');
+    sheet.setAttribute('aria-hidden', 'true');
+    document.body.append(sheet);
+  }
+  return sheet;
 }
 
 const awake = new Set<Jelly>();
@@ -300,8 +387,9 @@ export function wake(jelly: Jelly) {
  * The lettering of links and buttons marked `data-jelly` answers the pointer and the
  * keyboard as the lettering the scenes draw does: under the pointer the letters grow and
  * put on weight and their neighbours move aside, and they are pulled along with it and
- * swing back like jelly. A press pushes them in. The text is taken apart only when it
- * is first needed, and only where letters may move; everywhere else it is left as it
+ * swing back like jelly. A press pushes them in. Under a link's lettering a rule is drawn
+ * meanwhile, which is in the same jelly. The text is taken apart only when it is first
+ * needed, and only where letters may move; everywhere else it is left as it
  * is, and the plain underline of a link stays.
  *
  * What moves is the text directly inside the host, or inside anything in it marked
@@ -319,7 +407,7 @@ export function setupJelly() {
   const jellyOf = (host: HTMLElement) => {
     let jelly = jellies.get(host);
     if (!jelly) {
-      jelly = new Jelly(host, host.dataset.jelly === 'body');
+      jelly = new Jelly(host, host.dataset.jelly === 'body', host.matches('a, summary'));
       jellies.set(host, jelly);
     }
     return jelly;
@@ -331,11 +419,14 @@ export function setupJelly() {
     if (prepare(host)) jelly.reset();
     change(jelly);
     host.dataset.hot = '';
+    jelly.underline(true);
     wake(jelly);
   };
   const cool = (host: HTMLElement) => {
     const jelly = jellies.get(host);
-    if (!jelly?.aim && !jelly?.centred) delete host.dataset.hot;
+    if (jelly?.aim || jelly?.centred) return;
+    delete host.dataset.hot;
+    jelly?.underline(false);
   };
 
   document.addEventListener('pointerover', (event) => {

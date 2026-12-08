@@ -17,42 +17,79 @@
   .jelly-letter {
     display: inline-block;
   }
+  /* The rule under a link's lettering while the pointer or the keyboard is on it: what
+     says it is a link. The script draws each as a path over the window, and bends it with
+     the letters. It is drawn from its start (`in`), and runs on off its end (`out`). */
+  .jelly-rules {
+    position: fixed;
+    z-index: 31;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .jelly-rules path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .jelly-rules path[data-rule='in'] {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.5s cubic-bezier(0.3, 0.8, 0.2, 1);
+  }
+  .jelly-rules path[data-rule='out'] {
+    stroke-dashoffset: -1;
+    transition: stroke-dashoffset 0.4s cubic-bezier(0.5, 0, 0.3, 1);
+  }
   /* The text kept beside the letters for screen readers is not for selecting. */
   .jelly > .sr-only {
     user-select: none;
   }
 
-  /* The dark pill of the media controls. Under the pointer it fills from below, as the
-     wash fills the window, and it gives a little when pressed. */
+  /* The dark pill of the media and sound controls. Under the pointer it fills with white
+     from below, as the wash fills the window: a dome that swells until it has covered
+     the pill, border and all. Once it has, the pill itself is white, so that nothing of
+     its own colour is left along its edge. Pressed, it gives; let go, it swings back and
+     past, like jelly. */
   .sound-toggle,
   .media-control,
   .slide-controls button {
     border: 1px solid rgb(255 255 255 / 0.25);
     border-radius: 2rem;
-    background: linear-gradient(#fff, #fff) no-repeat 50% 100% / 100% 0 rgb(20 20 20 / 0.85);
+    background: radial-gradient(ellipse at 50% 100%, #fff 70.4%, transparent 70.9%) no-repeat 50%
+      100% / 140% 0 border-box rgb(20 20 20 / 0.85);
     color: #fff;
     font-family: Arial, sans-serif;
     transition:
-      background-size 0.32s cubic-bezier(0.3, 0.7, 0.2, 1),
-      color 0.2s 0.06s,
+      background-size 0.42s cubic-bezier(0.3, 0.7, 0.2, 1),
+      background-color 0s,
+      color 0.2s 0.08s,
       scale 0.45s cubic-bezier(0.3, 2.2, 0.4, 1);
   }
+  .sound-toggle:focus-visible,
   .media-control:focus-visible,
   .slide-controls button:focus-visible {
-    background-size: 100% 100%;
+    background-color: #fff;
+    background-size: 320% 320%;
     color: #141414;
+    transition-delay: 0s, 0.36s, 0.08s, 0s;
   }
-  /* Pressed in at once; let go, it swings back and past, like jelly. */
   .media-control:active,
   .slide-controls button:active {
     scale: 0.92;
-    transition-duration: 0.32s, 0.2s, 0.08s;
+    transition-duration: 0.42s, 0s, 0.2s, 0.08s;
   }
   @media (hover: hover) {
+    .sound-toggle:hover,
     .media-control:hover,
     .slide-controls button:hover {
-      background-size: 100% 100%;
+      background-color: #fff;
+      background-size: 320% 320%;
       color: #141414;
+      transition-delay: 0s, 0.36s, 0.08s, 0s;
     }
   }
 

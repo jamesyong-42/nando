@@ -122,7 +122,9 @@ test.describe('desktop', () => {
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(toggle.locator('[data-sound-state]')).toHaveText('On');
     await expect(toggle).toHaveAccessibleName('Sound: On');
-    // The pill is the original's: dark while the sound is off, acid while it is on.
+    // The pill is the original's: white under the pointer, and acid while the sound is on.
+    await expect(toggle).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await page.mouse.move(400, 300);
     await expect(toggle).toHaveCSS('background-color', 'rgb(226, 255, 59)');
     await expect(indicator).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('html')).toHaveAttribute('data-audio', /^(on|playing)$/);
@@ -151,7 +153,7 @@ test.describe('desktop', () => {
     await expect(page.locator('html')).not.toHaveAttribute('data-audio');
   });
 
-  test('the bars at the top of the page stand up under the pointer, with their words', async ({
+  test('the dots at the top of the page stand up as bars under the pointer, with their words', async ({
     page,
   }) => {
     await page.goto('/peguinandwhale/');
@@ -160,6 +162,7 @@ test.describe('desktop', () => {
     const label = indicator.locator('.sound-label');
     await settleAnimations(page);
     const shows = () => bar.evaluate((element) => getComputedStyle(element).clipPath);
+    await expect(indicator.locator('.sound-bars i')).toHaveCount(3);
     const stub = await shows();
     await expect(label).toHaveCSS('opacity', '0');
     await indicator.hover();
@@ -197,6 +200,11 @@ test.describe('desktop', () => {
     const letters = link.locator('.jelly-letter');
     await expect(letters).toHaveCount(before.length);
     await expect(link).toHaveAccessibleName('More Work');
+    // A rule under it says it is a link, drawn while the pointer is on it.
+    const rule = page.locator('.jelly-rules path');
+    await expect(rule).toHaveAttribute('data-rule', 'in');
+    await expect(rule).toHaveCSS('stroke-dashoffset', '0px');
+    expect(await rule.getAttribute('d')).toMatch(/^M[\d.]+ [\d.]+L/);
     // The letter under the pointer has grown and put on weight; the script moves it.
     const first = await letters.first().boundingBox();
     await page.mouse.move(
@@ -223,6 +231,7 @@ test.describe('desktop', () => {
 
     await page.mouse.move(700, 500);
     await expect(link).not.toHaveAttribute('data-hot');
+    await expect(rule).toHaveAttribute('data-rule', 'out');
     // …and they come to rest with nothing done to them.
     await expect
       .poll(() =>

@@ -1,10 +1,13 @@
 /* The two sound buttons (src/components/SoundToggle.astro, src/scripts/sound.ts): the
-   bars at the top of every page and the pill on the opening spread. The script says on the
+   dots at the top of every page and the pill on the opening spread. The script says on the
    document whether the sound is on (`data-audio`), and whether it can be heard just now
    (`data-audio="playing"`); the bars show that. */
 @layer components {
-  /* The bars at the top of every page, over whatever scrolls by, in the navigation's
-     type. */
+  /* The three dots at the top of every page, over whatever scrolls by: the original's,
+     drawn here so that they can show what the sound is doing. Its measures are those of
+     the original's picture, a hundredth of the button's width to the unit (`--u`): dots
+     6.5 across and 13 apart in grey, a little left of the button's middle, which stretch
+     into bars of 21, 16 and 25. */
   .sound-indicator {
     position: fixed;
     top: 0;
@@ -25,109 +28,103 @@
     text-transform: uppercase;
     letter-spacing: 0.25em;
     white-space: nowrap;
-    /* How much of a bar is cut away at each end while nothing sounds: a stub is left. */
-    --rest: 36%;
+    --u: calc(max(36px, 3vw) / 100);
   }
   .sound-bars {
     flex: none;
     display: flex;
-    gap: 0.3em;
-    height: 1.5em;
-    font-size: 1.35em;
+    gap: calc(6.5 * var(--u));
+    height: calc(31.5 * var(--u));
+    translate: calc(-6.5 * var(--u)) 0;
+    color: #909090;
     /* Pressed in at once; let go, they swing back and past, like jelly. */
-    transition: scale 0.45s cubic-bezier(0.3, 2.2, 0.4, 1);
+    transition:
+      scale 0.45s cubic-bezier(0.3, 2.2, 0.4, 1),
+      color 0.3s;
   }
   .sound-indicator:active .sound-bars {
     scale: 0.78;
-    transition-duration: 0.08s;
+    transition-duration: 0.08s, 0.3s;
   }
-  /* A bar is as tall as it can get, and shows as much of itself as it should: a stub
-     when nothing sounds, all four alike. Cut with `clip-path`, so that its ends stay
-     round. */
+  /* As the original darkens its picture while the sound is on. */
+  :root[data-audio] .sound-bars {
+    color: #565656;
+  }
+  /* A bar is as tall as the tallest gets, and shows as much of itself as it should: a
+     dot when nothing sounds (`--dot` is cut away at each end). Cut with `clip-path`, so
+     that its ends stay round. `--full` leaves the bar the original stretches the dot to,
+     `--mid` the shorter one it falls back to between. */
   .sound-bars i {
-    width: max(2px, 0.22em);
+    width: calc(6.5 * var(--u));
     border-radius: 1em;
     background: currentcolor;
-    clip-path: inset(var(--rest) 0 round 1em);
+    --dot: 39.68%;
+    clip-path: inset(var(--dot) 0 round 1em);
     transition: clip-path 0.4s cubic-bezier(0.3, 1.5, 0.4, 1) calc(var(--n) * 40ms);
-    /* They stir once as the page opens, to say they are there. */
-    animation: sound-stir 0.55s ease-in-out calc(0.5s + var(--n) * 90ms) 2 alternate backwards;
+    /* As a page opens they play the original's figure once: twice up into bars and back. */
+    animation: sound-figure 2.2s ease-in-out calc(var(--n) * 90ms) backwards;
   }
   .sound-bars i:nth-child(1) {
     --n: 0;
-    --peak: 24%;
-    --beat: 0.92s;
-    --l1: 30%;
-    --l2: 8%;
-    --l3: 26%;
-    --l4: 14%;
+    --full: 6.3%;
+    --mid: 14.8%;
   }
   .sound-bars i:nth-child(2) {
     --n: 1;
-    --peak: 4%;
-    --beat: 1.18s;
-    --l1: 6%;
-    --l2: 30%;
-    --l3: 0%;
-    --l4: 22%;
+    --full: 14.1%;
+    --mid: 20.5%;
   }
   .sound-bars i:nth-child(3) {
     --n: 2;
-    --peak: 30%;
-    --beat: 0.76s;
-    --l1: 24%;
-    --l2: 2%;
-    --l3: 34%;
-    --l4: 10%;
-  }
-  .sound-bars i:nth-child(4) {
-    --n: 3;
-    --peak: 14%;
-    --beat: 1.04s;
-    --l1: 12%;
-    --l2: 32%;
-    --l3: 16%;
-    --l4: 36%;
+    --full: 0%;
+    --mid: 9.9%;
   }
   /* Under the pointer they stand up: what a click will start. */
   .sound-indicator[data-hot] .sound-bars i,
   .sound-indicator:focus-visible .sound-bars i {
-    clip-path: inset(var(--peak) 0 round 1em);
+    clip-path: inset(var(--full) 0 round 1em);
   }
   /* On, with nothing to hear just now (the pointer rests, or a film plays): they breathe. */
   :root[data-audio] .sound-bars i {
-    animation: sound-breathe 2.4s ease-in-out calc(var(--n) * -0.45s) infinite alternate;
+    animation: sound-breathe 2.4s ease-in-out calc(var(--n) * -0.5s) infinite alternate;
   }
-  /* Sounding: each bar keeps its own time. */
+  /* Sounding: the original's figure, over and over. */
   :root[data-audio='playing'] .sound-bars i {
-    animation: sound-dance var(--beat) ease-in-out calc(var(--n) * -0.3s) infinite;
+    animation: sound-figure 2.2s ease-in-out calc(var(--n) * 90ms) infinite;
   }
-  @keyframes sound-stir {
-    to {
-      clip-path: inset(14% 0 round 1em);
+  /* The original's own times, from its first dot. */
+  @keyframes sound-figure {
+    0%,
+    9%,
+    25%,
+    54.5%,
+    56.5%,
+    65.5%,
+    91%,
+    100% {
+      clip-path: inset(var(--dot) 0 round 1em);
+    }
+    18%,
+    31%,
+    38%,
+    58%,
+    71%,
+    78% {
+      clip-path: inset(var(--full) 0 round 1em);
+    }
+    34.5%,
+    42%,
+    74.5%,
+    82% {
+      clip-path: inset(var(--mid) 0 round 1em);
     }
   }
   @keyframes sound-breathe {
     from {
-      clip-path: inset(calc(var(--rest) - 4%) 0 round 1em);
+      clip-path: inset(var(--dot) 0 round 1em);
     }
     to {
-      clip-path: inset(calc(var(--peak) + 12%) 0 round 1em);
-    }
-  }
-  @keyframes sound-dance {
-    0%,
-    100% {
-      clip-path: inset(var(--l1) 0 round 1em);
-    }
-    25% {
-      clip-path: inset(var(--l2) 0 round 1em);
-    }
-    50% {
-      clip-path: inset(var(--l3) 0 round 1em);
-    }
-    75% {
-      clip-path: inset(var(--l4) 0 round 1em);
+      clip-path: inset(calc(var(--mid) + 12%) 0 round 1em);
     }
   }
 
@@ -185,28 +182,28 @@
     white-space: nowrap;
     box-shadow: 0 4px 20px rgb(0 0 0 / 0.27);
     backdrop-filter: blur(6px);
+    /* The pills' own, without the one on `scale`: the script moves this one. */
     transition:
-      background-size 0.32s cubic-bezier(0.3, 0.7, 0.2, 1),
-      background-color 0.25s,
-      color 0.2s 0.06s;
-  }
-  .sound-toggle:focus-visible {
-    background-size: 100% 100%;
-    color: #141414;
-  }
-  @media (hover: hover) {
-    .sound-toggle:hover {
-      background-size: 100% 100%;
-      color: #141414;
-    }
+      background-size 0.42s cubic-bezier(0.3, 0.7, 0.2, 1),
+      background-color 0s,
+      color 0.2s 0.08s;
   }
   .sound-toggle[aria-pressed='true'] {
     color: #141414;
     background-color: #e2ff3b;
   }
-  /* Around it, rings go out as sound does: one under the pointer, as an invitation; a
-     slow one while the sound is on with nothing to hear; one after another while it
-     sounds. */
+  /* After the rule above: under the pointer the pill is white, on or off. */
+  .sound-toggle:focus-visible {
+    background-color: #fff;
+  }
+  @media (hover: hover) {
+    .sound-toggle:hover {
+      background-color: #fff;
+    }
+  }
+  /* Around it, while the sound is on, rings go out as sound does: a slow one with
+     nothing to hear, one after another while it sounds. Each starts unseen, so that none
+     lies on the pill's edge. */
   .sound-toggle::before,
   .sound-toggle::after {
     content: '';
@@ -217,26 +214,26 @@
     opacity: 0;
     pointer-events: none;
   }
-  .sound-toggle[data-hot]::before {
-    animation: sound-ring 0.9s cubic-bezier(0.2, 0.6, 0.3, 1);
-  }
   :root[data-audio] .sound-toggle::before {
     animation: sound-ring 3.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
   }
   :root[data-audio='playing'] .sound-toggle::before,
   :root[data-audio='playing'] .sound-toggle::after {
-    animation: sound-ring 1.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+    animation: sound-ring 1.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
   }
   :root[data-audio='playing'] .sound-toggle::after {
-    animation-delay: 0.75s;
+    animation-delay: 0.8s;
   }
   @keyframes sound-ring {
     from {
-      inset: -1px;
-      opacity: 0.55;
+      inset: -0.15em;
+      opacity: 0;
+    }
+    18% {
+      opacity: 0.4;
     }
     to {
-      inset: -1.5em;
+      inset: -1.4em;
       opacity: 0;
     }
   }
@@ -261,7 +258,7 @@
   /* Without motion the bars still say that the sound is on. */
   @media (prefers-reduced-motion: reduce) {
     :root[data-audio] .sound-bars i {
-      clip-path: inset(var(--peak) 0 round 1em);
+      clip-path: inset(var(--mid) 0 round 1em);
     }
   }
   @media (forced-colors: active) {
