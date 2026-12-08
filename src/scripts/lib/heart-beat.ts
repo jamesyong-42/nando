@@ -48,6 +48,32 @@ export function echo(
   };
 }
 
+/**
+ * The second beat floods the window with ink, from the heart and in its shape, for the
+ * words to stand in: over the page they would be lost among its own text. How clear the
+ * ink is, how long it takes to show at all, to cover the window and to go again, and how
+ * long after the words have begun to leave it follows them.
+ */
+export const FLOOD = { alpha: 0.92, shows: 0.1, rises: 0.5, lingers: 0.15, drains: 0.6 } as const;
+
+/**
+ * The flood `since` seconds after the second beat: how large against the heart, and how
+ * clear. At 1 it is the heart itself, at `cover` it hides the window, at `least` it is
+ * the heart kept on the cursor. It grows by the same share each moment, so that it is
+ * seen as a heart before it is too large to be seen whole, and goes back the same way.
+ */
+export function flood(
+  since: number,
+  cover: number,
+  least: number,
+): { scale: number; alpha: number } | undefined {
+  const leaves = BEAT.stands + FLOOD.lingers;
+  if (since < 0 || since >= leaves + FLOOD.drains) return undefined;
+  const alpha = FLOOD.alpha * Math.min(1, since / FLOOD.shows);
+  if (since < leaves) return { scale: cover ** Math.min(1, since / FLOOD.rises), alpha };
+  return { scale: cover * (least / cover) ** ((since - leaves) / FLOOD.drains), alpha };
+}
+
 /** The drawn outline taken `by` of the way to the heart it is most like, point for point. */
 export function tightened(outline: readonly Place[], ideal: readonly Place[], by: number): Place[] {
   return outline.map((point, index) => {

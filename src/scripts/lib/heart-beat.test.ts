@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ECHO, echo, isKeepsake, keepsake, tightened } from './heart-beat';
+import { BEAT, ECHO, echo, FLOOD, flood, isKeepsake, keepsake, tightened } from './heart-beat';
 
 const square = [
   { x: 10, y: 20 },
@@ -24,6 +24,35 @@ describe('echo', () => {
     expect(late.scale).toBeLessThan(9);
     expect(late.alpha).toBeLessThan(early.alpha);
     expect(late.width).toBeLessThan(early.width);
+  });
+});
+
+describe('flood', () => {
+  const cover = 40;
+  const least = 0.05;
+  const leaves = BEAT.stands + FLOOD.lingers;
+
+  it('starts as the heart itself, and is seen as a heart for a while', () => {
+    expect(flood(-0.01, cover, least)).toBeUndefined();
+    expect(flood(0, cover, least)).toEqual({ scale: 1, alpha: 0 });
+    // A third of the way through its rise it is still under four hearts across.
+    expect(flood(FLOOD.rises / 3, cover, least)?.scale).toBeLessThan(4);
+  });
+
+  it('covers the window for as long as the words stand', () => {
+    for (const since of [FLOOD.rises, 1, BEAT.stands, leaves - 0.001]) {
+      expect(flood(since, cover, least)?.scale).toBeCloseTo(cover, 6);
+      expect(flood(since, cover, least)?.alpha).toBe(FLOOD.alpha);
+    }
+  });
+
+  it('goes back into the heart on the cursor, and is over before the words are', () => {
+    const half = flood(leaves + FLOOD.drains / 2, cover, least)?.scale ?? 0;
+    expect(half).toBeCloseTo(Math.sqrt(cover * least), 6);
+    expect(flood(leaves + FLOOD.drains - 0.001, cover, least)?.scale).toBeCloseTo(least, 1);
+    expect(flood(leaves + FLOOD.drains, cover, least)).toBeUndefined();
+    // The last of ten letters has gone this long after the second beat.
+    expect(leaves + FLOOD.drains).toBeLessThanOrEqual(BEAT.stands + 9 * BEAT.each + BEAT.leaves);
   });
 });
 

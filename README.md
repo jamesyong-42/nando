@@ -235,6 +235,9 @@ The cursor's trail is a pen, and the site has a secret for whoever draws a heart
 1. **Caught.** The line stops fading, is drawn full, and is taken part of the way to the heart it is most like (`TIGHT`): still the visitor's handwriting.
 2. **Two beats.** It swells and gives twice, on the spring of the sound's pill, and flushes with each beat. Each beat sends an echo of the line out across the window.
 3. **The words.** On the second beat the page says "I LUV U 2!", as the original site did, in the opening lettering's face and size. Each letter arrives as a hairline and fills. While the words stand they are in the jelly, as a link's letters are (`src/scripts/jelly.ts`).
+   - Over the page the words would be lost among its own text, so the same beat floods the window with the page's ink, from the heart and in its shape (`FLOOD`, `flood()`): acid on ink is the strongest pair the site has. The heart is filled outright while the ink is up.
+   - The flood grows by the same share each moment, so it is seen as a heart before it is too large to be seen whole. As the words leave it goes back the same way, into the heart on the cursor.
+   - It is drawn on the heart's own canvas, under the words and over everything else, the navigation and the sound included: nothing of the page is restyled.
 4. **Kept.** The heart goes to the pointer and takes the place of the cursor's dot for the rest of the visit (`sessionStorage`), where it beats now and then. It is the heart that was drawn, not a stock one.
 
 Like the cursor itself, none of this happens on touch screens, with reduced motion or in forced colours. What watches the pen and answers is loaded once the mouse has moved, so no page is heavier for it as it opens.

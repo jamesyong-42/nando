@@ -1,5 +1,15 @@
 import { Jelly, prepare, wake } from './jelly';
-import { BEAT, echo, KEPT_SIZE, keepsake, KICK, TIGHT, tightened } from './lib/heart-beat';
+import {
+  BEAT,
+  echo,
+  flood,
+  FLOOD,
+  KEPT_SIZE,
+  keepsake,
+  KICK,
+  TIGHT,
+  tightened,
+} from './lib/heart-beat';
 import { extend, readHeart, type Place, type Point, type Verdict } from './lib/heart-gesture';
 import { Spring } from './lib/spring';
 
@@ -11,6 +21,8 @@ const WORDS = 'I LUV U 2!';
 /** The cursor's own colour (cursor.css), and its trail where it is freshest. */
 const ACID = '#eaff00';
 const TRAIL = { alpha: 0.68, width: 2.2 } as const;
+/** The page's ink, for the flood the words stand in: literal, as the cursor's colour is. */
+const INK = '#001eff';
 /** The line of a heart that has been caught. */
 const LINE = 4;
 /** The heart swells and gives as the sound's pill does (BODY in jelly.ts)… */
@@ -222,11 +234,12 @@ function playHeart(
       if (beats === 2 && message.dataset.said === 'in' && age >= BEAT.dub + BEAT.stands) {
         message.dataset.said = 'out';
       }
+      // The heart makes for the pointer, and stays with it: the flood goes back into it.
+      if (age >= BEAT.goes && at) {
+        x.step(at.x, seconds);
+        y.step(at.y, seconds);
+      }
       if (age >= BEAT.goes && !kept) {
-        if (at) {
-          x.step(at.x, seconds);
-          y.step(at.y, seconds);
-        }
         small.step(least, seconds);
         const there = !at || Math.hypot(at.x - x.value, at.y - y.value) < 1.5;
         if ((there && Math.abs(small.value - least) < 0.004) || age >= BEAT.goes + BEAT.arrives) {
@@ -236,6 +249,30 @@ function playHeart(
       }
 
       context.clearRect(0, 0, innerWidth, innerHeight);
+      // The flood: the heart, grown until its narrowest part reaches the furthest corner.
+      const within = Math.max(
+        0.12 * Math.min(heart.width, heart.height),
+        Math.min(...shape.map((point) => Math.hypot(point.x - about.x, point.y - about.y))),
+      );
+      const corner = Math.max(
+        ...[0, innerWidth].flatMap((cx) =>
+          [0, innerHeight].map((cy) => Math.hypot(cx - x.value, cy - y.value)),
+        ),
+      );
+      const ink = flood(age - BEAT.dub, (1.15 * corner) / within, least);
+      if (ink) {
+        trace(
+          context,
+          shape.map((point) => ({
+            x: x.value + (point.x - about.x) * ink.scale,
+            y: y.value + (point.y - about.y) * ink.scale,
+          })),
+        );
+        context.globalAlpha = ink.alpha;
+        context.fillStyle = INK;
+        context.fill();
+        context.fillStyle = ACID;
+      }
       for (const sent of echoes) {
         const now = echo(age - sent.born, reach);
         if (!now) continue;
@@ -264,8 +301,9 @@ function playHeart(
             y: y.value + (point.y - about.y) * down,
           })),
         );
+        // On the page a beat shows as a flush; on the ink the heart is filled outright.
         const flush = Math.max(0, Math.min(FLUSH.most, (beat.value - 1) * FLUSH.per));
-        context.globalAlpha = Math.max(flush, gone);
+        context.globalAlpha = Math.max(flush, gone, ink ? ink.alpha / FLOOD.alpha : 0);
         context.fill();
         context.globalAlpha = TRAIL.alpha + (1 - TRAIL.alpha) * caught.value;
         context.lineWidth = (TRAIL.width + (LINE - TRAIL.width) * caught.value) * (1 - gone);

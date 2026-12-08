@@ -144,12 +144,21 @@ test.describe('desktop', () => {
     await expect(words).toHaveAttribute('data-said', 'in');
     await expect(words).toHaveAttribute('aria-hidden', 'true');
     await expect(words.locator('.sr-only')).toHaveText('I LUV U 2!');
+    // They stand on ink, not on the page's text: the flood reaches the window's corners.
+    const corner = () =>
+      page.evaluate(() => {
+        const canvas = document.querySelector<HTMLCanvasElement>('.cursor-heart');
+        const pixel = canvas?.getContext('2d')?.getImageData(4, canvas.height - 4, 1, 1).data;
+        return pixel ? [...pixel] : [];
+      });
+    await expect.poll(corner).toEqual([0, 30, 255, 235]);
     // The heart goes to the pointer: the cursor wears it in place of its dot.
     const worn = page.locator('.cursor-ring.has-heart .cursor-kept path');
     await expect(worn).toHaveAttribute('d', /^M\d+ \d+(L\d+ \d+)+Z$/);
     // The words leave again, and nothing of them is left to find.
     await expect(words).toBeHidden();
     await expect(words).not.toHaveAttribute('data-said');
+    expect(await corner()).toEqual([0, 0, 0, 0]);
     // The heart is kept for the visit.
     const outline = await worn.getAttribute('d');
     await page.goto('/home/?webgl=off');
