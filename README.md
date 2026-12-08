@@ -302,7 +302,9 @@ They live in `src/assets/fonts/msdf/`: one picture and one JSON file for each fo
 | 450    | Case-study copy                      | The same, with lower case and accents |
 | 700    | The home hover title                 | Capitals, digits and punctuation      |
 
-Lettering with a character its atlas lacks keeps its HTML. To add a weight or characters, edit the lists at the top of `scripts/font-atlas.ts`, run `pnpm font:atlas` (it needs [msdf-atlas-gen](https://github.com/Chlumsky/msdf-atlas-gen): `brew install msdf-atlas-gen`) and add the weight to `src/webgl/scenes/lettering/atlas.ts`.
+Lettering with a character its atlas lacks keeps its HTML. To add a weight or characters, edit the lists at the top of `scripts/font-atlas.ts`, run `pnpm font:atlas` (it needs [msdf-atlas-gen](https://github.com/Chlumsky/msdf-atlas-gen): `brew install msdf-atlas-gen`) and add the weight to `src/webgl/scenes/lettering/files.ts`.
+
+The pictures are the heaviest thing the opening lettering waits for (144 to 285 KB each, beside three.js's 213 KB). The loader asks for them as a scene starts to load, not once three.js has arrived, and they come one at a time in the order the page needs them: the headline of a page that opens with one, then its copy, then lettering that only shows under the pointer. On a 9 Mbit/s line the opening headline arrives after about 0.9 s instead of 1.6 s.
 
 The code both scenes share is in `src/webgl/scenes/lettering/`. It reads the page as Chrome paints it: text sits on whole device-pixel rows, and Apple systems paint letters a little heavier than their outlines (`weight.ts`). Canvas and HTML text were compared in Chrome on macOS only; on other systems the hand-over between the two may show slightly.
 

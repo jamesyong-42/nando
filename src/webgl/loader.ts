@@ -7,6 +7,7 @@
 import { media, REDUCED_MOTION } from '../scripts/lib/preferences';
 import { decide, readEnvironment } from './capabilities';
 import { isSceneName, scenes, type SceneName } from './registry';
+import { atlasFiles, hasAtlas } from './scenes/lettering/files';
 
 type State = 'waiting' | 'loading' | 'running' | 'off' | 'failed';
 
@@ -23,6 +24,37 @@ function whenIdle() {
   });
 }
 
+/**
+ * The lettering a scene will redraw: the same elements the scene itself reads the font
+ * weight of (`create` in titles, text and wash). Keep the two in step.
+ */
+function lettering(host: HTMLElement, name: SceneName): Element[] {
+  const parent = host.parentElement;
+  if (!parent) return [];
+  const selector = host.dataset.webglTargets;
+  const targets = selector ? [...parent.querySelectorAll(selector)] : [];
+  if (name === 'text') return targets;
+  if (name === 'titles') return [targets[0] ?? parent];
+  if (name === 'wash') return [...parent.querySelectorAll('.wash-title')];
+  return [];
+}
+
+/**
+ * Asks for the font atlases a scene needs as it starts to load, beside three.js. Left to
+ * the scene they would wait for all of three.js first: seconds of bare page on a slow line.
+ * What the page opens with goes first, its headline before its copy; the rest follows.
+ */
+function fetchAtlases(host: HTMLElement, name: SceneName, urgent: boolean) {
+  const rank = urgent ? (name === 'text' ? 1 : 0) : 2;
+  const weights = lettering(host, name).map((element) =>
+    Number(getComputedStyle(element).fontWeight),
+  );
+  for (const weight of new Set(weights)) {
+    // A failure is the scene's to report: it asks again.
+    if (hasAtlas(weight)) atlasFiles(weight, rank).catch(() => undefined);
+  }
+}
+
 function setupScene(host: HTMLElement, name: SceneName) {
   let stop: (() => void) | undefined;
 
@@ -30,8 +62,10 @@ function setupScene(host: HTMLElement, name: SceneName) {
     setState(host, 'loading');
     try {
       // A scene the page is waiting for starts at once; the others when there is time.
-      const urgent = host.dataset.webglUrgentWhen;
-      if (!urgent || !document.querySelector(urgent)) await whenIdle();
+      const selector = host.dataset.webglUrgentWhen;
+      const urgent = Boolean(selector && document.querySelector(selector));
+      fetchAtlases(host, name, urgent);
+      if (!urgent) await whenIdle();
       const [{ mountStage }, scene] = await Promise.all([import('./stage'), scenes[name]()]);
       stop = await mountStage(host, scene, {
         onLost: () => setState(host, 'failed', 'GPU device lost'),

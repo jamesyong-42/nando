@@ -148,6 +148,7 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - A canvas's camera spans its whole device pixels (`Surface.columns` / `rows`), not its CSS size, which is a fraction off.
   - Atlases: weights 312 and 700 hold capitals, digits and punctuation (titles); 400 and 450 add lower case and accents (text). Lettering with another character, or a weight without an atlas, stays HTML.
   - The atlas pictures are not in Git LFS (see `.gitattributes`): tests in CI need them.
+  - The atlas pictures are what the opening lettering waits for longest. `loader.ts` asks for a scene's atlases as the scene starts to load, beside three.js, and `lettering/files.ts` (no three.js in it) fetches them one at a time: the headline's of a page that waits for it, then its copy's, then the rest. `lettering()` in `loader.ts` names the elements each scene reads its font weight from: keep it in step with the scenes' `create`. Film a cold load on a slow line (CDP `Network.emulateNetworkConditions`, cache off) before and after changing the order.
 - A scene that smooths its own edges exports `flat = true` and gets a canvas without multisample or depth buffers.
 - Use the `webgl-scene` skill to add or change a scene.
 
