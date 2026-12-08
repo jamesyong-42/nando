@@ -41,7 +41,7 @@ Browser tests need Chromium once: `pnpm exec playwright install chromium`.
 | To change                                                | Edit                                                              |
 | -------------------------------------------------------- | ----------------------------------------------------------------- |
 | Project names, credits, awards, paragraphs and artwork   | One JSON file per case study in `src/content/projects/`           |
-| Opening statement, signature, sound icon and share image | `src/data/identity.json` and `src/components/Intro.astro`         |
+| Opening statement, signature and share image             | `src/data/identity.json` and `src/components/Intro.astro`         |
 | Featured films, order, hover titles and archive links    | `src/data/home.json`                                              |
 | Biography, social links and contact artwork              | `src/data/contact.json`                                           |
 | Type, colours, desktop compositions and phone layouts    | `src/styles/`, one partial per part of the site (see `index.css`) |
@@ -68,9 +68,9 @@ With a mouse, three scenes share the spread (`src/components/Intro.astro`), and 
 - **The statement** (`text` scene) arrives line by line a moment after the lettering, and then answers the pointer like the rest of the running text.
 - **The strings** (`intro-strings` scene) are struck from the top one down as the lettering starts. The pointer plucks the ones it crosses, and they lag behind the page when it starts to scroll and swing on when it stops. With the sound on, a plucked string sounds a note of its own (`src/scripts/sound.ts`).
 
-The signature and the word "Scroll" come in with plain CSS (`intro.css`).
+The signature and the sound button come in with plain CSS (`intro.css`). The button stands at the head of the spread, where no text lies (see [Links, buttons, the scroll cue and the sound](#links-buttons-the-scroll-cue-and-the-sound)). The word "Scroll" that the original set under the statement is the site's own cue now.
 
-**Leaving.** As the page scrolls on into the gallery, the spread leaves the way the original does, measured there stretch for stretch (`src/scripts/lib/intro-motion.ts`, in units of the 1024-unit canvas): the lettering fades over the first 50 units of scroll, the statement over 50 units from the 25th, the word "Scroll" over 128, and the signature grows to forty times its size while it fades, over 120. All on the same slow-fast-slow curve. Unlike the original, which lifts the texts as they fade, each text stays exactly where it stands in the window until it is gone: its holder is `position: sticky` for that stretch (`intro.css`), so the browser does the holding and it cannot lag behind the scroll. On phones the spread is several screens long and is read while it scrolls, so nothing is held there and it leaves over its whole length. With reduced motion it simply scrolls away. The timings are at the top of each scene's `index.ts`; the size of the pointer's lens on letters this large is set in `webgl.css` (`--webgl-lens`, `--webgl-drag`).
+**Leaving.** As the page scrolls on into the gallery, the spread leaves the way the original does, measured there stretch for stretch (`src/scripts/lib/intro-motion.ts`, in units of the 1024-unit canvas): the lettering fades over the first 50 units of scroll, the statement over 50 units from the 25th, the sound button over 128 (as the original's word "Scroll" did), and the signature grows to forty times its size while it fades, over 120. All on the same slow-fast-slow curve. Unlike the original, which lifts the texts as they fade, each text stays exactly where it stands in the window until it is gone: its holder is `position: sticky` for that stretch (`intro.css`), so the browser does the holding and it cannot lag behind the scroll. On phones the spread is several screens long and is read while it scrolls, so nothing is held there and it leaves over its whole length. With reduced motion it simply scrolls away. The timings are at the top of each scene's `index.ts`; the size of the pointer's lens on letters this large is set in `webgl.css` (`--webgl-lens`, `--webgl-drag`).
 
 Where the scenes do not run (touch screens, reduced motion, no WebGL), the spread opens as it always did, with its own fade. Where they are expected but late, the lettering waits for them for at most 3 seconds (see "Text can arrive as its page opens" below).
 
@@ -187,6 +187,30 @@ Lettering that the `titles` and `text` scenes can draw is handed to its canvas f
 The ghost's colour and opacity are `--ghost` and `--ghost-opacity` in `base.css`, for both the CSS rule and the shader. The amounts of blur and movement are at the top of `ghost.ts`, and the timings (the turn, the wave, how long the smoke takes to settle) at the top of `picks.ts`. The blur can be no wider than the atlas's distance field holds, about a tenth of an em: on small text that is less than the CSS rule's 8 px.
 
 Where more contrast is asked for (`prefers-contrast: more`), a selection is marked the plain way, paper on ink, and the scenes leave selected lettering to the page.
+
+### Links, buttons, the scroll cue and the sound
+
+None of these is a scene: they are CSS, with a little script to say when.
+
+**Links and buttons.** One answer to the pointer and the keyboard for all of them, in `controls.css`:
+
+- **Lettering rolls.** The navigation, the footer's links and its Previous and Next, the project index and the words of the sound buttons are marked `data-roll`. Under the pointer each letter rolls up out of its line and a copy of it rolls in from below, one letter after another, while a rule is drawn under the lettering from its start; leaving, the letters roll back and the rule runs off its end. `src/scripts/roll.ts` sets a link's text letter by letter the first time it is needed, and gives every letter exactly the room it had, so the link looks the same before and after. The text itself is kept beside the letters for screen readers. Where letters may not move (touch, reduced motion, forced colours) nothing is taken apart and the plain underline stays, as it does on the link to the page that is open.
+- **Pills fill.** The dark pills over films, loops and slideshows fill with white from below under the pointer, as the wash fills the window, and give a little when pressed. A film's play button swells and takes the acid colour.
+- To give another link the roll, add `data-roll`. Its pace is in `controls.css` (`.roll-letter`), and how far apart the letters start in `src/scripts/lib/letters.ts` (`WAVE_STEP`, `WAVE_MOST`).
+
+**The scroll cue** (`ScrollCue.astro`, `src/scripts/scroll-cue.ts`, `scroll-cue.css`) is the word "Scroll" in the middle of the window's foot, on every page. It is a reminder, not a control: it takes no pointer and is hidden from screen readers.
+
+- It shows 1.6 seconds after a page opens and 3 seconds after the last scroll, for as long as the page has somewhere to scroll to, and goes at the first scroll (`CUE` in `src/scripts/lib/scroll-cue.ts`). It waits while the wash covers the page or a dialog is open.
+- Its letters drop out of their line one after another while copies drop in from above, every couple of seconds: the word keeps scrolling the way the page is to go.
+- It lies in the blurred edge at the foot of the window, where nothing is being read. Through `mix-blend-mode: difference` it is the site's ink on the paper and stands out from any picture under it.
+- The footer counts as a page's end, though the wash's runway lies below it: the cue would lie on the footer's links.
+- `?cue=off` turns it off for the visit (`?cue=on` brings it back). The browser tests run without it, since it comes and goes by the clock.
+
+**The sound** (`SoundToggle.astro`, `src/scripts/sound.ts`, `sound.css`) has two buttons, which always agree: one at the top right of every page, and one with its words at the head of the opening spread, as the invitation.
+
+- **Four bars** show the state: short stubs while it is off; breathing while it is on with nothing to hear (the pointer rests, the tab is hidden, a film plays with its own sound); dancing, each in its own time, while it sounds. They stir once as a page opens, and stand up under the pointer.
+- **The words** ("Sound: off") show beside the corner's bars only under the pointer or the keyboard, and for a moment after a change.
+- **The choice holds for the visit.** It is kept in `sessionStorage`, and a page opened with the sound on shows that from its first paint (the script in `Site.astro`'s head) and goes on sounding. A browser starts no sound on a page before the visitor has done something there. Chrome counts a click or a scroll-through from the page before; elsewhere, and after a reload, the sound comes back at the first press or key.
 
 ### The wash between pages
 

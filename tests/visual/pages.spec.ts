@@ -5,6 +5,8 @@ import { pageRoutes, routeName } from '../routes';
 test.use({ reducedMotion: 'reduce' });
 
 async function settle(page: Page) {
+  // The scroll cue comes by the clock, not with the page (src/scripts/scroll-cue.ts).
+  await page.addStyleTag({ content: '.scroll-cue { display: none !important; }' });
   await page.evaluate(async () => {
     for (const image of document.images) image.loading = 'eager';
     await document.fonts.ready;
@@ -22,8 +24,8 @@ for (const route of pageRoutes) {
       fullPage: true,
       animations: 'disabled',
       caret: 'hide',
-      // GIFs and animated SVGs (e.g. the sound indicator) keep playing regardless of
-      // `animations: 'disabled'`, so they are masked out.
+      // GIFs and animated SVGs keep playing regardless of `animations: 'disabled'`, so
+      // they are masked out.
       mask: [page.locator('img[src$=".gif"], img[src*="/animations/"]')],
       // Refactors must be pixel-identical. Loosen per call only for intended changes.
       threshold: 0,

@@ -163,10 +163,9 @@ export const home = z.strictObject({
   ),
 });
 
-/** The site's signature, sound icon and opening statement: src/data/identity.json. */
+/** The site's signature and opening statement: src/data/identity.json. */
 export const identity = z.strictObject({
   wordmark: mediaPath,
-  soundIcon: mediaPath,
   intro: z.strictObject({ cover: mediaPath, statement: z.string() }),
 });
 

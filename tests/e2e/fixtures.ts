@@ -4,11 +4,24 @@ import { test as base, expect, type Page } from '@playwright/test';
  * Shared fixtures for browser tests.
  * - Videos and Vimeo are blocked: tests must pass without Git LFS media or network access.
  * - `errors` collects uncaught exceptions and console errors (failed media loads excluded).
+ * - The scroll cue (src/scripts/scroll-cue.ts) is turned off: it comes and goes by the
+ *   clock, over pictures that tests compare. A test of the cue itself asks for it with
+ *   `test.use({ cue: true })`.
  */
-export const test = base.extend<{ errors: string[] }>({
-  page: async ({ page }, use) => {
+export const test = base.extend<{ errors: string[]; cue: boolean }>({
+  cue: [false, { option: true }],
+  page: async ({ page, cue }, use) => {
     await page.route(/\.(mp4|webm)(\?|$)/, (route) => route.abort());
     await page.route(/vimeo\.com/, (route) => route.abort());
+    if (!cue) {
+      await page.addInitScript(() => {
+        try {
+          sessionStorage.setItem('cue', 'off');
+        } catch {
+          // A page without storage (about:blank) has no cue either.
+        }
+      });
+    }
     await use(page);
   },
   errors: async ({ page }, use) => {

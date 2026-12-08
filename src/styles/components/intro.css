@@ -20,7 +20,7 @@
     background: var(--acid);
     opacity: 0.55;
   }
-  /* The lettering, the statement and the word "Scroll" each sit in a holder that fills
+  /* The lettering, the statement and the sound button each sit in a holder that fills
      the spread. Where the script says so (`data-pinned`: a mouse-sized window, motion
      allowed), a holder stays at the top of the window for the first `--hold` of the
      scroll, while what it holds fades (`--fade`); then it scrolls on with the page. The
@@ -103,26 +103,18 @@
     pointer-events: auto;
     animation: intro-copy-in 1.6s ease-out;
   }
-  .intro-scroll {
+  /* The invitation to turn the sound on (sound.css): at the head of the spread, on the
+     line of the button at the top of every page and of the navigation other pages have
+     there, where no text lies and no window is too short to show it. It comes in last,
+     and is held and fades with the scroll as the word "Scroll" did, whose holder it has. */
+  .sound-toggle {
     position: absolute;
     z-index: 2;
-    left: 46.484%;
-    top: 48.34cqw;
-    width: 6.934%;
-    min-height: max(40px, 3.03cqw);
-    display: grid;
-    place-items: center;
-    font-size: clamp(10px, 0.97vw, 19px);
-    font-weight: 300;
-    line-height: 1;
-    text-transform: uppercase;
-    letter-spacing: 0.25em;
+    left: 2.3%;
+    top: 0;
+    min-height: max(36px, 3.9cqw);
     pointer-events: auto;
     animation: intro-copy-in 1s ease-out 1.6s backwards;
-  }
-  .intro-scroll:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.35em;
   }
   @keyframes intro-type-in {
     from {
@@ -141,28 +133,6 @@
       rotate: -14deg;
       scale: 0.6;
     }
-  }
-
-  .sound-toggle {
-    position: absolute;
-    z-index: 30;
-    right: 2.42vw;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: clamp(12px, 1.16vw, 22px);
-    padding: 0.8em 1.55em;
-    text-transform: uppercase;
-    letter-spacing: 0.11em;
-    box-shadow: 0 4px 20px rgb(0 0 0 / 0.27);
-    backdrop-filter: blur(6px);
-  }
-  .sound-toggle:hover {
-    background: #fff;
-    color: #141414;
-  }
-  .sound-toggle[aria-pressed='true'] {
-    color: #141414;
-    background: #e2ff3b;
   }
 
   @media (max-width: 700px) {
@@ -194,15 +164,11 @@
       width: 47.16%;
       font-size: 6.25cqw;
     }
-    .intro-scroll {
-      left: 38.9%;
-      top: 8.125cqw;
-      width: 22.19%;
-      min-height: 44px;
-    }
     .sound-toggle {
-      right: 6.25vw;
-      font-size: max(12px, 3.75vw);
+      left: 50%;
+      top: 8.125cqw;
+      translate: -50% 0;
+      min-height: 44px;
     }
   }
 }

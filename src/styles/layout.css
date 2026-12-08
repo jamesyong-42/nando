@@ -1,4 +1,4 @@
-/* Page frame: the composition canvas, navigation, sound button and footer. */
+/* Page frame: the composition canvas, navigation and footer. */
 @layer layout {
   /* The original art direction is a 1024-unit composition inside a 1034-unit page.
      Children are positioned in container-query units (cqw), so every collage keeps
@@ -66,8 +66,10 @@
     white-space: nowrap;
     pointer-events: auto;
   }
-  .site-nav a:hover,
-  .site-nav a:focus-visible,
+  /* Lettering that rolls instead (`data-roll-ready`, src/scripts/roll.ts) draws its own
+     rule: controls.css. */
+  .site-nav a:not([data-roll-ready]):hover,
+  .site-nav a:not([data-roll-ready]):focus-visible,
   .site-nav a[aria-current] {
     text-decoration: underline;
     text-underline-offset: 0.3em;
@@ -90,28 +92,6 @@
     opacity: 1;
   }
 
-  .sound-indicator {
-    position: fixed;
-    top: 0;
-    right: 3.55%;
-    z-index: 30;
-    display: grid;
-    place-items: center;
-    border: 0;
-    padding: 0;
-    background: transparent;
-    width: max(36px, 3vw);
-    height: max(36px, 3.9vw);
-  }
-  .sound-indicator img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-  .sound-indicator[aria-pressed='true'] img {
-    filter: brightness(0.6);
-  }
-
   .page-footer {
     position: relative;
     z-index: 26;
@@ -130,7 +110,7 @@
     flex-wrap: wrap;
     font-size: clamp(1rem, 1.6vw, 1.65rem);
   }
-  .page-footer a:hover {
+  .page-footer a:not([data-roll-ready]):hover {
     text-decoration: underline;
     text-underline-offset: 0.12em;
   }
@@ -168,11 +148,6 @@
     .site-nav a {
       font-size: clamp(9px, 2.55vw, 13px);
       letter-spacing: 0.15em;
-      min-height: 44px;
-    }
-    .sound-indicator {
-      right: 1%;
-      min-width: 44px;
       min-height: 44px;
     }
     .page-edge {

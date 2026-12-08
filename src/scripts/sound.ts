@@ -8,15 +8,22 @@ const ARPEGGIO = [0, 2, 4, 7] as const;
 /** How long a plucked string rings, in seconds. */
 const PLUCK_RINGS = 1.6;
 
-type Instrument = (on: boolean) => Promise<void>;
+/** Turns the sound on or off. It is heard as soon as the browser lets it be. */
+type Instrument = (on: boolean) => void;
+
+/** Where the choice is kept for the pages that follow in this tab. */
+const KEPT = 'sound';
+/** How long the button at the top of the page shows its words after a change, in ms. */
+const SAID = 1800;
 
 /**
  * Generative sound. The visitor's first click creates the audio graph. Pointer
  * position selects a pentatonic note and the filter cutoff; faster movements sweep
  * through an arpeggio. Sound fades out when the pointer idles, the page is hidden or
- * a film is playing with audio.
+ * a film is playing with audio. `heard` is told whenever it starts or stops being
+ * audible.
  */
-function createInstrument(): Instrument {
+function createInstrument(heard: (playing: boolean) => void): Instrument {
   const audio = new AudioContext();
   const root = audio.createOscillator();
   const fifth = audio.createOscillator();
@@ -98,6 +105,7 @@ function createInstrument(): Instrument {
       (video) => !video.paused && !video.muted && video.volume > 0,
     );
     const play = enabled && !idle && !document.hidden && !audibleFilm;
+    heard(play && audio.state === 'running');
     gain.gain.cancelScheduledValues(now);
     gain.gain.setTargetAtTime(play ? 0.14 : 0.0001, now, play ? 0.62 : 0.15);
     if (!play) stopArpeggio();
@@ -155,48 +163,106 @@ function createInstrument(): Instrument {
     stopArpeggio();
     void audio.suspend();
   });
-  window.addEventListener('pageshow', () => {
-    if (enabled && audio.state === 'suspended') void audio.resume().then(volume);
-  });
+  // A browser starts no sound before the visitor has done something on the page (or,
+  // in some, on the page before it). Asked again at every press, until it does.
+  const start = () => {
+    if (enabled && audio.state === 'suspended') void audio.resume().catch(() => undefined);
+  };
+  audio.addEventListener('statechange', volume);
+  window.addEventListener('pageshow', start);
+  window.addEventListener('pointerdown', start, { capture: true, passive: true });
+  window.addEventListener('keydown', start, { capture: true });
 
-  return async (on) => {
-    if (on) await audio.resume();
+  return (on) => {
     enabled = on;
     idle = false;
     last = undefined;
     clearTimeout(timeout);
+    start();
     volume();
     if (enabled) resetIdle();
   };
 }
 
-/** Wires every `[data-sound]` button to one shared instrument, created on first use. */
+/** The choice made on an earlier page of this visit, if the browser keeps such things. */
+function kept(): boolean {
+  try {
+    return sessionStorage.getItem(KEPT) === 'on';
+  } catch {
+    return false;
+  }
+}
+function keep(on: boolean) {
+  try {
+    if (on) sessionStorage.setItem(KEPT, 'on');
+    else sessionStorage.removeItem(KEPT);
+  } catch {
+    // Nowhere to keep it: the next page starts silent.
+  }
+}
+
+/**
+ * Wires every `[data-sound]` button to one shared instrument, created on first use. The
+ * choice holds for the visit: a page opened with the sound on goes on sounding (the
+ * script in Site.astro's head says so on the document before the first paint, for the
+ * buttons to show it from the start).
+ */
 export function setupSound() {
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-sound]')];
-  if (typeof AudioContext === 'undefined') return;
+  const root = document.documentElement;
+  if (typeof AudioContext === 'undefined') {
+    delete root.dataset.audio;
+    return;
+  }
   let instrument: Instrument | undefined;
   let active = false;
-  let pending = false;
+  let playing = false;
+  let said = 0;
 
-  async function toggle() {
-    if (pending) return;
-    pending = true;
-    try {
-      instrument ??= createInstrument();
-      await instrument(!active);
-      active = !active;
-      for (const button of buttons) {
-        button.setAttribute('aria-pressed', String(active));
-        const state = button.querySelector('[data-sound-state]');
-        if (state) state.textContent = active ? 'On' : 'Off';
-      }
-    } finally {
-      pending = false;
+  const show = () => {
+    if (active) root.dataset.audio = playing ? 'playing' : 'on';
+    else delete root.dataset.audio;
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(active));
+      const state = button.querySelector<HTMLElement>('[data-sound-state]');
+      if (state) state.textContent = active ? 'On' : 'Off';
     }
-  }
+  };
+  const set = (on: boolean) => {
+    active = on;
+    keep(on);
+    instrument ??= createInstrument((now) => {
+      if (playing === now) return;
+      playing = now;
+      show();
+    });
+    instrument(on);
+    show();
+  };
+  /** The buttons say what has changed: the new word comes up, and stays for a moment. */
+  const say = () => {
+    clearTimeout(said);
+    for (const button of buttons) {
+      const state = button.querySelector<HTMLElement>('[data-sound-state]');
+      if (state) {
+        delete state.dataset.changed;
+        // Laid out without it, for the animation to start over.
+        state.getBoundingClientRect();
+        state.dataset.changed = '';
+      }
+      button.dataset.said = '';
+    }
+    said = window.setTimeout(() => {
+      for (const button of buttons) delete button.dataset.said;
+    }, SAID);
+  };
 
   for (const button of buttons) {
     button.hidden = false;
-    button.addEventListener('click', () => void toggle());
+    button.addEventListener('click', () => {
+      set(!active);
+      say();
+    });
   }
+  if (kept()) set(true);
 }

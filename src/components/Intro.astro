@@ -1,6 +1,7 @@
 ---
 import { identity } from '../data';
 import { desktopCqw, phoneCqw } from '../lib/layout';
+import SoundToggle from './SoundToggle.astro';
 import WebGLScene from './WebGLScene.astro';
 
 /** The five acid rules across the opening spread: [desktop y, phone y] in canvas units. */
@@ -48,17 +49,13 @@ const RULES = [
           {identity.intro.statement}
         </p>
       </div>
+      {/* The invitation to turn the sound on. (The word "Scroll" that the original held
+          here is the site's own cue now: ScrollCue.astro.) */}
       <div class="intro-pin" data-pin="label">
-        <a class="intro-scroll" href="#work" aria-label="Scroll to selected work">
-          Scroll
-        </a>
+        <SoundToggle place="intro" />
       </div>
     </div>
   </div>
-  <button hidden type="button" class="sound-toggle" aria-pressed="false" data-sound>
-    <span>Sound: </span>
-    <span data-sound-state>Off</span>
-  </button>
 </section>
 <script>
   import '../scripts/intro';

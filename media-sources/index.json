@@ -891,11 +891,6 @@
       "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/6810c448c1907fcbca11f398/RasterizedImage-eb6299d0-7473-4e2a-9152-2393540e1e9a.png"
     },
     {
-      "web": "/media/site/identity/animations/sound-indicator.svg",
-      "file": "media-sources/site/identity/animations/sound-indicator.lottie",
-      "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/6810c448c1907fcbca11f398/lottie-a5ff5f09-fdca-49a1-9efb-ec4d9ada7ae9.lottie"
-    },
-    {
       "web": "/media/site/identity/images/nando-wordmark.svg",
       "file": "public/media/site/identity/images/nando-wordmark.svg",
       "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/Image-80107594-454f-4f38-86ec-3c32c535bf51.svg"
@@ -932,6 +927,13 @@
       "web": "/media/projects/findyourwonderful/videos/previews/pineapple.mp4",
       "file": "public/media/projects/findyourwonderful/videos/previews/pineapple.mp4",
       "source": "https://v-p.rmcdn1.net/67f39f24f055ca5a38de7832/6810c448c1907fcbca11f398/6b1147acedbdb87adb304bb9/sJ1w_IJNZ2gIkRB8_o1nt/playlist.m3u8"
+    }
+  ],
+  "retired": [
+    {
+      "label": "Sound indicator (the original's animated icon)",
+      "file": "media-sources/site/identity/animations/sound-indicator.lottie",
+      "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/6810c448c1907fcbca11f398/lottie-a5ff5f09-fdca-49a1-9efb-ec4d9ada7ae9.lottie"
     }
   ]
 }

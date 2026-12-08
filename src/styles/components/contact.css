@@ -210,7 +210,7 @@
   .instagram-viewer footer a::after {
     content: ' ↗';
   }
-  .instagram-viewer :is(button, a):is(:hover, :focus-visible) {
+  .instagram-viewer :is(button, a):not([data-roll-ready]):is(:hover, :focus-visible) {
     text-decoration: underline;
     text-underline-offset: 0.3em;
   }
@@ -250,16 +250,16 @@
   }
 
   /* While a card shows, the rest of the page goes out of focus behind it. */
-  body:has(> .contact-page) :is(.site-nav, .sound-indicator, .page-footer),
+  body:has(> .contact-page) :is(.site-nav, .sound-indicator, .scroll-cue, .page-footer),
   .contact-page :is(.bio, .social-links > *) {
     transition:
       filter 0.45s ease,
       opacity 0.45s ease;
   }
   body:has(.wechat:is([data-open], :not([data-ready]):focus-within))
-    :is(.site-nav, .sound-indicator, .page-footer, .bio, .social-links > a),
+    :is(.site-nav, .sound-indicator, .scroll-cue, .page-footer, .bio, .social-links > a),
   body:has(.instagram-viewer[open])
-    :is(.site-nav, .sound-indicator, .page-footer, .bio, .social-links > *) {
+    :is(.site-nav, .sound-indicator, .scroll-cue, .page-footer, .bio, .social-links > *) {
     filter: blur(0.85rem);
     opacity: 0.5;
   }
@@ -281,7 +281,7 @@
         visibility 0s 0.09s;
     }
     body:has(.wechat:hover)
-      :is(.site-nav, .sound-indicator, .page-footer, .bio, .social-links > a) {
+      :is(.site-nav, .sound-indicator, .scroll-cue, .page-footer, .bio, .social-links > a) {
       filter: blur(0.85rem);
       opacity: 0.5;
       transition-delay: 0.09s;
@@ -336,7 +336,7 @@
     }
     .wechat-card,
     .instagram-viewer,
-    body:has(> .contact-page) :is(.site-nav, .sound-indicator, .page-footer),
+    body:has(> .contact-page) :is(.site-nav, .sound-indicator, .scroll-cue, .page-footer),
     .contact-page :is(.bio, .social-links > *) {
       transition: none;
     }

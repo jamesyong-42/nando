@@ -79,7 +79,9 @@ const embed = new URL('embed/', contact.instagram).href;
           Instagram <span>@{handle}</span>
         </h2>
         <form method="dialog">
-          <button type="submit">Close</button>
+          <button type="submit" data-roll>
+            Close
+          </button>
         </form>
       </header>
       {/* Instagram's own picture of the profile, asked for only once this is opened. */}
@@ -87,7 +89,7 @@ const embed = new URL('embed/', contact.instagram).href;
         <p>Asking Instagram…</p>
       </div>
       <footer>
-        <a href={contact.instagram} target="_blank" rel="me noopener">
+        <a href={contact.instagram} target="_blank" rel="me noopener" data-roll>
           Open in Instagram
         </a>
       </footer>

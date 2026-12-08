@@ -1,9 +1,9 @@
 /**
  * How the opening spread leaves as the page scrolls on, measured on the original site:
  * each thing goes on the same curve, over its own stretch of the scroll, in units of the
- * 1024-unit canvas. The lettering goes first, then the statement, the word "Scroll" more
- * slowly, and the signature grows through the window as it fades. Pure, so it can be
- * tested.
+ * 1024-unit canvas. The lettering goes first, then the statement, the label more slowly
+ * (the original's word "Scroll"; the sound button now), and the signature grows through
+ * the window as it fades. Pure, so it can be tested.
  */
 
 /** A stretch of the scroll, in canvas units from the top of the page. */

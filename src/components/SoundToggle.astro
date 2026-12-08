@@ -1,0 +1,38 @@
+---
+/**
+ * Turns the generative sound on and off (src/scripts/sound.ts): four bars that are
+ * stubs while it is off and move while it sounds, and the words that say which. The site
+ * has two, which always agree.
+ */
+interface Props {
+  /**
+   * `corner`: at the top of every page, its words shown only under the pointer and for
+   * a moment after a change. `intro`: on the opening spread, with its words, as the
+   * invitation to turn the sound on.
+   */
+  place: 'corner' | 'intro';
+}
+const { place } = Astro.props;
+---
+
+<button
+  hidden
+  type="button"
+  class:list={['sound', place === 'corner' ? 'sound-indicator' : 'sound-toggle']}
+  aria-pressed="false"
+  data-sound
+  data-roll
+>
+  <span class="sound-bars" aria-hidden="true">
+    <i></i>
+    <i></i>
+    <i></i>
+    <i></i>
+  </span>
+  <span class="sound-label" data-roll-text>
+    Sound:{' '}
+    <span class="sound-state">
+      <span data-sound-state>Off</span>
+    </span>
+  </span>
+</button>

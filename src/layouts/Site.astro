@@ -1,8 +1,9 @@
 ---
 import { Font } from 'astro:assets';
+import ScrollCue from '../components/ScrollCue.astro';
 import SiteNav from '../components/SiteNav.astro';
+import SoundToggle from '../components/SoundToggle.astro';
 import WebGLScene from '../components/WebGLScene.astro';
-import { identity } from '../data';
 import '../styles/index.css';
 
 interface Props {
@@ -87,6 +88,15 @@ const shareImage = image && Astro.site ? new URL(image, Astro.site).href : image
         }
       })();
     </script>
+    {/* The sound stays on from page to page (src/scripts/sound.ts): its buttons show
+        that from the first paint. */}
+    <script is:inline>
+      try {
+        if (sessionStorage.getItem('sound') === 'on') document.documentElement.dataset.audio = 'on';
+      } catch {
+        // No storage: every page starts silent.
+      }
+    </script>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23e6ddcd'/%3E%3Cpath d='M7 31V9h4l14 16V9h5v22h-4L12 15v16z' fill='%23001eff'/%3E%3C/svg%3E"
@@ -105,18 +115,9 @@ const shareImage = image && Astro.site ? new URL(image, Astro.site).href : image
       Skip to content
     </a>
     {!home && <SiteNav active={active} />}
-    <button
-      hidden
-      type="button"
-      class="sound-indicator"
-      data-sound
-      aria-label="Generative sound"
-      aria-pressed="false"
-      title="Toggle sound"
-    >
-      <img src={identity.soundIcon} width="30" height="30" alt="" />
-    </button>
+    <SoundToggle place="corner" />
     <slot />
+    <ScrollCue />
     <div class="wash-runway" aria-hidden="true"></div>
     <div class="page-edge" aria-hidden="true"></div>
     <div class="wash" aria-hidden="true">

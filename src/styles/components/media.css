@@ -60,6 +60,21 @@
     z-index: 1;
     opacity: 0;
   }
+  /* The controls over a picture come and go with the pointer. (The pill's own
+     transitions are in controls.css: this adds to them.) */
+  .clip-toggle,
+  .film-controls,
+  .slide-controls,
+  .sequence input {
+    transition: opacity 0.25s ease;
+  }
+  .clip-toggle {
+    transition:
+      opacity 0.25s ease,
+      background-size 0.32s cubic-bezier(0.3, 0.7, 0.2, 1),
+      color 0.2s 0.06s,
+      scale 0.18s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
   .clip:is(:hover, :focus-within) .clip-toggle {
     opacity: 1;
   }
@@ -115,6 +130,22 @@
       1.4rem/1 Arial,
       sans-serif;
     padding-left: 0.14em;
+    transition:
+      scale 0.35s cubic-bezier(0.3, 1.5, 0.4, 1),
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+  /* The button to play a film takes the acid colour and swells under the pointer. */
+  .film-poster:is(:hover, :focus-visible) .play-icon {
+    scale: 1.12;
+    background: #eaff00;
+    color: #141414;
+  }
+  .film-poster:active .play-icon {
+    scale: 0.96;
+  }
+  .film-unavailable .film-poster .play-icon {
+    scale: none;
   }
   .film-unavailable .play-icon {
     height: auto;

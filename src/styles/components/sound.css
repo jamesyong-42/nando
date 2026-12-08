@@ -1,0 +1,216 @@
+/* The two sound buttons (src/components/SoundToggle.astro, src/scripts/sound.ts): the
+   one at the top of every page and the one on the opening spread. The script says on the
+   document whether the sound is on (`data-audio`), and whether it can be heard just now
+   (`data-audio="playing"`); the bars show that. */
+@layer components {
+  .sound {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9em;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: clamp(10px, 0.97vw, 19px);
+    font-weight: 300;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    white-space: nowrap;
+    /* How much of a bar is cut away at each end while nothing sounds: a stub is left. */
+    --rest: 36%;
+  }
+  .sound-bars {
+    flex: none;
+    display: flex;
+    gap: 0.3em;
+    height: 1.5em;
+    font-size: 1.35em;
+    transition: scale 0.18s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .sound:active .sound-bars {
+    scale: 0.82;
+  }
+  /* A bar is as tall as it can get, and shows as much of itself as it should: a stub
+     when nothing sounds, all four alike. Cut with `clip-path`, so that its ends stay
+     round. */
+  .sound-bars i {
+    width: max(2px, 0.22em);
+    border-radius: 1em;
+    background: currentcolor;
+    clip-path: inset(var(--rest) 0 round 1em);
+    transition: clip-path 0.4s cubic-bezier(0.3, 1.5, 0.4, 1) calc(var(--n) * 40ms);
+    /* They stir once as the page opens, to say they are there. */
+    animation: sound-stir 0.55s ease-in-out calc(0.5s + var(--n) * 90ms) 2 alternate backwards;
+  }
+  .sound-bars i:nth-child(1) {
+    --n: 0;
+    --peak: 24%;
+    --beat: 0.92s;
+    --l1: 30%;
+    --l2: 8%;
+    --l3: 26%;
+    --l4: 14%;
+  }
+  .sound-bars i:nth-child(2) {
+    --n: 1;
+    --peak: 4%;
+    --beat: 1.18s;
+    --l1: 6%;
+    --l2: 30%;
+    --l3: 0%;
+    --l4: 22%;
+  }
+  .sound-bars i:nth-child(3) {
+    --n: 2;
+    --peak: 30%;
+    --beat: 0.76s;
+    --l1: 24%;
+    --l2: 2%;
+    --l3: 34%;
+    --l4: 10%;
+  }
+  .sound-bars i:nth-child(4) {
+    --n: 3;
+    --peak: 14%;
+    --beat: 1.04s;
+    --l1: 12%;
+    --l2: 32%;
+    --l3: 16%;
+    --l4: 36%;
+  }
+  /* Under the pointer they stand up: what a click will start. */
+  .sound[data-hot] .sound-bars i,
+  .sound:focus-visible .sound-bars i {
+    clip-path: inset(var(--peak) 0 round 1em);
+  }
+  /* On, with nothing to hear just now (the pointer rests, or a film plays): they breathe. */
+  :root[data-audio] .sound-bars i {
+    animation: sound-breathe 2.4s ease-in-out calc(var(--n) * -0.45s) infinite alternate;
+  }
+  /* Sounding: each bar keeps its own time. */
+  :root[data-audio='playing'] .sound-bars i {
+    animation: sound-dance var(--beat) ease-in-out calc(var(--n) * -0.3s) infinite;
+  }
+  @keyframes sound-stir {
+    to {
+      clip-path: inset(14% 0 round 1em);
+    }
+  }
+  @keyframes sound-breathe {
+    from {
+      clip-path: inset(calc(var(--rest) - 4%) 0 round 1em);
+    }
+    to {
+      clip-path: inset(calc(var(--peak) + 12%) 0 round 1em);
+    }
+  }
+  @keyframes sound-dance {
+    0%,
+    100% {
+      clip-path: inset(var(--l1) 0 round 1em);
+    }
+    25% {
+      clip-path: inset(var(--l2) 0 round 1em);
+    }
+    50% {
+      clip-path: inset(var(--l3) 0 round 1em);
+    }
+    75% {
+      clip-path: inset(var(--l4) 0 round 1em);
+    }
+  }
+
+  /* The word that says which is not set in letters, since it changes: it rolls whole,
+     after the letters before it. A new one comes up from below. */
+  .sound-state {
+    display: inline-block;
+    clip-path: inset(-0.2em -0.5em);
+  }
+  .sound-state > span {
+    display: inline-block;
+  }
+  .sound[data-roll-ready] .sound-state > span {
+    text-shadow: 0 var(--roll-by, 1.5em) 0 currentcolor;
+    transition: transform 0.46s cubic-bezier(0.7, 0, 0.2, 1) calc(7 * var(--roll-step, 18ms));
+  }
+  .sound[data-hot] .sound-state > span {
+    transform: translateY(calc(-1 * var(--roll-by, 1.5em)));
+  }
+  .sound-state > [data-changed] {
+    animation: sound-said 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* With `translate`, on top of where the roll has it. */
+  @keyframes sound-said {
+    from {
+      translate: 0 var(--roll-by, 1.5em);
+    }
+  }
+  /* Its words have no rule drawn under them: the bars answer the pointer. */
+  .sound .roll-line {
+    background: none;
+  }
+
+  /* At the top of every page, over whatever scrolls by. */
+  .sound-indicator {
+    position: fixed;
+    top: 0;
+    right: 3.55%;
+    z-index: 30;
+    justify-content: center;
+    width: max(36px, 3vw);
+    height: max(36px, 3.9vw);
+  }
+  /* Its words stand to the left of it, and show only while the pointer or the keyboard is
+     on it, or for a moment after a change (`data-said`). They take no room and no
+     pointer: reaching for them must not turn them on. */
+  .sound-indicator .sound-label {
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    translate: 0 -50%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s 0.25s;
+  }
+  .sound-indicator:is([data-hot], [data-said], :focus-visible) .sound-label {
+    opacity: 1;
+    transition: none;
+  }
+  /* They roll up into view, and down out of it again. */
+  .sound-indicator .roll-letter,
+  .sound-indicator .sound-state > span {
+    transform: translateY(var(--roll-by, 1.5em));
+    text-shadow: none;
+  }
+  .sound-indicator:is([data-hot], [data-said], :focus-visible) .roll-letter,
+  .sound-indicator:is([data-hot], [data-said], :focus-visible) .sound-state > span {
+    transform: none;
+  }
+
+  @media (max-width: 700px) {
+    .sound-indicator {
+      right: 1%;
+      min-width: 44px;
+      min-height: 44px;
+    }
+    /* No room beside it for words: the bars say it alone. */
+    .sound-indicator[data-said]:not(:focus-visible) .sound-label {
+      opacity: 0;
+    }
+  }
+  /* Without motion the bars still say that the sound is on. */
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-audio] .sound-bars i {
+      clip-path: inset(var(--peak) 0 round 1em);
+    }
+  }
+  @media (forced-colors: active) {
+    .sound {
+      color: ButtonText;
+    }
+    .sound-bars i {
+      background: ButtonText;
+    }
+  }
+}

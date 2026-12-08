@@ -41,7 +41,7 @@ test.describe('desktop', () => {
         .evaluate((element) => Number(getComputedStyle(element).opacity));
     const signature = page.locator('.intro-signature img');
     const width = () => signature.evaluate((element) => element.getBoundingClientRect().width);
-    const texts = ['.creative-first', '.intro-statement', '.intro-scroll'];
+    const texts = ['.creative-first', '.intro-statement', '.sound-toggle'];
     // Once the signature has been set down: it comes in smaller than it is.
     await settleAnimations(page);
     const before = await Promise.all(texts.map(top));
@@ -110,10 +110,137 @@ test.describe('desktop', () => {
   test('generative sound can be switched on', async ({ page }) => {
     await page.goto('/');
     const toggle = page.locator('.sound-toggle');
+    const indicator = page.locator('.sound-indicator');
+    // The button at the top of the page says a change in words, for a moment: noted as
+    // it happens, since the moment may be over before this test looks.
+    await indicator.evaluate((button) => {
+      new MutationObserver(() => {
+        const shown = getComputedStyle(button.querySelector('.sound-label') ?? button).opacity;
+        if ('said' in button.dataset && shown === '1') button.dataset.wasSaid = '';
+      }).observe(button, { attributes: true, attributeFilter: ['data-said'] });
+    });
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(toggle.locator('[data-sound-state]')).toHaveText('On');
-    await expect(page.locator('.sound-indicator')).toHaveAttribute('aria-pressed', 'true');
+    await expect(toggle).toHaveAccessibleName('Sound: On');
+    await expect(indicator).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('html')).toHaveAttribute('data-audio', /^(on|playing)$/);
+    await expect(indicator).toHaveAttribute('data-was-said', '');
+    await expect(indicator).not.toHaveAttribute('data-said');
+  });
+
+  test('the sound stays on from page to page, until it is turned off', async ({ page }) => {
+    await page.goto('/peguinandwhale/');
+    const indicator = page.locator('.sound-indicator');
+    await expect(indicator).toHaveAttribute('aria-pressed', 'false');
+    await indicator.click();
+    await expect(indicator).toHaveAttribute('aria-pressed', 'true');
+
+    await page.locator('.site-nav a', { hasText: 'Contact' }).click();
+    await page.waitForURL('**/contact/');
+    await expect(indicator).toHaveAttribute('aria-pressed', 'true');
+    await expect(indicator.locator('[data-sound-state]')).toHaveText('On');
+    await expect(page.locator('html')).toHaveAttribute('data-audio', /^(on|playing)$/);
+
+    await indicator.click();
+    await expect(indicator).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('html')).not.toHaveAttribute('data-audio');
+    await page.goto('/home/');
+    await expect(indicator).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('html')).not.toHaveAttribute('data-audio');
+  });
+
+  test('the bars at the top of the page stand up under the pointer, with their words', async ({
+    page,
+  }) => {
+    await page.goto('/peguinandwhale/');
+    const indicator = page.locator('.sound-indicator');
+    const bar = indicator.locator('.sound-bars i').first();
+    const label = indicator.locator('.sound-label');
+    await settleAnimations(page);
+    const shows = () => bar.evaluate((element) => getComputedStyle(element).clipPath);
+    const stub = await shows();
+    await expect(label).toHaveCSS('opacity', '0');
+    await indicator.hover();
+    await expect(label).toHaveCSS('opacity', '1');
+    await expect.poll(shows).not.toBe(stub);
+    // The words are still the button's name.
+    await expect(indicator).toHaveAccessibleName('Sound: Off');
+  });
+
+  test('a link’s lettering rolls under the pointer, and lies exactly where it lay', async ({
+    page,
+  }) => {
+    await page.goto('/peguinandwhale/');
+    const link = page.locator('.site-nav a', { hasText: 'More Work' });
+    /** Where each letter of the link's text lies, before anything is done to it. */
+    const before = await link.evaluate((element) => {
+      const text = [...element.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
+      const range = document.createRange();
+      const boxes: { left: number; top: number; width: number }[] = [];
+      const letters = text?.textContent ?? '';
+      for (let index = 0; text && index < letters.length; index++) {
+        if (letters.charAt(index).trim() === '') continue;
+        range.setStart(text, index);
+        range.setEnd(text, index + 1);
+        const { left, top, width } = range.getBoundingClientRect();
+        boxes.push({ left, top, width });
+      }
+      return boxes;
+    });
+    expect(before).toHaveLength('MoreWork'.length);
+    await expect(link.locator('.roll-letter')).toHaveCount(0);
+
+    await link.hover();
+    await expect(link).toHaveAttribute('data-hot', '');
+    const letters = link.locator('.roll-letter');
+    await expect(letters).toHaveCount(before.length);
+    await expect(link).toHaveAccessibleName('More Work');
+    // Rolled over: each letter has gone up, and its copy stands in its place.
+    await expect
+      .poll(() =>
+        letters.first().evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).f),
+      )
+      .toBeLessThan(-10);
+
+    await page.mouse.move(700, 500);
+    await expect(link).not.toHaveAttribute('data-hot');
+    await settleAnimations(page);
+    await expect
+      .poll(() => letters.first().evaluate((element) => getComputedStyle(element).transform))
+      .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+    const after = await letters.evaluateAll((elements) =>
+      elements.map((element) => {
+        const { left, width } = element.getBoundingClientRect();
+        return { left, width };
+      }),
+    );
+    for (const [index, box] of after.entries()) {
+      // To a layout unit, a 64th of a pixel. (A letter's own box is reported a unit wide.)
+      expect(Math.abs(box.left - (before[index]?.left ?? 0))).toBeLessThan(0.02);
+      expect(Math.abs(box.width - (before[index]?.width ?? 0))).toBeLessThan(0.02);
+    }
+  });
+
+  test('the link to the page that is open does not roll', async ({ page }) => {
+    await page.goto('/contact/');
+    const link = page.locator('.site-nav a[aria-current]');
+    await link.hover();
+    await expect(page.locator('.site-nav a', { hasText: 'More Work' })).not.toHaveAttribute(
+      'data-hot',
+    );
+    await expect(link).not.toHaveAttribute('data-hot');
+    await expect(link.locator('.roll-letter')).toHaveCount(0);
+    await expect(link).toHaveCSS('text-decoration-line', 'underline');
+  });
+
+  test('with reduced motion a link keeps its plain underline', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/peguinandwhale/');
+    const link = page.locator('.site-nav a', { hasText: 'More Work' });
+    await link.hover();
+    await expect(link).toHaveCSS('text-decoration-line', 'underline');
+    await expect(link.locator('.roll-letter')).toHaveCount(0);
   });
 
   test('a slideshow steps forward and pauses', async ({ page }) => {
@@ -242,4 +369,56 @@ test('on a phone the spread leaves slowly, and nothing is held', async ({ page, 
     )
     .toBeGreaterThan(0.8);
   await expect(page.locator('.intro-pin[data-pin="type"]')).not.toHaveCSS('opacity', '1');
+});
+
+test.describe('the scroll cue', () => {
+  test.use({ cue: true });
+
+  test('shows on a page with somewhere to scroll to, and goes at the first scroll', async ({
+    page,
+  }) => {
+    await page.goto('/peguinandwhale/');
+    const cue = page.locator('.scroll-cue');
+    await expect(cue).toHaveAttribute('aria-hidden', 'true');
+    await expect(cue).toHaveCSS('pointer-events', 'none');
+    await expect(cue).toBeHidden();
+    // A moment after the page has opened.
+    await expect(cue).toHaveAttribute('data-show', '', { timeout: 6000 });
+    await expect(cue).toBeVisible();
+    // It lies in the middle of the window's foot.
+    const box = await cue.boundingBox();
+    const size = page.viewportSize();
+    expect(Math.abs((box?.x ?? 0) + (box?.width ?? 0) / 2 - (size?.width ?? 0) / 2)).toBeLessThan(
+      (size?.width ?? 0) * 0.02,
+    );
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThan(size?.height ?? 0);
+    expect(box?.y ?? 0).toBeGreaterThan((size?.height ?? 0) * 0.85);
+
+    await page.evaluate(() => window.scrollBy(0, 120));
+    await expect(cue).not.toHaveAttribute('data-show');
+    await expect(cue).toBeHidden();
+    // And back, once the page has rested for a while.
+    await expect(cue).toHaveAttribute('data-show', '', { timeout: 8000 });
+  });
+
+  test('rests at the foot of a page', async ({ page }) => {
+    await page.goto('/contact/');
+    const cue = page.locator('.scroll-cue');
+    await page.evaluate(() =>
+      document.querySelector('.page-footer')?.scrollIntoView({ block: 'end' }),
+    );
+    // Longer than it ever waits.
+    await page.waitForTimeout(3800);
+    await expect(cue).not.toHaveAttribute('data-show');
+    await expect(cue).toBeHidden();
+  });
+
+  test('can be turned off with ?cue=off, for the visit', async ({ page }) => {
+    await page.goto('/peguinandwhale/?cue=off');
+    await page.waitForTimeout(2400);
+    await expect(page.locator('.scroll-cue')).not.toHaveAttribute('data-show');
+    await page.goto('/visitcalifornia/');
+    await page.waitForTimeout(2400);
+    await expect(page.locator('.scroll-cue')).not.toHaveAttribute('data-show');
+  });
 });

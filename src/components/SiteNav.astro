@@ -14,8 +14,10 @@ const { active, inGallery = false } = Astro.props;
     <span>Nando Correa</span>
     <img src={identity.wordmark} alt="" width="80" height="45" />
   </a>
-  <a href={inGallery ? '#project-index' : '/home/'}>More Work</a>
-  <a href="/contact/" aria-current={active === 'contact' ? 'page' : undefined}>
+  <a href={inGallery ? '#project-index' : '/home/'} data-roll>
+    More Work
+  </a>
+  <a href="/contact/" aria-current={active === 'contact' ? 'page' : undefined} data-roll>
     Contact
   </a>
 </nav>

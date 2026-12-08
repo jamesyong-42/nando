@@ -2,7 +2,7 @@ import { introMotion, LOGO_GROWTH, phoneIntroMotion } from './lib/intro-motion';
 import { media, PHONE, REDUCED_MOTION } from './lib/preferences';
 
 // Entry point for the opening spread (src/components/Intro.astro). As the visitor
-// scrolls on into the gallery, the lettering, the statement and the word "Scroll" are
+// scrolls on into the gallery, the lettering, the statement and the sound button are
 // held where they are and fade, one after another, and the signature grows through the
 // window as it fades: the original's motion, stretch for stretch (lib/intro-motion.ts).
 // The holding is the browser's own (`position: sticky`, intro.css), so it cannot lag

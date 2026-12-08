@@ -26,7 +26,7 @@ Portfolio of creative director Nando Correa: a static Astro 7 site rebuilt pixel
 ```
 src/pages/            /, /intro/ (opening spread + gallery), /home/, /[slug]/ (case studies), /contact/
 src/layouts/Site.astro  <head>, nav, global script; the only global CSS import
-src/components/       Home, Intro, ShowcasePanel (one case-study panel), Artwork, Clip, WebGLScene…
+src/components/       Home, Intro, ShowcasePanel (one case-study panel), Artwork, Clip, WebGLScene, ScrollCue, SoundToggle…
 src/content/projects/ one JSON file per case study; the file name is the slug
 src/data/             site JSON + index.ts (validated exports: import data from here, never the JSON)
 src/lib/schema.ts     Zod data model for every JSON file (also used by scripts/media.ts)
@@ -117,6 +117,13 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - The ghosts move only for a few seconds after a change (`CALM`), then the scene sleeps with the canvas showing.
   - The case-study heading is hidden with `-webkit-text-fill-color`, not `visibility`, while its canvas draws it: hidden text cannot be selected with the pointer.
   - `--ghost-opacity: 0` (set under `prefers-contrast: more`) means a selection is marked the plain way; the scenes then leave selected lettering to the page.
+- **Links, buttons, the scroll cue and the sound** are not scenes: CSS, and a little script to say when (the README has the full account).
+  - Lettering marked `data-roll` rolls under the pointer (`src/scripts/roll.ts`, `controls.css`). Its text is set letter by letter at the first hover, each letter with the room it had (`setInLetters`): before and after must look the same, so change the measuring only with a picture of both in hand. The text is kept beside the letters, unseen, for screen readers: a browser names a link "M o r e" once each letter is a box of its own.
+  - A rule that underlines a link on hover must leave lettering that rolls alone (`:not([data-roll-ready])`): an underline does not reach into the letters, and would show under the spaces only.
+  - Text that changes (the sound's "On" and "Off") is not set in letters: `sound.ts` rewrites it, and `sound.css` rolls it whole.
+  - The scroll cue (`ScrollCue.astro`, `src/scripts/scroll-cue.ts`) shows by the clock, so browser tests run without it (`cue` in `tests/e2e/fixtures.ts`; `?cue=off`) and the visual tests hide it. It is `mix-blend-mode: difference` in a colour worked out from `--paper` and `--ink`: change those and it changes.
+  - The sound's state is on the document (`data-audio`: absent, `on`, `playing`), not on its buttons, so both of them and the head script agree. Never name that attribute `data-sound`: that marks the buttons.
+  - The choice of sound is kept for the visit (`sessionStorage`). The audio context is made as the page opens when the sound is on, which logs a warning in Chrome where no activation was carried over (a reload); that is expected.
 - **The contact page's cards** (`contact.css`, `src/scripts/contact-cards.ts`) are not scenes: the WeChat code beside its word, and Instagram's embed in a `<dialog>`.
   - While one shows, the rest of the page is blurred by `filter` on a list of elements, not by a backdrop: the word "wechat" has to stay sharp. An element added to the page or to `Site.astro`'s body has to join that list.
   - The hover rules sit in `@media (hover: hover)`: on touch screens a tap would leave them on.
