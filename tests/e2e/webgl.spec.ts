@@ -1253,14 +1253,6 @@ test.describe('the wash between pages', () => {
       expect(errors).toEqual([]);
     });
 
-    test('a page outside the run of projects has no runway and loads no scene', async ({
-      page,
-    }) => {
-      await page.goto('/contact/');
-      await expect(host(page)).toHaveAttribute('data-webgl-reason', 'nothing to do on this page');
-      await expect(page.locator('.wash-runway')).toBeHidden();
-    });
-
     test('a covered page whose scene cannot run lets the cover slide away', async ({ page }) => {
       // As the page before would have left it: see the script in Site.astro. And each
       // frame, how far the cover's copy of the heading is from the page's own.
@@ -1364,5 +1356,91 @@ test.describe('with reduced motion', () => {
     // And there is no runway below the footer for a wash to come up in.
     await expect(page.locator(wash)).toHaveAttribute('data-webgl-state', 'off');
     await expect(page.locator('.wash-runway')).toBeHidden();
+  });
+});
+
+test.describe('the wash from the navigation and from the contact page', () => {
+  test.skip(({ isMobile }) => isMobile, 'the wash needs a mouse or trackpad');
+
+  const host = (page: Page) => page.locator(wash);
+  const link = (page: Page, name: string) => page.locator('.site-nav a', { hasText: name }).last();
+  /** How far the place where the selected work begins is from the top of the window. */
+  const workFromTop = (page: Page) =>
+    page.evaluate(() => document.getElementById('work')?.getBoundingClientRect().top);
+  /** Waits for the wash to have come and gone. */
+  async function washed(page: Page) {
+    await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+    await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
+    await expect(page.locator('html')).not.toHaveAttribute('data-wash', { timeout: 10_000 });
+  }
+
+  test('“More Work” leads to where the selected work begins, under the wash', async ({
+    page,
+    errors,
+  }) => {
+    await page.goto('/peguinandwhale/');
+    await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+    await expect(link(page, 'More Work')).toHaveAttribute('href', '/#work');
+    await link(page, 'More Work').click();
+    // The wash covers this page before the next one opens.
+    await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+    await page.waitForURL((url) => url.pathname === '/' && url.hash === '#work');
+    await washed(page);
+    expect(Math.abs((await workFromTop(page)) ?? Infinity)).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('on the home page it does the same without leaving the page', async ({ page, errors }) => {
+    await page.goto('/');
+    await spreadAtRest(page);
+    await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+    await page.evaluate(() => Object.assign(window, { stayed: true }));
+    // From further down the gallery, where its own navigation is in reach.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));
+    await expect(link(page, 'More Work')).toHaveAttribute('href', '#work');
+    await link(page, 'More Work').click();
+    await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+    await expect.poll(() => new URL(page.url()).hash).toBe('#work');
+    await washed(page);
+    expect(Math.abs((await workFromTop(page)) ?? Infinity)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => 'stayed' in window)).toBe(true);
+    // The page scrolls again once the wash has gone.
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => workFromTop(page)).toBeLessThan(-100);
+    expect(errors).toEqual([]);
+  });
+
+  test('“Contact” is followed under the wash', async ({ page, errors }) => {
+    await page.goto('/home/');
+    await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+    await link(page, 'Contact').click();
+    await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+    await page.waitForURL((url) => url.pathname === '/contact/');
+    await washed(page);
+    // On its own page the link is the page that is open: it is left alone.
+    await expect(link(page, 'Contact')).not.toHaveAttribute('data-wash');
+    expect(errors).toEqual([]);
+  });
+
+  test('scrolling on past the end of the contact page opens the opening page', async ({
+    page,
+    errors,
+  }) => {
+    await page.goto('/contact/');
+    await expect(page.locator('.page-footer')).toHaveCount(0);
+    await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+    await expect(page.locator('html')).toHaveAttribute('data-wash-runway');
+    await page.mouse.move(700, 450);
+    for (let i = 0; i < 150 && new URL(page.url()).pathname === '/contact/'; i++) {
+      // A wheel event that meets a page change may never be answered.
+      await Promise.race([page.mouse.wheel(0, 60), page.waitForTimeout(1000)]);
+      await page.waitForTimeout(16);
+    }
+    await page.waitForURL((url) => url.pathname === '/');
+    // It opens covered and at its top, without the gate of a first arrival.
+    await expect(page.locator('html')).not.toHaveAttribute('data-gate');
+    await washed(page);
+    await expect(page.locator('.intro-hero')).toBeInViewport();
+    expect(errors).toEqual([]);
   });
 });

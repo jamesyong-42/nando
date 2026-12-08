@@ -3,7 +3,7 @@ import { identity } from '../data';
 
 interface Props {
   active?: 'projects' | 'contact' | undefined;
-  /** The sticky variant inside the home gallery: "More Work" jumps to the project index. */
+  /** The sticky variant inside the home gallery, where "More Work" leads to a place on this page. */
   inGallery?: boolean | undefined;
 }
 const { active, inGallery = false } = Astro.props;
@@ -14,10 +14,18 @@ const { active, inGallery = false } = Astro.props;
     <span>Nando Correa</span>
     <img src={identity.wordmark} alt="" width="80" height="45" />
   </a>
-  <a href={inGallery ? '#project-index' : '/home/'} data-jelly>
+  {/* Always to where the selected work begins, below the opening spread; and, like
+      "Contact", under the wash (src/webgl/scenes/wash): `data-wash` with no heading to
+      bring. */}
+  <a href={inGallery ? '#work' : '/#work'} data-wash="" data-jelly>
     More Work
   </a>
-  <a href="/contact/" aria-current={active === 'contact' ? 'page' : undefined} data-jelly>
+  <a
+    href="/contact/"
+    aria-current={active === 'contact' ? 'page' : undefined}
+    data-wash={active === 'contact' ? undefined : ''}
+    data-jelly
+  >
     Contact
   </a>
 </nav>

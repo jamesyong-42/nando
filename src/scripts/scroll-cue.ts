@@ -27,6 +27,9 @@ export function setupScrollCue() {
   if (!cue || declined()) return;
   const root = document.documentElement;
   const runway = document.querySelector<HTMLElement>('.wash-runway');
+  // A page without a footer has nothing at its end to say that it goes on: there the
+  // room the wash comes up in counts as somewhere to scroll to.
+  const footed = document.querySelector('.page-footer') !== null;
   let timer = 0;
 
   // Something passes through the word every little while, as a pointer would, and its
@@ -61,7 +64,12 @@ export function setupScrollCue() {
     timer = window.setTimeout(look, time);
   };
   function look() {
-    const room = roomBelow(scrollY, innerHeight, root.scrollHeight, runway?.offsetHeight);
+    const room = roomBelow(
+      scrollY,
+      innerHeight,
+      root.scrollHeight,
+      footed ? runway?.offsetHeight : 0,
+    );
     const turn = cueTurn(room, blocked());
     if (turn === 'show' && cue && !cue.hasAttribute('data-show')) {
       cue.setAttribute('data-show', '');

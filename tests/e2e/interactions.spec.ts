@@ -516,7 +516,7 @@ test.describe('the scroll cue', () => {
   });
 
   test('rests at the foot of a page', async ({ page }) => {
-    await page.goto('/contact/');
+    await page.goto('/peguinandwhale/');
     const cue = page.locator('.scroll-cue');
     await page.evaluate(() =>
       document.querySelector('.page-footer')?.scrollIntoView({ block: 'end' }),

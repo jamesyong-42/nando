@@ -37,9 +37,8 @@ test('case studies link to their neighbours in reading order', async ({ page }) 
   );
   await page.goto('/wonderful-mixes/');
   await expect(page.locator('.neighbors a[rel="next"]')).toHaveAttribute('href', '/contact/');
+  // The contact page has no footer: its end leads round to the opening page.
   await page.goto('/contact/');
-  await expect(page.locator('.neighbors a[rel="prev"]')).toHaveAttribute(
-    'href',
-    '/wonderful-mixes/',
-  );
+  await expect(page.locator('.page-footer')).toHaveCount(0);
+  await expect(page.locator('a[data-wash-onward]')).toHaveAttribute('href', '/');
 });

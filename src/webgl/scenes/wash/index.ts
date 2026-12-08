@@ -176,7 +176,11 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   const label: HTMLElement = found;
   const look = washLook(window.location.search);
   const arriving = root.dataset.wash === 'in';
-  const next = look ? document.querySelector<HTMLAnchorElement>('.neighbors a[data-wash]') : null;
+  // Where scrolling on past the page's end leads: its footer's next page, or what a page
+  // without a footer names (`data-wash-onward`).
+  const next = look
+    ? document.querySelector<HTMLAnchorElement>('.neighbors a[data-wash], a[data-wash-onward]')
+    : null;
   const runway = document.querySelector<HTMLElement>('.wash-runway');
   if (!look || (!arriving && !document.querySelector('a[data-wash]'))) {
     // Nothing to do here; the page changes as it does without the wash. A page that
@@ -438,7 +442,27 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   const scrollEnd = () => root.scrollHeight - window.innerHeight;
   const runwayStart = () => scrollEnd() - (runway?.offsetHeight ?? 0);
 
+  /**
+   * A link to a place on this page: under the cover the page is brought there, and the
+   * wash leaves as it leaves a page that has just opened. False if it leads elsewhere.
+   */
+  function arriveHere(to: HTMLAnchorElement): boolean {
+    const target = new URL(to.href);
+    if (target.pathname !== window.location.pathname || target.hash === '') return false;
+    const place = document.getElementById(decodeURIComponent(target.hash.slice(1)));
+    if (!place) return false;
+    // As following the link would have: the address names the place, and Back leaves it.
+    if (target.hash !== window.location.hash) history.pushState(null, '', target.hash);
+    page.hold(Math.min(runwayStart(), place.getBoundingClientRect().top + window.scrollY));
+    departure.reset();
+    ownWay(pointer?.x ?? width / 2);
+    travel = -leadsFor(true).in;
+    for (const edge of edges) edge.rest();
+    enter('leave');
+    return true;
+  }
   function go(to: HTMLAnchorElement) {
+    if (arriveHere(to)) return;
     enter('held');
     // Under the cover, back to where the runway starts: that is where the browser will
     // bring the visitor back to, and from there the page can be left again. A page left
@@ -453,7 +477,10 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       // The page is still here: the next one did not open. Let go of the window.
       if (phase === 'held' && !document.hidden) fallBack();
     }, GIVE_UP);
-    window.location.assign(to.href + carriedSearch(window.location.search));
+    // (A link may name a place on its page: the query goes before that.)
+    const address = new URL(to.href);
+    address.search ||= carriedSearch(window.location.search);
+    window.location.assign(address.href);
   }
   function fallBack() {
     window.clearTimeout(giveUp);

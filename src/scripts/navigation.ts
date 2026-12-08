@@ -7,7 +7,9 @@ import { media } from './lib/preferences';
  * this instead.
  */
 export function setupPageNavigation() {
-  const next = document.querySelector<HTMLAnchorElement>('.neighbors a[rel="next"]');
+  const next = document.querySelector<HTMLAnchorElement>(
+    '.neighbors a[rel="next"], a[data-wash-onward]',
+  );
   if (!next || !media('(hover: hover) and (pointer: fine)').matches) return;
   let lastWheel = 0;
   let distance = 0;

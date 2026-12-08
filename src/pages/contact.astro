@@ -1,12 +1,9 @@
 ---
-import PageFooter from '../components/PageFooter.astro';
 import RichCopy from '../components/RichCopy.astro';
 import WebGLScene from '../components/WebGLScene.astro';
 import { contact } from '../data';
 import Site from '../layouts/Site.astro';
-import { projectLink, projectsInOrder } from '../lib/portfolio';
 
-const lastProject = (await projectsInOrder()).at(-1);
 /** The profile's name on Instagram, and the page Instagram offers for showing it elsewhere. */
 const handle = new URL(contact.instagram).pathname.replaceAll('/', '');
 const embed = new URL('embed/', contact.instagram).href;
@@ -93,10 +90,12 @@ const embed = new URL('embed/', contact.instagram).href;
       </footer>
     </dialog>
   </main>
-  <PageFooter
-    previous={lastProject && projectLink(lastProject)}
-    next={{ href: '/', title: 'Projects' }}
-  />
+  {/* The page has no footer. Scrolling on past its end leads round to the opening page:
+      under the wash (src/webgl/scenes/wash), or, where that does not run, at a scroll
+      gesture (src/scripts/navigation.ts). This says where to; it is not a link to follow. */}
+  <a href="/" data-wash="" data-wash-onward hidden>
+    Nando Correa
+  </a>
   <script>
     import '../scripts/contact';
   </script>
