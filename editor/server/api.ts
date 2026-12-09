@@ -3,14 +3,14 @@
  * ever part of the built site.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { fileMedia, LARGEST } from './media.ts';
+import { fileMedia, refile } from './media.ts';
 import { publish, status, writeSettings } from './publish.ts';
 import { Refused, Store } from './store.ts';
 import type { MediaKind } from '../lib/names.ts';
 
 export const API = '/__edit/api/';
 
-const KINDS: readonly string[] = ['image', 'poster', 'clip'];
+const KINDS: readonly string[] = ['image', 'poster', 'clip', 'film', 'preview'];
 const isKind = (value: string | null): value is MediaKind =>
   value !== null && KINDS.includes(value);
 
@@ -99,11 +99,15 @@ export function createApi({ root, token, writing }: ApiOptions) {
     } else if (first === 'media' && second !== undefined && method === 'POST') {
       const kind = url.searchParams.get('kind');
       if (!isKind(kind)) throw new Refused('What kind of file is it?', 400);
-      const bytes = await body(request, LARGEST);
       writing();
-      send({
-        path: await fileMedia(root, second, kind, url.searchParams.get('name') ?? '', bytes),
-      });
+      const name = url.searchParams.get('name') ?? '';
+      send({ path: await fileMedia(root, second, kind, name, request) });
+    } else if (first === 'refile' && second !== undefined && method === 'POST') {
+      const asked = await json(request);
+      const kind = text(field(asked, 'kind'));
+      if (!isKind(kind)) throw new Refused('What kind of file is it?', 400);
+      writing();
+      send({ path: await refile(root, second, text(field(asked, 'path')), kind) });
     } else if (first === 'images' && method === 'POST') {
       const entries = await json(request);
       if (typeof entries !== 'object' || entries === null) throw new Refused('No pictures.', 400);

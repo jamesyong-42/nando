@@ -4,7 +4,14 @@
  * given (`show`), reports what the pointer and the keys ask for, and brings the page's
  * HTML up to date from the server after a save (`refresh`).
  */
-import { desktopCqw, frameStyle, phoneCqw, phoneFrameStyle } from '../../src/lib/layout.ts';
+import {
+  cropStyle,
+  desktopCqw,
+  frameStyle,
+  phoneCqw,
+  phoneFrameStyle,
+} from '../../src/lib/layout.ts';
+import { fitCrop, panned, plain } from '../lib/crop.ts';
 import {
   CANVAS,
   frameOf,
@@ -48,7 +55,11 @@ const AT_REST = `
 export interface PageEvents {
   select(index: number | undefined): void;
   /** A panel was moved or sized. */
-  frame(index: number, box: Box): void;
+  frame(index: number, box: Box, crop?: { field: CropField; crop: Box }): void;
+  /** A picture was dragged inside its frame. Undefined: it shows what the frame shows by itself. */
+  crop(index: number, field: CropField, crop: Box | undefined): void;
+  /** A panel was dragged to another place in the phone's column: before `before`, or to its end. */
+  order(index: number, before: number | undefined): void;
   /** The page's end was dragged. */
   height(units: number): void;
   /** A text was edited: its paragraphs, and how tall it now stands, in units. */
@@ -67,10 +78,15 @@ export interface PageEvents {
   idle(): void;
 }
 
+/** Which of a picture's two crops: the desktop's, or the phone's own. */
+export type CropField = 'crop' | 'phoneCrop';
+
 type Gesture =
   | { kind: 'move'; index: number; start: Box; x: number; y: number; moved: boolean; box: Box }
   | { kind: 'size'; index: number; start: Box; x: number; y: number; handle: Handle; box: Box }
-  | { kind: 'end'; start: number; y: number; height: number };
+  | { kind: 'end'; start: number; y: number; height: number }
+  | { kind: 'pan'; index: number; start: Box; x: number; y: number; crop: Box; moved: boolean }
+  | { kind: 'order'; index: number; y: number; before: number | undefined; moved: boolean };
 
 interface Editing {
   index: number;
@@ -93,6 +109,8 @@ export class Page {
   private hovered: number | undefined;
   private gesture: Gesture | undefined;
   private editing: Editing | undefined;
+  /** The picture that is being moved inside its frame, after a double click. */
+  private panning: number | undefined;
   /** The HTML the server last gave for an element's inside: what `refresh` compares with. */
   private served = new WeakMap<Element, string>();
 
@@ -158,7 +176,9 @@ export class Page {
     this.catcher.addEventListener('pointerleave', () => this.hover(undefined));
     this.catcher.addEventListener('dblclick', (event) => {
       const index = this.hit(event.pageX, event.pageY);
-      if (index !== undefined) this.edit(index, event);
+      if (index === undefined) return;
+      if (this.project?.panels[index]?.type === 'image') this.pan(index);
+      else this.edit(index, event);
     });
     this.end.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || !this.project) return;
@@ -185,7 +205,11 @@ export class Page {
       }
     });
     doc.addEventListener('keydown', (event) => {
-      if (!this.editing) this.events.key(event);
+      if (this.editing) return;
+      if (this.panning !== undefined && (event.key === 'Escape' || event.key === 'Enter')) {
+        event.preventDefault();
+        this.pan(undefined);
+      } else this.events.key(event);
     });
     // A page the editor does not edit can still be walked through: its links lead on.
     doc.addEventListener(
@@ -205,9 +229,56 @@ export class Page {
     this.layout();
   }
 
+  /** Whether the page plays a film from a file of its own, not from Vimeo. */
+  hasFilmFile(index: number): boolean {
+    return this.panels[index]?.querySelector('video.local-film') != null;
+  }
+
   /** Whether a drag or a text edit is under way: the page must not be replaced meanwhile. */
   get busy(): boolean {
     return this.gesture !== undefined || this.editing !== undefined;
+  }
+
+  /** Which crop the layout on show uses. */
+  private get cropField(): CropField {
+    return this.space === 'phone' ? 'phoneCrop' : 'crop';
+  }
+
+  /**
+   * A picture panel as the page shows it: the proportions of its frame and of the
+   * picture itself (width over height), and the crop in use.
+   */
+  measure(index: number): { frame: number; picture: number; crop: Box | undefined } | undefined {
+    const item = this.project?.panels[index];
+    const art = this.panels[index]?.querySelector<HTMLElement>('.artwork');
+    const image = art?.querySelector('img');
+    if (item?.type !== 'image' || !art || !image) return undefined;
+    const box = art.getBoundingClientRect();
+    const width = image.naturalWidth || Number(image.getAttribute('width'));
+    const height = image.naturalHeight || Number(image.getAttribute('height'));
+    if (!box.width || !box.height || !width || !height) return undefined;
+    const crop = this.space === 'phone' ? (item.phoneCrop ?? item.crop) : item.crop;
+    return { frame: box.width / box.height, picture: width / height, crop };
+  }
+
+  /** Shows a crop on the page, without changing the document. */
+  private showCrop(index: number, crop: Box) {
+    const art = this.panels[index]?.querySelector<HTMLElement>('.artwork');
+    if (!art) return;
+    art.classList.add('cropped');
+    const values = cropStyle([...crop], this.space === 'phone' ? 'phone-' : '');
+    for (const [name, value] of Object.entries(values)) art.style.setProperty(name, value);
+  }
+
+  /** Lets a picture be dragged inside its frame, or ends that. */
+  pan(index: number | undefined) {
+    if (index !== undefined && !this.measure(index)) return;
+    this.panning = index;
+    if (index !== undefined && this.selected !== index) {
+      this.selected = index;
+      this.events.select(index);
+    }
+    this.layout();
   }
 
   private collect() {
@@ -306,6 +377,17 @@ export class Page {
           '--phone-layer': String(item.phoneLayer ?? item.layer),
           '--phone-aspect': String(item.phoneAspect ?? item.frame[2] / item.frame[3]),
         });
+        if (item.type === 'image') {
+          const art = element.querySelector<HTMLElement>('.artwork');
+          if (art) {
+            art.classList.toggle('cropped', Boolean(item.crop ?? item.phoneCrop));
+            const crops = {
+              ...cropStyle(item.crop),
+              ...cropStyle(item.phoneCrop ?? item.crop, 'phone-'),
+            };
+            for (const [name, value] of Object.entries(crops)) art.style.setProperty(name, value);
+          }
+        }
         if (item.type === 'copy') {
           set({
             '--type-size': desktopCqw(item.size ?? 30),
@@ -353,7 +435,8 @@ export class Page {
     if (chosen && this.selected !== undefined) {
       this.place(this.selection, chosen);
       const item = this.project?.panels[this.selected];
-      this.selection.classList.toggle('typing', this.editing !== undefined);
+      const within = this.editing !== undefined || this.panning === this.selected;
+      this.selection.classList.toggle('typing', within);
       this.selection.dataset.handles = !this.canPlace
         ? 'none'
         : item?.type === 'copy'
@@ -361,8 +444,10 @@ export class Page {
           : 'all';
       const box =
         this.gesture && 'box' in this.gesture ? this.gesture.box : this.boxOf(this.selected);
-      this.size.hidden = !this.gesture || !box;
-      if (box) this.size.textContent = `${Math.round(box[2])} × ${Math.round(box[3])}`;
+      const panning = this.panning === this.selected;
+      this.size.hidden = !panning && (!this.gesture || !box || this.gesture.kind === 'order');
+      if (panning) this.size.textContent = 'Drag the picture · Esc when done';
+      else if (box) this.size.textContent = `${Math.round(box[2])} × ${Math.round(box[3])}`;
     }
     const hovered =
       this.hovered === undefined || this.hovered === this.selected || this.gesture
@@ -449,6 +534,30 @@ export class Page {
       this.selected = index;
       this.events.select(index);
     }
+    if (this.panning !== undefined) {
+      const measured = index === this.panning ? this.measure(index) : undefined;
+      if (index !== undefined && measured) {
+        const start = fitCrop(measured.crop, measured.frame, measured.picture);
+        this.gesture = {
+          kind: 'pan',
+          index,
+          start,
+          x: event.pageX,
+          y: event.pageY,
+          crop: start,
+          moved: false,
+        };
+        this.follow(this.catcher, event);
+        return;
+      }
+      this.panning = undefined;
+    }
+    // In the phone's column a panel is not placed, but it has its turn: drag it to another.
+    if (index !== undefined && this.space === 'phone' && !this.canPlace) {
+      this.gesture = { kind: 'order', index, y: event.pageY, before: undefined, moved: false };
+      this.follow(this.catcher, event);
+      return;
+    }
     const start = index === undefined ? undefined : this.boxOf(index);
     if (index === undefined || !start || !this.canPlace) {
       this.layout();
@@ -513,6 +622,24 @@ export class Page {
       this.layout();
       return;
     }
+    if (gesture.kind === 'pan') {
+      const art = this.panels[gesture.index]?.querySelector('.artwork')?.getBoundingClientRect();
+      if (!art) return;
+      gesture.moved = true;
+      gesture.crop = panned(
+        gesture.start,
+        (event.pageX - gesture.x) / art.width,
+        (event.pageY - gesture.y) / art.height,
+      );
+      this.showCrop(gesture.index, gesture.crop);
+      return;
+    }
+    if (gesture.kind === 'order') {
+      if (!gesture.moved && Math.abs(event.pageY - gesture.y) < DRAG_PX) return;
+      gesture.moved = true;
+      this.orderAt(gesture, event.clientY);
+      return;
+    }
     let dx = (event.pageX - gesture.x) / unit;
     let dy = (event.pageY - gesture.y) / unit;
     let guides: Guide[] = [];
@@ -563,8 +690,37 @@ export class Page {
       }
     }
     this.setFrame(gesture.index, gesture.box);
+    // A cropped picture keeps its proportions while its frame changes shape.
+    if (gesture.kind === 'size') {
+      const fitted = this.refit(gesture.index, gesture.box);
+      if (fitted) this.showCrop(gesture.index, fitted);
+    }
     this.draw(guides);
     this.layout();
+  }
+
+  /** The crop a picture needs in a frame of another shape, if it has one. */
+  private refit(index: number, box: Box): Box | undefined {
+    const measured = this.measure(index);
+    if (!measured?.crop) return undefined;
+    return fitCrop(measured.crop, box[2] / box[3], measured.picture);
+  }
+
+  /** Where in the phone's column a dragged panel would go, and a line there. */
+  private orderAt(gesture: Extract<Gesture, { kind: 'order' }>, clientY: number) {
+    const others: { index: number; box: DOMRect }[] = [];
+    this.panels.forEach((_, index) => {
+      const box = index === gesture.index ? undefined : this.shown(index);
+      if (box) others.push({ index, box });
+    });
+    others.sort((a, b) => a.box.top - b.box.top);
+    const next = others.find((other) => other.box.top + other.box.height / 2 > clientY);
+    gesture.before = next?.index;
+    const last = others.at(-1);
+    const y = next ? next.box.top - 8 : last ? last.box.bottom + 8 : clientY;
+    const line = h('div', { class: 'guide' }, [], this.doc);
+    line.style.cssText = `left:0;top:${y + this.win.scrollY - 1}px;width:100%;height:3px`;
+    this.guides.replaceChildren(line);
   }
 
   private release() {
@@ -573,6 +729,15 @@ export class Page {
     this.draw([]);
     if (gesture?.kind === 'end') {
       if (gesture.height !== gesture.start) this.events.height(gesture.height);
+    } else if (gesture?.kind === 'pan') {
+      const measured = this.measure(gesture.index);
+      if (gesture.moved && measured) {
+        const keep =
+          this.space === 'phone' || !plain(gesture.crop, measured.frame, measured.picture);
+        this.events.crop(gesture.index, this.cropField, keep ? gesture.crop : undefined);
+      }
+    } else if (gesture?.kind === 'order') {
+      if (gesture.moved) this.events.order(gesture.index, gesture.before);
     } else if (gesture?.kind === 'move') {
       if (gesture.moved) this.events.frame(gesture.index, gesture.box);
     } else if (gesture) {
@@ -581,7 +746,12 @@ export class Page {
       if (shown && this.project?.panels[gesture.index]?.type === 'copy') {
         box = [box[0], box[1], box[2], Math.round(shown.height / this.origin().unit)];
       }
-      this.events.frame(gesture.index, box);
+      const fitted = this.refit(gesture.index, box);
+      this.events.frame(
+        gesture.index,
+        box,
+        fitted ? { field: this.cropField, crop: fitted } : undefined,
+      );
     }
     this.layout();
     this.events.idle();

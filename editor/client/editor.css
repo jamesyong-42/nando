@@ -438,3 +438,10 @@ pre {
   cursor: pointer;
   color: var(--dim);
 }
+.listing .page-row .icon {
+  visibility: visible;
+}
+.listing .page-link {
+  padding: 5px 6px;
+  cursor: default;
+}

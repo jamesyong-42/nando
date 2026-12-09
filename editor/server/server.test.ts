@@ -6,7 +6,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { addPanel, newImage, newProject } from '../lib/document.ts';
 import { allowed } from './api.ts';
-import { fileMedia } from './media.ts';
+import { fileMedia, refile } from './media.ts';
 import {
   checkSettings,
   message,
@@ -212,6 +212,48 @@ describe('filing media', () => {
     expect(await fileMedia(root, 'two', 'image', '../../../a.png', bytes('a'))).toBe(
       '/media/projects/two/images/a.png',
     );
+  });
+});
+
+describe('films', () => {
+  const bytes = (text: string) => new TextEncoder().encode(text);
+  const film = (more: object) => ({
+    ...newProject('Two', 2),
+    panels: [{ type: 'film', label: 'Film', frame: [0, 0, 16, 9], layer: 1, ...more }],
+  });
+
+  it('files a film as it comes, piece by piece, apart from the clips', async () => {
+    async function* pieces() {
+      yield bytes('one ');
+      await Promise.resolve();
+      yield bytes('two');
+    }
+    const media = await fileMedia(root, 'two', 'film', 'The Film.mp4', pieces());
+    expect(media).toBe('/media/projects/two/videos/films/the-film.mp4');
+    expect(readFileSync(path.join(root, 'public', media), 'utf8')).toBe('one two');
+    expect(existsSync(path.join(root, '.editor/tmp'))).toBe(true);
+    expect(execFileSync('ls', [path.join(root, '.editor/tmp')], { encoding: 'utf8' })).toBe('');
+  });
+
+  it('files a clip again as a film, and leaves the clip', async () => {
+    const clip = await fileMedia(root, 'two', 'clip', 'loop.mp4', bytes('video'));
+    const again = await refile(root, 'two', clip, 'film');
+    expect(again).toBe('/media/projects/two/videos/films/loop.mp4');
+    expect(await refile(root, 'two', clip, 'film')).toBe(again);
+    expect(existsSync(path.join(root, 'public', clip))).toBe(true);
+    await expect(refile(root, 'two', '/media/site/one.mp4', 'film')).rejects.toThrow(Refused);
+    await expect(
+      refile(root, 'two', '/media/projects/two/../../site/one.mp4', 'film'),
+    ).rejects.toThrow(Refused);
+  });
+
+  it('needs a film without a Vimeo number to have its file', async () => {
+    const src = '/media/projects/two/videos/films/own.mp4';
+    await expect(store.write('two', film({}))).rejects.toThrow(/video file/);
+    await store.write('two', film({ src }));
+    expect(await store.problems()).toContainEqual(expect.stringContaining(`missing: ${src}`));
+    await fileMedia(root, 'two', 'film', 'own.mp4', bytes('video'));
+    expect(await store.problems()).toEqual([]);
   });
 });
 

@@ -16,12 +16,17 @@ const NEEDS_SMALL = 1200;
 const SMALL = 720;
 
 export interface Placed {
-  kind: 'image' | 'clip';
+  kind: 'image' | 'clip' | 'film';
   path: string;
   width: number;
   height: number;
   poster?: string;
+  /** A video's length, in seconds. */
+  duration?: number;
 }
+
+/** A video longer than this, in seconds, is taken for a film, not a clip that loops. */
+export const FILM_FROM = 30;
 
 async function encode(source: CanvasImageSource, width: number, height: number, quality: number) {
   const canvas = new OffscreenCanvas(width, height);
@@ -119,28 +124,68 @@ async function firstFrame(file: File) {
     });
     const { videoWidth: width, videoHeight: height } = video;
     if (!width || !height) throw new Failed(`${file.name} has no picture.`);
-    return { width, height, blob: await encode(video, width, height, 0.85) };
+    const duration = Number.isFinite(video.duration) ? Math.round(video.duration) : undefined;
+    return { width, height, duration, blob: await encode(video, width, height, 0.85) };
   } finally {
     URL.revokeObjectURL(url);
   }
 }
 
-async function placeClip(file: File, slug: string): Promise<Placed> {
-  const { width, height, blob } = await firstFrame(file);
-  const path = await api.upload(slug, 'clip', file.name, file);
+/**
+ * Files a video: as a clip (a silent loop), as a film (with its controls and sound) or
+ * as a gallery card's preview. `name` files it under another name than its own: a film
+ * whose place was kept for it (MEDIA.md).
+ */
+export async function placeVideo(
+  file: File,
+  slug: string,
+  kind: 'clip' | 'film' | 'preview',
+  name = file.name,
+): Promise<Placed> {
+  const { width, height, duration, blob } = await firstFrame(file);
+  const path = await api.upload(slug, kind, name, file);
   let poster: string | undefined;
   if (blob) {
     poster = await api.upload(slug, 'poster', `${stem(base(path))}.webp`, blob);
     await api.recordImages({ [poster]: { width, height } });
   }
-  return { kind: 'clip', path, width, height, ...(poster ? { poster } : {}) };
+  return {
+    kind: kind === 'film' ? 'film' : 'clip',
+    path,
+    width,
+    height,
+    ...(poster ? { poster } : {}),
+    ...(duration ? { duration } : {}),
+  };
 }
 
-/** Files a dropped or chosen file among a project's media, ready to be shown. */
-export async function place(file: File, slug: string): Promise<Placed> {
+/** How long a video file runs, in seconds, without reading all of it. */
+async function lengthOf(file: File): Promise<number> {
+  const url = URL.createObjectURL(file);
+  try {
+    const video = document.createElement('video');
+    video.preload = 'metadata';
+    video.src = url;
+    await new Promise<void>((resolve) => {
+      video.addEventListener('loadedmetadata', () => resolve(), { once: true });
+      video.addEventListener('error', () => resolve(), { once: true });
+    });
+    return Number.isFinite(video.duration) ? video.duration : 0;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/**
+ * Files a dropped or chosen file among a project's media, ready to be shown. A video
+ * becomes a film if it is long, a clip if not, unless `as` says which.
+ */
+export async function place(file: File, slug: string, as?: 'clip' | 'film'): Promise<Placed> {
   const kind = kindOf(file.name);
   if (kind === 'image') return placeImage(file, slug);
-  if (kind === 'clip') return placeClip(file, slug);
+  if (kind === 'clip') {
+    return placeVideo(file, slug, as ?? ((await lengthOf(file)) > FILM_FROM ? 'film' : 'clip'));
+  }
   throw new Failed(`The site cannot show this kind of file: ${file.name}`);
 }
 

@@ -303,6 +303,11 @@ lines.push(
   '| Project | Film on Vimeo | Local file | Dimensions and length | File source |',
   '| --- | --- | --- | --- | --- |',
 );
+/** A film's name, linked to it on Vimeo if it is there. */
+function filmLink(film: (typeof films)[number]) {
+  const name = tableText(film.label);
+  return film.vimeo ? `[${name}](https://vimeo.com/${film.vimeo})` : name;
+}
 for (const film of films) {
   const local = film.local;
   const fromVimeo = film.sourceUrl === `https://vimeo.com/${film.vimeo}`;
@@ -315,7 +320,7 @@ for (const film of films) {
         : '—';
   const details = (local && videoInfo.get(local)) ?? '—';
   lines.push(
-    `| ${tableText(film.project.title)} | [${tableText(film.label)}](https://vimeo.com/${film.vimeo}) | ${local ? `[MP4](${local})` : 'Vimeo embed'} | ${details} | ${source} |`,
+    `| ${tableText(film.project.title)} | ${filmLink(film)} | ${local ? `[MP4](${local})` : film.vimeo ? 'Vimeo embed' : 'Missing'} | ${details} | ${source} |`,
   );
 }
 const request = ['# Original films for Nando’s portfolio', ''];
@@ -330,7 +335,7 @@ if (missingFilms.length) {
     request.push('## ' + project.title, '');
     for (const film of pending) {
       request.push(
-        `- [${film.label}](https://vimeo.com/${film.vimeo}) · ${runtime(film.duration)}`,
+        `- ${film.vimeo ? `[${film.label}](https://vimeo.com/${film.vimeo})` : film.label} · ${runtime(film.duration)}`,
       );
     }
     request.push('');
@@ -346,7 +351,7 @@ if (missingFilms.length) {
   );
   for (const film of missingFilms) {
     const reserved = film.src ? '`public' + film.src + '`' : 'Set src in the project file';
-    lines.push(`| ${film.vimeo} | ${reserved} |`);
+    lines.push(`| ${film.vimeo ?? '—'} | ${reserved} |`);
   }
 } else request.push('Every full film has a local copy.');
 request.push('');

@@ -208,13 +208,15 @@ export class Store {
     if (orders.some((order, index) => order !== index + 1)) {
       problems.push('The pages are not numbered 1, 2, 3… in order.');
     }
-    // A film's own file may not have arrived yet: its page plays it from Vimeo until then.
+    // The file of a film that is on Vimeo may not have arrived yet: its page plays it from
+    // there until then.
     const awaited = new Set<string>();
     for (const slug of slugs) {
       const doc = await this.read(slug);
       const panels = isObject(doc) && Array.isArray(doc.panels) ? doc.panels : [];
       for (const item of panels) {
-        if (isObject(item) && item.type === 'film' && typeof item.src === 'string') {
+        const film = isObject(item) && item.type === 'film' && typeof item.vimeo === 'string';
+        if (film && typeof item.src === 'string') {
           awaited.add(item.src);
         }
       }

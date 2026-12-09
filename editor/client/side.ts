@@ -189,6 +189,20 @@ export function createSide(app: App) {
     return row(label, input);
   }
 
+  /** A line that says how things stand, and says it again whenever they change. */
+  function source(say: () => string) {
+    const line = h('p', { class: 'hint' });
+    syncs.push(() => (line.textContent = say()));
+    return line;
+  }
+
+  /** A list that is drawn again whenever the document changes. */
+  function listing(rows: () => HTMLElement[]) {
+    const list = h('div', { class: 'listing' });
+    syncs.push(() => list.replaceChildren(...rows()));
+    return list;
+  }
+
   const button = (label: string, click: () => void, hint?: string) =>
     h('button', { class: 'ghost', textContent: label, title: hint ?? '', on: { click } });
 
@@ -305,6 +319,17 @@ export function createSide(app: App) {
           button('Replace the picture…', () =>
             pick(PICTURES, false, ([file]) => file && void app.replaceMedia(index, file)),
           ),
+          number(
+            'Zoom',
+            () => app.zoom(index),
+            (value) => value && app.setZoom(index, value),
+            { step: 0.05, min: 1 },
+          ),
+          button(
+            'Move the picture in its frame',
+            () => app.cropPicture(index),
+            'Or double-click the picture, then drag it',
+          ),
         ]),
       );
     } else if (first.type === 'clip') {
@@ -324,17 +349,31 @@ export function createSide(app: App) {
           button('Replace its poster…', () =>
             pick(PICTURES, false, ([file]) => file && void app.replacePoster(index, file)),
           ),
+          button('Make it a film', () => void app.convert(index), 'With controls and sound'),
         ]),
       );
     } else if (first.type === 'film') {
       sections.push(
         group('Film', [
+          source(() =>
+            app.hasFilmFile(index)
+              ? `Plays from its own file: ${words('src').split('/').pop() ?? ''}`
+              : words('vimeo')
+                ? 'Plays from Vimeo. Give it its video file and it plays from the site instead.'
+                : 'Its video file is missing.',
+          ),
+          button('Upload its video file…', () =>
+            pick(CLIPS, false, ([file]) => file && void app.uploadFilm(index, file)),
+          ),
           text(
             'Vimeo number',
             () => words('vimeo'),
             (value) => {
               if (/^\d+$/.test(value)) set('vimeo', value);
+              // A film with a file of its own needs no Vimeo number.
+              else if (value === '' && words('src')) set('vimeo', undefined);
             },
+            'Only for a film without a file of its own.',
           ),
           text(
             'Name',
@@ -345,6 +384,11 @@ export function createSide(app: App) {
           flag('Loops', 'loop'),
           button('Choose its poster…', () =>
             pick(PICTURES, false, ([file]) => file && void app.replacePoster(index, file)),
+          ),
+          button(
+            'Make it a clip',
+            () => void app.convert(index),
+            'A silent loop, without controls',
           ),
         ]),
       );
@@ -365,6 +409,56 @@ export function createSide(app: App) {
                 step: 0.1,
                 min: 0.1,
               },
+            ),
+          first.type === 'slides' &&
+            listing(() => {
+              const images = value('images');
+              const list = Array.isArray(images) ? images.map(String) : [];
+              const put = (next: string[]) => set('images', next);
+              return list.map((image, at) =>
+                h('div', { class: 'page-row' }, [
+                  h('span', { class: 'page-link', textContent: image.split('/').pop() ?? image }),
+                  h('button', {
+                    class: 'icon',
+                    title: 'Earlier',
+                    textContent: '↑',
+                    disabled: at === 0,
+                    on: {
+                      click: () =>
+                        put(
+                          list.map((entry, i) =>
+                            i === at - 1 ? image : i === at ? (list[at - 1] ?? entry) : entry,
+                          ),
+                        ),
+                    },
+                  }),
+                  h('button', {
+                    class: 'icon',
+                    title: 'Later',
+                    textContent: '↓',
+                    disabled: at === list.length - 1,
+                    on: {
+                      click: () =>
+                        put(
+                          list.map((entry, i) =>
+                            i === at + 1 ? image : i === at ? (list[at + 1] ?? entry) : entry,
+                          ),
+                        ),
+                    },
+                  }),
+                  h('button', {
+                    class: 'icon',
+                    title: 'Take it out',
+                    textContent: '×',
+                    disabled: list.length < 2,
+                    on: { click: () => put(list.filter((_, i) => i !== at)) },
+                  }),
+                ]),
+              );
+            }),
+          first.type === 'slides' &&
+            button('Add pictures…', () =>
+              pick(PICTURES, true, (files) => void app.addSlides(index, files)),
             ),
         ]),
       );
@@ -608,7 +702,17 @@ export function createSide(app: App) {
         button('＋ Picture or clip', () =>
           pick(`${PICTURES},${CLIPS}`, true, (files) => void app.addFiles(files)),
         ),
-        button('＋ Film', () => {
+        button(
+          '＋ Film',
+          () => pick(CLIPS, false, ([file]) => file && void app.addFilmFile(file)),
+          'A video file, played on the page with its controls',
+        ),
+        button(
+          '＋ Slideshow',
+          () => pick(PICTURES, true, (files) => void app.addSlideshow(files)),
+          'Several pictures, one after another',
+        ),
+        button('＋ Vimeo film', () => {
           const link = prompt('The film on Vimeo: its link or its number');
           if (link) app.addFilm(link);
         }),

@@ -58,7 +58,11 @@ export const panel = z.discriminatedUnion('type', [
   }),
   position.extend({
     type: z.literal('film'),
-    vimeo: z.string().regex(/^\d+$/),
+    /**
+     * A film plays from its own file (`src`) once that is there, and from Vimeo
+     * (`vimeo`, the film's number) until then. It needs one of the two; see `project`.
+     */
+    vimeo: z.string().regex(/^\d+$/).optional(),
     label: z.string(),
     poster: mediaPath.optional(),
     src: mediaPath.optional(),
@@ -94,33 +98,45 @@ export const panel = z.discriminatedUnion('type', [
 ]);
 
 /** One case study: src/content/projects/<slug>.json. */
-export const project = z.strictObject({
-  title: z.string(),
-  order: z.number().int(),
-  height: z.number().positive(),
-  client: z.string(),
-  category: z.string(),
-  credits: z.array(z.string()),
-  draggableCategory: z.boolean().optional(),
-  phoneLayout: z
-    .strictObject({
-      height: z.number().positive(),
-      heading: z
-        .strictObject({
-          frame: rectangle,
-          title: z.string(),
-          client: z.string(),
-          category: z.string(),
-          credits: z.array(z.string()),
-        })
-        .optional(),
-    })
-    .optional(),
-  titleBreaks: z.array(z.string()).optional(),
-  awards: z.array(z.string()).optional(),
-  rules: z.array(z.number()).optional(),
-  panels: z.array(panel),
-});
+export const project = z
+  .strictObject({
+    title: z.string(),
+    order: z.number().int(),
+    height: z.number().positive(),
+    client: z.string(),
+    category: z.string(),
+    credits: z.array(z.string()),
+    draggableCategory: z.boolean().optional(),
+    phoneLayout: z
+      .strictObject({
+        height: z.number().positive(),
+        heading: z
+          .strictObject({
+            frame: rectangle,
+            title: z.string(),
+            client: z.string(),
+            category: z.string(),
+            credits: z.array(z.string()),
+          })
+          .optional(),
+      })
+      .optional(),
+    titleBreaks: z.array(z.string()).optional(),
+    awards: z.array(z.string()).optional(),
+    rules: z.array(z.number()).optional(),
+    panels: z.array(panel),
+  })
+  .superRefine((value, context) => {
+    value.panels.forEach((item, index) => {
+      if (item.type === 'film' && item.vimeo === undefined && item.src === undefined) {
+        context.addIssue({
+          code: 'custom',
+          path: ['panels', index],
+          message: 'A film needs a video file (`src`) or a Vimeo number (`vimeo`)',
+        });
+      }
+    });
+  });
 
 /** The home gallery: src/data/home.json. */
 export const home = z.strictObject({

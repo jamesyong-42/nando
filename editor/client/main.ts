@@ -6,6 +6,7 @@
 import './editor.css';
 import {
   addPanel,
+  converted,
   duplicatePanel,
   fitHeight,
   frameOf,
@@ -13,6 +14,8 @@ import {
   newCopy,
   newFilm,
   newImage,
+  newSlides,
+  phoneReorder,
   placeable,
   removePanel,
   restack,
@@ -26,13 +29,14 @@ import {
   type ProjectDoc,
   type Space,
 } from '../lib/document.ts';
+import { plain, withZoom, zoomOf } from '../lib/crop.ts';
 import type { Box } from '../lib/geometry.ts';
 import { History } from '../lib/history.ts';
 import { slugFrom, slugOk } from '../lib/names.ts';
 import { api, type Listed } from './api.ts';
 import type { App } from './app.ts';
 import { h, typing } from './dom.ts';
-import { place, placePoster } from './media.ts';
+import { place, placePoster, placeVideo, type Placed } from './media.ts';
 import { Page } from './page.ts';
 import { createSide } from './side.ts';
 
@@ -148,6 +152,7 @@ async function refresh() {
   if (!refreshWanted || !page || page.busy || mode !== 'edit') return;
   refreshWanted = false;
   await page.refresh(path);
+  side.render();
   if (typeInto !== undefined && page.current) {
     const index = typeInto;
     typeInto = undefined;
@@ -269,8 +274,16 @@ async function bind() {
   }
   page = new Page(doc, win, {
     select,
-    frame: (index, box) => {
-      if (steps) change(fitHeight(withFrame(steps.present.doc, index, box, space), space));
+    frame: (index, box, crop) => {
+      if (!steps) return;
+      const placed = withFrame(steps.present.doc, index, box, space);
+      change(fitHeight(crop ? withField(placed, index, crop.field, crop.crop) : placed, space));
+    },
+    crop: (index, field, crop) => {
+      if (steps) change(withField(steps.present.doc, index, field, crop));
+    },
+    order: (index, before) => {
+      if (steps) change(phoneReorder(steps.present.doc, index, before), { now: true });
     },
     height: (units) => {
       if (steps) change(withHeight(steps.present.doc, space, units));
@@ -359,16 +372,150 @@ async function addFiles(files: readonly File[], at?: { x: number; y: number }) {
       const height = Math.max(8, Math.round((width * placed.height) / placed.width));
       const box = boxAt(width, height, at ? { x: at.x + offset, y: at.y + offset } : undefined);
       await changed();
-      add(
-        placed.kind === 'image'
-          ? newImage(placed.path, box)
-          : newClip(placed.path, placed.poster, box),
-      );
+      add(panelFor(placed, box));
+      if (placed.kind === 'film') {
+        toast(
+          'Added as a film: it is longer than a clip that loops. The sidebar can make it a clip.',
+        );
+      }
       offset += 24;
     } catch (error) {
       told(error);
     }
   }
+}
+
+/** The panel that shows a file that has been filed. */
+function panelFor(placed: Placed, box: Box): PanelDoc {
+  if (placed.kind === 'image') return newImage(placed.path, box);
+  if (placed.kind === 'clip') return newClip(placed.path, placed.poster, box);
+  return newFilm(
+    {
+      src: placed.path,
+      ...(placed.poster ? { poster: placed.poster } : {}),
+      ...(placed.duration ? { duration: placed.duration } : {}),
+    },
+    box,
+  );
+}
+
+/** A film from a video file: it plays on the page itself, with its controls. */
+async function addFilmFile(file: File) {
+  if (!slug || !fresh()) return;
+  toast(`Adding ${file.name}…`);
+  try {
+    const placed = await place(file, slug, 'film');
+    if (placed.kind === 'image') {
+      toast('Choose a video file for a film.', true);
+      return;
+    }
+    const height = Math.max(8, Math.round((640 * placed.height) / placed.width));
+    await changed();
+    add(panelFor(placed, boxAt(640, height)));
+  } catch (error) {
+    told(error);
+  }
+}
+
+/**
+ * Gives a film its own video file: it then plays from the site, not from Vimeo. A film
+ * whose file was expected under a name (MEDIA.md) is filed under that name.
+ */
+async function uploadFilm(index: number, file: File) {
+  const item = fresh()?.panels[index];
+  if (!slug || item?.type !== 'film') return;
+  toast(`Adding ${file.name}…`);
+  try {
+    const kept = item.src?.split('/').pop();
+    const placed = await placeVideo(
+      file,
+      slug,
+      'film',
+      page?.hasFilmFile(index) ? file.name : kept,
+    );
+    await changed();
+    const doc = fresh();
+    if (!doc) return;
+    change(
+      withPanel(doc, index, (old) => {
+        let next = withKey(old, 'src', placed.path);
+        next = withKey(next, 'duration', placed.duration);
+        // Where the old file came from is not where this one did.
+        next = withKey(next, 'sourceUrl', undefined);
+        return 'poster' in old ? next : withKey(next, 'poster', placed.poster);
+      }),
+      { now: true },
+    );
+    toast('The film now plays from its own file.');
+  } catch (error) {
+    told(error);
+  }
+}
+
+/** Makes a clip a film, or a film with a file of its own a clip. */
+async function convert(index: number) {
+  const item = fresh()?.panels[index];
+  if (!slug || (item?.type !== 'clip' && item?.type !== 'film') || !item.src) return;
+  try {
+    const src = await api.refile(slug, item.src, item.type === 'clip' ? 'film' : 'clip');
+    await changed();
+    const doc = fresh();
+    if (doc)
+      change(
+        withPanel(doc, index, (old) => converted(old, src)),
+        { now: true },
+      );
+  } catch (error) {
+    told(error);
+  }
+}
+
+/** Files pictures, one after another, and gives their paths. What is not a picture is left out. */
+async function pictures(files: readonly File[]): Promise<string[]> {
+  const paths: string[] = [];
+  if (!slug) return paths;
+  for (const file of files) {
+    toast(`Adding ${file.name}…`);
+    try {
+      const placed = await place(file, slug);
+      if (placed.kind === 'image') paths.push(placed.path);
+    } catch (error) {
+      told(error);
+    }
+  }
+  if (paths.length > 0) await changed();
+  return paths;
+}
+
+/** A slideshow of the chosen pictures, in the frame of the first. */
+async function addSlideshow(files: readonly File[]) {
+  const images = await pictures(files);
+  if (images.length > 0) add(newSlides(images, boxAt(640, 400)));
+}
+
+/** More pictures for a slideshow. */
+async function addSlides(index: number, files: readonly File[]) {
+  const images = await pictures(files);
+  const doc = fresh();
+  const item = doc?.panels[index];
+  if (!doc || item?.type !== 'slides' || images.length === 0) return;
+  change(withField(doc, index, 'images', [...item.images, ...images]), { now: true });
+}
+
+/** How far into its picture a panel's crop is, where the page can tell. */
+function zoom(index: number): number | undefined {
+  const measured = page?.measure(index);
+  return measured ? zoomOf(measured.crop, measured.frame, measured.picture) : undefined;
+}
+
+function setZoom(index: number, value: number) {
+  const measured = page?.measure(index);
+  const doc = fresh();
+  if (!measured || !doc) return;
+  const crop = withZoom(measured.crop, value, measured.frame, measured.picture);
+  const field = space === 'phone' ? 'phoneCrop' : 'crop';
+  const whole = field === 'crop' && plain(crop, measured.frame, measured.picture);
+  change(withField(doc, index, field, whole ? undefined : crop), { key: `zoom:${index}` });
 }
 
 function addFilm(link: string) {
@@ -377,7 +524,7 @@ function addFilm(link: string) {
     toast('That is not a Vimeo link or number.', true);
     return;
   }
-  add(newFilm(id, boxAt(640, 360)));
+  add(newFilm({ vimeo: id }, boxAt(640, 360)));
 }
 
 async function replaceMedia(index: number, file: File) {
@@ -385,7 +532,7 @@ async function replaceMedia(index: number, file: File) {
   if (!slug || !item || (item.type !== 'image' && item.type !== 'clip')) return;
   toast(`Adding ${file.name}…`);
   try {
-    const placed = await place(file, slug);
+    const placed = await place(file, slug, item.type === 'clip' ? 'clip' : undefined);
     if (placed.kind !== item.type) {
       toast(
         item.type === 'image' ? 'Choose a picture for a picture.' : 'Choose a video for a clip.',
@@ -532,7 +679,16 @@ const app: App = {
   preview: () => setMode('preview'),
   addText,
   addFiles: (files) => addFiles(files),
+  addSlideshow,
+  addSlides,
+  zoom,
+  setZoom,
+  cropPicture: (index) => page?.pan(index),
   addFilm,
+  addFilmFile,
+  uploadFilm,
+  convert,
+  hasFilmFile: (index) => page?.hasFilmFile(index) ?? false,
   replaceMedia,
   replacePoster,
   remove,

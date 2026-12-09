@@ -28,7 +28,25 @@ export interface App {
 
   addText(): void;
   addFiles(files: readonly File[]): Promise<void>;
+  /** A slideshow of pictures. */
+  addSlideshow(files: readonly File[]): Promise<void>;
+  /** More pictures for a slideshow. */
+  addSlides(index: number, files: readonly File[]): Promise<void>;
+  /** How far into its picture a panel is zoomed: 1 shows as much as its frame can. */
+  zoom(index: number): number | undefined;
+  setZoom(index: number, zoom: number): void;
+  /** Lets the picture be dragged inside its frame. */
+  cropPicture(index: number): void;
+  /** A film from Vimeo: its link or its number. */
   addFilm(link: string): void;
+  /** A film from a video file. */
+  addFilmFile(file: File): Promise<void>;
+  /** Gives a film its own video file, in place of Vimeo's or of the one it had. */
+  uploadFilm(index: number, file: File): Promise<void>;
+  /** Makes a clip a film, or a film a clip. */
+  convert(index: number): Promise<void>;
+  /** Whether a film plays from a file of its own. */
+  hasFilmFile(index: number): boolean;
   replaceMedia(index: number, file: File): Promise<void>;
   replacePoster(index: number, file: File): Promise<void>;
   remove(index: number): void;

@@ -91,14 +91,20 @@ const style = {
           src={localFilm}
           loop={panel.loop}
           aria-label={panel.label}
-          data-film-file={panel.vimeo}
+          data-film-file={panel.vimeo ?? ''}
           data-ambient={panel.autoplay ? '' : undefined}
         >
           <a href={localFilm}>Open {panel.label}</a>
         </video>
       </div>
     )}
-    {panel.type === 'film' && !localFilm && (
+    {panel.type === 'film' && !localFilm && !panel.vimeo && (
+      // A film that is only a file, and whose file is not here: its poster holds its place.
+      <div class="film">
+        {panel.poster && <Artwork src={panel.poster} alt={panel.label} sizes={sizes} />}
+      </div>
+    )}
+    {panel.type === 'film' && !localFilm && panel.vimeo && (
       <div
         class="film"
         data-film={panel.vimeo}

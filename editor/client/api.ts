@@ -59,6 +59,11 @@ export const api = {
     const response = await ask(`media/${slug}?${query}`, { method: 'POST', body: bytes });
     return ((await response.json()) as { path: string }).path;
   },
+  /** Files one of a page's videos again as another kind, and gives the copy's path. */
+  async refile(slug: string, path: string, kind: MediaKind) {
+    const response = await ask(`refile/${slug}`, sent('POST', { path, kind }));
+    return ((await response.json()) as { path: string }).path;
+  },
   async recordImages(entries: Record<string, unknown>) {
     await ask('images', sent('POST', entries));
   },

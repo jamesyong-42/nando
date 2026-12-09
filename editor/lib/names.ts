@@ -25,18 +25,22 @@ export function slugFrom(title: string): string {
     .slice(0, 64);
 }
 
-export type MediaKind = 'image' | 'poster' | 'clip';
+export type MediaKind = 'image' | 'poster' | 'clip' | 'film' | 'preview';
 
 const FOLDER: Record<MediaKind, string> = {
   image: 'images',
   poster: 'posters',
   clip: 'videos/clips',
+  film: 'videos/films',
+  preview: 'videos/previews',
 };
 
 const EXTENSIONS: Record<MediaKind, readonly string[]> = {
   image: ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif', 'svg'],
   poster: ['jpg', 'jpeg', 'png', 'webp', 'avif'],
   clip: ['mp4', 'webm'],
+  film: ['mp4', 'webm'],
+  preview: ['mp4', 'webm'],
 };
 
 /** What a dropped file becomes on a page, by its extension. */

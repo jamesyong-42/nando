@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { project } from '../../src/lib/schema.ts';
 import {
   addPanel,
+  converted,
   duplicatePanel,
   fitHeight,
   mediaIn,
@@ -10,6 +11,9 @@ import {
   newFilm,
   newImage,
   newProject,
+  newSlides,
+  phoneColumn,
+  phoneReorder,
   removePanel,
   restack,
   stack,
@@ -24,7 +28,7 @@ function page(): ProjectDoc {
   for (const item of [
     newCopy(10, 10),
     newImage('/media/projects/a-page/images/one.webp', [0, 100, 400, 300]),
-    newFilm('123', [0, 500, 640, 360]),
+    newFilm({ vimeo: '123' }, [0, 500, 640, 360]),
   ]) {
     doc = addPanel(doc, item).doc;
   }
@@ -129,5 +133,77 @@ describe('what is read from the page', () => {
       '/media/c.webp',
       '/media/projects/a-page/images/one.webp',
     ]);
+  });
+});
+
+describe('films', () => {
+  const box = [0, 0, 640, 360] as const;
+
+  it('are from Vimeo, from a file, or both, and nothing else', () => {
+    const page = (item: ReturnType<typeof newFilm>) => addPanel(newProject('A Page', 1), item).doc;
+    expect(project.safeParse(page(newFilm({ vimeo: '123' }, box))).success).toBe(true);
+    expect(
+      project.safeParse(page(newFilm({ src: '/media/a.mp4', duration: 61 }, box))).success,
+    ).toBe(true);
+    expect(
+      project.safeParse(page(newFilm({ vimeo: '123', src: '/media/a.mp4' }, box))).success,
+    ).toBe(true);
+    const neither = project.safeParse(page(newFilm({}, box)));
+    expect(neither.success).toBe(false);
+    expect(JSON.stringify(neither.error?.issues)).toContain('video file');
+  });
+
+  it('become clips and clips films, where they stand', () => {
+    const clip = {
+      ...newClip('/media/projects/p/videos/clips/a.mp4', '/media/a.webp', box),
+      phoneOrder: 3,
+      layer: 7,
+    };
+    const film = converted(clip, '/media/projects/p/videos/films/a.mp4');
+    expect(film).toEqual({
+      type: 'film',
+      label: 'Motion clip',
+      poster: '/media/a.webp',
+      src: '/media/projects/p/videos/films/a.mp4',
+      loop: true,
+      frame: [0, 0, 640, 360],
+      layer: 7,
+      phoneOrder: 3,
+    });
+    expect(converted(film, '/media/projects/p/videos/clips/a.mp4')).toEqual(clip);
+    expect(project.safeParse(addPanel(newProject('A Page', 1), film).doc).success).toBe(true);
+  });
+});
+
+describe('the phone’s column', () => {
+  const doc = (): ProjectDoc => {
+    const base = page();
+    return {
+      ...base,
+      panels: base.panels.map((item, index) =>
+        index === 0
+          ? { ...item, phoneOrder: 3 }
+          : index === 1
+            ? { ...item, desktopOnly: true }
+            : item,
+      ),
+    };
+  };
+
+  it('runs by each panel’s place, without what phones do not show', () => {
+    expect(phoneColumn(page())).toEqual([0, 1, 2]);
+    expect(phoneColumn(doc())).toEqual([0, 2]);
+  });
+
+  it('moves a panel before another, or to the end, and numbers the column', () => {
+    const moved = phoneReorder(doc(), 2, 0);
+    expect(phoneColumn(moved)).toEqual([2, 0]);
+    expect(moved.panels.map((item) => item.phoneOrder)).toEqual([2, undefined, 1]);
+    expect(phoneColumn(phoneReorder(moved, 2, undefined))).toEqual([0, 2]);
+  });
+
+  it('holds a slideshow the site accepts', () => {
+    const slides = newSlides(['/media/a.webp', '/media/b.webp'], [0, 0, 400, 300]);
+    expect(project.safeParse(addPanel(page(), slides).doc).success).toBe(true);
   });
 });

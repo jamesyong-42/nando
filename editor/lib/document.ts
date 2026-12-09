@@ -198,14 +198,59 @@ export function newClip(src: string, poster: string | undefined, box: Box): Pane
   };
 }
 
-export function newFilm(vimeo: string, box: Box): PanelDoc {
+/** A film: from Vimeo (its number), from a file of its own, or both. */
+export function newFilm(
+  from: { vimeo?: string; src?: string; poster?: string; duration?: number; label?: string },
+  box: Box,
+): PanelDoc {
   return {
     type: 'film',
-    vimeo,
-    label: 'Film',
+    ...(from.vimeo ? { vimeo: from.vimeo } : {}),
+    label: from.label ?? 'Film',
+    ...(from.poster ? { poster: from.poster } : {}),
+    ...(from.src ? { src: from.src } : {}),
+    ...(from.duration ? { duration: from.duration } : {}),
     frame: [box[0], box[1], box[2], box[3]],
     layer: 1,
   };
+}
+
+/** What every kind of panel has: where it is, and on which screens. */
+const PLACE = [
+  'frame',
+  'layer',
+  'phoneOrder',
+  'phoneOnly',
+  'desktopOnly',
+  'phoneAspect',
+  'phoneFrame',
+  'phoneAngle',
+  'phoneLayer',
+  'motion',
+] as const;
+
+/**
+ * A clip made a film, or a film a clip, where it stands. `src` is the video's file in
+ * the other kind's folder (a film's files are kept apart from the clips').
+ */
+export function converted(item: PanelDoc, src: string): PanelDoc {
+  if (item.type !== 'clip' && item.type !== 'film') return item;
+  const place = Object.fromEntries(
+    PLACE.filter((key) => key in item).map((key) => [key, item[key]]),
+  ) as Pick<PanelDoc, 'frame' | 'layer'>;
+  const poster = item.poster ? { poster: item.poster } : {};
+  return item.type === 'clip'
+    ? { type: 'film', label: item.label, ...poster, src, loop: item.loop, ...place }
+    : {
+        type: 'clip',
+        src,
+        label: item.label,
+        ...poster,
+        loop: true,
+        autoplay: true,
+        muted: true,
+        ...place,
+      };
 }
 
 /** The Vimeo number in what was typed or pasted: a number, or any vimeo.com address. */
@@ -225,4 +270,53 @@ export function mediaIn(value: unknown, found = new Set<string>()): Set<string> 
     for (const item of Object.values(value)) mediaIn(item, found);
   }
   return found;
+}
+
+/** A slideshow of pictures. */
+export function newSlides(images: readonly string[], box: Box): PanelDoc {
+  return {
+    type: 'slides',
+    images: [...images],
+    label: 'Slideshow',
+    interval: 3,
+    frame: [box[0], box[1], box[2], box[3]],
+    layer: 1,
+  };
+}
+
+/** The panels a phone's column shows, from its top down: by their place in it, then in the file. */
+export function phoneColumn(doc: ProjectDoc): number[] {
+  return doc.panels
+    .map((item, index) => ({
+      index,
+      order: item.phoneOrder ?? index + 1,
+      hidden: item.desktopOnly,
+    }))
+    .filter((entry) => !entry.hidden)
+    .sort((a, b) => a.order - b.order || a.index - b.index)
+    .map((entry) => entry.index);
+}
+
+/**
+ * Panel `index` moved in the phone's column to stand before panel `before` (at the end
+ * when there is none). Every panel of the column is then numbered as it stands.
+ */
+export function phoneReorder(
+  doc: ProjectDoc,
+  index: number,
+  before: number | undefined,
+): ProjectDoc {
+  const column = phoneColumn(doc).filter((entry) => entry !== index);
+  const at = before === undefined ? -1 : column.indexOf(before);
+  column.splice(at < 0 ? column.length : at, 0, index);
+  const places = new Map(column.map((panel, place) => [panel, place + 1]));
+  return {
+    ...doc,
+    panels: doc.panels.map((item, at_) => {
+      const place = places.get(at_);
+      return place === undefined || item.phoneOrder === place
+        ? item
+        : { ...item, phoneOrder: place };
+    }),
+  };
 }
