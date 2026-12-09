@@ -19,6 +19,17 @@ import { api, Failed, type Status } from './api.ts';
 import type { App } from './app.ts';
 import { h } from './dom.ts';
 import { pagesIn } from '../lib/changes.ts';
+import {
+  moveRow,
+  withCard,
+  withCardFrame,
+  withGalleryHeight,
+  withoutRow,
+  type CardDoc,
+  type ContactDoc,
+  type HomeDoc,
+  type IdentityDoc,
+} from '../lib/gallery.ts';
 
 const TYPES: Record<PanelDoc['type'], string> = {
   copy: 'Text',
@@ -608,6 +619,283 @@ export function createSide(app: App) {
     ];
   }
 
+  // The gallery, the opening and the contact page: each is drawn from a data file.
+  const gallery = () => (app.data?.name === 'home' ? (app.data.value as HomeDoc) : undefined);
+
+  /** A list of the projects to choose one from. */
+  function projectChoice() {
+    return h(
+      'select',
+      {},
+      app.projects.map((entry) => h('option', { value: entry.slug, textContent: entry.title })),
+    );
+  }
+
+  function cardFields(index: number): HTMLElement[] {
+    const card = () => gallery()?.featured[index];
+    const set = (change: (card: CardDoc) => CardDoc, key: string) => {
+      const home = gallery();
+      if (home) app.change(withCard(home, index, change), { key: `card:${index}:${key}` });
+    };
+    const frame = (at: 0 | 1 | 2 | 3, label: string) =>
+      number(
+        label,
+        () => (app.space === 'desktop' ? card()?.frame : card()?.phoneFrame)?.[at],
+        (value) => {
+          const home = gallery();
+          const now = card();
+          if (!home || !now || value === undefined) return;
+          const box: [number, number, number, number] = [
+            ...(app.space === 'desktop' ? now.frame : now.phoneFrame),
+          ];
+          box[at] = at >= 2 ? Math.max(8, value) : value;
+          app.change(withCardFrame(home, index, box, app.space), { key: `card:${index}:frame` });
+        },
+      );
+    return [
+      h('div', { class: 'heading' }, [
+        h('h2', { textContent: 'Card' }),
+        h('div', { class: 'actions' }, [button('Remove', () => app.remove(index), '⌫')]),
+      ]),
+      group('Leads to', [
+        choice(
+          'Project',
+          app.projects.map((entry) => [entry.slug, entry.title] as const),
+          () => card()?.project ?? '',
+          (project) => set((old) => ({ ...old, project }), 'project'),
+        ),
+        text(
+          'Title',
+          () => card()?.title ?? '',
+          (title) => set((old) => ({ ...old, title }), 'title'),
+        ),
+        check(
+          'Its title crosses the window under the pointer',
+          () => card()?.hoverTitle ?? false,
+          (on) => set((old) => withKey(old, 'hoverTitle', on || undefined), 'hover'),
+        ),
+        text(
+          'Caption on phones',
+          () => card()?.phoneCaption ?? '',
+          (caption) => set((old) => withKey(old, 'phoneCaption', caption || undefined), 'caption'),
+        ),
+      ]),
+      group(app.space === 'phone' ? 'Place on phones' : 'Place', [
+        h('div', { class: 'grid' }, [
+          frame(0, 'X'),
+          frame(1, 'Y'),
+          frame(2, 'Width'),
+          frame(3, 'Height'),
+        ]),
+        app.space === 'desktop'
+          ? number(
+              'Rounded corners',
+              () => card()?.radius,
+              (radius) => set((old) => ({ ...old, radius: radius ?? 0 }), 'radius'),
+              { min: 0 },
+            )
+          : number(
+              'Rounded corners on phones',
+              () => card()?.phoneRadius ?? 0,
+              (radius) =>
+                set(
+                  (old) => withKey(old, 'phoneRadius', radius === 0 ? undefined : radius),
+                  'radius',
+                ),
+              { min: 0 },
+            ),
+        check(
+          'Desktop only',
+          () => card()?.desktopOnly ?? false,
+          (on) => set((old) => withKey(old, 'desktopOnly', on || undefined), 'screens'),
+        ),
+      ]),
+      group('What it shows', [
+        button('Replace its video…', () =>
+          pick(CLIPS, false, ([file]) => file && void app.replaceCardVideo(index, file)),
+        ),
+        button('Replace its poster…', () =>
+          pick(PICTURES, false, ([file]) => file && void app.replaceCardPoster(index, file)),
+        ),
+      ]),
+    ];
+  }
+
+  function galleryFields(): HTMLElement[] {
+    const set = (change: (home: HomeDoc) => HomeDoc, key: string) => {
+      const home = gallery();
+      if (home) app.change(change(home), { key: `gallery:${key}` });
+    };
+    const forCard = projectChoice();
+    const forRow = projectChoice();
+    return [
+      h('div', { class: 'heading' }, [h('h2', { textContent: 'Gallery' })]),
+      h('p', {
+        class: 'hint',
+        textContent: 'Click a card to change it; drag it to move it, or its corners to size it.',
+      }),
+      group('The page', [
+        area(
+          'Statement',
+          () => gallery()?.statement ?? '',
+          (statement) => set((home) => ({ ...home, statement }), 'statement'),
+        ),
+        number(
+          app.space === 'phone' ? 'Height on phones' : 'Height',
+          () => (app.space === 'phone' ? gallery()?.phoneHeight : gallery()?.height),
+          (value) => value && set((home) => withGalleryHeight(home, app.space, value), 'height'),
+          { min: 100 },
+        ),
+        app.space === 'desktop' &&
+          number(
+            'The list starts at',
+            () => gallery()?.archiveTop,
+            (value) =>
+              value !== undefined && set((home) => ({ ...home, archiveTop: value }), 'archive'),
+          ),
+        app.space === 'desktop' &&
+          area(
+            'Lines across the page',
+            () => (gallery()?.rules ?? []).join('\n'),
+            (value) =>
+              set(
+                (home) => ({ ...home, rules: lines(value).map(Number).filter(Number.isFinite) }),
+                'rules',
+              ),
+            'How far down each thin line is drawn, one to a line.',
+          ),
+      ]),
+      group('A new card', [
+        row('For the project', forCard),
+        button('Choose its video…', () =>
+          pick(CLIPS, false, ([file]) => file && void app.addCard(forCard.value, file)),
+        ),
+      ]),
+      group('The list under the cards', [
+        listing(() => {
+          const home = gallery();
+          const rows = home?.archive ?? [];
+          return rows.map((entry, at) =>
+            h('div', { class: 'page-row' }, [
+              h('button', {
+                class: 'page-link',
+                title: `Rename (leads to /${entry.project}/)`,
+                textContent: entry.title,
+                on: {
+                  click: () => {
+                    const title = prompt('The row’s title', entry.title);
+                    if (title && home) {
+                      app.change({
+                        ...home,
+                        archive: rows.map((old, i) => (i === at ? { ...old, title } : old)),
+                      });
+                    }
+                  },
+                },
+              }),
+              h('button', {
+                class: 'icon',
+                title: 'Earlier',
+                textContent: '↑',
+                disabled: at === 0,
+                on: { click: () => home && app.change(moveRow(home, at, -1)) },
+              }),
+              h('button', {
+                class: 'icon',
+                title: 'Later',
+                textContent: '↓',
+                disabled: at === rows.length - 1,
+                on: { click: () => home && app.change(moveRow(home, at, 1)) },
+              }),
+              h('button', {
+                class: 'icon',
+                title: 'Take it out',
+                textContent: '×',
+                on: { click: () => home && app.change(withoutRow(home, at)) },
+              }),
+            ]),
+          );
+        }),
+        row('A new row for', forRow),
+        button('Choose its picture…', () =>
+          pick(PICTURES, false, ([file]) => file && void app.addArchiveRow(forRow.value, file)),
+        ),
+      ]),
+    ];
+  }
+
+  function openingFields(): HTMLElement[] {
+    const identity = () => app.data?.value as IdentityDoc | undefined;
+    return [
+      h('div', { class: 'heading' }, [h('h2', { textContent: 'Opening' })]),
+      group('The page', [
+        area(
+          'Statement',
+          () => identity()?.intro.statement ?? '',
+          (statement) => {
+            const now = identity();
+            if (now && statement.trim()) {
+              app.change({ ...now, intro: { ...now.intro, statement } }, { key: 'opening' });
+            }
+          },
+        ),
+        h('p', {
+          class: 'hint',
+          textContent:
+            'The signature and the lettering are artwork: they are changed in the site’s files. The gallery under this page is edited as “Gallery”.',
+        }),
+      ]),
+    ];
+  }
+
+  function contactFields(): HTMLElement[] {
+    const contact = () => app.data?.value as ContactDoc | undefined;
+    const link = (label: string, key: 'linkedin' | 'instagram') =>
+      text(
+        label,
+        () => contact()?.[key] ?? '',
+        (value) => {
+          const now = contact();
+          // Half an address is not one: it is kept once it is whole.
+          if (now && URL.canParse(value)) app.change({ ...now, [key]: value }, { key });
+        },
+      );
+    return [
+      h('div', { class: 'heading' }, [h('h2', { textContent: 'Contact' })]),
+      group('The page', [
+        area(
+          'About',
+          () => (contact()?.bio ?? []).join('\n\n'),
+          (value) => {
+            const now = contact();
+            const bio = value
+              .split(/\n\s*\n/)
+              .map((paragraph) => paragraph.trim())
+              .filter(Boolean);
+            if (now && bio.length > 0) app.change({ ...now, bio }, { key: 'bio' });
+          },
+          'An empty line starts a new paragraph.',
+        ),
+        link('LinkedIn', 'linkedin'),
+        link('Instagram', 'instagram'),
+        h('p', {
+          class: 'hint',
+          textContent: 'The WeChat code is artwork: it is changed in the site’s files.',
+        }),
+      ]),
+    ];
+  }
+
+  function dataFields(selected: number | undefined): HTMLElement[] {
+    const name = app.data?.name;
+    if (name === 'home') {
+      return selected !== undefined && gallery()?.featured[selected]
+        ? cardFields(selected)
+        : galleryFields();
+    }
+    return name === 'identity' ? openingFields() : contactFields();
+  }
+
   function renderPages() {
     pages.hidden = !pagesOpen;
     if (!pagesOpen) return;
@@ -721,12 +1009,16 @@ export function createSide(app: App) {
 
     const selected = app.selected;
     const item = selected === undefined ? undefined : doc?.panels[selected];
-    const key = `${app.path}|${app.space}|${selected ?? 'page'}|${item?.type ?? ''}|${doc ? 'doc' : 'none'}`;
+    const key = `${app.path}|${app.space}|${selected ?? 'page'}|${item?.type ?? ''}|${doc ? 'doc' : (app.data?.name ?? 'none')}|${app.projects.length}`;
     if (key !== built) {
       built = key;
       syncs = [];
       inspector.replaceChildren(
-        ...(item && selected !== undefined ? panelFields(selected) : pageFields()),
+        ...(app.data
+          ? dataFields(selected)
+          : item && selected !== undefined
+            ? panelFields(selected)
+            : pageFields()),
       );
       inspector.scrollTop = 0;
     }

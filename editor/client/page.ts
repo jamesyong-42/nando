@@ -52,6 +52,38 @@ const AT_REST = `
   html[data-still] [contenteditable] { outline: none; cursor: text; }
 `;
 
+/** Where a kind of page keeps what the editor places: selectors, and names of its own. */
+export interface PageLayout {
+  /** The canvas: what the panels are placed on. */
+  root: string;
+  /** The panels, in the order of the document's. */
+  items: string;
+  /** The thin lines across the canvas. */
+  rules: string;
+  /** How many levels under `main` the panels are: `refresh` compares that deep. */
+  depth: number;
+  /** The custom properties that hold the canvas's height, on desktop and on phones. */
+  height: readonly [string, string];
+}
+
+/** A case study (src/pages/[slug].astro). */
+export const CASE_STUDY: PageLayout = {
+  root: 'article.case-composition',
+  items: '.case-panels > .panel',
+  rules: '.case-panels > .ruled-line',
+  depth: 3,
+  height: ['--page-height', '--phone-page-height'],
+};
+
+/** The home gallery (src/components/Home.astro): its featured cards. */
+export const GALLERY: PageLayout = {
+  root: '.home-composition',
+  items: '.featured-work > .project-card',
+  rules: '.featured-work > .ruled-line',
+  depth: 4,
+  height: ['--gallery-height', '--phone-gallery-height'],
+};
+
 export interface PageEvents {
   select(index: number | undefined): void;
   /** A panel was moved or sized. */
@@ -115,6 +147,7 @@ export class Page {
   private served = new WeakMap<Element, string>();
 
   private readonly events: PageEvents;
+  private readonly at: PageLayout;
   private readonly catcher: HTMLElement;
   private readonly hoverBox: HTMLElement;
   private readonly selection: HTMLElement;
@@ -122,10 +155,11 @@ export class Page {
   private readonly guides: HTMLElement;
   private readonly end: HTMLElement;
 
-  constructor(doc: Document, win: Window, events: PageEvents) {
+  constructor(doc: Document, win: Window, events: PageEvents, layout: PageLayout = CASE_STUDY) {
     this.doc = doc;
     this.win = win;
     this.events = events;
+    this.at = layout;
     const make = <K extends keyof HTMLElementTagNameMap>(tag: K, name: string) => {
       const element = doc.createElement(tag);
       element.className = name;
@@ -166,7 +200,7 @@ export class Page {
 
     this.collect();
     const main = doc.querySelector('main');
-    if (main) this.seed(main, 3);
+    if (main) this.seed(main, this.at.depth);
     const footer = doc.querySelector('.page-footer');
     if (footer) this.seed(footer, 0);
     this.decorate();
@@ -282,9 +316,9 @@ export class Page {
   }
 
   private collect() {
-    this.article = this.doc.querySelector<HTMLElement>('article.case-composition');
-    this.panels = [...this.doc.querySelectorAll<HTMLElement>('.case-panels > .panel')];
-    this.rules = [...this.doc.querySelectorAll<HTMLElement>('.case-panels > .ruled-line')];
+    this.article = this.doc.querySelector<HTMLElement>(this.at.root);
+    this.panels = [...this.doc.querySelectorAll<HTMLElement>(this.at.items)];
+    this.rules = [...this.doc.querySelectorAll<HTMLElement>(this.at.rules)];
   }
 
   private seed(element: Element, depth: number) {
@@ -396,9 +430,9 @@ export class Page {
           element.style.textAlign = item.align ?? '';
         }
       });
-      this.article.style.setProperty('--page-height', desktopCqw(project.height));
+      this.article.style.setProperty(this.at.height[0], desktopCqw(project.height));
       if (project.phoneLayout) {
-        this.article.style.setProperty('--phone-page-height', phoneCqw(project.phoneLayout.height));
+        this.article.style.setProperty(this.at.height[1], phoneCqw(project.phoneLayout.height));
       }
       const rules = project.rules ?? [];
       if (rules.length === this.rules.length) {
@@ -615,7 +649,7 @@ export class Page {
     const reach = event.altKey ? 0 : SNAP_PX / unit;
     if (gesture.kind === 'end') {
       gesture.height = Math.max(100, Math.round(gesture.start + (event.pageY - gesture.y) / unit));
-      const name = this.space === 'desktop' ? '--page-height' : '--phone-page-height';
+      const name = this.at.height[this.space === 'desktop' ? 0 : 1];
       const length =
         this.space === 'desktop' ? desktopCqw(gesture.height) : phoneCqw(gesture.height);
       this.article?.style.setProperty(name, length);
@@ -879,7 +913,7 @@ export class Page {
     if (this.busy) return;
     this.doc.title = fresh.title;
     for (const [selector, depth] of [
-      ['main', 3],
+      ['main', this.at.depth],
       ['.page-footer', 0],
     ] as const) {
       const old = this.doc.querySelector(selector);

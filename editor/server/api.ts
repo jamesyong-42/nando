@@ -90,6 +90,12 @@ export function createApi({ root, token, writing }: ApiOptions) {
       writing();
       await store.remove(second);
       send({});
+    } else if (first === 'data' && second !== undefined && method === 'GET') {
+      send(await store.readData(second));
+    } else if (first === 'data' && second !== undefined && method === 'PUT') {
+      const value = await json(request);
+      writing();
+      send({ changed: await store.writeData(second, value) });
     } else if (first === 'order' && method === 'PUT') {
       const slugs = field(await json(request), 'slugs');
       if (!Array.isArray(slugs)) throw new Refused('The order must be a list of pages.', 400);

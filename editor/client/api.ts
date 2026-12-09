@@ -1,5 +1,6 @@
 /** The editor's requests to the server on this computer (editor/server/api.ts). */
 import type { ProjectDoc } from '../lib/document.ts';
+import type { DataName } from '../lib/gallery.ts';
 import type { MediaKind } from '../lib/names.ts';
 import type { Settings, Status } from '../server/publish.ts';
 import type { Listed } from '../server/store.ts';
@@ -44,6 +45,12 @@ export const api = {
   },
   async save(slug: string, doc: ProjectDoc) {
     return (await (await ask(`projects/${slug}`, sent('PUT', doc))).json()) as { changed: boolean };
+  },
+  async data(name: DataName) {
+    return (await (await ask(`data/${name}`)).json()) as unknown;
+  },
+  async saveData(name: DataName, value: unknown) {
+    return (await (await ask(`data/${name}`, sent('PUT', value))).json()) as { changed: boolean };
   },
   async create(slug: string, title: string) {
     await ask('projects', sent('POST', { slug, title }));

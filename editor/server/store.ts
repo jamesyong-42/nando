@@ -23,6 +23,9 @@ export class Refused extends Error {
   }
 }
 
+/** The data files the editor changes, and the schema each is held to. */
+const DATA = { home: schema.home, identity: schema.identity, contact: schema.contact };
+
 export interface Listed {
   slug: string;
   title: string;
@@ -166,6 +169,31 @@ export class Store {
     }
     await this.discard(file);
     await this.reorder((await this.list()).map((entry) => entry.slug));
+  }
+
+  /** One of the site's data files (the gallery, the opening, the contact page), as written. */
+  async readData(name: string): Promise<unknown> {
+    if (!(name in DATA)) throw new Refused(`There is no “${name}” to edit.`, 404);
+    return this.json(path.join(this.data, `${name}.json`));
+  }
+
+  /** Saves one of the site's data files, if the site's schema accepts it. */
+  async writeData(name: string, value: unknown): Promise<boolean> {
+    const shape = DATA[name as keyof typeof DATA] as z.ZodType | undefined;
+    if (!shape) throw new Refused(`There is no “${name}” to edit.`, 404);
+    const result = shape.safeParse(value);
+    if (!result.success) throw new Refused(z.prettifyError(result.error));
+    if (name === 'home') {
+      const known = await this.slugs();
+      const links = [
+        ...(result.data as z.infer<typeof schema.home>).featured,
+        ...(result.data as z.infer<typeof schema.home>).archive,
+      ];
+      const lost = links.find((link) => !known.includes(link.project));
+      if (lost)
+        throw new Refused(`The gallery cannot link to a page that is not there: ${lost.project}`);
+    }
+    return this.put(path.join(this.data, `${name}.json`), value);
   }
 
   /** Records pictures' sizes and renditions in src/data/images.json. */

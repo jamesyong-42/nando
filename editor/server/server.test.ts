@@ -188,6 +188,25 @@ describe('the store', () => {
   });
 });
 
+describe('the gallery, the opening and the contact page', () => {
+  it('are read and saved as the site’s schema has them', async () => {
+    const identity = (await store.readData('identity')) as { intro: { statement: string } };
+    expect(identity.intro.statement).toBe('Hello');
+    const next = { ...identity, intro: { ...identity.intro, statement: 'Good day' } };
+    expect(await store.writeData('identity', next)).toBe(true);
+    expect(read('src/data/identity.json')).toEqual(next);
+    await expect(store.writeData('identity', { wordmark: 'not a path' })).rejects.toThrow(Refused);
+    await expect(store.writeData('images', {})).rejects.toThrow(/no “images”/);
+    await expect(store.readData('../content/projects/one')).rejects.toThrow(Refused);
+  });
+
+  it('keeps the gallery from linking to a page that is not there', async () => {
+    const home = (await store.readData('home')) as { archive: { project: string }[] };
+    const lost = { ...home, archive: home.archive.map((row) => ({ ...row, project: 'nowhere' })) };
+    await expect(store.writeData('home', lost)).rejects.toThrow(/nowhere/);
+  });
+});
+
 describe('filing media', () => {
   const bytes = (text: string) => new TextEncoder().encode(text);
 

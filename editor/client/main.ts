@@ -31,17 +31,29 @@ import {
 } from '../lib/document.ts';
 import { plain, withZoom, zoomOf } from '../lib/crop.ts';
 import type { Box } from '../lib/geometry.ts';
+import {
+  addCard as addGalleryCard,
+  addRow,
+  sheet,
+  withCard,
+  withCardFrame,
+  withGalleryHeight,
+  withoutCard,
+  type DataName,
+  type HomeDoc,
+} from '../lib/gallery.ts';
 import { History } from '../lib/history.ts';
 import { slugFrom, slugOk } from '../lib/names.ts';
 import { api, type Listed } from './api.ts';
 import type { App } from './app.ts';
 import { h, typing } from './dom.ts';
 import { place, placePoster, placeVideo, type Placed } from './media.ts';
-import { Page } from './page.ts';
+import { CASE_STUDY, GALLERY, Page } from './page.ts';
 import { createSide } from './side.ts';
 
 interface Snapshot {
-  doc: ProjectDoc;
+  /** A case study, or one of the site's data files: `slug` and `data` say which. */
+  doc: unknown;
   selected: number | undefined;
 }
 
@@ -58,9 +70,19 @@ let mode: 'edit' | 'preview' = 'edit';
 let space: Space = 'desktop';
 let page: Page | undefined;
 let slug: string | undefined;
+/** The data file the page in the frame is drawn from, if it is not a case study. */
+let data: DataName | undefined;
 let steps: History<Snapshot> | undefined;
 /** Each page's steps back, kept while the editor is open. */
 const sessions = new Map<string, History<Snapshot>>();
+
+/** Which of the site's data files each of its own pages is edited through. */
+const DATA: Record<string, DataName> = {
+  '/home/': 'home',
+  '/': 'identity',
+  '/intro/': 'identity',
+  '/contact/': 'contact',
+};
 /** A panel copied with ⌘C. */
 let copied: PanelDoc | undefined;
 /** A text to open for typing once the page shows it. */
@@ -115,19 +137,25 @@ async function flush(): Promise<void> {
     await saving;
     return flush();
   }
-  if (!unsaved || !slug || !steps) return;
+  const file = data;
+  if (!unsaved || !steps || !(slug ?? file)) return;
   unsaved = false;
   const target = slug;
   const doc = steps.present.doc;
   side.status('saving');
   saving = (async () => {
     try {
-      const { changed } = await api.save(target, doc);
+      const { changed } = target
+        ? await api.save(target, doc as ProjectDoc)
+        : file
+          ? await api.saveData(file, doc)
+          : { changed: false };
       if (!edited()) side.status('saved');
       // The list of pages shows each by its title.
-      projects = projects.map((entry) =>
-        entry.slug === target ? { ...entry, title: doc.title } : entry,
-      );
+      if (target) {
+        const { title } = doc as ProjectDoc;
+        projects = projects.map((entry) => (entry.slug === target ? { ...entry, title } : entry));
+      }
       if (changed) {
         clearTimeout(refreshTimer);
         refreshTimer = window.setTimeout(refreshSoon, REFRESH_AFTER_MS);
@@ -182,12 +210,13 @@ import.meta.hot?.on('edit:changed', () => {
 
 // The document and its steps.
 function show() {
-  page?.show(steps?.present.doc, steps?.present.selected, space);
+  const home = gallery();
+  page?.show(fresh() ?? (home ? sheet(home) : undefined), steps?.present.selected, space);
   side.render();
 }
 
 function change(
-  next: ProjectDoc,
+  next: unknown,
   options: { key?: string; select?: number | undefined; now?: boolean } = {},
 ) {
   if (!steps) return;
@@ -255,6 +284,7 @@ async function bind() {
   path = win.location.pathname;
   if (location.pathname !== SHELL + path) history.replaceState(null, '', SHELL + path);
   slug = projects.find((project) => `/${project.slug}/` === path)?.slug;
+  data = slug ? undefined : DATA[path];
   page = undefined;
   steps = undefined;
   doc.addEventListener('keydown', keys);
@@ -272,55 +302,72 @@ async function bind() {
     }
     return;
   }
-  page = new Page(doc, win, {
-    select,
-    frame: (index, box, crop) => {
-      if (!steps) return;
-      const placed = withFrame(steps.present.doc, index, box, space);
-      change(fitHeight(crop ? withField(placed, index, crop.field, crop.crop) : placed, space));
+  page = new Page(
+    doc,
+    win,
+    {
+      select,
+      frame: (index, box, crop) => {
+        const home = gallery();
+        const project = fresh();
+        if (home) change(withCardFrame(home, index, box, space));
+        if (!project) return;
+        const placed = withFrame(project, index, box, space);
+        change(fitHeight(crop ? withField(placed, index, crop.field, crop.crop) : placed, space));
+      },
+      crop: (index, field, crop) => {
+        const project = fresh();
+        if (project) change(withField(project, index, field, crop));
+      },
+      order: (index, before) => {
+        const project = fresh();
+        if (project) change(phoneReorder(project, index, before), { now: true });
+      },
+      height: (units) => {
+        const home = gallery();
+        const project = fresh();
+        if (home) change(withGalleryHeight(home, space, units));
+        if (project) change(withHeight(project, space, units));
+      },
+      text: (index, field, paragraphs, height) => {
+        const project = fresh();
+        if (!project) return;
+        if (paragraphs.length === 0) {
+          change(removePanel(project, index), { select: undefined, now: true });
+          return;
+        }
+        const typed = withField(project, index, field, paragraphs);
+        const sized = withPanel(typed, index, (item) =>
+          space === 'desktop' && height > 0
+            ? { ...item, frame: [item.frame[0], item.frame[1], item.frame[2], height] }
+            : item,
+        );
+        change(fitHeight(sized, space), { now: true });
+      },
+      drop: (files, x, y) => {
+        if (fresh()) void addFiles(files, { x, y });
+        else toast('Pick a project in the sidebar to add a card for it here.');
+      },
+      key: keys,
+      navigate: open,
+      idle: () => void refresh(),
     },
-    crop: (index, field, crop) => {
-      if (steps) change(withField(steps.present.doc, index, field, crop));
-    },
-    order: (index, before) => {
-      if (steps) change(phoneReorder(steps.present.doc, index, before), { now: true });
-    },
-    height: (units) => {
-      if (steps) change(withHeight(steps.present.doc, space, units));
-    },
-    text: (index, field, paragraphs, height) => {
-      if (!steps) return;
-      if (paragraphs.length === 0) {
-        change(removePanel(steps.present.doc, index), { select: undefined, now: true });
-        return;
-      }
-      const typed = withField(steps.present.doc, index, field, paragraphs);
-      const sized = withPanel(typed, index, (item) =>
-        space === 'desktop' && height > 0
-          ? { ...item, frame: [item.frame[0], item.frame[1], item.frame[2], height] }
-          : item,
-      );
-      change(fitHeight(sized, space), { now: true });
-    },
-    drop: (files, x, y) => void addFiles(files, { x, y }),
-    key: keys,
-    navigate: open,
-    idle: () => void refresh(),
-  });
-  if (slug) {
-    try {
-      const fresh = await api.project(slug);
-      if (load !== loads) return;
-      let session = sessions.get(slug);
-      const same = session && JSON.stringify(session.present.doc) === JSON.stringify(fresh);
+    data === 'home' ? GALLERY : CASE_STUDY,
+  );
+  try {
+    const stored = slug ? await api.project(slug) : data ? await api.data(data) : undefined;
+    if (load !== loads) return;
+    if (stored !== undefined) {
+      let session = sessions.get(path);
+      const same = session && JSON.stringify(session.present.doc) === JSON.stringify(stored);
       if (!session || (!same && !unsaved)) {
-        session = new History<Snapshot>({ doc: fresh, selected: undefined });
-        sessions.set(slug, session);
+        session = new History<Snapshot>({ doc: stored, selected: undefined });
+        sessions.set(path, session);
       }
       steps = session;
-    } catch (error) {
-      told(error);
     }
+  } catch (error) {
+    told(error);
   }
   show();
 }
@@ -332,13 +379,18 @@ window.addEventListener('popstate', () => {
 
 // Adding and changing things.
 function fresh(): ProjectDoc | undefined {
-  return steps?.present.doc;
+  return slug && steps ? (steps.present.doc as ProjectDoc) : undefined;
+}
+
+/** The gallery's document, when the gallery is the page in the frame. */
+function gallery(): HomeDoc | undefined {
+  return data === 'home' && steps ? (steps.present.doc as HomeDoc) : undefined;
 }
 
 /** Where a new thing of this size goes: about a point, or the middle of the window. */
 function boxAt(width: number, height: number, at?: { x: number; y: number }): Box {
   const doc = fresh();
-  if (space !== 'desktop' || !page) {
+  if ((space !== 'desktop' && doc) || !page) {
     // Added from the phone's layout: under everything on the desktop's.
     const lowest = Math.max(0, ...(doc?.panels ?? []).map((item) => item.frame[1] + item.frame[3]));
     return [Math.round((1024 - width) / 2), Math.round(lowest + 40), width, height];
@@ -573,6 +625,11 @@ async function replacePoster(index: number, file: File) {
 }
 
 function remove(index: number) {
+  const home = gallery();
+  if (home) {
+    if (home.featured.length < 2) toast('The gallery keeps its last card.', true);
+    else change(withoutCard(home, index), { select: undefined, now: true });
+  }
   const doc = fresh();
   if (doc) change(removePanel(doc, index), { select: undefined, now: true });
 }
@@ -585,12 +642,93 @@ function duplicate(index: number) {
 }
 
 function nudge(index: number, dx: number, dy: number) {
+  const home = gallery();
+  const card = home?.featured[index];
+  if (home && card) {
+    const [x, y, w, h] = space === 'desktop' ? card.frame : card.phoneFrame;
+    change(withCardFrame(home, index, [x + dx, y + dy, w, h], space), { key: `nudge:${index}` });
+    return;
+  }
   const doc = fresh();
   const item = doc?.panels[index];
   const box = item ? frameOf(item, space) : undefined;
   if (!doc || !box || !placeable(doc, space)) return;
   const moved: Box = [box[0] + dx, box[1] + dy, box[2], box[3]];
   change(fitHeight(withFrame(doc, index, moved, space), space), { key: `nudge:${index}` });
+}
+
+// The gallery's cards and rows.
+async function addCard(project: string, file: File) {
+  const home = gallery();
+  if (!home) return;
+  toast(`Adding ${file.name}…`);
+  try {
+    const placed = await placeVideo(file, project, 'preview');
+    if (!placed.poster) throw new Error('This browser could not make the card’s poster.');
+    const width = 300;
+    const box = boxAt(width, Math.round((width * placed.height) / placed.width));
+    const title = projects.find((entry) => entry.slug === project)?.title ?? project;
+    await changed();
+    const added = addGalleryCard(
+      home,
+      { project, title, src: placed.path, poster: placed.poster },
+      box,
+    );
+    change(added.doc, { select: added.index, now: true });
+  } catch (error) {
+    told(error);
+  }
+}
+
+async function replaceCardVideo(index: number, file: File) {
+  const card = gallery()?.featured[index];
+  if (!card) return;
+  toast(`Adding ${file.name}…`);
+  try {
+    const placed = await placeVideo(file, card.project, 'preview');
+    await changed();
+    const home = gallery();
+    if (!home) return;
+    change(
+      withCard(home, index, (old) => ({
+        ...old,
+        src: placed.path,
+        poster: placed.poster ?? old.poster,
+      })),
+      { now: true },
+    );
+  } catch (error) {
+    told(error);
+  }
+}
+
+async function replaceCardPoster(index: number, file: File) {
+  const card = gallery()?.featured[index];
+  if (!card) return;
+  try {
+    const poster = await placePoster(file, card.project);
+    await changed();
+    const home = gallery();
+    if (home)
+      change(
+        withCard(home, index, (old) => ({ ...old, poster })),
+        { now: true },
+      );
+  } catch (error) {
+    told(error);
+  }
+}
+
+async function addArchiveRow(project: string, file: File) {
+  try {
+    const poster = await placePoster(file, project);
+    const title = projects.find((entry) => entry.slug === project)?.title ?? project;
+    await changed();
+    const home = gallery();
+    if (home) change(addRow(home, { project, title, poster }), { now: true });
+  } catch (error) {
+    told(error);
+  }
 }
 
 // Pages.
@@ -611,7 +749,7 @@ async function removePage(gone: string) {
   try {
     await flush();
     await api.remove(gone);
-    sessions.delete(gone);
+    sessions.delete(`/${gone}/`);
     await loadProjects();
     if (slug === gone) open('/home/');
     else side.render();
@@ -637,7 +775,7 @@ async function movePage(moved: string, by: -1 | 1) {
     if (slug) {
       const doc = await api.project(slug);
       steps = new History<Snapshot>({ doc, selected: undefined });
-      sessions.set(slug, steps);
+      sessions.set(path, steps);
     }
     show();
   } catch (error) {
@@ -656,7 +794,7 @@ const app: App = {
     return slug;
   },
   get doc() {
-    return steps?.present.doc;
+    return fresh();
   },
   get selected() {
     return steps?.present.selected;
@@ -670,6 +808,13 @@ const app: App = {
   get canRedo() {
     return steps?.canRedo ?? false;
   },
+  get data() {
+    return data && steps ? { name: data, value: steps.present.doc } : undefined;
+  },
+  addCard,
+  replaceCardVideo,
+  replaceCardPoster,
+  addArchiveRow,
   change,
   select,
   undo: () => step(true),
@@ -732,7 +877,7 @@ function keys(event: KeyboardEvent) {
   } else if (selected === undefined) {
     return;
   } else if (command && key === 'c') {
-    copied = steps.present.doc.panels[selected];
+    copied = fresh()?.panels[selected];
   } else if (command && key === 'd') {
     handled();
     duplicate(selected);

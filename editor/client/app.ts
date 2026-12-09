@@ -1,5 +1,6 @@
 /** What the editor's sidebar may ask of the editor (main.ts): its state and its commands. */
 import type { ProjectDoc, Space, Stacking } from '../lib/document.ts';
+import type { DataName } from '../lib/gallery.ts';
 import type { Listed } from './api.ts';
 
 export interface App {
@@ -9,6 +10,8 @@ export interface App {
   /** The case study in the frame, if it is one. */
   readonly slug: string | undefined;
   readonly doc: ProjectDoc | undefined;
+  /** The data file the page in the frame is drawn from, if it is not a case study. */
+  readonly data: { name: DataName; value: unknown } | undefined;
   readonly selected: number | undefined;
   readonly space: Space;
   readonly canUndo: boolean;
@@ -16,7 +19,7 @@ export interface App {
 
   /** Changes the document: one step back for the person editing. */
   change(
-    next: ProjectDoc,
+    next: unknown,
     options?: { key?: string; select?: number | undefined; now?: boolean },
   ): void;
   select(index: number | undefined): void;
@@ -53,6 +56,13 @@ export interface App {
   duplicate(index: number): void;
   restack(index: number, to: Stacking): void;
   editText(index: number): void;
+
+  /** A card in the gallery for a project, from a video file. */
+  addCard(project: string, file: File): Promise<void>;
+  replaceCardVideo(index: number, file: File): Promise<void>;
+  replaceCardPoster(index: number, file: File): Promise<void>;
+  /** A row in the gallery's list for a project, with a picture. */
+  addArchiveRow(project: string, file: File): Promise<void>;
 
   createPage(title: string): Promise<void>;
   removePage(slug: string): Promise<void>;

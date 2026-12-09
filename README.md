@@ -60,26 +60,34 @@ Projects with a `phoneLayout` use a 320-unit canvas. Its `height` sets the scrol
 
 `pnpm editor` opens the site in an editor in the browser, on this computer. It is for changing case studies without touching a file: the page stands in a frame exactly as the site draws it, and is changed where it stands.
 
-| To                         | Do                                                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Move or size something     | Click it, drag it, or drag a handle. A picture's corner keeps its proportions; Shift frees them.       |
-| Line things up             | Dragging brings a box onto the lines of the page and of the other boxes; Alt turns that off.           |
-| Move by a unit             | The arrow keys (with Shift, ten).                                                                      |
-| Change a text              | Double-click it and type. ⌘I highlights the selected words. Esc, or a click elsewhere, leaves it.      |
-| Add a picture or a clip    | Drag the file in from the computer, or use **＋ Picture or clip**.                                     |
-| Add a text or a Vimeo film | **＋ Text**, **＋ Film**.                                                                              |
-| Change what is selected    | The sidebar: its place, its layer, on which screens it shows, and what belongs to its kind.            |
-| Change the page            | Click the paper: title and its line breaks, client, category, credits, awards, the lines across it.    |
-| Make the page longer       | Drag **Page end**. A page also grows by itself when something is put below its end.                    |
-| Undo, redo                 | ⌘Z, ⇧⌘Z. Also: ⌘D duplicate, ⌘C ⌘V, ⌫ delete, `[` `]` backward and forward, ⌘-click for what is under. |
-| See the phone's layout     | **Phone**. A page with a phone canvas is arranged there by hand; the others are a column.              |
-| See it as visitors do      | **Preview** (⌘E): the page itself, moving, in the whole window. **Edit** comes back.                   |
-| Add, order, delete pages   | The page's name at the top of the sidebar opens the list.                                              |
-| Put it online              | **Publish…**                                                                                           |
+| To                          | Do                                                                                                                                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Move or size something      | Click it, drag it, or drag a handle. A picture's corner keeps its proportions; Shift frees them.                                                                                   |
+| Line things up              | Dragging brings a box onto the lines of the page and of the other boxes; Alt turns that off.                                                                                       |
+| Move by a unit              | The arrow keys (with Shift, ten).                                                                                                                                                  |
+| Change a text               | Double-click it and type. ⌘I highlights the selected words. Esc, or a click elsewhere, leaves it.                                                                                  |
+| Add a picture or a clip     | Drag the file in from the computer, or use **＋ Picture or clip**.                                                                                                                 |
+| Add a film                  | **＋ Film** takes a video file; **＋ Vimeo film** a link. A dropped video over 30 seconds is a film.                                                                               |
+| Move a film off Vimeo       | Select it, **Upload its video file…**. It then plays from the site; its Vimeo number can stay or go.                                                                               |
+| Crop a picture              | Double-click it and drag the picture inside its frame; **Zoom** is in the sidebar. Esc when done.                                                                                  |
+| Make a slideshow            | **＋ Slideshow** takes several pictures; the sidebar orders, removes and adds to them.                                                                                             |
+| Add a text                  | **＋ Text**.                                                                                                                                                                       |
+| Change what is selected     | The sidebar: its place, its layer, on which screens it shows, and what belongs to its kind.                                                                                        |
+| Change the page             | Click the paper: title and its line breaks, client, category, credits, awards, the lines across it.                                                                                |
+| Make the page longer        | Drag **Page end**. A page also grows by itself when something is put below its end.                                                                                                |
+| Undo, redo                  | ⌘Z, ⇧⌘Z. Also: ⌘D duplicate, ⌘C ⌘V, ⌫ delete, `[` `]` backward and forward, ⌘-click for what is under.                                                                             |
+| See the phone's layout      | **Phone**. A page with a phone canvas is arranged there by hand; in a column, drag a panel to its turn.                                                                            |
+| See it as visitors do       | **Preview** (⌘E): the page itself, moving, in the whole window. **Edit** comes back.                                                                                               |
+| Add, order, delete pages    | The page's name at the top of the sidebar opens the list.                                                                                                                          |
+| Arrange the gallery         | Open **Gallery**: drag and size its cards, on desktop and on phones; the sidebar has each card's project, title and video, a new card for a project, and the list under the cards. |
+| Change the opening, contact | Open **Opening** or **Contact**: their words and links are in the sidebar.                                                                                                         |
+| Put it online               | **Publish…**                                                                                                                                                                       |
 
 Every change is saved as it is made, to the same JSON files a developer edits, formatted the same way, and refused if the site's schema would refuse it. There is no other copy of the content: what the editor shows is what is in the working tree.
 
-**Media.** The browser prepares a dropped file itself, so nothing needs installing: it measures it, brings a picture wider than 2560 px down to that, makes the 720 px rendition for phones, takes a clip's first frame as its poster, and marks a picture with see-through parts as a cut-out. Files go to `public/media/projects/<slug>/` under plain names, and `src/data/images.json` is kept up to date. A long film belongs on Vimeo, as before.
+**Media.** The browser prepares a dropped file itself, so nothing needs installing: it measures it, brings a picture wider than 2560 px down to that, makes the 720 px rendition for phones, takes a clip's first frame as its poster, and marks a picture with see-through parts as a cut-out. Files go to `public/media/projects/<slug>/` under plain names, and `src/data/images.json` is kept up to date. A video becomes a clip (a silent loop, in `videos/clips/`), a film (with its controls and sound, in `videos/films/`) or a gallery card's preview (`videos/previews/`); the sidebar turns a clip into a film and back. Films are written to disk as they arrive, up to 2 GB.
+
+**Films.** A film panel has a Vimeo number (`vimeo`), a video file (`src`), or both, and plays from its file whenever that is there. So a film is moved off Vimeo by giving it its file: nothing else about the panel changes, and a file whose place was kept for it (see [MEDIA.md](MEDIA.md#filing-the-originals)) is filed under that name.
 
 **Publishing** does what the [Deploy](#deploy) section describes by hand, in this order, and stops at the first step that fails:
 
@@ -95,11 +103,12 @@ So the site is always built from one computer's working tree, and git holds ever
 
 - `editor/start.ts` starts Astro's dev server with the integration. `editor/integration.ts` adds the editor's page (`/__edit/…`), its requests (`/__edit/api/…`, answered only to this computer's own editor: a token, the `Host` and the `Origin` are checked), and one line in every page's head.
 - That line puts a page opened with `?edit` at rest: `data-still` on the root, which the site's scripts check before they start (`still()` in `src/scripts/lib/preferences.ts`). At rest a page is its HTML and CSS alone, so what the editor measures and moves is the page, not a transform on top of it. Preview is the same address without `?edit`.
+- The gallery's cards are placed as a case study's panels are, so the editor shows them to the same code as panels (`sheet()` in `editor/lib/gallery.ts`) and writes what is done to them back to `src/data/home.json`. The opening and the contact page are forms over `identity.json` and `contact.json`.
 - The editor never draws the page. After a save it asks the dev server for the page again and replaces only the parts whose HTML changed (`refresh` in `editor/client/page.ts`). While something is dragged it writes the same custom properties `ShowcasePanel.astro` does, so the two cannot drift for longer than a save.
 - Astro reloads every open page when content changes. For the editor's own writes the integration turns that reload into a message to the editor (`edit:changed`), which keeps the selection and the steps back.
-- `editor/lib/` holds the pure parts (geometry and snapping, changes to a document, the steps back, text markup, names), each with tests; `editor/server/` the store, the filing of media and publishing, tested in throwaway folders and a throwaway repository.
+- `editor/lib/` holds the pure parts (geometry and snapping, crops, changes to a case study and to the gallery, the steps back, text markup, names), each with tests; `editor/server/` the store, the filing of media and publishing, tested in throwaway folders and a throwaway repository.
 
-**Not yet.** The gallery, the opening and the contact page are shown but not edited (their JSON is); a picture's crop and a slideshow's pictures are edited in the JSON; a column-layout page's phone order is a number in the sidebar, not a drag. A new page appears in the project index and in the previous/next links, and in the gallery once it is given a card in `src/data/home.json`.
+**Not yet.** The opening's and the contact page's artwork (the signature, the WeChat code), a gallery card's scroll motion and caption position, a film's sequence of frames, and a panel's scroll motion are changed in the JSON. On a page without a phone canvas a picture's phone crop follows its desktop crop unless it has one of its own. A new page appears in the project index and in the previous/next links at once, and in the gallery when it is given a card there.
 
 ## WebGL
 
