@@ -20,6 +20,9 @@ coverage/
 !.env.example
 *.log
 
+# The editor's local state: its trash and this computer's publish settings
+.editor/
+
 # Claude Code: personal overrides stay local, shared settings are committed
 .claude/settings.local.json
 CLAUDE.local.md

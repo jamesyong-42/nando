@@ -1,6 +1,6 @@
 import { setupGate } from './gate';
 import { introMotion, LOGO_GROWTH, phoneIntroMotion } from './lib/intro-motion';
-import { media, PHONE, REDUCED_MOTION } from './lib/preferences';
+import { media, PHONE, REDUCED_MOTION, still } from './lib/preferences';
 
 // Entry point for the opening spread (src/components/Intro.astro). As the visitor
 // scrolls on into the gallery, the lettering and the statement are
@@ -9,11 +9,11 @@ import { media, PHONE, REDUCED_MOTION } from './lib/preferences';
 // The holding is the browser's own (`position: sticky`, intro.css), so it cannot lag
 // behind the scroll; this only says for how long, and how far each has gone.
 
-setupGate();
+if (!still()) setupGate();
 
 const hero = document.querySelector<HTMLElement>('.intro-hero');
 const canvas = hero?.querySelector<HTMLElement>('.intro-canvas');
-if (hero && canvas) {
+if (hero && canvas && !still()) {
   const reduce = media(REDUCED_MOTION);
   const phone = media(PHONE);
   const pins = new Map(

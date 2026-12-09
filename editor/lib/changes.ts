@@ -1,0 +1,13 @@
+/** Which pages a set of changed files belongs to: for the publish dialog and the commit. */
+export function pagesIn(changes: readonly { path: string }[]): string[] {
+  const pages = new Set<string>();
+  for (const { path: file } of changes) {
+    const match =
+      /^src\/content\/projects\/([^/]+)\.json$/.exec(file) ??
+      /^public\/media\/projects\/([^/]+)\//.exec(file);
+    if (match?.[1]) pages.add(match[1]);
+    else if (file === 'src/data/home.json') pages.add('home');
+    else if (file === 'src/data/contact.json') pages.add('contact');
+  }
+  return [...pages].sort();
+}

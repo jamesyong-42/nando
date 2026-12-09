@@ -1,0 +1,92 @@
+/** The editor's requests to the server on this computer (editor/server/api.ts). */
+import type { ProjectDoc } from '../lib/document.ts';
+import type { MediaKind } from '../lib/names.ts';
+import type { Settings, Status } from '../server/publish.ts';
+import type { Listed } from '../server/store.ts';
+
+const token = document.querySelector<HTMLMetaElement>('meta[name="edit-token"]')?.content ?? '';
+const BASE = '/__edit/api/';
+
+/** The server's refusal, in words for the person editing. */
+export class Failed extends Error {}
+
+async function ask(path: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  headers.set('x-edit-token', token);
+  const response = await fetch(BASE + path, { ...init, headers });
+  if (!response.ok) {
+    let reason = `The editor's server answered ${response.status}.`;
+    try {
+      const told = (await response.json()) as { error?: string };
+      if (told.error) reason = told.error;
+    } catch {
+      // Not JSON: keep the status.
+    }
+    throw new Failed(reason);
+  }
+  return response;
+}
+
+const sent = (method: string, value: unknown): RequestInit => ({
+  method,
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(value),
+});
+
+export type { Listed, Settings, Status };
+
+export const api = {
+  async site() {
+    return (await (await ask('site')).json()) as { projects: Listed[] };
+  },
+  async project(slug: string) {
+    return (await (await ask(`projects/${slug}`)).json()) as ProjectDoc;
+  },
+  async save(slug: string, doc: ProjectDoc) {
+    return (await (await ask(`projects/${slug}`, sent('PUT', doc))).json()) as { changed: boolean };
+  },
+  async create(slug: string, title: string) {
+    await ask('projects', sent('POST', { slug, title }));
+  },
+  async remove(slug: string) {
+    await ask(`projects/${slug}`, { method: 'DELETE' });
+  },
+  async reorder(slugs: readonly string[]) {
+    await ask('order', sent('PUT', { slugs }));
+  },
+  async upload(slug: string, kind: MediaKind, name: string, bytes: Blob) {
+    const query = new URLSearchParams({ kind, name });
+    const response = await ask(`media/${slug}?${query}`, { method: 'POST', body: bytes });
+    return ((await response.json()) as { path: string }).path;
+  },
+  async recordImages(entries: Record<string, unknown>) {
+    await ask('images', sent('POST', entries));
+  },
+  async status() {
+    return (await (await ask('status')).json()) as Status & { publishing: boolean };
+  },
+  async settings(settings: Settings) {
+    return (await (await ask('settings', sent('PUT', settings))).json()) as Settings;
+  },
+  /** Publishes, handing on each line of the account as it comes. Resolves to how it ended. */
+  async publish(allowOther: boolean, onLine: (line: string) => void) {
+    const response = await ask('publish', sent('POST', { allowOther }));
+    const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader();
+    let pending = '';
+    let outcome = 'failed' as 'live' | 'kept' | 'failed';
+    const take = (line: string) => {
+      if (line.startsWith('::')) outcome = line.slice(2) as typeof outcome;
+      else if (line) onLine(line);
+    };
+    while (reader) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      pending += value;
+      const lines = pending.split('\n');
+      pending = lines.pop() ?? '';
+      lines.forEach(take);
+    }
+    take(pending);
+    return outcome;
+  },
+};

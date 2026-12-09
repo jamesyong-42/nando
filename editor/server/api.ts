@@ -1,0 +1,165 @@
+/**
+ * The editor's requests, answered by the dev server on this computer. Nothing here is
+ * ever part of the built site.
+ */
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { fileMedia, LARGEST } from './media.ts';
+import { publish, status, writeSettings } from './publish.ts';
+import { Refused, Store } from './store.ts';
+import type { MediaKind } from '../lib/names.ts';
+
+export const API = '/__edit/api/';
+
+const KINDS: readonly string[] = ['image', 'poster', 'clip'];
+const isKind = (value: string | null): value is MediaKind =>
+  value !== null && KINDS.includes(value);
+
+async function body(request: IncomingMessage, limit: number): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of request) {
+    const part = chunk as Buffer;
+    size += part.byteLength;
+    if (size > limit) throw new Refused('That is too large.', 413);
+    chunks.push(part);
+  }
+  return Buffer.concat(chunks);
+}
+
+async function json(request: IncomingMessage): Promise<unknown> {
+  try {
+    return JSON.parse((await body(request, 4 * 1024 * 1024)).toString('utf8')) as unknown;
+  } catch (error) {
+    if (error instanceof Refused) throw error;
+    throw new Refused('The request is not JSON.', 400);
+  }
+}
+
+const text = (value: unknown) => (typeof value === 'string' ? value : '');
+
+function field(value: unknown, key: string): unknown {
+  return typeof value === 'object' && value !== null
+    ? (value as Record<string, unknown>)[key]
+    : undefined;
+}
+
+/** Only this computer's own pages may ask: not another site open in the browser. */
+export function allowed(request: IncomingMessage, token: string): boolean {
+  const host = request.headers.host ?? '';
+  if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)) return false;
+  const origin = request.headers.origin;
+  if (origin !== undefined && origin !== `http://${host}`) return false;
+  return request.headers['x-edit-token'] === token;
+}
+
+export interface ApiOptions {
+  root: string;
+  token: string;
+  /** Called before the editor writes: the page reloads that follow are its own. */
+  writing: () => void;
+}
+
+export function createApi({ root, token, writing }: ApiOptions) {
+  const store = new Store(root);
+  let publishing = false;
+
+  async function answer(request: IncomingMessage, response: ServerResponse, url: URL) {
+    const method = request.method ?? 'GET';
+    const parts = url.pathname.slice(API.length).split('/').filter(Boolean).map(decodeURIComponent);
+    const [first = '', second] = parts;
+    const send = (value: unknown, code = 200) => {
+      response.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      response.end(JSON.stringify(value));
+    };
+
+    if (first === 'site' && method === 'GET') {
+      send({ projects: await store.list() });
+    } else if (first === 'projects' && second === undefined && method === 'POST') {
+      const asked = await json(request);
+      const slug = text(field(asked, 'slug'));
+      writing();
+      await store.create(slug, text(field(asked, 'title')));
+      send({ slug }, 201);
+    } else if (first === 'projects' && second !== undefined && method === 'GET') {
+      send(await store.read(second));
+    } else if (first === 'projects' && second !== undefined && method === 'PUT') {
+      const doc = await json(request);
+      writing();
+      send({ changed: await store.write(second, doc) });
+    } else if (first === 'projects' && second !== undefined && method === 'DELETE') {
+      writing();
+      await store.remove(second);
+      send({});
+    } else if (first === 'order' && method === 'PUT') {
+      const slugs = field(await json(request), 'slugs');
+      if (!Array.isArray(slugs)) throw new Refused('The order must be a list of pages.', 400);
+      writing();
+      await store.reorder(slugs.map(String));
+      send({});
+    } else if (first === 'media' && second !== undefined && method === 'POST') {
+      const kind = url.searchParams.get('kind');
+      if (!isKind(kind)) throw new Refused('What kind of file is it?', 400);
+      const bytes = await body(request, LARGEST);
+      writing();
+      send({
+        path: await fileMedia(root, second, kind, url.searchParams.get('name') ?? '', bytes),
+      });
+    } else if (first === 'images' && method === 'POST') {
+      const entries = await json(request);
+      if (typeof entries !== 'object' || entries === null) throw new Refused('No pictures.', 400);
+      writing();
+      await store.recordImages(entries as Record<string, unknown>);
+      send({});
+    } else if (first === 'status' && method === 'GET') {
+      send({ ...(await status(root)), publishing });
+    } else if (first === 'settings' && method === 'PUT') {
+      send(await writeSettings(root, await json(request)));
+    } else if (first === 'publish' && method === 'POST') {
+      if (publishing) throw new Refused('A publish is already under way.', 409);
+      const asked = await json(request);
+      publishing = true;
+      response.writeHead(200, {
+        'content-type': 'text/plain; charset=utf-8',
+        'cache-control': 'no-store',
+        'x-accel-buffering': 'no',
+      });
+      try {
+        writing();
+        const outcome = await publish(
+          root,
+          store,
+          { allowOther: field(asked, 'allowOther') === true },
+          (line) => {
+            writing();
+            response.write(line + '\n');
+          },
+        );
+        response.end(`::${outcome.ok ? (outcome.live ? 'live' : 'kept') : 'failed'}\n`);
+      } catch (error) {
+        response.end(`✗ ${error instanceof Error ? error.message : String(error)}\n::failed\n`);
+      } finally {
+        publishing = false;
+      }
+    } else {
+      send({ error: 'No such request.' }, 404);
+    }
+  }
+
+  return (request: IncomingMessage, response: ServerResponse) => {
+    const url = new URL(request.url ?? '/', 'http://localhost');
+    if (!allowed(request, token)) {
+      response.writeHead(403, { 'content-type': 'application/json' });
+      response.end(JSON.stringify({ error: 'Only the editor on this computer may ask.' }));
+      return;
+    }
+    answer(request, response, url).catch((error: unknown) => {
+      const code = error instanceof Refused ? error.status : 500;
+      const text = error instanceof Error ? error.message : String(error);
+      if (response.headersSent) response.end();
+      else {
+        response.writeHead(code, { 'content-type': 'application/json' });
+        response.end(JSON.stringify({ error: text }));
+      }
+    });
+  };
+}

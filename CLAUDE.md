@@ -5,6 +5,7 @@ Portfolio of creative director Nando Correa: a static Astro 7 site rebuilt pixel
 ## Commands
 
 - `pnpm verify` runs everything CI runs: lint, format check, `astro check`, Vitest, build, bundle budget, Playwright e2e. Run it before calling work done.
+- `pnpm edit` starts the local editor (`editor/`): Astro's dev server with an integration, on port 4400. `node editor/start.ts --no-open --port 4400` for a run without a browser.
 - `pnpm test` (Vitest, ~1 s). One file: `pnpm exec vitest run src/lib/layout.test.ts`.
 - `pnpm test:e2e` tests the production build in `dist/`, so run `pnpm build` first. One file: `pnpm exec playwright test tests/e2e/webgl.spec.ts --project=desktop`.
 - `pnpm test:visual` compares full-page screenshots with the local baseline (see Verification).
@@ -34,6 +35,7 @@ src/lib/layout.ts     canvas units → CSS (frameStyle, phoneFrameStyle, cropSty
 src/scripts/          browser behaviour; site.ts runs on every page; lib/ holds pure, tested helpers
 src/webgl/            three.js layer: loader.ts, stage.ts, registry.ts, scenes/
 src/styles/           index.css (layer order + imports) and one partial per part of the site
+editor/               the local editor (`pnpm edit`): integration.ts, client/ (browser), server/ (Node), lib/ (pure, tested)
 scripts/              media.ts (media audit/catalog), check-bundle.ts (performance budget)
 tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content integrity)
 ```
@@ -160,6 +162,20 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - The atlas pictures are what the opening lettering waits for longest. `loader.ts` asks for a scene's atlases as the scene starts to load, beside three.js, and `lettering/files.ts` (no three.js in it) fetches them one at a time: the headline's of a page that waits for it, then its copy's, then the rest. `lettering()` in `loader.ts` names the elements each scene reads its font weight from: keep it in step with the scenes' `create`. Film a cold load on a slow line (CDP `Network.emulateNetworkConditions`, cache off) before and after changing the order.
 - A scene that smooths its own edges exports `flat = true` and gets a canvas without multisample or depth buffers.
 - Use the `webgl-scene` skill to add or change a scene.
+
+## The editor
+
+`pnpm edit` lets case studies be changed in the browser: the site's own page in a frame, the JSON written as it is edited, publishing from the sidebar (the README has the full account).
+
+- **The built site contains none of it.** Nothing under `src/` may import from `editor/`. `editor/` may import pure modules from `src/lib/` (`schema.ts`, `layout.ts`, `rich-text.ts`).
+- **A page opened with `?edit` is at rest** (`data-still`, `still()` in `src/scripts/lib/preferences.ts`): none of the site's scripts start, and every scene's holder says `off`. A new entry script, or a new effect that starts by itself, has to check `still()`, or it moves what the editor is measuring. What only a script would hide at rest is hidden by `AT_REST` in `editor/client/page.ts`.
+- **The editor never renders a panel.** After a save it fetches the page and swaps the HTML that changed (`refresh`, `morph`). It walks `main > article > .case-panels > .panel` by position: change that nesting in `[slug].astro` and change the depth there. Panels are matched to `panels[]` by their order in `.case-panels`.
+- **While dragging, `Page.show()` writes the custom properties `ShowcasePanel.astro` writes** (frame, layers, type size). A property added to one has to be added to the other, or a panel jumps when the save comes back.
+- **Every write goes through `Store`** (`editor/server/store.ts`): the site's schema decides, Prettier formats. A new field in `schema.ts` needs a control in `editor/client/side.ts` to be editable; nothing else.
+- **`editor/server/` and `editor/lib/` run in Node as they are** (type stripping): `.ts` in relative imports, `import type`, no parameter properties, no enums.
+- **Publishing commits only `CONTENT`** (`editor/server/publish.ts`). Never add a code path to that list.
+- **Never try the editor on real content.** Its tests use throwaway folders. In a browser, make a scratch page from the pages list, delete it there afterwards, and run `Store.sweep(true)` so its media and its `images.json` entries go to `.editor/trash/`; `git status` must then be clean.
+- Headless Chromium crashes when the frame leaves a previewed page with scenes running; drive the editor with `channel: 'chrome'`.
 
 ## Verification
 

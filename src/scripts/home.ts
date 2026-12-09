@@ -1,5 +1,5 @@
 import { setupCardTilt } from './card-tilt';
-import { media } from './lib/preferences';
+import { media, still } from './lib/preferences';
 
 // Entry point for the home gallery (src/components/Home.astro).
 
@@ -31,7 +31,9 @@ function openIndexFromHash() {
   }
 }
 
-setupHoverTitles();
-setupCardTilt();
+if (!still()) {
+  setupHoverTitles();
+  setupCardTilt();
+}
 openIndexFromHash();
 window.addEventListener('hashchange', openIndexFromHash);

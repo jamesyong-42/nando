@@ -5,7 +5,12 @@ import { getViteConfig } from 'astro/config';
 // JSON imports and the Container API work as they do in the site build.
 export default getViteConfig({
   test: {
-    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts', 'tests/unit/**/*.test.ts'],
+    include: [
+      'src/**/*.test.ts',
+      'scripts/**/*.test.ts',
+      'editor/**/*.test.ts',
+      'tests/unit/**/*.test.ts',
+    ],
     environment: 'node',
   },
 });

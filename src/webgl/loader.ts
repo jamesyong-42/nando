@@ -5,7 +5,7 @@
 // The host's `data-webgl-state` tracks progress for CSS and tests:
 //   waiting → loading → running, or off / failed (with `data-webgl-reason`).
 import { pageLoading, SHARE } from '../scripts/lib/loading';
-import { media, REDUCED_MOTION } from '../scripts/lib/preferences';
+import { media, REDUCED_MOTION, still } from '../scripts/lib/preferences';
 import { decide, readEnvironment } from './capabilities';
 import { isSceneName, scenes, type SceneName } from './registry';
 import { atlasFiles, hasAtlas } from './scenes/lettering/files';
@@ -141,6 +141,8 @@ function setupScene(host: HTMLElement, name: SceneName) {
 
 for (const host of document.querySelectorAll<HTMLElement>('[data-webgl-scene]')) {
   const name = host.dataset.webglScene;
-  if (isSceneName(name)) setupScene(host, name);
+  // At rest (the editor's page), the page is its HTML: say so, for the CSS that waits.
+  if (still()) setState(host, 'off', 'still');
+  else if (isSceneName(name)) setupScene(host, name);
   else setState(host, 'failed', `unknown scene “${name ?? ''}”`);
 }

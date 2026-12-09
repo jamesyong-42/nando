@@ -24,12 +24,20 @@ export default defineConfig([
   },
   {
     name: 'project/browser-globals',
-    files: ['src/**'],
+    files: ['src/**', 'editor/client/**', 'editor/lib/**'],
     languageOptions: { globals: globals.browser },
   },
   {
     name: 'project/node-globals',
-    files: ['scripts/**', 'tests/**', '.claude/hooks/**', '*.config.{js,mjs,ts}'],
+    files: [
+      'scripts/**',
+      'tests/**',
+      'editor/*.ts',
+      'editor/server/**',
+      'editor/lib/**',
+      '.claude/hooks/**',
+      '*.config.{js,mjs,ts}',
+    ],
     languageOptions: { globals: globals.node },
   },
   {

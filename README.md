@@ -48,11 +48,58 @@ Browser tests need Chromium once: `pnpm exec playwright install chromium`.
 | Audio, cursor gestures, scroll motion and media controls | `src/scripts/`                                                    |
 | WebGL scenes                                             | `src/webgl/` (see [WebGL](#webgl))                                |
 
+Case studies can also be changed without editing a file: see [The editor](#the-editor).
+
 Every JSON file is validated against `src/lib/schema.ts` when the site builds, so a typo fails the build with a message naming the file and field.
 
 Each case study has a URL derived from its filename. `order` sets previous/next navigation, the expanded project index and the numbered Readymag routes, so orders must run from 1 without gaps. Paragraphs accept `*italic highlights*`. Each panel’s `frame` is `[left, top, width, height]` on the 1024-unit desktop canvas. `layer` controls overlaps. Edit the project `height` when extending a desktop composition.
 
 Projects with a `phoneLayout` use a 320-unit canvas. Its `height` sets the scroll length. Each `phoneFrame` places a panel, `phoneLayer` controls stacking, and `phoneAngle` rotates media around its center. Other case studies use a vertical flow with optional `phoneOrder` and `phoneAspect`. Both layouts support alternate `phoneSrc` and `phoneCrop` values. Image crops use percentages of the original artwork.
+
+### The editor
+
+`pnpm edit` opens the site in an editor in the browser, on this computer. It is for changing case studies without touching a file: the page stands in a frame exactly as the site draws it, and is changed where it stands.
+
+| To                         | Do                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Move or size something     | Click it, drag it, or drag a handle. A picture's corner keeps its proportions; Shift frees them.       |
+| Line things up             | Dragging brings a box onto the lines of the page and of the other boxes; Alt turns that off.           |
+| Move by a unit             | The arrow keys (with Shift, ten).                                                                      |
+| Change a text              | Double-click it and type. ⌘I highlights the selected words. Esc, or a click elsewhere, leaves it.      |
+| Add a picture or a clip    | Drag the file in from the computer, or use **＋ Picture or clip**.                                     |
+| Add a text or a Vimeo film | **＋ Text**, **＋ Film**.                                                                              |
+| Change what is selected    | The sidebar: its place, its layer, on which screens it shows, and what belongs to its kind.            |
+| Change the page            | Click the paper: title and its line breaks, client, category, credits, awards, the lines across it.    |
+| Make the page longer       | Drag **Page end**. A page also grows by itself when something is put below its end.                    |
+| Undo, redo                 | ⌘Z, ⇧⌘Z. Also: ⌘D duplicate, ⌘C ⌘V, ⌫ delete, `[` `]` backward and forward, ⌘-click for what is under. |
+| See the phone's layout     | **Phone**. A page with a phone canvas is arranged there by hand; the others are a column.              |
+| See it as visitors do      | **Preview** (⌘E): the page itself, moving, in the whole window. **Edit** comes back.                   |
+| Add, order, delete pages   | The page's name at the top of the sidebar opens the list.                                              |
+| Put it online              | **Publish…**                                                                                           |
+
+Every change is saved as it is made, to the same JSON files a developer edits, formatted the same way, and refused if the site's schema would refuse it. There is no other copy of the content: what the editor shows is what is in the working tree.
+
+**Media.** The browser prepares a dropped file itself, so nothing needs installing: it measures it, brings a picture wider than 2560 px down to that, makes the 720 px rendition for phones, takes a clip's first frame as its poster, and marks a picture with see-through parts as a cut-out. Files go to `public/media/projects/<slug>/` under plain names, and `src/data/images.json` is kept up to date. A long film belongs on Vimeo, as before.
+
+**Publishing** does what the [Deploy](#deploy) section describes by hand, in this order, and stops at the first step that fails:
+
+1. Checks the content: every page valid, the pages numbered without gaps, every file a page shows present.
+2. Moves media that no page shows any more to `.editor/trash/`, where a deleted page's file already is (the editor never deletes anything outright).
+3. Regenerates the media catalogue, where `ffprobe` is installed.
+4. Builds the site and uploads it with `scripts/deploy-aws.sh`, to the bucket and distribution entered once in the dialog (kept in `.editor/publish.json`, on this computer only).
+5. Commits the content, and only the content (`src/content`, `src/data`, `public/media`, the catalogue), as `content: publish <pages>`, and moves the `published` tag to that commit. With `"push": true` in the settings it then pushes.
+
+So the site is always built from one computer's working tree, and git holds every published state: `git diff published` shows what is not yet live, and `git revert` plus another publish takes a release back. Publishing refuses to run while files outside the content have uncommitted changes, unless told to go ahead, because those would go out too. Without hosting set up, **Publish** builds the site and commits a version without updating anything online. It needs the AWS CLI signed in with rights to the bucket and to invalidate the distribution, and Git LFS for the media.
+
+**How it works.** `editor/` is an Astro integration that exists only in `pnpm edit`'s dev server; the built site contains none of it.
+
+- `editor/start.ts` starts Astro's dev server with the integration. `editor/integration.ts` adds the editor's page (`/__edit/…`), its requests (`/__edit/api/…`, answered only to this computer's own editor: a token, the `Host` and the `Origin` are checked), and one line in every page's head.
+- That line puts a page opened with `?edit` at rest: `data-still` on the root, which the site's scripts check before they start (`still()` in `src/scripts/lib/preferences.ts`). At rest a page is its HTML and CSS alone, so what the editor measures and moves is the page, not a transform on top of it. Preview is the same address without `?edit`.
+- The editor never draws the page. After a save it asks the dev server for the page again and replaces only the parts whose HTML changed (`refresh` in `editor/client/page.ts`). While something is dragged it writes the same custom properties `ShowcasePanel.astro` does, so the two cannot drift for longer than a save.
+- Astro reloads every open page when content changes. For the editor's own writes the integration turns that reload into a message to the editor (`edit:changed`), which keeps the selection and the steps back.
+- `editor/lib/` holds the pure parts (geometry and snapping, changes to a document, the steps back, text markup, names), each with tests; `editor/server/` the store, the filing of media and publishing, tested in throwaway folders and a throwaway repository.
+
+**Not yet.** The gallery, the opening and the contact page are shown but not edited (their JSON is); a picture's crop and a slideshow's pictures are edited in the JSON; a column-layout page's phone order is a number in the sidebar, not a drag. A new page appears in the project index and in the previous/next links, and in the gallery once it is given a card in `src/data/home.json`.
 
 ## WebGL
 

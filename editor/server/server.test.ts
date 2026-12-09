@@ -1,0 +1,374 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import type { IncomingMessage } from 'node:http';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { addPanel, newImage, newProject } from '../lib/document.ts';
+import { allowed } from './api.ts';
+import { fileMedia } from './media.ts';
+import {
+  checkSettings,
+  message,
+  publish,
+  PUBLISHED,
+  readNameStatus,
+  readPorcelain,
+  status,
+} from './publish.ts';
+import { Refused, Store } from './store.ts';
+
+let root: string;
+let store: Store;
+
+const write = (file: string, value: unknown) => {
+  const target = path.join(root, file);
+  mkdirSync(path.dirname(target), { recursive: true });
+  writeFileSync(target, typeof value === 'string' ? value : JSON.stringify(value, null, 2) + '\n');
+};
+const read = (file: string) => JSON.parse(readFileSync(path.join(root, file), 'utf8')) as unknown;
+const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+
+const PICTURE = '/media/projects/one/images/a.webp';
+
+/** A site of two pages, with the files its content refers to. */
+beforeEach(() => {
+  root = mkdtempSync(path.join(tmpdir(), 'editor-'));
+  store = new Store(root);
+  write(
+    'src/content/projects/one.json',
+    addPanel(newProject('One', 1), newImage(PICTURE, [0, 0, 100, 50])).doc,
+  );
+  write('src/content/projects/two.json', newProject('Two', 2));
+  write('src/data/home.json', {
+    statement: 'Work',
+    statementFrame: [0, 0, 10, 10],
+    statementPhoneFrame: [0, 0, 10, 10],
+    height: 100,
+    phoneHeight: 100,
+    archiveTop: 50,
+    rules: [],
+    featured: [
+      {
+        project: 'one',
+        title: 'One',
+        src: '/media/site/one.mp4',
+        poster: '/media/site/one.webp',
+        frame: [0, 0, 10, 10],
+        phoneFrame: [0, 0, 10, 10],
+        radius: 0,
+      },
+    ],
+    archive: [
+      { project: 'two', title: 'Two', poster: '/media/site/one.webp', phoneFrame: [0, 0, 10, 10] },
+    ],
+  });
+  write('src/data/identity.json', {
+    wordmark: '/media/site/one.webp',
+    intro: { cover: '/media/site/one.webp', statement: 'Hello' },
+  });
+  write('src/data/contact.json', {
+    bio: ['Bio'],
+    linkedin: 'https://example.com/',
+    wechat: '/media/site/one.webp',
+    instagram: 'https://example.com/',
+    chevron: '/media/site/one.webp',
+  });
+  write('src/data/images.json', { [PICTURE]: { width: 200, height: 100 } });
+  for (const file of [
+    'public/media/site/one.mp4',
+    'public/media/site/one.webp',
+    `public${PICTURE}`,
+  ]) {
+    write(file, 'bytes');
+  }
+});
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+describe('the store', () => {
+  it('lists the pages in their order', async () => {
+    expect(await store.list()).toEqual([
+      { slug: 'one', title: 'One', order: 1 },
+      { slug: 'two', title: 'Two', order: 2 },
+    ]);
+  });
+
+  it('saves a page the schema accepts, as Prettier would write it, and says if it changed', async () => {
+    const doc = { ...newProject('Two', 2), rules: [1093.0, 1214] };
+    expect(await store.write('two', doc)).toBe(true);
+    expect(await store.write('two', doc)).toBe(false);
+    const text = readFileSync(path.join(root, 'src/content/projects/two.json'), 'utf8');
+    expect(text).toContain('"rules": [1093, 1214]');
+    expect(text.endsWith('}\n')).toBe(true);
+  });
+
+  it('refuses a page the site could not build, and leaves the file alone', async () => {
+    const before = read('src/content/projects/two.json');
+    await expect(store.write('two', { ...newProject('Two', 2), surprise: true })).rejects.toThrow(
+      Refused,
+    );
+    await expect(store.write('two', { title: 'Two' })).rejects.toThrow(/height/);
+    await expect(store.write('../two', newProject('x', 1))).rejects.toThrow(Refused);
+    await expect(store.write('three', newProject('x', 3))).rejects.toThrow(/no page/);
+    expect(read('src/content/projects/two.json')).toEqual(before);
+  });
+
+  it('makes a new page after the last, and not over another', async () => {
+    await store.create('three', 'Three');
+    expect(read('src/content/projects/three.json')).toMatchObject({
+      title: 'Three',
+      order: 3,
+      panels: [],
+    });
+    await expect(store.create('three', 'Again')).rejects.toThrow(/already/);
+    await expect(store.create('home', 'Home')).rejects.toThrow(Refused);
+  });
+
+  it('reorders the pages, given all of them', async () => {
+    await store.reorder(['two', 'one']);
+    expect((await store.list()).map((entry) => entry.slug)).toEqual(['two', 'one']);
+    await expect(store.reorder(['two'])).rejects.toThrow(Refused);
+  });
+
+  it('takes a page off the site: to the trash, out of the gallery, the order closed up', async () => {
+    await store.create('three', 'Three');
+    await store.remove('two');
+    expect(await store.list()).toEqual([
+      { slug: 'one', title: 'One', order: 1 },
+      { slug: 'three', title: 'Three', order: 2 },
+    ]);
+    expect(read('src/data/home.json')).toMatchObject({ archive: [] });
+    expect(await store.problems()).toEqual([]);
+    const kept = execFileSync('find', [path.join(root, '.editor/trash'), '-name', 'two.json'], {
+      encoding: 'utf8',
+    });
+    expect(kept.trim()).not.toBe('');
+  });
+
+  it('keeps the page the gallery cannot do without', async () => {
+    await expect(store.remove('one')).rejects.toThrow(/only one featured/);
+    expect(existsSync(path.join(root, 'src/content/projects/one.json'))).toBe(true);
+  });
+
+  it('says what would leave a hole in the site', async () => {
+    expect(await store.problems()).toEqual([]);
+    rmSync(path.join(root, 'public', PICTURE));
+    write('src/content/projects/two.json', { ...newProject('Two', 5) });
+    const problems = await store.problems();
+    expect(problems).toContainEqual(expect.stringContaining(`missing: ${PICTURE}`));
+    expect(problems).toContainEqual(expect.stringContaining('not numbered'));
+  });
+
+  it('lets a film wait for its file', async () => {
+    const film = {
+      type: 'film',
+      vimeo: '1',
+      label: 'Film',
+      src: '/media/projects/two/videos/films/later.mp4',
+      frame: [0, 0, 16, 9],
+      layer: 1,
+    };
+    await store.write('two', { ...newProject('Two', 2), panels: [film] });
+    expect(await store.problems()).toEqual([]);
+  });
+
+  it('sweeps away media no page shows, and only that', async () => {
+    write('public/media/projects/one/images/old.webp', 'bytes');
+    write('public/media/projects/gone/images/b.webp', 'bytes');
+    await store.recordImages({ '/media/projects/gone/images/b.webp': { width: 1, height: 1 } });
+    expect(await store.sweep(false)).toHaveLength(3);
+    expect(existsSync(path.join(root, 'public/media/projects/one/images/old.webp'))).toBe(true);
+    await store.sweep(true);
+    expect(existsSync(path.join(root, 'public/media/projects/one/images/old.webp'))).toBe(false);
+    expect(existsSync(path.join(root, 'public/media/projects/gone'))).toBe(false);
+    expect(existsSync(path.join(root, 'public', PICTURE))).toBe(true);
+    expect(existsSync(path.join(root, 'public/media/site/one.mp4'))).toBe(true);
+    expect(read('src/data/images.json')).toEqual({ [PICTURE]: { width: 200, height: 100 } });
+    expect(await store.sweep(false)).toEqual([]);
+  });
+});
+
+describe('filing media', () => {
+  const bytes = (text: string) => new TextEncoder().encode(text);
+
+  it('files a picture under a plain name, in its page’s folder', async () => {
+    const media = await fileMedia(root, 'two', 'image', 'My Photo (1).PNG', bytes('a'));
+    expect(media).toBe('/media/projects/two/images/my-photo-1.png');
+    expect(readFileSync(path.join(root, 'public', media), 'utf8')).toBe('a');
+  });
+
+  it('uses the same file again, and numbers another of the same name', async () => {
+    const first = await fileMedia(root, 'two', 'clip', 'clip.mp4', bytes('a'));
+    expect(await fileMedia(root, 'two', 'clip', 'clip.mp4', bytes('a'))).toBe(first);
+    expect(await fileMedia(root, 'two', 'clip', 'clip.mp4', bytes('b'))).toBe(
+      '/media/projects/two/videos/clips/clip-2.mp4',
+    );
+  });
+
+  it('refuses what the site cannot show, and names that climb out of the folder', async () => {
+    await expect(fileMedia(root, 'two', 'image', 'run.sh', bytes('a'))).rejects.toThrow(Refused);
+    await expect(fileMedia(root, '../two', 'image', 'a.png', bytes('a'))).rejects.toThrow(Refused);
+    await expect(fileMedia(root, 'two', 'image', 'a.png', bytes(''))).rejects.toThrow(/empty/);
+    expect(await fileMedia(root, 'two', 'image', '../../../a.png', bytes('a'))).toBe(
+      '/media/projects/two/images/a.png',
+    );
+  });
+});
+
+describe('who may ask', () => {
+  const request = (headers: Record<string, string>) => ({ headers }) as unknown as IncomingMessage;
+
+  it('only this computer’s own editor', () => {
+    const mine = { host: 'localhost:4400', 'x-edit-token': 'secret' };
+    expect(allowed(request(mine), 'secret')).toBe(true);
+    expect(allowed(request({ ...mine, origin: 'http://localhost:4400' }), 'secret')).toBe(true);
+    expect(allowed(request({ ...mine, origin: 'https://example.com' }), 'secret')).toBe(false);
+    expect(allowed(request({ ...mine, host: 'example.com' }), 'secret')).toBe(false);
+    expect(allowed(request({ host: 'localhost:4400' }), 'secret')).toBe(false);
+    expect(allowed(request({ ...mine, 'x-edit-token': 'guess' }), 'secret')).toBe(false);
+  });
+});
+
+describe('reading git', () => {
+  it('reads the working tree’s changes', () => {
+    expect(
+      readPorcelain(' M src/a.json\0?? public/media/b.webp\0D  old.json\0R  new.json\0was.json\0'),
+    ).toEqual([
+      { path: 'src/a.json', state: 'changed' },
+      { path: 'public/media/b.webp', state: 'added' },
+      { path: 'old.json', state: 'removed' },
+      { path: 'new.json', state: 'changed' },
+    ]);
+  });
+
+  it('reads the changes between two commits', () => {
+    expect(readNameStatus('M\0a.json\0A\0b.json\0D\0c.json\0R100\0old.json\0new.json\0')).toEqual([
+      { path: 'a.json', state: 'changed' },
+      { path: 'b.json', state: 'added' },
+      { path: 'c.json', state: 'removed' },
+      { path: 'new.json', state: 'added' },
+    ]);
+  });
+
+  it('keeps only settings that are what they say', () => {
+    const target = { bucket: 's3://my-bucket/site', distribution: 'E1ABCDEFGHIJKL' };
+    expect(checkSettings({ target, push: true })).toEqual({ target, push: true });
+    expect(
+      checkSettings({ target: { bucket: 's3://x; rm -rf /', distribution: 'E1ABCDEFGHIJKL' } }),
+    ).toEqual({});
+    expect(checkSettings({ target: { bucket: 'my-bucket', distribution: 'e1' } })).toEqual({});
+    expect(checkSettings('nonsense')).toEqual({});
+  });
+
+  it('names the pages in the commit', () => {
+    expect(message([{ path: 'src/content/projects/one.json', state: 'changed' }])).toBe(
+      'content: publish one',
+    );
+    expect(message([])).toBe('content: publish the site');
+  });
+});
+
+describe('publishing', () => {
+  const lines: string[] = [];
+  const log = (line: string) => lines.push(line);
+  /** A way to put the site online that only notes it was asked. */
+  const deployWith = (code: number) =>
+    write('.editor/publish.json', {
+      deploy: [
+        'node',
+        '-e',
+        `require('fs').writeFileSync('deployed.txt', 'yes'); process.exit(${code})`,
+      ],
+    });
+
+  beforeEach(() => {
+    lines.length = 0;
+    write('.gitignore', '.editor/\ndeployed.txt\n');
+    write('package.json', {
+      name: 'site',
+      private: true,
+      scripts: { 'media:catalog': 'node -e ""' },
+    });
+    git('init', '--quiet', '--initial-branch=main');
+    git('config', 'user.email', 'editor@example.com');
+    git('config', 'user.name', 'Editor');
+    git('config', 'commit.gpgsign', 'false');
+    git('add', '-A');
+    git('commit', '--quiet', '-m', 'first');
+  });
+
+  it('finds nothing to publish in a clean tree', async () => {
+    expect(await status(root)).toMatchObject({
+      branch: 'main',
+      changes: [],
+      other: [],
+      remote: false,
+    });
+  });
+
+  it('deploys, then keeps the content as a commit and marks it as live', async () => {
+    deployWith(0);
+    await store.write('two', { ...newProject('Two, edited', 2) });
+    await fileMedia(root, 'two', 'image', 'unused.png', new TextEncoder().encode('x'));
+    expect((await status(root)).changes.map((change) => change.path)).toEqual([
+      'public/media/projects/two/images/unused.png',
+      'src/content/projects/two.json',
+    ]);
+
+    const outcome = await publish(root, store, {}, log);
+    expect(outcome, lines.join('\n')).toEqual({ ok: true, live: true });
+    expect(existsSync(path.join(root, 'deployed.txt'))).toBe(true);
+    expect(git('log', '-1', '--format=%s').trim()).toBe('content: publish two');
+    expect(git('show', '--name-only', '--format=', 'HEAD').trim()).toBe(
+      'src/content/projects/two.json',
+    );
+    expect(git('rev-parse', PUBLISHED).trim()).toBe(git('rev-parse', 'HEAD').trim());
+    // The picture no page shows went to the trash, not into the commit.
+    expect(existsSync(path.join(root, 'public/media/projects/two/images/unused.png'))).toBe(false);
+    const after = await status(root);
+    expect(after.changes).toEqual([]);
+    expect(after.published).toBeDefined();
+  });
+
+  it('commits nothing but content, and refuses when other files have changed', async () => {
+    deployWith(0);
+    await store.write('two', { ...newProject('Two, edited', 2) });
+    write('src/code.ts', 'export {};\n');
+    expect(await publish(root, store, {}, log)).toEqual({ ok: false, live: false });
+    expect(existsSync(path.join(root, 'deployed.txt'))).toBe(false);
+    expect(lines.join('\n')).toContain('src/code.ts');
+
+    expect(await publish(root, store, { allowOther: true }, log)).toEqual({ ok: true, live: true });
+    expect(git('show', '--name-only', '--format=', 'HEAD').trim()).toBe(
+      'src/content/projects/two.json',
+    );
+    expect(git('status', '--porcelain').trim()).toBe('?? src/code.ts');
+  });
+
+  it('keeps nothing when the site could not be put online', async () => {
+    deployWith(1);
+    await store.write('two', { ...newProject('Two, edited', 2) });
+    expect(await publish(root, store, {}, log)).toEqual({ ok: false, live: false });
+    expect(git('log', '-1', '--format=%s').trim()).toBe('first');
+    expect((await status(root)).changes).toHaveLength(1);
+  });
+
+  it('publishes nothing while the content has a hole in it', async () => {
+    deployWith(0);
+    rmSync(path.join(root, 'public', PICTURE));
+    expect(await publish(root, store, {}, log)).toEqual({ ok: false, live: false });
+    expect(existsSync(path.join(root, 'deployed.txt'))).toBe(false);
+  });
+
+  it('tells content changed since the last publish from content that is live', async () => {
+    deployWith(0);
+    await store.write('two', { ...newProject('Two, edited', 2) });
+    await publish(root, store, {}, log);
+    await store.write('one', { ...newProject('One, edited', 1) });
+    git('add', '-A');
+    git('commit', '--quiet', '-m', 'by hand');
+    expect((await status(root)).changes).toEqual([
+      { path: 'src/content/projects/one.json', state: 'changed' },
+    ]);
+  });
+});
