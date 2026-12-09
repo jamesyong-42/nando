@@ -58,7 +58,7 @@ Projects with a `phoneLayout` use a 320-unit canvas. Its `height` sets the scrol
 
 ### The editor
 
-`pnpm edit` opens the site in an editor in the browser, on this computer. It is for changing case studies without touching a file: the page stands in a frame exactly as the site draws it, and is changed where it stands.
+`pnpm editor` opens the site in an editor in the browser, on this computer. It is for changing case studies without touching a file: the page stands in a frame exactly as the site draws it, and is changed where it stands.
 
 | To                         | Do                                                                                                     |
 | -------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -91,7 +91,7 @@ Every change is saved as it is made, to the same JSON files a developer edits, f
 
 So the site is always built from one computer's working tree, and git holds every published state: `git diff published` shows what is not yet live, and `git revert` plus another publish takes a release back. Publishing refuses to run while files outside the content have uncommitted changes, unless told to go ahead, because those would go out too. Without hosting set up, **Publish** builds the site and commits a version without updating anything online. It needs the AWS CLI signed in with rights to the bucket and to invalidate the distribution, and Git LFS for the media.
 
-**How it works.** `editor/` is an Astro integration that exists only in `pnpm edit`'s dev server; the built site contains none of it.
+**How it works.** `editor/` is an Astro integration that exists only in `pnpm editor`'s dev server; the built site contains none of it.
 
 - `editor/start.ts` starts Astro's dev server with the integration. `editor/integration.ts` adds the editor's page (`/__edit/…`), its requests (`/__edit/api/…`, answered only to this computer's own editor: a token, the `Host` and the `Origin` are checked), and one line in every page's head.
 - That line puts a page opened with `?edit` at rest: `data-still` on the root, which the site's scripts check before they start (`still()` in `src/scripts/lib/preferences.ts`). At rest a page is its HTML and CSS alone, so what the editor measures and moves is the page, not a transform on top of it. Preview is the same address without `?edit`.

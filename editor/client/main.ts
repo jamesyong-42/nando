@@ -1,5 +1,5 @@
 /**
- * The editor (`pnpm edit`; README, "The editor"). The site's own page stands in a frame,
+ * The editor (`pnpm editor`; README, "The editor"). The site's own page stands in a frame,
  * at rest, and is edited where it stands; every change is a change to the project's
  * JSON, saved as it is made, and the page is drawn again by the site itself.
  */

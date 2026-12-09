@@ -5,7 +5,7 @@ Portfolio of creative director Nando Correa: a static Astro 7 site rebuilt pixel
 ## Commands
 
 - `pnpm verify` runs everything CI runs: lint, format check, `astro check`, Vitest, build, bundle budget, Playwright e2e. Run it before calling work done.
-- `pnpm edit` starts the local editor (`editor/`): Astro's dev server with an integration, on port 4400. `node editor/start.ts --no-open --port 4400` for a run without a browser.
+- `pnpm editor` starts the local editor (`editor/`): Astro's dev server with an integration, on port 4400. `node editor/start.ts --no-open --port 4400` for a run without a browser.
 - `pnpm test` (Vitest, ~1 s). One file: `pnpm exec vitest run src/lib/layout.test.ts`.
 - `pnpm test:e2e` tests the production build in `dist/`, so run `pnpm build` first. One file: `pnpm exec playwright test tests/e2e/webgl.spec.ts --project=desktop`.
 - `pnpm test:visual` compares full-page screenshots with the local baseline (see Verification).
@@ -35,7 +35,7 @@ src/lib/layout.ts     canvas units → CSS (frameStyle, phoneFrameStyle, cropSty
 src/scripts/          browser behaviour; site.ts runs on every page; lib/ holds pure, tested helpers
 src/webgl/            three.js layer: loader.ts, stage.ts, registry.ts, scenes/
 src/styles/           index.css (layer order + imports) and one partial per part of the site
-editor/               the local editor (`pnpm edit`): integration.ts, client/ (browser), server/ (Node), lib/ (pure, tested)
+editor/               the local editor (`pnpm editor`): integration.ts, client/ (browser), server/ (Node), lib/ (pure, tested)
 scripts/              media.ts (media audit/catalog), check-bundle.ts (performance budget)
 tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content integrity)
 ```
@@ -165,7 +165,7 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 
 ## The editor
 
-`pnpm edit` lets case studies be changed in the browser: the site's own page in a frame, the JSON written as it is edited, publishing from the sidebar (the README has the full account).
+`pnpm editor` lets case studies be changed in the browser: the site's own page in a frame, the JSON written as it is edited, publishing from the sidebar (the README has the full account).
 
 - **The built site contains none of it.** Nothing under `src/` may import from `editor/`. `editor/` may import pure modules from `src/lib/` (`schema.ts`, `layout.ts`, `rich-text.ts`).
 - **A page opened with `?edit` is at rest** (`data-still`, `still()` in `src/scripts/lib/preferences.ts`): none of the site's scripts start, and every scene's holder says `off`. A new entry script, or a new effect that starts by itself, has to check `still()`, or it moves what the editor is measuring. What only a script would hide at rest is hidden by `AT_REST` in `editor/client/page.ts`.

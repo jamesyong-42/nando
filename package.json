@@ -10,7 +10,7 @@
   "scripts": {
     "prepare": "lefthook install",
     "dev": "astro dev",
-    "edit": "node editor/start.ts",
+    "editor": "node editor/start.ts",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",

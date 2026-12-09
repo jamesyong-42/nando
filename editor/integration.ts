@@ -1,5 +1,5 @@
 /**
- * The editor, as a part of Astro's dev server (`pnpm edit`; see the README, "The
+ * The editor, as a part of Astro's dev server (`pnpm editor`; see the README, "The
  * editor"). It adds three things to the server and nothing to the built site:
  * - the editor's own page at `/__edit/`, which shows the site's pages in a frame;
  * - the requests that page makes to read and write the content (server/api.ts);

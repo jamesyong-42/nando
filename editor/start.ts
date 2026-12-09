@@ -1,5 +1,5 @@
 /**
- * `pnpm edit`: starts the site on this computer with the editor in it, and opens it.
+ * `pnpm editor`: starts the site on this computer with the editor in it, and opens it.
  * `--port 4400` picks the port, `--no-open` leaves the browser alone.
  */
 import { fileURLToPath } from 'node:url';
