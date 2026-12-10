@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { BEAT, ECHO, echo, FLOOD, flood, isKeepsake, keepsake, tightened } from './heart-beat';
+import {
+  BEAT,
+  ECHO,
+  echo,
+  FLOOD,
+  flood,
+  isKeepsake,
+  keepsake,
+  stillWorn,
+  tightened,
+  worn,
+  WORN,
+} from './heart-beat';
 
 const square = [
   { x: 10, y: 20 },
@@ -84,5 +96,31 @@ describe('keepsake', () => {
     expect(isKeepsake('')).toBe(false);
     expect(isKeepsake('M0 0L1 1Z')).toBe(false);
     expect(isKeepsake(`${keepsake(square)}"><script>`)).toBe(false);
+  });
+});
+
+describe('the heart the cursor wears', () => {
+  const outline = 'M50 20L60 10L75 8L88 15L95 30L92 48L80 65L65 80L50 92L35 80L20 65Z';
+
+  it('is worn for a while, and the time goes on from page to page', () => {
+    const kept = worn(outline, 1_000_000 + WORN.lasts);
+    expect(stillWorn(kept, 1_000_000)).toEqual({ outline, left: WORN.lasts });
+    expect(stillWorn(kept, 1_000_000 + WORN.lasts - 300)).toEqual({ outline, left: 300 });
+  });
+
+  it('is the dot again once its time is up', () => {
+    const kept = worn(outline, 5000);
+    expect(stillWorn(kept, 5000)).toBeUndefined();
+    expect(stillWorn(kept, 90_000)).toBeUndefined();
+  });
+
+  it('takes nothing that it did not write', () => {
+    expect(stillWorn(null, 0)).toBeUndefined();
+    expect(stillWorn(outline, 0)).toBeUndefined();
+    expect(stillWorn(`soon|${outline}`, 0)).toBeUndefined();
+    expect(stillWorn(`5000|${outline}"><script>`, 0)).toBeUndefined();
+    expect(stillWorn(`5000|${outline}|more`, 0)).toBeUndefined();
+    // Nor a time further off than a heart is ever worn: the clock was set back.
+    expect(stillWorn(worn(outline, 10 * WORN.lasts), 0)).toBeUndefined();
   });
 });

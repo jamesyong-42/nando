@@ -9,10 +9,7 @@
       "frame": [17, 170.13, 316, 540],
       "radius": 200,
       "hoverTitle": true,
-      "motion": {
-        "y": -624,
-        "speed": 0.2
-      },
+      "motion": { "y": -936, "speed": 0.3 },
       "phoneFrame": [20, 1673, 280, 478],
       "phoneRadius": 2,
       "phoneCaption": "THE PENGUIN & THE WHALE",
@@ -26,10 +23,7 @@
       "frame": [522, 532, 315, 540],
       "radius": 2,
       "hoverTitle": true,
-      "motion": {
-        "y": -200,
-        "speed": 0.2
-      },
+      "motion": { "y": -300, "speed": 0.3 },
       "phoneFrame": [20, 2259, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "VISIT CALIFORNIA",
@@ -43,10 +37,7 @@
       "frame": [19, 822.45, 315, 540],
       "radius": 2,
       "hoverTitle": true,
-      "motion": {
-        "y": -200,
-        "speed": 0.2
-      },
+      "motion": { "y": -300, "speed": 0.3 },
       "phoneFrame": [20, 3045, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "SENSORIAL AWAKENING",
@@ -59,10 +50,7 @@
       "poster": "/media/projects/findyourwonderful/posters/pineapple.webp",
       "frame": [690, 1493, 316, 540],
       "radius": 2,
-      "motion": {
-        "y": -200,
-        "speed": 0.2
-      },
+      "motion": { "y": -300, "speed": 0.3 },
       "desktopOnly": true,
       "phoneFrame": [692, 3033.01, 280, 478]
     },
@@ -74,10 +62,7 @@
       "frame": [18, 1779.99, 316, 540],
       "radius": 2,
       "hoverTitle": true,
-      "motion": {
-        "y": -200,
-        "speed": 0.2
-      },
+      "motion": { "y": -300, "speed": 0.3 },
       "phoneFrame": [20, 3633, 280, 478],
       "phoneRadius": 2,
       "phoneCaption": "FIND YOUR WUNDERFUL",
@@ -91,10 +76,7 @@
       "frame": [356, 2280, 315, 540],
       "radius": 2,
       "hoverTitle": true,
-      "motion": {
-        "y": -200,
-        "speed": 0.2
-      },
+      "motion": { "y": -300, "speed": 0.3 },
       "phoneFrame": [20, 4226, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "CLEOPATRA'S JEANS",
@@ -108,10 +90,7 @@
       "frame": [18, 2875.34, 316, 540],
       "radius": 2,
       "hoverTitle": true,
-      "motion": {
-        "y": -200,
-        "speed": 0.2
-      },
+      "motion": { "y": -300, "speed": 0.3 },
       "phoneFrame": [20, 4897, 280, 478],
       "phoneRadius": 2,
       "phoneCaption": "SHOWROOM ON ICE",
@@ -124,10 +103,7 @@
       "poster": "/media/projects/bmwf06/posters/portfolio-preview.webp",
       "frame": [691, 2875.34, 315, 540],
       "radius": 2,
-      "motion": {
-        "y": -224,
-        "speed": 0.2
-      },
+      "motion": { "y": -336, "speed": 0.3 },
       "phoneFrame": [18, 5475, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "BMW F06 SELDOM SEEN",
@@ -141,10 +117,7 @@
       "frame": [354.01, 2995.34, 315, 540],
       "radius": 200,
       "hoverTitle": true,
-      "motion": {
-        "y": -260,
-        "speed": 0.2
-      },
+      "motion": { "y": -390, "speed": 0.3 },
       "phoneFrame": [18, 6057, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "POCKET MUSTANG",
@@ -157,10 +130,7 @@
       "poster": "/media/projects/cleopatrajeans/posters/portfolio-preview.webp",
       "frame": [18, 3540, 315, 540],
       "radius": 2,
-      "motion": {
-        "y": -200,
-        "speed": 0.2
-      },
+      "motion": { "y": -300, "speed": 0.3 },
       "phoneFrame": [18, 6637, 279, 478],
       "phoneRadius": 2,
       "phoneCaption": "MICRO UNIVERSE",
@@ -173,10 +143,7 @@
       "poster": "/media/projects/moonments/posters/towers-scene.webp",
       "frame": [691, 3600, 315, 540],
       "radius": 2,
-      "motion": {
-        "y": -260,
-        "speed": 0.2
-      },
+      "motion": { "y": -390, "speed": 0.3 },
       "phoneFrame": [20, 7222, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "MOONMENTS",
@@ -189,10 +156,7 @@
       "poster": "/media/projects/bmwmseries/posters/portfolio-preview.webp",
       "frame": [354.01, 3720, 315, 540],
       "radius": 2,
-      "motion": {
-        "y": -260,
-        "speed": 0.2
-      },
+      "motion": { "y": -390, "speed": 0.3 },
       "phoneFrame": [20, 7801, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "BMW M SERIES",
@@ -205,10 +169,7 @@
       "poster": "/media/projects/firstofmany/posters/focus-card.webp",
       "frame": [691, 4260, 315, 540],
       "radius": 200,
-      "motion": {
-        "y": -260,
-        "speed": 0.2
-      },
+      "motion": { "y": -390, "speed": 0.3 },
       "phoneFrame": [20, 8405, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "FIRST OF MANY",
@@ -221,10 +182,7 @@
       "poster": "/media/projects/monolithproject/posters/motion-study-03.webp",
       "frame": [18, 4260, 315, 540],
       "radius": 2,
-      "motion": {
-        "y": -260,
-        "speed": 0.2
-      },
+      "motion": { "y": -390, "speed": 0.3 },
       "phoneFrame": [20, 9014, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "THE MONOLITH PROJECT",

@@ -55,3 +55,26 @@ export function cropStyle([x, y, width, height]: Rectangle = [0, 0, 100, 100], p
     [`--${prefix}h`]: `${10000 / height}%`,
   };
 }
+
+/**
+ * Where the ruled lines of a page that names none begin, and how far apart ruled lines
+ * lie where a page does not say (canvas units): what the pages that name theirs use.
+ */
+export const RULED = { first: 1123, apart: 120.6, closest: 20 } as const;
+
+/**
+ * A page's ruled lines carried on through its whole height: the lines to add above the
+ * ones it names and below them, at the distance those keep on average, from the top of
+ * the canvas to `height`. The named lines stay where they are, and are not returned.
+ */
+export function carriedRules(rules: readonly number[] | undefined, height: number): number[] {
+  const named = [...(rules ?? [])].sort((a, b) => a - b);
+  const first = named[0] ?? RULED.first;
+  const last = named.at(-1) ?? first;
+  const kept = named.length > 1 ? (last - first) / (named.length - 1) : RULED.apart;
+  const apart = Math.max(RULED.closest, kept);
+  const more = named.length === 0 && first < height ? [first] : [];
+  for (let y = first - apart; y > 0; y -= apart) if (y < height) more.push(y);
+  for (let y = last + apart; y < height; y += apart) more.push(y);
+  return more.map((y) => Math.round(y * 100) / 100).sort((a, b) => a - b);
+}

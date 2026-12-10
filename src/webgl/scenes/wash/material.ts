@@ -150,8 +150,13 @@ export function createWashMaterials(
   const swell = uniform(1);
   /** …and how much heavier the browser paints text than its outlines, in device pixels a side. */
   const grow = uniform(0);
-  /** How far below where it was read the title is drawn, in CSS pixels (the mesh is moved as far). */
-  const lift = uniform(0);
+  /**
+   * Where the title is drawn, against where it was read: stretched this much about the
+   * camera's origin, then moved this far, in CSS pixels (the mesh is scaled and moved
+   * alike).
+   */
+  const stretch = uniform(new Vector2(1, 1));
+  const lift = uniform(new Vector2(0, 0));
 
   function wayOf(place: Node<'vec2'>): Way {
     const up = { travel: size.y.sub(place.y), along: place.x.div(size.x), run: size.x };
@@ -293,7 +298,7 @@ export function createWashMaterials(
   // The title: lettering from the atlas, there only where the body is. As the wash
   // comes in, it is thinner the nearer the body's edge; as the wash leaves, it keeps
   // its weight, to meet the page's own heading where the edge has passed.
-  const titleAt = varying(positionGeometry.xy.add(vec2(0, lift)));
+  const titleAt = varying(positionGeometry.xy.mul(stretch).add(lift));
   const plain = depthOf(wayOf(titleAt), 2);
   // Under ink the letters go by the ink's own front, which is not its plain edge, and
   // surface in it: there only once the pigment has closed over them some way.
@@ -320,7 +325,8 @@ export function createWashMaterials(
     side: DoubleSide,
   });
   title.colorNode = letters;
-  title.opacityNode = clamp(edge.mul(em).add(0.5), 0, 1).mul(shown);
+  // Stretched, an edge is as sharp as the lesser stretch makes it.
+  title.opacityNode = clamp(edge.mul(em).mul(min(stretch.x, stretch.y)).add(0.5), 0, 1).mul(shown);
 
   return {
     sheet,
@@ -342,6 +348,7 @@ export function createWashMaterials(
     em,
     swell,
     grow,
+    stretch,
     lift,
   };
 }

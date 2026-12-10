@@ -1,11 +1,12 @@
 import { setupGate } from './gate';
-import { introMotion, LOGO_GROWTH, phoneIntroMotion } from './lib/intro-motion';
+import { introMotion, phoneIntroMotion } from './lib/intro-motion';
 import { media, PHONE, REDUCED_MOTION, still } from './lib/preferences';
 
 // Entry point for the opening spread (src/components/Intro.astro). As the visitor
-// scrolls on into the gallery, the lettering and the statement are
-// held where they are and fade, one after another, and the signature grows through the
-// window as it fades: the original's motion, stretch for stretch (lib/intro-motion.ts).
+// scrolls on into the gallery, the lettering, with the signature that lies on it, and
+// the statement are held where they are and fade, one after another: the original's
+// motion for its texts, stretch for stretch (lib/intro-motion.ts). How far the lettering
+// has gone (`--intro-leave`) is also what wears it, and the signature, back to lines.
 // The holding is the browser's own (`position: sticky`, intro.css), so it cannot lag
 // behind the scroll; this only says for how long, and how far each has gone.
 
@@ -37,8 +38,6 @@ if (hero && canvas && !still()) {
       for (const name of ['type', 'copy']) setPin(name, motion.fade, 0);
       hero.style.setProperty('--intro-lift', `${motion.lift}vw`);
       hero.style.setProperty('--intro-leave', String(1 - motion.fade));
-      hero.style.setProperty('--signature-scale', String(motion.logoScale));
-      hero.style.setProperty('--signature-opacity', String(motion.logoOpacity));
       return;
     }
     const motion = introMotion(scrolled, canvas.clientWidth / 1024);
@@ -48,8 +47,6 @@ if (hero && canvas && !still()) {
     setPin('copy', 1 - motion.copy, motion.holds.copy);
     hero.style.setProperty('--intro-lift', '0px');
     hero.style.setProperty('--intro-leave', String(motion.worn));
-    hero.style.setProperty('--signature-scale', String(1 + (LOGO_GROWTH - 1) * motion.logo));
-    hero.style.setProperty('--signature-opacity', String(1 - motion.logo));
   };
   const schedule = () => {
     if (!pending) {

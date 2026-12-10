@@ -56,7 +56,10 @@
     height: 100vh;
   }
 
-  /* The heart the visitor drew, worn in place of the dot. It beats now and then. */
+  /* The heart the visitor drew, worn in place of the dot for a while (WORN in
+     src/scripts/lib/heart-beat.ts). It beats now and then; when its time is up it beats
+     once more and goes back into the dot: down to the dot's own size, which then takes
+     its place. */
   .cursor-ring.has-heart::after {
     content: none;
   }
@@ -69,6 +72,17 @@
     overflow: visible;
     fill: #eaff00;
     animation: cursor-heart-beats 3.6s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+  }
+  .cursor-kept.going {
+    animation: cursor-heart-goes 0.45s cubic-bezier(0.5, 0, 0.3, 1) forwards;
+  }
+  @keyframes cursor-heart-goes {
+    30% {
+      scale: 1.3;
+    }
+    100% {
+      scale: 0.34;
+    }
   }
   @keyframes cursor-heart-beats {
     0%,
@@ -88,17 +102,24 @@
   /* The words. The script sets them letter by letter (jelly.ts), and puts each letter's
      ink in a `.heart-glyph`: the jelly moves the letter, the ink arrives in it as a
      hairline that fills, and leaves the way it came. `--n` is the letter's place. */
+  /* They fill the window, in two lines: as large as its width lets the longer line be
+     (2.31em in this weight), or its height the two of them (1.55em from the top of the
+     first line's capitals to the foot of the second's). */
   .heart-message {
     display: grid;
-    place-items: center;
+    place-content: center;
+    justify-items: center;
     z-index: 91;
     inset: 0;
     color: #eaff00;
-    font-size: min(18vw, 32vh);
+    font-size: min(40.6vw, 59vh);
     font-weight: 312;
-    line-height: 1;
+    line-height: 0.84;
     white-space: nowrap;
     text-transform: uppercase;
+  }
+  .heart-line {
+    display: block;
   }
   /* While the words stand, each letter is a layer of its own: the jelly then moves it
      without its being painted again, which at this size costs. */

@@ -1,14 +1,14 @@
 import { Spring } from '../../../scripts/lib/spring';
 
 /** The pull is this many seconds of the pointer's movement. */
-const HOLD = 0.04;
+const HOLD = 0.026;
 /** The longest pull, as a fraction of the frame's shorter side. */
-export const DRAG_LIMIT = 0.12;
+export const DRAG_LIMIT = 0.075;
 /** How far around the pointer the picture is held, as a fraction of the shorter side. */
 export const DRAG_REACH = 0.42;
 /** How quickly the picture follows (radians per second), and how far it swings back. */
 const FREQUENCY = 11;
-const DAMPING = 0.4;
+const DAMPING = 0.52;
 /** Below these (px, px per second), with the pointer still, the picture is at rest. */
 const REST = 0.05;
 const REST_SPEED = 2;

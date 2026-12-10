@@ -1,10 +1,11 @@
 /**
- * The gate of the opening page (src/scripts/gate.ts): the page shows only its signature
- * and a bar along the top of the window until what its first windows need has arrived,
- * then opens in one motion. The root's `data-gate` says how far that has got:
+ * The gate of the opening page (src/scripts/gate.ts): the page shows only a bar along the
+ * top of the window, and its signature drawn in line as far as the bar has got, until
+ * what its first windows need has arrived; then it opens in one motion. The root's
+ * `data-gate` says how far that has got:
  *
- *   loading → falling (the full bar drops to the first rule, the signature leaves the
- *   middle) → open (the rest of the spread arrives; the page scrolls) → no attribute.
+ *   loading → falling (the full bar drops to the first rule, the signature is inked) →
+ *   open (the rest of the spread arrives; the page scrolls) → no attribute.
  */
 export const GATE = {
   /** The bar crosses the whole window in no less than this (seconds). */
@@ -19,8 +20,6 @@ export const GATE = {
   falls: 0.4,
   /** …and to give way to it, as the rest of the spread comes up. */
   fades: 0.3,
-  /** The signature's way from the middle of the window to its place. */
-  travels: 0.9,
   /** A page still waiting after this long opens with what it has. */
   longest: 12,
   /** Pictures this many windows down the page are waited for; what lies below is not. */

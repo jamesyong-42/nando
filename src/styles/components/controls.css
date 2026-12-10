@@ -1,6 +1,6 @@
 /* What links and buttons do under the pointer or the keyboard: lettering that swells and
-   is pulled about like jelly (src/scripts/jelly.ts), and the dark pill of every media and
-   sound control. */
+   is pulled about like jelly (src/scripts/jelly.ts), and the dark pill of every media
+   control. */
 @layer components {
   /* Lettering that answers the pointer letter by letter (src/scripts/jelly.ts): the
      script sets the text of anything marked `data-jelly` in letters the first time it is
@@ -49,12 +49,11 @@
     user-select: none;
   }
 
-  /* The dark pill of the media and sound controls. Under the pointer it fills with white
+  /* The dark pill of the media controls. Under the pointer it fills with white
      from below, as the wash fills the window: a dome that swells until it has covered
      the pill, border and all. Once it has, the pill itself is white, so that nothing of
      its own colour is left along its edge. Pressed, it gives; let go, it swings back and
      past, like jelly. */
-  .sound-toggle,
   .media-control,
   .slide-controls button {
     border: 1px solid rgb(255 255 255 / 0.25);
@@ -69,7 +68,6 @@
       color 0.2s 0.08s,
       scale 0.45s cubic-bezier(0.3, 2.2, 0.4, 1);
   }
-  .sound-toggle:focus-visible,
   .media-control:focus-visible,
   .slide-controls button:focus-visible {
     background-color: #fff;
@@ -83,7 +81,6 @@
     transition-duration: 0.42s, 0s, 0.2s, 0.08s;
   }
   @media (hover: hover) {
-    .sound-toggle:hover,
     .media-control:hover,
     .slide-controls button:hover {
       background-color: #fff;
@@ -94,7 +91,6 @@
   }
 
   @media (forced-colors: active) {
-    .sound-toggle,
     .media-control,
     .slide-controls button {
       background: ButtonFace;

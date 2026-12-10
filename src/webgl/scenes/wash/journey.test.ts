@@ -12,7 +12,10 @@ import {
   spill,
   spillTime,
   sweep,
-  titleDrop,
+  FILL,
+  filled,
+  NO_FILL,
+  titleFill,
 } from './journey';
 
 describe('runwayProgress', () => {
@@ -136,18 +139,41 @@ describe('Departure', () => {
   });
 });
 
-describe('titleDrop', () => {
-  it('puts the middle of the heading half-way down the window', () => {
-    // A heading from 86 to 260 has its middle at 173; half a 900-pixel window is 450.
-    expect(titleDrop(900, 86, 174)).toBe(277);
+describe('titleFill', () => {
+  // A heading of two lines at 180 pixels, set from 260 across and 86 down a window of
+  // 1440 by 810; its longest line is 900 pixels long.
+  const box = { left: 260, top: 86, height: 342 };
+  const fill = titleFill(1440, 810, box, 262, 1162, 180);
+  const margin = Math.round(FILL.margin * 1440);
+
+  it('stretches the lettering from side to side and from top to bottom', () => {
+    expect(fill.wide).toBeCloseTo((1440 - 2 * margin) / 900);
+    // Its capitals start a little below the box's top and end a little above its foot.
+    const top = 86 + FILL.above * 180;
+    const foot = 86 + 342 - FILL.below * 180;
+    expect(fill.tall).toBeCloseTo((810 - 2 * margin) / (foot - top));
+    // Stretched about the box's corner and moved, they stand a margin inside the window.
+    const across = (x: number) => box.left + (x - box.left) * fill.wide + fill.x;
+    const down = (y: number) => box.top + (y - box.top) * fill.tall + fill.y;
+    expect(across(262)).toBeCloseTo(margin);
+    expect(across(1162)).toBeCloseTo(1440 - margin);
+    expect(down(top)).toBeCloseTo(margin);
+    expect(down(foot)).toBeCloseTo(810 - margin);
   });
 
-  it('is a whole number of pixels, so the lettering stays sharp', () => {
-    expect(Number.isInteger(titleDrop(813, 86.4, 173.7))).toBe(true);
+  it('never makes a heading smaller, and leaves one without lettering alone', () => {
+    expect(titleFill(600, 300, box, 262, 1162, 180)).toMatchObject({ wide: 1, tall: 1 });
+    expect(titleFill(1440, 810, box, Infinity, -Infinity, 180)).toBe(NO_FILL);
   });
 
-  it('never carries a heading above its own place', () => {
-    expect(titleDrop(600, 86, 520)).toBe(0);
+  it('goes home evenly, in whole pixels', () => {
+    expect(filled(fill, 0)).toEqual(NO_FILL);
+    const half = filled(fill, 0.5, 2);
+    expect(half.wide).toBeCloseTo(1 + (fill.wide - 1) / 2, 4);
+    expect(half.tall).toBeCloseTo(1 + (fill.tall - 1) / 2, 4);
+    expect(Number.isInteger(half.x * 2)).toBe(true);
+    expect(Number.isInteger(half.y * 2)).toBe(true);
+    expect(filled(fill, 3)).toEqual(filled(fill, 1));
   });
 });
 

@@ -1,8 +1,8 @@
 /* The gate of the opening page (src/scripts/gate.ts; the script in Site.astro's head sets
    `data-gate` on the root before the first paint). While what the first windows need is
-   on its way, the page shows its signature in the middle of the window and a bar that
-   fills along the top; then the bar drops to the spread's first rule, the signature goes
-   to its place and the rest arrives. Without the attribute none of this applies: a page
+   on its way, the page shows a bar that fills along the top and, where it belongs, its
+   signature, drawn in line as far as the bar has got; then the bar drops to the spread's
+   first rule, the signature is inked and the rest arrives. Without the attribute none of this applies: a page
    that opens without a gate is exactly the page it was. Imported after webgl.css: both
    withhold the lettering, and the gate's word is the last. */
 @layer components {
@@ -39,25 +39,18 @@
     transition: opacity var(--gate-fades, 0.3s) linear;
   }
 
-  /* The signature waits in the middle of the window, larger. The composition is centred
-     in the window and starts at its top, so the way there is known without measuring:
-     the signature's own middle is 41.846% across and 14.112cqw down (intro.css). */
-  :root[data-gate] .intro-signature {
-    --gate-x: 8.154cqw;
-    --gate-y: calc(50svh - 14.112cqw);
-    --gate-scale: 1.5;
-    transition:
-      translate var(--gate-travels, 0.9s) cubic-bezier(0.2, 0.9, 0.25, 1.25),
-      scale var(--gate-travels, 0.9s) cubic-bezier(0.2, 0.9, 0.25, 1.25);
+  /* The signature is at its place from the start, and the bar draws it: its lines have
+     got as far as the bar has (intro.css)… */
+  :root[data-gate] .signature {
+    animation: none;
   }
-  :root[data-gate='loading'] .intro-signature {
-    translate: var(--gate-x) var(--gate-y);
-    scale: var(--gate-scale);
-    transition: none;
+  :root[data-gate='loading'] .signature {
+    --drawn: var(--gate-shown, 0);
+    --inked: 0;
   }
-  /* It is set down there at once: nothing else is on the page to come before it. */
-  :root[data-gate] .intro-signature img {
-    animation-delay: 0s;
+  /* …and as the full bar drops, the ink comes into them. */
+  :root:is([data-gate='falling'], [data-gate='open']) .signature {
+    transition: --inked var(--gate-falls, 0.4s) ease-in;
   }
 
   /* The rest of the spread is held back until the bar has landed, then comes up. */
@@ -87,21 +80,12 @@
     touch-action: none;
   }
 
-  @media (max-width: 700px) {
-    /* The signature's middle on a phone: 47.81% across, 111.84cqw down. */
-    :root[data-gate] .intro-signature {
-      --gate-x: 2.19cqw;
-      --gate-y: calc(50svh - 111.84cqw);
-      --gate-scale: 1;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
-    /* Nothing travels: the signature waits where it belongs, and the bar goes out where
-       it is. */
-    :root[data-gate] .intro-signature {
-      translate: none;
-      scale: none;
-      transition: none;
+    /* Nothing is drawn or travels: the signature waits as it is, and the bar goes out
+       where it is. */
+    :root[data-gate] .signature {
+      --drawn: 1;
+      --inked: 1;
     }
     :root:is([data-gate='falling'], [data-gate='open']) .gate-bar {
       top: 0;

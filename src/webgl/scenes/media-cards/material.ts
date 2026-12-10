@@ -26,12 +26,12 @@ import type { CardEffect } from '../../../scripts/lib/card-effects';
 import { DROPS } from './ripples';
 
 /** Scroll: how far the middle of a picture trails its edges at full speed, in frame heights. */
-const BEND = 0.022;
+const BEND = 0.016;
 /**
  * Scroll: how far red and blue part along the scroll at full speed, in frame heights. It
  * grows with the square of the speed: next to nothing at a reading pace, a fringe on a flick.
  */
-const SPLIT = 0.003;
+const SPLIT = 0.002;
 /** Tilt: how much light falls on the card near the pointer at a full lean (1 is white). */
 const SHEEN = 0.12;
 /** Tilt: how far that light reaches, in card sizes (the longer side). */

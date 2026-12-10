@@ -24,11 +24,6 @@ const LENS_FADE = 10;
 const LENS_SWING = 0.55;
 /** A press turns the lens inside out: the letters under it shrink, and spring back. */
 const PRESSED = -0.7;
-/** A button that is jelly itself: how it swells under the pointer and gives when pressed… */
-const BODY = { hot: 1.04, pressed: 0.93, frequency: 15, swing: 0.3 } as const;
-/** …how far it goes with the pull on its letters, and how much its wobble flattens it. */
-const BODY_FOLLOWS = 0.7;
-const BODY_SQUASH = 0.012;
 /** The rule under a link: how thick, in ems (at least a pixel), and a point of it every so many. */
 const RULE = { thick: 0.05, every: 0.3 } as const;
 /** How long a rule takes to run off its end (controls.css), in ms: it is followed that long. */
@@ -177,10 +172,8 @@ export class Jelly {
   private readonly lensY = new Spring(LENS_FOLLOW, 1);
   private readonly strength = new Spring(LENS_FADE, LENS_SWING);
   private readonly drag = new Drag();
-  private readonly swell = new Spring(BODY.frequency, BODY.swing, 1);
   private placed = false;
   private last: Point | undefined;
-  private shift: Point = { x: 0, y: 0 };
   /** The lines of the lettering, from the host's middle: where a rule runs under each. */
   private lines: { from: number; to: number; y: number }[] = [];
   private rule: SVGPathElement | undefined;
@@ -188,13 +181,11 @@ export class Jelly {
   private followed = 0;
 
   /**
-   * @param body The host is a button that swells, gives and follows as a whole.
    * @param link The host leads somewhere: a rule is drawn under its lettering while the
    *   pointer or the keyboard is on it, and is in the jelly with the letters.
    */
   constructor(
     readonly host: HTMLElement,
-    private readonly body = false,
     private readonly link = false,
   ) {}
 
@@ -268,12 +259,9 @@ export class Jelly {
   /** Moves on by `seconds`. False once everything has come to rest. */
   step(seconds: number): boolean {
     this.lead?.(seconds);
-    // The host's own middle, wherever the page has scrolled it and its own swing put it.
+    // The host's own middle, wherever the page has scrolled it.
     const box = this.host.getBoundingClientRect();
-    const middle = {
-      x: box.left + box.width / 2 - this.shift.x,
-      y: box.top + box.height / 2 - this.shift.y,
-    };
+    const middle = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
     const at = this.centred
       ? { x: 0, y: 0 }
       : this.aim && { x: this.aim.x - middle.x, y: this.aim.y - middle.y };
@@ -332,23 +320,7 @@ export class Jelly {
     const following = this.ruled || performance.now() < this.followed;
     if (this.rule && following) this.rule.setAttribute('d', this.trace(middle, lens, grip));
 
-    let swelling = false;
-    if (this.body) {
-      const full = at ? (this.pressed ? BODY.pressed : BODY.hot) : 1;
-      this.swell.step(full, seconds);
-      swelling = !this.swell.settle(full, 0.0005, 0.005);
-      // Flattened one way and drawn out the other by as much as it is moving.
-      const squash = Math.max(-0.08, Math.min(0.08, this.swell.velocity * BODY_SQUASH));
-      this.shift = { x: grip.pullX * BODY_FOLLOWS, y: grip.pullY * BODY_FOLLOWS };
-      const idle = !swelling && this.swell.value === 1 && this.drag.resting;
-      this.host.style.scale = idle
-        ? ''
-        : `${this.swell.value + squash} ${this.swell.value - squash}`;
-      this.host.style.translate = idle ? '' : `${this.shift.x}px ${this.shift.y}px`;
-      if (idle) this.shift = { x: 0, y: 0 };
-    }
-
-    return Boolean(at) || !settled || !this.drag.resting || swelling || following;
+    return Boolean(at) || !settled || !this.drag.resting || following;
   }
 
   /** Puts every letter back and reads them again: the host's text has been set anew. */
@@ -410,8 +382,7 @@ export function wake(jelly: Jelly) {
  *
  * What moves is the text directly inside the host, or inside anything in it marked
  * `data-jelly-text`; anything in it with the class `jelly-letter` already moves as one
- * letter. `data-jelly="body"` is a button that swells and gives as a whole. A link to
- * the page that is open is left alone.
+ * letter. A link to the page that is open is left alone.
  */
 export function setupJelly() {
   const can = media(CAN);
@@ -423,7 +394,7 @@ export function setupJelly() {
   const jellyOf = (host: HTMLElement) => {
     let jelly = jellies.get(host);
     if (!jelly) {
-      jelly = new Jelly(host, host.dataset.jelly === 'body', host.matches('a, summary'));
+      jelly = new Jelly(host, host.matches('a, summary'));
       jellies.set(host, jelly);
     }
     return jelly;

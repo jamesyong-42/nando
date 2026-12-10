@@ -70,7 +70,7 @@ export interface PageLayout {
 export const CASE_STUDY: PageLayout = {
   root: 'article.case-composition',
   items: '.case-panels > .panel',
-  rules: '.case-panels > .ruled-line',
+  rules: '.case-panels > .ruled-line:not(.carried)',
   depth: 3,
   height: ['--page-height', '--phone-page-height'],
 };
@@ -79,7 +79,7 @@ export const CASE_STUDY: PageLayout = {
 export const GALLERY: PageLayout = {
   root: '.home-composition',
   items: '.featured-work > .project-card',
-  rules: '.featured-work > .ruled-line',
+  rules: '.featured-work > .ruled-line:not(.carried)',
   depth: 4,
   height: ['--gallery-height', '--phone-gallery-height'],
 };

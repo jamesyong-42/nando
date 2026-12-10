@@ -18,11 +18,11 @@ function pictureArrives(picture: HTMLImageElement): Promise<void> {
 /**
  * The gate of the opening page (the bar and the rules that show it: gate.css; whether a
  * page opens with it: the script in Site.astro's head, before the first paint). Until
- * the spread and the window below it have what they need, the page shows its signature
- * in the middle of the window and a bar that fills along the top. Then it opens in one
- * motion: the full bar drops to the first rule, the signature goes to its place, and as
- * the bar lands the strings are struck and the lettering arrives. From then on the page
- * scrolls.
+ * the spread and the window below it have what they need, the page shows a bar that
+ * fills along the top, and its signature where it belongs, drawn in line as far as the
+ * bar has got (`--gate-shown`). Then it opens in one motion: the full bar drops to the
+ * first rule while the signature is inked, and as the bar lands the strings are struck
+ * and the lettering arrives. From then on the page scrolls.
  */
 export function setupGate() {
   const root = document.documentElement;
@@ -42,7 +42,6 @@ export function setupGate() {
   for (const [name, seconds] of [
     ['falls', GATE.falls],
     ['fades', GATE.fades],
-    ['travels', GATE.travels],
   ] as const) {
     root.style.setProperty(`--gate-${name}`, `${seconds}s`);
   }
@@ -50,8 +49,11 @@ export function setupGate() {
   /** Lets the page go, whoever opened it. */
   const finish = () => {
     hold.release();
+    // The signature has been drawn: without the gate's word its own entrance would
+    // start now, and draw it again (intro.css).
+    document.querySelector<SVGElement>('.signature')?.style.setProperty('animation', 'none');
     delete root.dataset.gate;
-    for (const name of ['shown', 'falls', 'fades', 'travels', 'rule-top', 'rule-height']) {
+    for (const name of ['shown', 'falls', 'fades', 'rule-top', 'rule-height']) {
       root.style.removeProperty(`--gate-${name}`);
     }
   };
@@ -69,7 +71,7 @@ export function setupGate() {
       root.style.setProperty('--gate-rule-height', `${rule.height}px`);
     }
     const falls = still || !rule ? 0 : GATE.falls;
-    const over = still ? GATE.fades : Math.max(falls + GATE.fades, GATE.travels);
+    const over = falls + GATE.fades;
     const from = performance.now();
     root.dataset.gate = 'falling';
     const step = (time: number) => {

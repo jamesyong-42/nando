@@ -3,7 +3,7 @@ import Site from '../layouts/Site.astro';
 import ShowcasePanel from '../components/ShowcasePanel.astro';
 import PageFooter from '../components/PageFooter.astro';
 import WebGLScene from '../components/WebGLScene.astro';
-import { desktopCqw, phoneCqw, phoneFrameStyle } from '../lib/layout';
+import { carriedRules, desktopCqw, phoneCqw, phoneFrameStyle } from '../lib/layout';
 import { headingLines, projectLink, projectsInOrder, type Project } from '../lib/portfolio';
 
 export async function getStaticPaths() {
@@ -114,6 +114,10 @@ const preview =
         />
         {rules?.map((y) => (
           <div aria-hidden="true" class="ruled-line" style={{ top: desktopCqw(y) }}></div>
+        ))}
+        {/* The ruled lines go on through the page's whole height, at their own distance. */}
+        {carriedRules(rules, height).map((y) => (
+          <div aria-hidden="true" class="ruled-line carried" style={{ top: desktopCqw(y) }}></div>
         ))}
         {panels.map((panel, index) => (
           <ShowcasePanel panel={panel} index={index} />

@@ -915,11 +915,15 @@ test.describe('the wash between pages', () => {
         window.innerHeight -
         (document.querySelector<HTMLElement>('.wash-runway')?.offsetHeight ?? 0),
     );
-  /** How far the middle of the heading the wash carries is from the middle of the window. */
-  const titleOffCentre = (page: Page) =>
+  /** How much of the window the heading the wash carries fills, across and down. */
+  const titleFills = (page: Page) =>
     page.locator('.wash-title').evaluate((title) => {
-      const box = title.getBoundingClientRect();
-      return Math.abs(box.top + box.height / 2 - document.documentElement.clientHeight / 2);
+      // Its lettering: the box it is set in is wider than its lines.
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const box = range.getBoundingClientRect();
+      const root = document.documentElement;
+      return { across: box.width / root.clientWidth, down: box.height / root.clientHeight };
     });
   /** Scrolls on by wheel, as a hand would, until another page opens. */
   async function wheelOn(page: Page) {
@@ -949,7 +953,8 @@ test.describe('the wash between pages', () => {
       await page.addInitScript(() => {
         const seen: {
           top: number;
-          middle: number;
+          foot: number;
+          tall: number;
           own: number;
           covered: boolean;
           drawn: boolean;
@@ -963,8 +968,9 @@ test.describe('the wash between pages', () => {
             const drawn = 'webglActive' in scene.dataset;
             seen.push({
               top: box.top,
-              middle: box.top + box.height / 2 - document.documentElement.clientHeight / 2,
-              own: document.querySelector('.case-header h1')?.getBoundingClientRect().top ?? 0,
+              foot: box.bottom,
+              tall: box.height / document.documentElement.clientHeight,
+              own: document.querySelector('.case-header h1')?.getBoundingClientRect().bottom ?? 0,
               covered: 'wash' in document.documentElement.dataset || drawn,
               drawn,
             });
@@ -989,8 +995,10 @@ test.describe('the wash between pages', () => {
       expect(new URL(page.url()).pathname).toBe('/peguinandwhale/');
       await expect(page.locator('.wash-title')).toHaveText('Visit California');
       await expect(page.locator('.wash-title')).toHaveCSS('font-weight', '312');
-      // It carries the heading half-way down the window.
-      expect(await titleOffCentre(page)).toBeLessThanOrEqual(1);
+      // It carries the heading stretched, to fill the window.
+      const fills = await titleFills(page);
+      expect(fills.across).toBeGreaterThan(0.9);
+      expect(fills.down).toBeGreaterThan(0.9);
 
       await wheelOn(page);
       await page.waitForURL((url) => url.pathname === next);
@@ -1007,15 +1015,16 @@ test.describe('the wash between pages', () => {
       await expect(page.locator('.wash-title')).toBeHidden();
       await expect(host(page).locator('canvas')).toBeHidden();
 
-      // Meanwhile the heading waited half-way down the window, and the wash took it up to
-      // its place as it left.
+      // Meanwhile the heading filled the window, and the wash took it to its place and
+      // size as it left.
       const seen = await page.evaluate(
         () =>
           (
             window as unknown as {
               seen: {
                 top: number;
-                middle: number;
+                foot: number;
+                tall: number;
                 own: number;
                 covered: boolean;
                 drawn: boolean;
@@ -1025,18 +1034,18 @@ test.describe('the wash between pages', () => {
       );
       const under = seen.filter((look) => look.covered);
       expect(under.length).toBeGreaterThan(3);
-      // The page opens with the heading where the page before left it…
-      expect(Math.abs(under[0]?.middle ?? 99)).toBeLessThanOrEqual(1);
-      // …from there it only ever goes up…
+      // The page opens with the heading as the page before left it, filling the window…
+      expect(under[0]?.tall).toBeGreaterThan(0.9);
+      // …from there its foot only ever goes up…
       for (const [index, look] of under.entries()) {
-        expect(look.top).toBeLessThanOrEqual((under[index - 1]?.top ?? Infinity) + 0.01);
+        expect(look.foot).toBeLessThanOrEqual((under[index - 1]?.foot ?? Infinity) + 0.01);
       }
       // …and it is in the heading's place while the wash is still on its way out.
       const home = await page.locator('.case-header h1').evaluate((heading) => {
-        return heading.getBoundingClientRect().top;
+        return heading.getBoundingClientRect().bottom;
       });
-      expect(under[0]?.top).toBeGreaterThan(home + 50);
-      const arrived = under.findIndex((look) => Math.abs(look.top - home) < 0.01);
+      expect(under[0]?.foot).toBeGreaterThan(home + 50);
+      const arrived = under.findIndex((look) => Math.abs(look.foot - home) < 0.01);
       expect(arrived).toBeGreaterThan(0);
       expect(arrived).toBeLessThan(under.length - 1);
       // The page's own heading went with it all the way, from the canvas's first frame:
@@ -1044,17 +1053,17 @@ test.describe('the wash between pages', () => {
       const carried = under.filter((look) => look.drawn);
       expect(carried.length).toBeGreaterThan(3);
       expect(carried[0]?.own).toBeGreaterThan(home + 50);
-      for (const look of carried) expect(Math.abs(look.own - look.top)).toBeLessThan(0.01);
+      for (const look of carried) expect(Math.abs(look.own - look.foot)).toBeLessThan(0.01);
       // The wash does not start by standing still: the heading is on its way within a
       // few moments of the canvas taking over, and it is taken along, not sent ahead.
-      const waited = carried.findIndex((look) => look.top < (carried[0]?.top ?? 0) - 0.5);
+      const waited = carried.findIndex((look) => look.foot < (carried[0]?.foot ?? 0) - 0.5);
       expect(waited).toBeGreaterThan(0);
       expect(waited).toBeLessThan(carried.length / 2);
       // Then it is the page's again.
       await expect(page.locator('.case-header')).not.toHaveAttribute('data-wash-carried');
       await expect(page.locator('.case-header h1')).toHaveCSS('transform', 'none');
 
-      // One heading throughout: the wash has brought its copy up from the middle of the
+      // One heading throughout: the wash has brought its copy home from filling the
       // window, and it lies exactly on the page's own.
       const heading = page.locator('.case-header h1');
       await expect(heading).toBeVisible();
@@ -1257,13 +1266,19 @@ test.describe('the wash between pages', () => {
       // As the page before would have left it: see the script in Site.astro. And each
       // frame, how far the cover's copy of the heading is from the page's own.
       await page.addInitScript(() => {
-        const apart: { state: string; by: number; top: number }[] = [];
+        const apart: { state: string; by: number; foot: number }[] = [];
         Object.assign(window, { apart });
         const look = () => {
           const copy = document.querySelector('.wash-title')?.getBoundingClientRect();
           const own = document.querySelector('.case-header h1')?.getBoundingClientRect();
           const state = document.documentElement.dataset.wash ?? '';
-          if (copy && own) apart.push({ state, by: Math.abs(copy.top - own.top), top: own.top });
+          if (copy && own) {
+            apart.push({
+              state,
+              by: Math.max(Math.abs(copy.top - own.top), Math.abs(copy.bottom - own.bottom)),
+              foot: own.bottom,
+            });
+          }
           requestAnimationFrame(look);
         };
         requestAnimationFrame(look);
@@ -1275,18 +1290,19 @@ test.describe('the wash between pages', () => {
       await expect(host(page)).toHaveAttribute('data-webgl-state', 'off');
       await expect(root(page)).not.toHaveAttribute('data-wash', { timeout: 5000 });
       await expect(page.locator('.case-header h1')).toBeVisible();
-      // While the cover slid away, the two headings went up as one, to the heading's place.
+      // While the cover slid away, the two headings went home as one, from filling the
+      // window to the heading's place and size.
       const apart = await page.evaluate(
-        () => (window as unknown as { apart: { state: string; by: number; top: number }[] }).apart,
+        () => (window as unknown as { apart: { state: string; by: number; foot: number }[] }).apart,
       );
       const sliding = apart.filter((look) => look.state === 'out');
       expect(sliding.length).toBeGreaterThan(3);
       for (const look of sliding) expect(look.by).toBeLessThan(0.01);
       const home = await page
         .locator('.case-header h1')
-        .evaluate((heading) => heading.getBoundingClientRect().top);
-      expect(sliding[0]?.top).toBeGreaterThan(home + 50);
-      expect(sliding.at(-1)?.top).toBeCloseTo(home, 1);
+        .evaluate((heading) => heading.getBoundingClientRect().bottom);
+      expect(sliding[0]?.foot).toBeGreaterThan(home + 50);
+      expect(sliding.at(-1)?.foot).toBeCloseTo(home, 1);
     });
   });
 });

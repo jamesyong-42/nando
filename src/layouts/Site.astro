@@ -164,7 +164,7 @@ const shareImage = image && Astro.site ? new URL(image, Astro.site).href : image
       Skip to content
     </a>
     {!home && <SiteNav active={active} />}
-    <SoundToggle place="corner" />
+    <SoundToggle />
     <slot />
     <ScrollCue />
     <div class="wash-runway" aria-hidden="true"></div>
@@ -181,21 +181,45 @@ const shareImage = image && Astro.site ? new URL(image, Astro.site).href : image
           ))}
         </p>
       </div>
-      {/* On a page that opens covered, the heading stands half-way down the window from
-          the first paint, as the page before left it (`titleDrop` in the wash's
-          journey.ts works this out the same way for the scene). */}
+      {/* On a page that opens covered, the heading fills the window from the first paint,
+          as the page before left it (`titleFill` in the wash's journey.ts works this out
+          the same way for the scene, with the same numbers: `FILL`). */}
       <script is:inline>
         (() => {
           const root = document.documentElement;
           const title = document.querySelector('.wash-title');
           if (root.dataset.wash !== 'in' || !title) return;
           const box = title.getBoundingClientRect();
-          const drop = Math.max(0, Math.round(root.clientHeight / 2 - (box.top + box.height / 2)));
-          title.style.setProperty('--wash-title-drop', `${drop}px`);
-          // The page's own heading goes up with it (wash.css).
-          document
-            .querySelector('.case-header')
-            ?.style.setProperty('--wash-title-drop', `${drop}px`);
+          const size = parseFloat(getComputedStyle(title).fontSize);
+          const range = document.createRange();
+          let from = Infinity;
+          let to = -Infinity;
+          for (const node of title.childNodes) {
+            if (node.nodeType !== 3) continue;
+            range.selectNodeContents(node);
+            const line = range.getBoundingClientRect();
+            if (line.width > 0) {
+              from = Math.min(from, line.left);
+              to = Math.max(to, line.right);
+            }
+          }
+          const margin = Math.round(0.023 * root.clientWidth);
+          const letters = box.height - (0.116 + 0.132) * size;
+          if (!(to > from) || !(letters > 0)) return;
+          const wide = Math.max(1, (root.clientWidth - 2 * margin) / (to - from));
+          const tall = Math.max(1, (root.clientHeight - 2 * margin) / letters);
+          const carried = {
+            shift: `${Math.round(margin - box.left - (from - box.left) * wide)}px`,
+            drop: `${Math.round(margin - box.top - 0.116 * size * tall)}px`,
+            wide: wide.toFixed(5),
+            tall: tall.toFixed(5),
+          };
+          // The page's own heading goes with it (wash.css).
+          for (const element of [title, document.querySelector('.case-header')]) {
+            for (const [name, value] of Object.entries(carried)) {
+              element?.style.setProperty(`--wash-title-${name}`, value);
+            }
+          }
         })();
       </script>
       <WebGLScene

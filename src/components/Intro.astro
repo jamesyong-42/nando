@@ -1,7 +1,7 @@
 ---
 import { identity } from '../data';
 import { desktopCqw, phoneCqw } from '../lib/layout';
-import SoundToggle from './SoundToggle.astro';
+import Signature from './Signature.astro';
 import WebGLScene from './WebGLScene.astro';
 
 /** The five acid rules across the opening spread: [desktop y, phone y] in canvas units. */
@@ -33,11 +33,6 @@ const RULES = [
       ))}
     </div>
     <WebGLScene scene="intro-strings" targets=".intro-rules i" mouseOnly urgentWhen=".intro-hero" />
-    {/* The signature is a picture, not a link: it grows through the window as the page
-        scrolls on (src/scripts/intro.ts). */}
-    <div class="intro-signature">
-      <img src={identity.wordmark} width="127" height="71" alt="" />
-    </div>
     {/* Each text is held where it stands while it fades with the scroll, in a holder of
         its own: they go one after another (intro.css, src/scripts/intro.ts). */}
     <div class="intro-pins">
@@ -49,6 +44,11 @@ const RULES = [
           <span class="creative-second">Creative</span>
           <WebGLScene scene="titles" mouseOnly urgentWhen=".intro-type" />
         </div>
+        {/* The signature is a picture, not a link. It is drawn as the page opens, and
+            leaves with the lettering it lies on: held, fading, and worn back to its lines. */}
+        <div class="intro-signature">
+          <Signature />
+        </div>
       </div>
       <div class="intro-pin" data-pin="copy">
         {/* Arrives as the page opens, a moment after the lettering (the text scene in
@@ -59,10 +59,6 @@ const RULES = [
       </div>
     </div>
   </div>
-  {/* The invitation to turn the sound on: at the foot of the first window, clear of the
-      statement (sound.css). The word "Scroll" that the original set on this spread is
-      the site's own cue now (ScrollCue.astro). */}
-  <SoundToggle place="intro" />
 </section>
 <script>
   import '../scripts/intro';

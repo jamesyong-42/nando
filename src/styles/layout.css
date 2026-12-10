@@ -100,22 +100,14 @@
     border-top: 1px solid var(--ink);
     background: var(--paper);
   }
-  .footer-links,
   .neighbors {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
   }
-  .footer-links {
-    flex-wrap: wrap;
-    font-size: clamp(1rem, 1.6vw, 1.65rem);
-  }
   .page-footer a:not([data-jelly-ready]):hover {
     text-decoration: underline;
     text-underline-offset: 0.12em;
-  }
-  .neighbors {
-    margin-bottom: 4rem;
   }
   .neighbors a {
     display: grid;
@@ -155,13 +147,6 @@
     }
     .page-footer {
       margin-inline: 5vw;
-    }
-    .neighbors {
-      margin-bottom: 3rem;
-    }
-    .footer-links {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
     }
   }
   @media (prefers-contrast: more) {

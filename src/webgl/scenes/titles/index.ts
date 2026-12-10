@@ -104,6 +104,12 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   /** Whether the page shows the title, and how much of it has arrived (0…1). */
   let shown = false;
   let show = 0;
+  /**
+   * The wash between pages still carries the title, stretched (src/webgl/scenes/wash): it
+   * cannot be read where it stands, and is left to the page until the wash lets it go.
+   */
+  let carried = false;
+  const carrier = title.closest<HTMLElement>('.case-header');
   /** The pointer over the canvas, in its CSS pixels, now and at the last frame. */
   let pointer: { x: number; y: number } | undefined;
   let lastPointer: { x: number; y: number } | undefined;
@@ -186,6 +192,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     const origin = paintedOrigin(stage.host, ratio);
     const reading = origin && readPlacements(title, font.ascender, origin, ratio);
     const placements = reading?.placements;
+    carried = !placements && carrier !== null && 'washCarried' in carrier.dataset;
     quads = placements?.length ? buildQuads(placements, font) : undefined;
     sources =
       quads && reading
@@ -294,7 +301,16 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   // page asked to have it arrive as it opens and still withholds it (webgl.css): then
   // nobody has seen it yet.
   opening = 'webglArrives' in title.dataset && !isPainted(getComputedStyle(title));
-  if (measure() && !opening) show = 1;
+  // (One the wash still carries is up as well: it is read once the wash has let it go.)
+  const held = carrier !== null && 'washCarried' in carrier.dataset;
+  if ((measure() || held) && !opening) show = 1;
+  const carrying = new MutationObserver(() => {
+    stale = true;
+    stage.wake();
+  });
+  if (carrier) {
+    carrying.observe(carrier, { attributes: true, attributeFilter: ['data-wash-carried'] });
+  }
 
   return {
     resize(width, height) {
@@ -305,6 +321,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     },
     frame(delta) {
       if (stale) measure();
+      // Carried by the wash, the title is the page's: nothing of it arrives or leaves here.
+      if (carried) return false;
       now += delta;
       look.now.value = now;
       const target = shown && !gateHolds(root.dataset.gate) ? 1 : 0;
@@ -409,6 +427,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     },
     dispose() {
       observer.disconnect();
+      carrying.disconnect();
       document.removeEventListener('selectionchange', reselect);
       document.removeEventListener(GATE_OPENS, onGateOpens);
       window.removeEventListener('scroll', onScroll);

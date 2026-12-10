@@ -1,7 +1,7 @@
 ---
 import { home, identity } from '../data';
 import Site from '../layouts/Site.astro';
-import { desktopCqw, frameStyle, phoneCqw, phoneFrameStyle } from '../lib/layout';
+import { carriedRules, desktopCqw, frameStyle, phoneCqw, phoneFrameStyle } from '../lib/layout';
 import { headingLines, projectLink, projectsInOrder, unknownProjects } from '../lib/portfolio';
 import Artwork from './Artwork.astro';
 import Clip from './Clip.astro';
@@ -113,6 +113,10 @@ const galleryStyle = {
           </p>
           {home.rules.map((y) => (
             <div aria-hidden="true" class="ruled-line" style={{ top: desktopCqw(y) }}></div>
+          ))}
+          {/* …and carried on through the gallery's whole height, at their own distance. */}
+          {carriedRules(home.rules, home.height).map((y) => (
+            <div aria-hidden="true" class="ruled-line carried" style={{ top: desktopCqw(y) }}></div>
           ))}
         </section>
         <nav class="archive" aria-label="More selected work">

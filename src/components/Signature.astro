@@ -1,0 +1,26 @@
+---
+/**
+ * The signature of the opening spread, with its lines in the page itself: so that it can
+ * be drawn, line by line, before it is inked (intro.css, gate.css), and worn back to its
+ * lines as the page scrolls on. Each letter is one path of the picture; `--n` is its turn.
+ */
+import { readFile } from 'node:fs/promises';
+import { publicDir } from 'astro:config/server';
+import { identity } from '../data';
+
+const picture = await readFile(new URL('.' + identity.wordmark, publicDir), 'utf8');
+const box = /viewBox="([\d.\s-]+)"/.exec(picture)?.[1];
+const paths = [...picture.matchAll(/<path\b[^>]*?\sd="([^"]+)"[^>]*?>/g)].map((path) => ({
+  d: path[1],
+  fill: /\sfill="([^"]+)"/.exec(path[0])?.[1] ?? 'currentColor',
+}));
+if (!box || paths.length === 0) {
+  throw new Error(`${identity.wordmark} has no viewBox or no paths: the signature cannot be drawn`);
+}
+---
+
+<svg class="signature" viewBox={box} aria-hidden="true" style={{ '--of': paths.length }}>
+  {paths.map(({ d, fill }, n) => (
+    <path d={d} fill={fill} stroke={fill} pathLength="1" style={{ '--n': n }} />
+  ))}
+</svg>

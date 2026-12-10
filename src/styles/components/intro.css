@@ -1,6 +1,20 @@
 /* The opening spread scrolls directly into selected work. Both sections have
    standalone URLs (/intro/ and /home/). How far each part of it has gone with the scroll
    is written to the custom properties below by src/scripts/intro.ts. */
+
+/* How far the signature's lines are drawn, and how far they are inked (0…1): numbers, so
+   that they can be animated. Left alone, it is drawn and inked. */
+@property --drawn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --inked {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
 @layer components {
   .intro-hero {
     position: relative;
@@ -71,22 +85,42 @@
     width: 51.465%;
     animation-delay: 0.2s;
   }
+  /* The signature lies on the lettering, in its holder: it is held and fades with it. */
   .intro-signature {
     position: absolute;
     z-index: 2;
     left: 35.645%;
     top: 10.645cqw;
     width: 12.402%;
+    transform: translateY(var(--intro-lift, 0));
+    pointer-events: none;
   }
-  /* The signature is set down a moment after the page opens. With `rotate` and
-     `scale`: `transform` is the scroll's, which grows it through the window. */
-  .intro-signature img {
+  /* It is drawn where it stands as the page opens (Signature.astro): each letter's line
+     runs round it, one letter after another (`--drawn`), then the ink comes into the
+     lines (`--inked`). And as the page scrolls on it is worn back to its lines, as the
+     lettering is worn to hairlines (`--intro-leave`, src/scripts/intro.ts). Behind a
+     gate the bar draws it instead (gate.css). */
+  .signature {
+    display: block;
     width: 100%;
     height: auto;
-    opacity: var(--signature-opacity, 1);
-    transform: scale(var(--signature-scale, 1));
-    pointer-events: none;
-    animation: intro-signature-in 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.25) 0.45s backwards;
+    overflow: visible;
+    --inked: calc(1 - var(--intro-leave, 0));
+    animation: signature-draws 1.3s cubic-bezier(0.4, 0, 0.3, 1) 0.15s backwards;
+  }
+  /* A letter's line starts at its turn (`--n` of `--of`) and takes four tenths of the
+     whole way; the last is drawn at nine tenths. Its pen is in the picture's own units,
+     and is lifted as the ink comes: inked, the letter is the picture's and nothing more. */
+  .signature path {
+    --from: calc(var(--n) / var(--of) * 0.6);
+    fill-opacity: var(--inked);
+    stroke-width: calc(0.5px * (1 - var(--inked)));
+    stroke-linejoin: round;
+    stroke-dasharray: 1px;
+    stroke-dashoffset: clamp(0px, calc((1 - (var(--drawn) - var(--from)) / 0.4) * 1px), 1px);
+  }
+  :root[data-still] .signature {
+    animation: none;
   }
   .intro-statement {
     position: absolute;
@@ -114,11 +148,14 @@
       opacity: 0;
     }
   }
-  @keyframes intro-signature-in {
+  @keyframes signature-draws {
     from {
-      opacity: 0;
-      rotate: -14deg;
-      scale: 0.6;
+      --drawn: 0;
+      --inked: 0;
+    }
+    70% {
+      --drawn: 1;
+      --inked: 0;
     }
   }
 
@@ -144,6 +181,10 @@
       left: 24.06%;
       top: 98.56cqw;
       width: 47.5%;
+    }
+    /* Read while it scrolls, the spread leaves slowly here: the signature only fades. */
+    .signature {
+      --inked: 1;
     }
     .intro-statement {
       left: 46.59%;

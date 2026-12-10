@@ -16,8 +16,8 @@ import { Spring } from './lib/spring';
 /** A heart whose loop the pen has stopped closing is taken as drawn after this long, in ms. */
 const SETTLES = 120;
 
-/** What the page answers. */
-const WORDS = 'I LUV U 2!';
+/** What the page answers, line by line: together they fill the window (cursor.css). */
+const WORDS = ['I LUV', 'U 2!'] as const;
 /** The cursor's own colour (cursor.css), and its trail where it is freshest. */
 const ACID = '#eaff00';
 const TRAIL = { alpha: 0.68, width: 2.2 } as const;
@@ -25,15 +25,15 @@ const TRAIL = { alpha: 0.68, width: 2.2 } as const;
 const INK = '#001eff';
 /** The line of a heart that has been caught. */
 const LINE = 4;
-/** The heart swells and gives as the sound's pill does (BODY in jelly.ts)… */
+/** The heart swells and gives as a pressed pill does: quick, with a little swing… */
 const BODY = { frequency: 15, swing: 0.3, squash: 0.012 } as const;
 /** …follows the pointer as a lens does (LENS_FOLLOW there), and shrinks a little softer. */
 const FOLLOW = 16;
 const SHRINK = { frequency: 13, swing: 0.85 } as const;
-/** The words are as large as the opening lettering, and reached as it is (webgl.css). */
-const REACH = { lens: 0.62, drag: 2 } as const;
-/** Their letters are painted anew whenever their weight changes: in half pixels, then. */
-const GRAIN = 0.5;
+/** The words are far larger than the opening lettering: the pointer reaches less far, in ems. */
+const REACH = { lens: 0.4, drag: 1.3 } as const;
+/** Their letters are painted anew whenever their weight changes: in whole pixels, then. */
+const GRAIN = 1;
 /** How much of a beat shows as a fill, and how much at most. */
 const FLUSH = { per: 2.5, most: 0.35 } as const;
 
@@ -57,7 +57,13 @@ function build(): Stage | undefined {
   const message = document.createElement('div');
   message.className = 'heart-message';
   message.setAttribute('aria-hidden', 'true');
-  message.textContent = WORDS;
+  for (const words of WORDS) {
+    const line = document.createElement('span');
+    line.className = 'heart-line';
+    line.dataset.jellyText = '';
+    line.textContent = words;
+    message.append(line);
+  }
   document.body.append(canvas, message);
   // Letter by letter, as a link's text is, and each letter's ink in a box of its own:
   // the jelly moves the letter, and the ink arrives and leaves inside it.
@@ -114,7 +120,7 @@ export interface Pen {
   pointer: () => Place | undefined;
   /** The trail gives up what it has drawn since `since`: the heart takes its line over. */
   lift: (since: number) => void;
-  /** The cursor wears this outline from now on. */
+  /** The cursor wears this outline for a while (WORN in lib/heart-beat.ts). */
   keep: (outline: string) => void;
 }
 

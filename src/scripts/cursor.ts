@@ -1,9 +1,9 @@
-import { isKeepsake } from './lib/heart-beat';
+import { isKeepsake, stillWorn, worn, WORN } from './lib/heart-beat';
 import type { Point } from './lib/heart-gesture';
 import { media } from './lib/preferences';
 
 const TRAIL_LIFETIME = 1600;
-/** Where the heart the visitor drew is kept for the visit: the cursor wears it. */
+/** Where the heart the cursor wears is kept, so that it goes with it from page to page. */
 const KEPT = 'heart';
 
 function kept(): string | null {
@@ -14,12 +14,21 @@ function kept(): string | null {
   }
 }
 
+function keep(heart: string | null) {
+  try {
+    if (heart === null) sessionStorage.removeItem(KEPT);
+    else sessionStorage.setItem(KEPT, heart);
+  } catch {
+    // Without storage the heart is worn on this page only.
+  }
+}
+
 /**
  * Replaces the mouse cursor with an acid-green ring and a fading trail. The trail is a
  * pen: when the visitor draws a heart with it, the page answers, and the cursor wears
- * that heart for the rest of the visit (src/scripts/heart.ts, which watches the pen and
- * is loaded once the mouse has moved). Mouse only; disabled for touch, reduced motion
- * and forced colours (see cursor.css).
+ * that heart for a while, on whatever page, before it is its dot again
+ * (src/scripts/heart.ts, which watches the pen and is loaded once the mouse has moved).
+ * Mouse only; disabled for touch, reduced motion and forced colours (see cursor.css).
  */
 export function setupCursor() {
   const preference = media(
@@ -44,8 +53,21 @@ export function setupCursor() {
   /** What the pen draws while that loads: told as soon as it has. */
   const early: Point[] = [];
 
-  /** The cursor wears a heart in place of its dot: an outline as heart-beat.ts keeps it. */
-  function wear(outline: string | null) {
+  let wears = 0;
+  /** The heart goes back into the dot: it shrinks to it (cursor.css), and the dot is there. */
+  function unwear() {
+    keep(null);
+    ring.firstElementChild?.classList.add('going');
+    wears = window.setTimeout(() => {
+      ring.replaceChildren();
+      ring.classList.remove('has-heart');
+    }, WORN.goes);
+  }
+  /**
+   * The cursor wears a heart in place of its dot, for `left` ms more: an outline as
+   * heart-beat.ts keeps it.
+   */
+  function wear(outline: string, left: number) {
     if (!isKeepsake(outline)) return;
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 100 100');
@@ -54,6 +76,8 @@ export function setupCursor() {
     svg.firstElementChild?.setAttribute('d', outline);
     ring.replaceChildren(svg);
     ring.classList.add('has-heart');
+    window.clearTimeout(wears);
+    wears = window.setTimeout(unwear, left);
   }
 
   /** Loads what watches the pen: nothing of it is needed before the mouse moves. */
@@ -69,12 +93,8 @@ export function setupCursor() {
           trail.length = from;
         },
         keep(outline) {
-          wear(outline);
-          try {
-            sessionStorage.setItem(KEPT, outline);
-          } catch {
-            // Without storage the heart is worn on this page only.
-          }
+          wear(outline, WORN.lasts);
+          keep(worn(outline, Date.now() + WORN.lasts));
         },
       });
       for (const point of early.splice(0)) loaded(point);
@@ -127,7 +147,8 @@ export function setupCursor() {
 
   window.addEventListener('resize', resize);
   resize();
-  wear(kept());
+  const still = stillWorn(kept(), Date.now());
+  if (still) wear(still.outline, still.left);
   window.addEventListener(
     'pointermove',
     (event) => {

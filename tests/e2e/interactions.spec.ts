@@ -39,7 +39,7 @@ test.describe('desktop', () => {
     await expect(page.locator('.hover-title')).toHaveText(title ?? '');
   });
 
-  test('the footer’s Projects link opens the project index', async ({ page }) => {
+  test('a link to the project index opens it', async ({ page }) => {
     await page.goto('/home/#project-index');
     await expect(page.locator('#project-index details')).toHaveAttribute('open', '');
   });
@@ -56,7 +56,7 @@ test.describe('desktop', () => {
       .toMatch(/^0\.\d+$/);
   });
 
-  test('the spread’s texts fade where they stand, and its signature grows through the window', async ({
+  test('the spread’s texts and its signature fade where they stand, one after another', async ({
     page,
   }) => {
     await page.goto('/');
@@ -66,36 +66,45 @@ test.describe('desktop', () => {
       page
         .locator(`.intro-pin[data-pin="${pin}"]`)
         .evaluate((element) => Number(getComputedStyle(element).opacity));
-    const signature = page.locator('.intro-signature img');
-    const width = () => signature.evaluate((element) => element.getBoundingClientRect().width);
-    const texts = ['.creative-first', '.intro-statement'];
-    // Once the signature has been set down: it comes in smaller than it is.
+    const inked = () =>
+      page
+        .locator('.signature path')
+        .first()
+        .evaluate((path) => Number(getComputedStyle(path).fillOpacity));
+    const stands = ['.creative-first', '.intro-statement', '.intro-signature'];
+    // Once the signature has been drawn and inked.
     await settleAnimations(page);
-    const before = await Promise.all(texts.map(top));
-    const small = await width();
+    const before = await Promise.all(stands.map(top));
+    const width = await page
+      .locator('.signature')
+      .evaluate((element) => element.getBoundingClientRect().width);
+    expect(await inked()).toBe(1);
 
-    // A little way on: the lettering is going, and nothing has moved in the window.
+    // A little way on: the lettering is going, and the signature with it, worn back to
+    // its lines; nothing has moved in the window, and nothing has grown.
     await page.evaluate(() => window.scrollTo(0, 45));
     await expect.poll(() => fade('type')).toBeLessThan(0.6);
     expect(await fade('type')).toBeGreaterThan(0);
-    for (const [index, selector] of texts.entries()) {
+    for (const [index, selector] of stands.entries()) {
       expect(Math.abs((await top(selector)) - (before[index] ?? 0))).toBeLessThan(1);
     }
-    expect(await width()).toBeGreaterThan(small * 4);
+    expect(await inked()).toBeLessThan(0.6);
+    expect(
+      await page.locator('.signature').evaluate((element) => element.getBoundingClientRect().width),
+    ).toBeCloseTo(width, 1);
+    // The signature lies in the lettering's holder: it is as far gone as the lettering.
+    await expect(page.locator('.intro-pin[data-pin="type"] .intro-signature')).toHaveCount(1);
 
-    // Further: the texts are gone and scroll on with the page; the signature is forty
-    // times its size and gone too.
+    // Further: all are gone and scroll on with the page.
     await page.evaluate(() => window.scrollTo(0, 400));
     for (const pin of ['type', 'copy']) await expect.poll(() => fade(pin)).toBe(0);
     expect(await top('.creative-first')).toBeLessThan((before[0] ?? 0) - 200);
-    expect((await width()) / small).toBeCloseTo(40, 0);
-    await expect(signature).toHaveCSS('opacity', '0');
 
     // And back: all as it was.
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect.poll(() => fade('type')).toBe(1);
-    await expect.poll(() => width()).toBeCloseTo(small, 0);
-    expect(await Promise.all(texts.map(top))).toEqual(before);
+    await expect.poll(() => inked()).toBe(1);
+    expect(await Promise.all(stands.map(top))).toEqual(before);
   });
 
   test('with reduced motion the spread scrolls away as it is', async ({ page }) => {
@@ -113,7 +122,11 @@ test.describe('desktop', () => {
 
   test('the signature is a picture, not a link', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.intro-signature img')).toBeVisible();
+    await expect(page.locator('.intro-signature svg.signature')).toBeVisible();
+    await expect(page.locator('.intro-signature svg.signature')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
     await expect(page.locator('a.intro-signature, .intro-signature a')).toHaveCount(0);
   });
 
@@ -143,7 +156,23 @@ test.describe('desktop', () => {
     const words = page.locator('.heart-message');
     await expect(words).toHaveAttribute('data-said', 'in');
     await expect(words).toHaveAttribute('aria-hidden', 'true');
-    await expect(words.locator('.sr-only')).toHaveText('I LUV U 2!');
+    await expect(words.locator('.sr-only')).toHaveText(['I LUV', 'U 2!']);
+    // They fill the window: two lines, as wide or as tall as it lets them be.
+    const fills = await words.evaluate((message) => {
+      const lines = [...message.querySelectorAll('.jelly-line')].map((line) =>
+        line.getBoundingClientRect(),
+      );
+      return {
+        across: Math.max(...lines.map((line) => line.width)) / innerWidth,
+        down:
+          (Math.max(...lines.map((line) => line.bottom)) -
+            Math.min(...lines.map((line) => line.top))) /
+          innerHeight,
+        inside: lines.every((line) => line.left >= 0 && line.right <= innerWidth),
+      };
+    });
+    expect(Math.max(fills.across, fills.down)).toBeGreaterThan(0.9);
+    expect(fills.inside).toBe(true);
     // They stand on ink, not on the page's text: the flood reaches the window's corners.
     const corner = () =>
       page.evaluate(() => {
@@ -159,13 +188,43 @@ test.describe('desktop', () => {
     await expect(words).toBeHidden();
     await expect(words).not.toHaveAttribute('data-said');
     expect(await corner()).toEqual([0, 0, 0, 0]);
-    // The heart is kept for the visit.
+    // The cursor wears it for a while, on whatever page…
     const outline = await worn.getAttribute('d');
     await page.goto('/home/?webgl=off');
     await page.mouse.move(400, 300);
     await page.mouse.move(430, 320);
     await expect(page.locator('.cursor-kept path')).toHaveAttribute('d', outline ?? '');
     expect(errors).toEqual([]);
+  });
+
+  test('after a while the cursor is its dot again', async ({ page }) => {
+    // A heart that has a moment left to be worn, as the page before kept it.
+    const outline =
+      'M50 20L60 10L75 8L88 15L95 30L92 48L80 65L65 80L50 92L35 80L20 65L8 48L5 30L12 15L25 8L40 10Z';
+    await page.addInitScript((kept) => {
+      if (sessionStorage.getItem('heart') === null) {
+        sessionStorage.setItem('heart', `${Date.now() + 1500}|${kept}`);
+      }
+    }, outline);
+    await page.goto('/contact/?webgl=off');
+    await page.mouse.move(400, 300);
+    await page.mouse.move(430, 320);
+    const ring = page.locator('.cursor-ring');
+    await expect(ring.locator('.cursor-kept path')).toHaveAttribute('d', outline);
+    // Its time is up: the heart goes back into the dot, and is forgotten.
+    await expect(ring.locator('.cursor-kept')).toHaveCount(0, { timeout: 6000 });
+    await expect(ring).not.toHaveClass(/has-heart/);
+    expect(await page.evaluate(() => sessionStorage.getItem('heart'))).toBeNull();
+    // A heart whose time was up before the page opened is not worn at all.
+    await page.evaluate(
+      (kept) => sessionStorage.setItem('heart', `${Date.now() - 10}|${kept}`),
+      outline,
+    );
+    await page.reload();
+    await page.mouse.move(400, 300);
+    await page.mouse.move(430, 320);
+    await expect(page.locator('html')).toHaveClass(/has-cursor/);
+    await expect(page.locator('.cursor-kept')).toHaveCount(0);
   });
 
   test('a circle drawn with the cursor is not a heart', async ({ page }) => {
@@ -194,26 +253,24 @@ test.describe('desktop', () => {
 
   test('generative sound can be switched on', async ({ page }) => {
     await page.goto('/');
-    const toggle = page.locator('.sound-toggle');
-    const indicator = page.locator('.sound-indicator');
-    // The button at the top of the page says a change in words, for a moment: noted as
-    // it happens, since the moment may be over before this test looks.
+    // One button, at the top of the page: the spread has none of its own.
+    const indicator = page.locator('[data-sound]');
+    await expect(indicator).toHaveCount(1);
+    await expect(indicator).toHaveClass(/sound-indicator/);
+    // It says a change in words, for a moment: noted as it happens, since the moment may
+    // be over before this test looks.
     await indicator.evaluate((button) => {
       new MutationObserver(() => {
         if ('said' in button.dataset) button.dataset.wasSaid = '';
       }).observe(button, { attributes: true, attributeFilter: ['data-said'] });
     });
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    await expect(toggle.locator('[data-sound-state]')).toHaveText('On');
-    await expect(toggle).toHaveAccessibleName('Sound: On');
-    // The pill is the original's: white under the pointer, and acid while the sound is on.
-    await expect(toggle).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-    await page.mouse.move(400, 300);
-    await expect(toggle).toHaveCSS('background-color', 'rgb(226, 255, 59)');
+    await indicator.click();
     await expect(indicator).toHaveAttribute('aria-pressed', 'true');
+    await expect(indicator.locator('[data-sound-state]')).toHaveText('On');
+    await expect(indicator).toHaveAccessibleName('Sound: On');
     await expect(page.locator('html')).toHaveAttribute('data-audio', /^(on|playing)$/);
     await expect(indicator).toHaveAttribute('data-was-said', '');
+    await page.mouse.move(400, 300);
     await expect(indicator).not.toHaveAttribute('data-said');
   });
 

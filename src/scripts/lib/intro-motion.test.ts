@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { easeInOut, introMotion, LEAVING, LOGO_GROWTH, phoneIntroMotion } from './intro-motion';
+import { easeInOut, introMotion, LEAVING, phoneIntroMotion } from './intro-motion';
 
 describe('easeInOut', () => {
   it('starts and ends slowly and stays within 0…1', () => {
@@ -18,8 +18,8 @@ describe('introMotion', () => {
   const unit = 1440 / 1024;
 
   it('leaves everything as it is at the top of the page', () => {
-    expect(introMotion(0, unit)).toMatchObject({ type: 0, copy: 0, logo: 0, worn: 0 });
-    expect(introMotion(-40, unit)).toMatchObject({ type: 0, logo: 0 });
+    expect(introMotion(0, unit)).toMatchObject({ type: 0, copy: 0, worn: 0 });
+    expect(introMotion(-40, unit)).toMatchObject({ type: 0, copy: 0 });
   });
 
   it('follows what the original does in a window 1440 pixels wide', () => {
@@ -27,14 +27,6 @@ describe('introMotion', () => {
     expect(1 - introMotion(20, unit).type).toBeCloseTo(0.84, 1);
     expect(1 - introMotion(40, unit).type).toBeCloseTo(0.36, 1);
     expect(introMotion(71, unit).type).toBe(1);
-    // The signature: 269 px wide after 20 px (from 127), 2397 after 80, 5080 by 170.
-    const width = (scrolled: number) =>
-      127 * (1 + (LOGO_GROWTH - 1) * introMotion(scrolled, unit).logo);
-    expect(width(20) / 269).toBeCloseTo(1, 1);
-    expect(width(80) / 2397).toBeCloseTo(1, 1);
-    expect(width(170)).toBeCloseTo(5080, 0);
-    // …and as visible as 0.54 after 80 px.
-    expect(1 - introMotion(80, unit).logo).toBeCloseTo(0.54, 1);
   });
 
   it('lets the statement follow the lettering', () => {
@@ -61,18 +53,14 @@ describe('introMotion', () => {
   });
 
   it('does nothing in a window with no width', () => {
-    expect(introMotion(100, 0)).toMatchObject({ type: 0, copy: 0, logo: 0 });
+    expect(introMotion(100, 0)).toMatchObject({ type: 0, copy: 0, worn: 0 });
   });
 });
 
 describe('phoneIntroMotion', () => {
   it('leaves over the whole length of the spread', () => {
-    expect(phoneIntroMotion(0)).toEqual({ fade: 1, lift: -0, logoScale: 1, logoOpacity: 1 });
-    const half = phoneIntroMotion(0.5);
-    expect(half.fade).toBe(0.5);
-    expect(half.lift).toBe(-2.5);
-    expect(half.logoScale).toBeCloseTo(10.75);
-    expect(half.logoOpacity).toBeCloseTo(0.15);
-    expect(phoneIntroMotion(2)).toMatchObject({ fade: 0, logoScale: LOGO_GROWTH, logoOpacity: 0 });
+    expect(phoneIntroMotion(0)).toEqual({ fade: 1, lift: -0 });
+    expect(phoneIntroMotion(0.5)).toEqual({ fade: 0.5, lift: -2.5 });
+    expect(phoneIntroMotion(2)).toEqual({ fade: 0, lift: -5 });
   });
 });

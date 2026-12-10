@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { cropStyle, desktopCqw, frameStyle, phoneCqw, phoneFrameStyle } from './layout';
+import {
+  carriedRules,
+  cropStyle,
+  desktopCqw,
+  frameStyle,
+  phoneCqw,
+  phoneFrameStyle,
+  RULED,
+} from './layout';
 
 describe('canvas units', () => {
   it('maps the 1024-unit desktop canvas onto container width', () => {
@@ -52,5 +60,34 @@ describe('cropStyle', () => {
       '--phone-w': '200%',
       '--phone-h': '100%',
     });
+  });
+});
+
+describe('carriedRules', () => {
+  it('goes on above and below the named lines at their own distance', () => {
+    expect(carriedRules([300, 400, 500], 760)).toEqual([100, 200, 600, 700]);
+    // In whatever order they are named.
+    expect(carriedRules([500, 300, 400], 760)).toEqual([100, 200, 600, 700]);
+  });
+
+  it('keeps the distance the named lines keep on average', () => {
+    const more = carriedRules([1123, 1243.43, 1363.43, 1484.43, 1605.43], 2000);
+    expect(more.filter((y) => y > 1605.43)).toEqual([1726.04, 1846.65, 1967.25]);
+    expect(more.find((y) => y < 1123 && y > 1000)).toBe(1002.39);
+    expect(Math.min(...more)).toBeGreaterThan(0);
+  });
+
+  it('rules a page that names no lines, or one, at the usual distance', () => {
+    const none = carriedRules(undefined, RULED.first + 2.5 * RULED.apart);
+    expect(none).toContain(RULED.first);
+    expect(none.at(-1)).toBeCloseTo(RULED.first + 2 * RULED.apart);
+    expect(none[0]).toBeGreaterThan(0);
+    expect(none[0]).toBeLessThan(RULED.apart);
+    expect(carriedRules([500], 800)).toEqual([17.6, 138.2, 258.8, 379.4, 620.6, 741.2]);
+  });
+
+  it('never rules a page solid', () => {
+    expect(carriedRules([100, 100.5], 200).length).toBeLessThan(10);
+    expect(carriedRules([], 0)).toEqual([]);
   });
 });

@@ -85,14 +85,77 @@ export function filmSpread(progress: number): number {
 }
 
 /**
- * The heading the wash carries waits half-way down the window: this far below its own
- * place on the page, in whole CSS pixels. A heading that already reaches below the
- * middle stays where it is.
- *
- * @param top Where the heading's box starts in the window, and how tall it is.
+ * A heading as the wash carries it: moved by `x` and `y` CSS pixels and stretched `wide`
+ * and `tall` times, about the top-left corner of its own box.
  */
-export function titleDrop(windowHeight: number, top: number, height: number): number {
-  return Math.max(0, Math.round(windowHeight / 2 - (top + height / 2)));
+export interface Fill {
+  x: number;
+  y: number;
+  wide: number;
+  tall: number;
+}
+/** The heading in its own place, as the page sets it. */
+export const NO_FILL: Fill = { x: 0, y: 0, wide: 1, tall: 1 };
+
+/**
+ * The heading the wash carries fills the window while the wash covers it: its lettering
+ * is stretched until it reaches from side to side and from top to bottom, less a margin
+ * (a share of the window's width, as the page keeps at its sides).
+ *
+ * The lettering does not reach the edges of its box: a line's box holds this much of an
+ * em above its capitals and below their feet, in the heading's font at its line height
+ * (case-study.css). The script that places the copy on a page that opens covered works
+ * all of this out the same way (Site.astro): change the two together.
+ */
+export const FILL = { margin: 0.023, above: 0.116, below: 0.132 } as const;
+
+/**
+ * How a heading fills a window of `width` by `height`. It is never made smaller than
+ * it is.
+ *
+ * @param box The heading's box in its own place, in the window.
+ * @param from Where its longest line of lettering starts, and…
+ * @param to …where it ends, in the window.
+ * @param size Its font size, in CSS pixels.
+ */
+export function titleFill(
+  width: number,
+  height: number,
+  box: { left: number; top: number; height: number },
+  from: number,
+  to: number,
+  size: number,
+): Fill {
+  const margin = Math.round(FILL.margin * width);
+  const top = box.top + FILL.above * size;
+  const letters = box.height - (FILL.above + FILL.below) * size;
+  if (!(to > from) || !(letters > 0)) return NO_FILL;
+  const wide = Math.max(1, (width - 2 * margin) / (to - from));
+  const tall = Math.max(1, (height - 2 * margin) / letters);
+  return {
+    x: margin - box.left - (from - box.left) * wide,
+    y: margin - box.top - (top - box.top) * tall,
+    wide,
+    tall,
+  };
+}
+
+/**
+ * The heading with this share of its way home still to go: 1 fills the window, 0 is its
+ * own place. Moves are in whole device pixels, as the page paints its own heading.
+ *
+ * @param ratio Device pixels per CSS pixel.
+ */
+export function filled(fill: Fill, left: number, ratio = 1): Fill {
+  const share = clamp(left);
+  const whole = (pixels: number) => Math.round(pixels * ratio) / ratio;
+  const stretch = (most: number) => Math.round((1 + (most - 1) * share) * 1e5) / 1e5;
+  return {
+    x: whole(fill.x * share) + 0,
+    y: whole(fill.y * share) + 0,
+    wide: stretch(fill.wide),
+    tall: stretch(fill.tall),
+  };
 }
 
 /**
@@ -125,9 +188,9 @@ const CARRY_ROOM = 2;
 const CARRY_EARLY = 1.3;
 
 /**
- * The wash takes the heading with it as it leaves. The heading starts for its own place
- * as the edge comes up to its foot, and is there once the edge is past where its top
- * belongs: between those two places on the edge's way.
+ * The wash takes the heading with it as it leaves. The heading, which filled the window,
+ * starts for its own place as the edge comes up to its foot, and is there once the edge
+ * is past where its top belongs: between those two places on the edge's way.
  *
  * The edge has to go at least `CARRY_ROOM` times as far as the heading does. Then the
  * heading never goes faster than the edge, and the edge passes through its letters once,
@@ -135,9 +198,10 @@ const CARRY_EARLY = 1.3;
  *
  * @param foot Where the heading's foot is on the wash's way while it waits, and…
  * @param top …where its top is in its own place.
- * @param drop How far the heading has to go.
+ * @param drop How far the heading's foot has to go.
  * @param reach The wash lets the page show this far ahead of its edge…
  * @param tail …and its last is gone this far behind it.
+ * @param end The edge goes no further than this: the heading is home by then at the latest.
  */
 export function carryWay(
   foot: number,
@@ -145,9 +209,10 @@ export function carryWay(
   drop: number,
   reach: number,
   tail: number,
+  end = Infinity,
 ): { from: number; to: number } {
   const from = foot - reach;
-  return { from, to: Math.max(top + tail, from + CARRY_ROOM * drop) };
+  return { from, to: Math.min(end, Math.max(top + tail, from + CARRY_ROOM * drop)) };
 }
 /**
  * How much of its way up the heading has been carried (0…1) when the edge has come

@@ -111,3 +111,29 @@ export function keepsake(points: readonly Place[], count = 32): string {
 export function isKeepsake(kept: string | null): kept is string {
   return kept !== null && /^M\d{1,3} \d{1,3}(L\d{1,3} \d{1,3}){8,80}Z$/.test(kept);
 }
+
+/**
+ * The cursor wears the heart for this long (ms), beating now and then; then the heart
+ * goes back into the dot, which takes `goes` (cursor.css: keep the two in step).
+ */
+export const WORN = { lasts: 20_000, goes: 450 } as const;
+
+/** What is kept of a worn heart from page to page: its outline, and until when it is worn. */
+export function worn(outline: string, until: number): string {
+  return `${Math.round(until)}|${outline}`;
+}
+
+/**
+ * Reads what `worn` wrote, at the time `now` (both in ms, on the same clock): the
+ * outline, and how long it is still to be worn. Undefined if nothing sound is kept, or
+ * its time is up.
+ */
+export function stillWorn(
+  kept: string | null,
+  now: number,
+): { outline: string; left: number } | undefined {
+  const [until = '', outline = '', ...more] = (kept ?? '').split('|');
+  const left = /^\d{1,16}$/.test(until) ? Number(until) - now : 0;
+  if (more.length > 0 || !isKeepsake(outline) || left <= 0 || left > WORN.lasts) return undefined;
+  return { outline, left };
+}

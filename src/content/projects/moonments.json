@@ -4,7 +4,7 @@
   "client": "Tencent Wechat",
   "category": "Interact",
   "credits": ["agency. StinkStudios", "my role. Creative Direction/ Art Direction/ UX/ UI"],
-  "height": 3729,
+  "height": 3900,
   "awards": [
     "FWA - Site Of The Day",
     "ONE SHOW - Merit on Digital Craft",
@@ -177,7 +177,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/moonments/posters/towers-scene.webp",
-      "frame": [185, 2524, 652, 296],
+      "frame": [-2, 2524, 1028, 467],
       "layer": 4,
       "phoneOrder": 5,
       "phoneAspect": 2.2069
@@ -187,7 +187,7 @@
       "src": "/media/projects/moonments/images/moonments-wordmark.webp",
       "alt": "The moon over a mountain ridge, with the Moonments wordmark.",
       "crop": [0.0, 2.161, 100.0, 95.679],
-      "frame": [0, 3000, 1028, 584],
+      "frame": [0, 3171, 1028, 584],
       "layer": 16,
       "motion": {
         "y": -19,
@@ -210,7 +210,7 @@
       ],
       "label": "Moonments — image gallery",
       "interval": 3,
-      "frame": [670, 3069, 194, 351],
+      "frame": [670, 3240, 194, 351],
       "layer": 17,
       "motion": {
         "y": 20,
