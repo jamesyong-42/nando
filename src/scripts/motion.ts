@@ -1,7 +1,10 @@
 import type { Motion } from '../lib/schema';
-import { INNER_PROPERTIES, innerProgress, innerStyle } from './lib/inner-parallax';
+import { INNER_PROPERTIES, innerShift, innerStyle, lateBy } from './lib/inner-parallax';
 import { motionProgress, motionStyle, parseMotion } from './lib/scroll-motion';
 import { media } from './lib/preferences';
+
+/** Under this the page counts as at rest again, in px (see `lateBy`). */
+const STILL = 0.5;
 
 interface Entry {
   stage: HTMLElement;
@@ -23,11 +26,18 @@ export function setupScrollMotion() {
   const entries = new Map<HTMLElement, Entry>();
   const nearby = new Set<HTMLElement>();
   let scheduled = 0;
+  /** Where the page was at the last frame, when that was, and how late a paint may be. */
+  let scrolled = window.scrollY;
+  let drawn = 0;
+  let late = 0;
 
-  function draw() {
+  function draw(time: number) {
     scheduled = 0;
     const outer = outerAllowed.matches;
     const inner = innerAllowed.matches;
+    late = lateBy(late, window.scrollY - scrolled, drawn ? time - drawn : 0);
+    scrolled = window.scrollY;
+    drawn = time;
     // Measure everything first, then write, so the browser lays out once per frame.
     const updates = [...nearby].flatMap((element) => {
       const entry = entries.get(element);
@@ -48,7 +58,10 @@ export function setupScrollMotion() {
       }
       if (entry.inner && inner) {
         // Where the card is drawn, including the outer motion computed above.
-        Object.assign(style, innerStyle(innerProgress(rect.top + moveY, rect.height, innerHeight)));
+        Object.assign(
+          style,
+          innerStyle(innerShift(rect.top + moveY, rect.height, innerHeight, late)),
+        );
       }
       return [{ element, style, clear: entry.inner && !inner }];
     });
@@ -57,6 +70,9 @@ export function setupScrollMotion() {
         element.style.setProperty(property, value);
       if (clear) for (const property of INNER_PROPERTIES) element.style.removeProperty(property);
     }
+    // After a fast scroll the media is let go over a few frames more.
+    if (inner && late > STILL) schedule();
+    else late = 0;
   }
 
   function schedule() {

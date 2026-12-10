@@ -151,7 +151,11 @@ The home gallery's featured cards, and the pictures and loops of each case study
 
 Two effects need no WebGL and run in the page itself:
 
-- **Inner parallax** (featured cards only): each card's poster and video drift inside the frame as it crosses the screen (`src/scripts/lib/inner-parallax.ts`; `INNER_TRAVEL` sets the strength, and the media is enlarged by twice that so its edges never show). The cards themselves also travel against the page as it scrolls, by three tenths of its speed (`motion` on each card in `src/data/home.json`: `speed` is that share, `y` how far they go in all).
+- **Inner parallax** (featured cards only): each card's poster and video drift inside the frame as it crosses the screen, at four tenths of the scroll's speed (`src/scripts/lib/inner-parallax.ts`; `INNER` holds the speed and how much larger than its frame the media is).
+  - The media drifts further than it overhangs its frame. What that leaves bare is a part of the frame that is outside the window: the top of a card that is leaving, the foot of one coming in. (The idea and the measures are from rafaelcordeiro.cc: pictures 1.2 times their frames, moving at 0.36 of the scroll's speed.)
+  - A card much shorter than the window is all in view for a while, so its media moves more slowly (`innerSpeed`).
+  - The page scrolls without waiting for scripts, so a drift is painted a frame or two late. The faster the page moves, the more of each frame beyond the window stays covered (`lateBy`, `LATE`); at rest half of the overhang is spare (`INNER.spare`). Film a fast scroll with a loud colour behind the pictures before changing any of these: a bare strip shows for a single frame.
+  - The cards themselves also travel against the page as it scrolls, by three tenths of its speed (`motion` on each card in `src/data/home.json`: `speed` is that share, `y` how far they go in all).
 - **Tilt:** with a mouse, the card leans away in 3D under the pointer and its media shifts against the lean (`src/scripts/lib/tilt.ts`: `TILT_ANGLE`, `TILT_DEPTH`, `TILT_ZOOM`).
 
 The `media-cards` scene (`src/webgl/scenes/media-cards/`) redraws the same pictures in a canvas over each card and adds what a shader can. Its constants are at the top of `material.ts`:

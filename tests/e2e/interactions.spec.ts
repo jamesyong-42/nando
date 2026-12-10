@@ -459,31 +459,34 @@ test.describe('desktop', () => {
 test('card media drifts inside its frame as the page scrolls', async ({ page }) => {
   await page.goto('/home/');
   const card = page.locator('.project-card:not(.desktop-only)').first();
-  // `--inner-shift` is "0 <percent of the frame height>%".
-  const inner = () =>
-    card.evaluate(
-      (element) =>
-        Number.parseFloat(element.style.getPropertyValue('--inner-shift').split(' ')[1] ?? '') /
-        100,
-    );
-  await expect.poll(inner).not.toBeNaN();
-  const before = await inner();
+  const read = () =>
+    card.evaluate((element) => {
+      const frame = element.querySelector('.clip')?.getBoundingClientRect();
+      const media = element.querySelector('.clip > .artwork')?.getBoundingClientRect();
+      // `--inner-shift` is "0 <percent of the frame height>%".
+      const percent = element.style.getPropertyValue('--inner-shift').split(' ')[1] ?? '';
+      if (!frame || !media) return { inner: Number.NaN, bare: Number.NaN, offset: Number.NaN };
+      return {
+        inner: Number.parseFloat(percent) / 100,
+        // Positive if the media leaves bare any of its frame that is in the window: it
+        // drifts further than it overhangs the frame, but only out of sight.
+        bare: Math.max(
+          media.top - Math.max(frame.top, 0),
+          Math.min(frame.bottom, innerHeight) - media.bottom,
+        ),
+        offset: ((media.top + media.bottom) / 2 - (frame.top + frame.bottom) / 2) / frame.height,
+      };
+    });
+  await expect.poll(async () => (await read()).inner).not.toBeNaN();
+  const before = await read();
+  expect(before.bare).toBeLessThanOrEqual(0);
 
   // The card moves up the screen; its media lags behind, so it moves down in the frame.
   await page.evaluate(() => scrollBy(0, 240));
-  await expect.poll(inner).toBeGreaterThan(before);
-  const fit = await card.evaluate((element) => {
-    const frame = element.querySelector('.clip')?.getBoundingClientRect();
-    const media = element.querySelector('.clip > .artwork')?.getBoundingClientRect();
-    if (!frame || !media) return undefined;
-    return {
-      // Positive if the media leaves a gap anywhere inside its frame.
-      gap: Math.max(media.top - frame.top, frame.bottom - media.bottom),
-      offset: ((media.top + media.bottom) / 2 - (frame.top + frame.bottom) / 2) / frame.height,
-    };
-  });
-  expect(fit?.gap).toBeLessThanOrEqual(0);
-  expect(fit?.offset).toBeCloseTo(await inner(), 3);
+  await expect.poll(async () => (await read()).inner).toBeGreaterThan(before.inner);
+  const after = await read();
+  expect(after.bare).toBeLessThanOrEqual(0);
+  expect(after.offset).toBeCloseTo(after.inner, 3);
 });
 
 test.describe('phone', () => {
