@@ -4,6 +4,7 @@ import {
   cropStyle,
   desktopCqw,
   frameStyle,
+  marqueeSeconds,
   phoneCqw,
   phoneFrameStyle,
   RULED,
@@ -89,5 +90,15 @@ describe('carriedRules', () => {
   it('never rules a page solid', () => {
     expect(carriedRules([100, 100.5], 200).length).toBeLessThan(10);
     expect(carriedRules([], 0)).toEqual([]);
+  });
+});
+
+describe('the awards under a heading', () => {
+  it('go by at one pace, whatever their number', () => {
+    const short = marqueeSeconds('The FWA of the month | ');
+    const long = marqueeSeconds('The FWA of the month | '.repeat(12));
+    expect(long / short).toBeCloseTo(12, 0);
+    // About three letters a second, of the two lists that go by in a round.
+    expect(marqueeSeconds('x'.repeat(165))).toBe(100);
   });
 });

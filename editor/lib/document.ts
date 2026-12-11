@@ -210,6 +210,9 @@ export function newFilm(
     ...(from.poster ? { poster: from.poster } : {}),
     ...(from.src ? { src: from.src } : {}),
     ...(from.duration ? { duration: from.duration } : {}),
+    // A film from a file plays by itself, silently, and goes round, as every video of
+    // the site's own does; one from Vimeo waits to be pressed.
+    ...(from.src ? { autoplay: true, loop: true } : {}),
     frame: [box[0], box[1], box[2], box[3]],
     layer: 1,
   };
@@ -240,7 +243,15 @@ export function converted(item: PanelDoc, src: string): PanelDoc {
   ) as Pick<PanelDoc, 'frame' | 'layer'>;
   const poster = item.poster ? { poster: item.poster } : {};
   return item.type === 'clip'
-    ? { type: 'film', label: item.label, ...poster, src, loop: item.loop, ...place }
+    ? {
+        type: 'film',
+        label: item.label,
+        ...poster,
+        src,
+        autoplay: item.autoplay,
+        loop: item.loop,
+        ...place,
+      }
     : {
         type: 'clip',
         src,

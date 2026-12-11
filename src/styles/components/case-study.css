@@ -43,7 +43,9 @@
     display: flex;
     width: max-content;
     white-space: nowrap;
-    animation: marquee 48s linear infinite;
+    /* At a reading pace, the same for a short list and a long one: the page says how
+       long this list takes (`marqueeSeconds()` in src/lib/layout.ts). */
+    animation: marquee var(--marquee-time, 96s) linear infinite;
   }
   .marquee:hover .marquee-track {
     animation-play-state: paused;

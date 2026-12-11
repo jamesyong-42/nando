@@ -1,5 +1,6 @@
 ---
 import Artwork from './Artwork.astro';
+import PlayerControls from './PlayerControls.astro';
 
 interface Props {
   src: string;
@@ -9,6 +10,7 @@ interface Props {
   phonePoster?: string | undefined;
   loop?: boolean | undefined;
   autoplay?: boolean | undefined;
+  /** A silent loop. Without it the clip has sound, and a player's controls. */
   muted?: boolean | undefined;
   /** Inside a link (a gallery card): decorative, no controls. */
   linked?: boolean | undefined;
@@ -28,28 +30,47 @@ const {
   eager = false,
   sizes,
 } = Astro.props;
+const sound = !linked && !muted;
 ---
 
-<div class="clip" data-clip>
+{/* Every clip starts silent: a browser lets nothing else play by itself. One with sound
+    is given it by the visitor (src/scripts/player.ts). */}
+<div
+  class="clip"
+  data-clip
+  data-player={sound ? '' : undefined}
+  data-press={linked ? undefined : ''}
+>
   {poster && <Artwork src={poster} phoneSrc={phonePoster} alt="" eager={eager} sizes={sizes} />}
-  {/* eslint-disable-next-line astro/jsx-a11y/media-has-caption -- clips are silent motion studies */}
   <video
     playsinline
     preload="none"
-    muted={muted}
+    muted
     loop={loop}
-    controls={!linked && (!autoplay || !muted)}
     data-src={src}
     data-phone-src={phoneSrc}
-    data-ambient={autoplay && muted ? '' : undefined}
+    data-ambient={autoplay ? '' : undefined}
     aria-hidden={linked ? 'true' : undefined}
     aria-label={linked ? undefined : label}
   ></video>
-  {!linked && autoplay && muted && (
-    <button type="button" class="media-control clip-toggle" aria-label={`Play or pause ${label}`}>
-      Play
-    </button>
+  {!linked && !sound && (
+    <>
+      {/* What a press on the picture did, shown for a moment in its middle. */}
+      <span class="player-pulse" aria-hidden="true">
+        <span class="play-glyph">
+          <i />
+          <i />
+        </span>
+      </span>
+      <button type="button" class="media-control clip-toggle" aria-label={`Pause ${label}`}>
+        <span class="play-glyph" aria-hidden="true">
+          <i />
+          <i />
+        </span>
+      </button>
+    </>
   )}
+  {sound && <PlayerControls label={label} />}
   {!linked && (
     <noscript>
       <a class="media-control" href={src}>

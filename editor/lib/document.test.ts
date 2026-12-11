@@ -142,6 +142,9 @@ describe('films', () => {
   it('are from Vimeo, from a file, or both, and nothing else', () => {
     const page = (item: ReturnType<typeof newFilm>) => addPanel(newProject('A Page', 1), item).doc;
     expect(project.safeParse(page(newFilm({ vimeo: '123' }, box))).success).toBe(true);
+    // One from a file plays by itself and goes round; one from Vimeo waits to be pressed.
+    expect(newFilm({ src: '/media/a.mp4' }, box)).toMatchObject({ autoplay: true, loop: true });
+    expect(newFilm({ vimeo: '123' }, box)).not.toHaveProperty('autoplay');
     expect(
       project.safeParse(page(newFilm({ src: '/media/a.mp4', duration: 61 }, box))).success,
     ).toBe(true);
@@ -165,6 +168,7 @@ describe('films', () => {
       label: 'Motion clip',
       poster: '/media/a.webp',
       src: '/media/projects/p/videos/films/a.mp4',
+      autoplay: true,
       loop: true,
       frame: [0, 0, 640, 360],
       layer: 7,

@@ -97,7 +97,7 @@
       "label": "BMW M Series — motion study",
       "loop": true,
       "autoplay": true,
-      "muted": true,
+      "muted": false,
       "poster": "/media/projects/bmwmseries/posters/heliport.webp",
       "frame": [-3, 2760, 1028, 300],
       "layer": 4,

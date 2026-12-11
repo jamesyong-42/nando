@@ -383,9 +383,9 @@ test.describe("a case study's pictures and loops", () => {
   /** The frame of each card: what leans, and what holds the canvas. */
   const frames = '.panel[data-card] :is(.card-frame, .clip)';
   const showing = (page: Page) => page.locator(`${frames} > .webgl-surface.showing`);
-  /** A picture that stands on the page, and one that runs off its sides. */
+  /** A picture that stands on the page, and a loop that runs off its sides. */
   const framed = (page: Page) => page.locator('.panel[data-card="framed"]').first();
-  const bleed = (page: Page) => page.locator('.panel[data-card="bleed"]').first();
+  const bleed = (page: Page) => page.locator('.panel[data-card="bleed"]:has(.clip)').first();
 
   test.beforeEach(async ({ page }) => {
     await serveStandInImages(page);
@@ -420,9 +420,9 @@ test.describe("a case study's pictures and loops", () => {
         height: Math.floor(box.height) - 2,
       };
     }
-    async function open(page: Page, query = '') {
+    async function open(page: Page, query = '', path = '/bmwmseries/') {
       // Without the wash: these tests scroll about the page, and must stay on it.
-      await page.goto(`/bmwmseries/?wash=none${query}`);
+      await page.goto(`${path}?wash=none${query}`);
       await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
     }
 
@@ -496,7 +496,8 @@ test.describe("a case study's pictures and loops", () => {
       page,
       errors,
     }) => {
-      await open(page);
+      // A page with a silent loop from one side of the window to the other.
+      await open(page, '', '/microuniverse/');
       const card = bleed(page);
       await bring(card);
       await expect(showing(page)).toHaveCount(0, { timeout: 8_000 });

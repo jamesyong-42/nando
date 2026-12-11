@@ -8,7 +8,7 @@
  * Video dimensions and runtimes come from ffprobe (FFmpeg). Videos are stored in Git
  * LFS, so run `git lfs pull` first in a fresh clone.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -256,6 +256,40 @@ for (const src of pictures) {
     problems.push(`${src} has see-through parts: mark it "cutout": true in src/data/images.json`);
   } else if (marked && !seeThrough) {
     problems.push(`${src} is marked as a cut-out in src/data/images.json, but is opaque`);
+  }
+}
+
+// A clip that is not marked silent (`"muted": false`) is given a player's controls, and
+// its sound when the visitor asks for it (src/scripts/player.ts): there has to be some.
+/** How loud a video gets, in dB; nothing for a file without a sound track. */
+function loudest(file: string): number {
+  const { stderr } = spawnSync(
+    'ffmpeg',
+    [
+      '-hide_banner',
+      '-nostats',
+      '-i',
+      path.join(root, file),
+      '-vn',
+      '-af',
+      'volumedetect',
+      '-f',
+      'null',
+      '-',
+    ],
+    { encoding: 'utf8' },
+  );
+  const volume = /max_volume: (-?[\d.]+) dB/.exec(stderr)?.[1];
+  return volume === undefined ? Number.NEGATIVE_INFINITY : Number(volume);
+}
+/** Under this a sound track is an empty one: digital silence is at −91 dB. */
+const AUDIBLE = -60;
+for (const project of projects) {
+  for (const panel of project.panels) {
+    if (panel.type !== 'clip' || panel.muted || !exists('public' + panel.src)) continue;
+    if (loudest('public' + panel.src) < AUDIBLE) {
+      problems.push(`${panel.src} has no sound: mark the clip silent ("muted": true)`);
+    }
   }
 }
 

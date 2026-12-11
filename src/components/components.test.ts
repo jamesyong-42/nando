@@ -64,6 +64,11 @@ describe('ShowcasePanel films', () => {
     });
     expect(html).toContain('class="local-film"');
     expect(html).not.toContain('data-film=');
+    // It starts silent, under the page's own controls: the browser's are not asked for.
+    expect(html).toContain('data-player');
+    expect(html).toMatch(/<video[^>]* muted/);
+    expect(html).not.toMatch(/<video[^>]* controls/);
+    expect(html).toContain('Sound: <span data-player-said>Off</span>');
   });
 
   it('falls back to Vimeo while the original is missing', async () => {
@@ -113,6 +118,28 @@ describe('ShowcasePanel cards', () => {
     });
     expect(html).toContain('data-card="framed"');
     expect(html).not.toContain('card-frame');
+    // Its picture pauses and plays it; the small button says which.
+    expect(html).toContain('class="media-control clip-toggle"');
+    expect(html).not.toContain('data-player');
+  });
+
+  it('gives a loop with sound a player, and leaves it to the page', async () => {
+    const html = await render({
+      ...position,
+      type: 'clip',
+      src: '/media/projects/bmwmseries/videos/clips/heliport.mp4',
+      label: 'A heliport',
+      loop: true,
+      autoplay: true,
+      muted: false,
+    });
+    expect(html).not.toContain('data-card');
+    expect(html).toContain('data-player');
+    // It starts silent all the same: nothing else may play by itself.
+    expect(html).toMatch(/<video[^>]* muted/);
+    expect(html).not.toMatch(/<video[^>]* controls/);
+    expect(html).toContain('aria-label="Seek: A heliport"');
+    expect(html).not.toContain('clip-toggle');
   });
 
   it('leaves a cut-out and a drawing as the page sets them', async () => {

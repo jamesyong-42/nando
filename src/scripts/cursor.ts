@@ -166,7 +166,10 @@ export function setupCursor() {
       document.documentElement.classList.add('has-cursor');
       ring.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
       const target = event.target instanceof Element ? event.target : null;
-      ring.classList.toggle('over-link', !!target?.closest('a, button, input, summary'));
+      ring.classList.toggle(
+        'over-link',
+        !!target?.closest('a, button, input, summary, [data-press]'),
+      );
       trail.push(point);
       pointer = point;
       if (watch === false) watchPen();

@@ -7,6 +7,7 @@ import { desktopCqw, frameStyle, phoneFrameStyle } from '../lib/layout';
 import type { Panel } from '../lib/portfolio';
 import Artwork from './Artwork.astro';
 import Clip from './Clip.astro';
+import PlayerControls from './PlayerControls.astro';
 import RichCopy from './RichCopy.astro';
 
 interface Props {
@@ -78,11 +79,13 @@ const style = {
     )}
     {panel.type === 'clip' && <Clip {...panel} sizes={sizes} eager={index === 0} />}
     {panel.type === 'film' && localFilm && (
-      <div class="film" data-clip>
-        {/* eslint-disable-next-line astro/jsx-a11y/media-has-caption -- caption files have not been supplied yet; add a <track kind="captions"> when they are */}
+      // A film from its own file plays silently until the visitor gives it its sound
+      // (src/scripts/player.ts); the controls are the site's own. Caption files have not
+      // been supplied yet: add a <track kind="captions"> when they are.
+      <div class="film" data-clip data-player data-press>
         <video
           class="local-film"
-          controls
+          muted
           playsinline
           preload="none"
           poster={smallPoster ?? panel.poster}
@@ -91,11 +94,14 @@ const style = {
           src={localFilm}
           loop={panel.loop}
           aria-label={panel.label}
-          data-film-file={panel.vimeo ?? ''}
           data-ambient={panel.autoplay ? '' : undefined}
-        >
-          <a href={localFilm}>Open {panel.label}</a>
-        </video>
+        />
+        <PlayerControls label={panel.label} />
+        <noscript>
+          <a class="media-control" href={localFilm}>
+            Play film
+          </a>
+        </noscript>
       </div>
     )}
     {panel.type === 'film' && !localFilm && !panel.vimeo && (

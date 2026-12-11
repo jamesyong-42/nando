@@ -44,7 +44,7 @@
       "phoneOrder": 2,
       "phoneAspect": 1.7722,
       "autoplay": true,
-      "loop": false,
+      "loop": true,
       "src": "/media/projects/loveyourballs/videos/films/love-your-balls.mp4",
       "duration": 105,
       "sourceUrl": "https://vimeo.com/1246265274"

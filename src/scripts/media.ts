@@ -1,9 +1,24 @@
 import { media, PHONE, prefersSaveData, REDUCED_MOTION } from './lib/preferences';
 
+/** Shows for a moment, in the middle of a video, what a press on its picture did. */
+export function pulse(holder: Element, did: 'play' | 'pause' | 'sound') {
+  const mark = holder.querySelector<HTMLElement>('.player-pulse');
+  if (!mark) return;
+  delete mark.dataset.pulse;
+  // Laid out without it, for the animation to start over.
+  mark.getBoundingClientRect();
+  mark.dataset.pulse = did;
+}
+
 /**
- * Ambient clips and local films load only when they scroll into view and pause when
- * they leave it. Clips marked `data-ambient` autoplay muted unless the visitor prefers
- * reduced motion or reduced data, or has paused them.
+ * Clips and films from the site's own files load only when they scroll into view and
+ * pause when they leave it. Those marked `data-ambient` play by themselves, silently,
+ * unless the visitor prefers reduced motion or reduced data, or has paused them.
+ *
+ * Each holder (`data-clip`) says what its video is doing, for the styles and for the
+ * player of a video with sound (src/scripts/player.ts): `data-playing`, `data-started`
+ * once it has ever played, and `data-held` while it is left for the visitor to start.
+ * A silent clip is paused and played by a press on its picture or on its button.
  */
 function setupClips() {
   const reducedMotion = media(REDUCED_MOTION);
@@ -13,7 +28,29 @@ function setupClips() {
   const pausedByVisitor = new WeakSet<HTMLVideoElement>();
   const automaticPauses = new WeakSet<HTMLVideoElement>();
   const started = new WeakSet<HTMLVideoElement>();
+  /** Videos the browser would not start by itself (a phone that saves power). */
+  const refused = new WeakSet<HTMLVideoElement>();
 
+  /** Whether a video is left for the visitor to start. */
+  const waits = (video: HTMLVideoElement) =>
+    !video.hasAttribute('data-ambient') ||
+    reducedMotion.matches ||
+    prefersSaveData() ||
+    pausedByVisitor.has(video) ||
+    refused.has(video);
+  function show(video: HTMLVideoElement) {
+    const holder = video.closest<HTMLElement>('[data-clip]');
+    if (!holder) return;
+    holder.toggleAttribute('data-playing', !video.paused);
+    holder.toggleAttribute('data-started', started.has(video));
+    holder.toggleAttribute('data-held', video.paused && (video.ended || waits(video)));
+    holder
+      .querySelector('.clip-toggle')
+      ?.setAttribute(
+        'aria-label',
+        `${video.paused ? 'Play' : 'Pause'} ${video.getAttribute('aria-label') ?? ''}`.trim(),
+      );
+  }
   function pause(video: HTMLVideoElement) {
     if (!video.paused) {
       automaticPauses.add(video);
@@ -26,22 +63,30 @@ function setupClips() {
     const src = (phone.matches ? video.dataset.phoneSrc : undefined) || video.dataset.src;
     if (src && video.getAttribute('src') !== src) video.src = src;
   }
+  /** Plays a video by itself: with its sound if it was given it, silently if not allowed. */
+  function start(video: HTMLVideoElement) {
+    void video.play().catch((error: unknown) => {
+      // Anything else is a pause that came before the video could start.
+      if (!(error instanceof DOMException) || error.name !== 'NotAllowedError') return;
+      if (video.muted) {
+        refused.add(video);
+        show(video);
+      } else {
+        video.muted = true;
+        start(video);
+      }
+    });
+  }
   function update(video: HTMLVideoElement) {
     if (!visible.has(video) || document.hidden) {
       pause(video);
+      // Out of sight its sound goes too: it comes back as it began, playing silently.
+      if (!visible.has(video)) video.muted = true;
       return;
     }
     load(video);
-    if (
-      !video.hasAttribute('data-ambient') ||
-      reducedMotion.matches ||
-      prefersSaveData() ||
-      pausedByVisitor.has(video)
-    ) {
-      return;
-    }
-    if (video.hasAttribute('data-film-file') && !started.has(video)) video.muted = true;
-    if (video.muted) void video.play().catch(() => {});
+    if (waits(video)) show(video);
+    else start(video);
   }
   const observer = new IntersectionObserver(
     (entries) => {
@@ -56,10 +101,12 @@ function setupClips() {
   );
 
   for (const video of clips) {
-    const toggle = video.parentElement?.querySelector<HTMLButtonElement>('.clip-toggle');
+    const holder = video.closest<HTMLElement>('[data-clip]');
+    const toggle = holder?.querySelector<HTMLButtonElement>('.clip-toggle');
     video.addEventListener('play', () => {
       started.add(video);
       pausedByVisitor.delete(video);
+      refused.delete(video);
     });
     video.addEventListener('pause', () => {
       if (!automaticPauses.delete(video) && !video.ended) pausedByVisitor.add(video);
@@ -67,20 +114,27 @@ function setupClips() {
     video.addEventListener('loadeddata', () => video.classList.add('ready'));
     video.addEventListener('error', () => video.classList.remove('ready'));
     for (const type of ['play', 'pause', 'ended']) {
-      video.addEventListener(type, () => {
-        if (toggle) toggle.textContent = video.paused ? 'Play' : 'Pause';
-      });
+      video.addEventListener(type, () => show(video));
     }
-    toggle?.addEventListener('click', () => {
+    /** Pauses a clip that plays, plays one that does not. */
+    const flip = () => {
       if (!video.paused) {
-        pausedByVisitor.add(video);
         video.pause();
         return;
       }
-      pausedByVisitor.delete(video);
       load(video);
       void video.play().catch(() => {});
-    });
+    };
+    toggle?.addEventListener('click', flip);
+    // The picture is the larger button: the small one is for the keyboard, and says
+    // what a press will do.
+    if (toggle) {
+      holder?.addEventListener('click', (event) => {
+        if (event.target instanceof Element && event.target.closest('button, a')) return;
+        flip();
+        pulse(holder, video.paused ? 'pause' : 'play');
+      });
+    }
     observer.observe(video);
   }
   document.addEventListener('visibilitychange', () => visible.forEach(update));
@@ -91,6 +145,17 @@ function setupClips() {
       else update(video);
     }
   });
+
+  // The player of a video with sound is fetched only by a page that has one. Without
+  // it, the browser's own controls.
+  const players = clips.filter((video) => video.closest('[data-player]'));
+  if (players.length) {
+    import('./player')
+      .then(({ setupPlayers }) => setupPlayers(pulse))
+      .catch(() => {
+        for (const video of players) video.controls = true;
+      });
+  }
 }
 
 /** A slideshow that advances while visible, with previous/pause/next controls. */

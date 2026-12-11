@@ -18,6 +18,18 @@ export function desktopCqw(units: number) {
   return `${units / DESKTOP_UNITS_PER_PERCENT}cqw`;
 }
 
+/** How many letters of a case study's awards go by in a second. */
+const MARQUEE_PACE = 3.3;
+
+/**
+ * How long the awards under a case study's heading take to go round, in seconds: the
+ * same pace whatever the list's length. `text` is what is repeated; the animation moves
+ * two of them (see `.marquee-track` in case-study.css).
+ */
+export function marqueeSeconds(text: string) {
+  return Math.round((2 * text.length) / MARQUEE_PACE);
+}
+
 /** A length on the phone canvas, in cqw. */
 export function phoneCqw(units: number) {
   return `${units / PHONE_UNITS_PER_PERCENT}cqw`;

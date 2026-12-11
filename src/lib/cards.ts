@@ -28,7 +28,8 @@ export function panelCard(panel: Panel, cutout = false): CardKind | undefined {
   // The effects are for a mouse, and phones never show a phone-only panel to one.
   if (panel.phoneOnly) return undefined;
   if (panel.type === 'clip') {
-    // Any other clip has the browser's controls on it.
+    // A clip with sound has a player's controls on it (src/scripts/player.ts), and one
+    // that waits to be started shows its poster.
     if (!panel.autoplay || !panel.muted) return undefined;
   } else if (panel.type === 'image') {
     if (cutout || /\.(svg|gif)$/i.test(panel.src)) return undefined;

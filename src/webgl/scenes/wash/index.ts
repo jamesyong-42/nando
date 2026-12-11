@@ -440,7 +440,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     materials.em.value = Number.parseFloat(style.fontSize) * ratio;
     materials.grow.value = paintedGrowth(navigator.userAgent, materials.em.value);
     tone.setStyle(
-      getComputedStyle(root).getPropertyValue('--splash').trim() || '#ffd700',
+      getComputedStyle(root).getPropertyValue('--splash').trim() || '#eaff00',
       LinearSRGBColorSpace,
     );
     materials.colour.value.set(tone.r, tone.g, tone.b);

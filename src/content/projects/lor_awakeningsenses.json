@@ -18,7 +18,7 @@
       "phoneOrder": 1,
       "phoneAspect": 1.764,
       "autoplay": true,
-      "loop": false,
+      "loop": true,
       "src": "/media/projects/lor_awakeningsenses/videos/films/lor-sensorial-awakening.mp4",
       "duration": 20,
       "sourceUrl": "https://vimeo.com/870246765"

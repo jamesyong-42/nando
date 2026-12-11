@@ -4,8 +4,10 @@
    moment in which the next page has opened and the scene has yet to start there. */
 @layer components {
   :root {
-    /* The original site's page wipe. */
-    --splash: #ffd700;
+    /* The acid of the headings, in its plain colour: `--acid` itself is dark in the
+       high-contrast colours, where the heading the wash carries, in ink, could not be
+       read on it. */
+    --splash: #eaff00;
   }
   .wash {
     position: fixed;

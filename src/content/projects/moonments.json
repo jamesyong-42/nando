@@ -44,7 +44,7 @@
       "label": "Moonments — motion study",
       "loop": true,
       "autoplay": true,
-      "muted": true,
+      "muted": false,
       "poster": "/media/projects/moonments/posters/mobile-demo.webp",
       "frame": [22, 1200, 500, 500],
       "layer": 7,

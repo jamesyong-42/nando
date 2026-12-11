@@ -1,4 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import { STAND_IN_VIDEO } from './stand-in-video';
 
 /**
  * Shared fixtures for browser tests.
@@ -65,6 +66,30 @@ export async function serveStandInImages(page: Page) {
   await page.route(/\/media\/.*\.(avif|webp|jpe?g|png)(\?|$)/, (route) =>
     route.fulfill({ contentType: 'image/png', body: STAND_IN_IMAGE }),
   );
+}
+
+/**
+ * Answers every request for one of the site's videos with two seconds of a test card
+ * with a tone. For tests of what plays them: the real files are not there in CI, and
+ * the test browser cannot play their format.
+ */
+export async function serveStandInVideos(page: Page) {
+  const body = Buffer.from(STAND_IN_VIDEO, 'base64');
+  await page.route(/\/media\/.*\.(mp4|webm)(\?|$)/, (route) => {
+    // In parts, as a server gives a video: a browser cannot seek in one it was not.
+    const range = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range ?? '');
+    const from = Number(range?.[1] ?? 0);
+    const to = range?.[2] ? Number(range[2]) : body.length - 1;
+    return route.fulfill({
+      status: range ? 206 : 200,
+      contentType: 'video/webm',
+      headers: {
+        'accept-ranges': 'bytes',
+        ...(range && { 'content-range': `bytes ${from}-${to}/${body.length}` }),
+      },
+      body: body.subarray(from, to + 1),
+    });
+  });
 }
 
 /**

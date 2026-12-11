@@ -20,14 +20,14 @@ Portfolio of creative director Nando Correa: a static Astro 7 site rebuilt pixel
 - **TypeScript is pinned to 6.0.x on purpose.** `@astrojs/check` and `typescript-eslint` do not support TypeScript 7 yet.
 - **pnpm 12.** Settings live in `pnpm-workspace.yaml`. Dependency build scripts are blocked (`allowBuilds`), and releases younger than a day are skipped (`minimumReleaseAge`). If an install fails on a fresh release, wait; don't loosen the policy.
 - **Node runs `scripts/*.ts` directly** (type stripping). There, use `import type` for types and write `.ts` extensions in relative imports.
-- **Binary media is in Git LFS** (`.gitattributes`). CI checks out pointer files only, so tests must never depend on media content. Videos are blocked in browser tests.
+- **Binary media is in Git LFS** (`.gitattributes`). CI checks out pointer files only, so tests must never depend on media content. Videos are blocked in browser tests, except where a test serves a stand-in (`serveStandInVideos`).
 
 ## Map
 
 ```
 src/pages/            /, /intro/ (opening spread + gallery), /home/, /[slug]/ (case studies), /contact/
 src/layouts/Site.astro  <head>, nav, global script; the only global CSS import
-src/components/       Home, Intro, ShowcasePanel (one case-study panel), Artwork, Clip, WebGLScene, ScrollCue, SoundToggle…
+src/components/       Home, Intro, ShowcasePanel (one case-study panel), Artwork, Clip, PlayerControls, WebGLScene, ScrollCue…
 src/content/projects/ one JSON file per case study; the file name is the slug
 src/data/             site JSON + index.ts (validated exports: import data from here, never the JSON)
 src/lib/schema.ts     Zod data model for every JSON file (also used by scripts/media.ts)
@@ -134,6 +134,15 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - The scroll cue (`ScrollCue.astro`, `src/scripts/scroll-cue.ts`) shows by the clock, so browser tests run without it (`cue` in `tests/e2e/fixtures.ts`; `?cue=off`) and the visual tests hide it. It is `mix-blend-mode: difference` in a colour worked out from `--paper` and `--ink`: change those and it changes.
   - The sound's state is on the document (`data-audio`: absent, `on`, `playing`), not on its buttons, so both of them and the head script agree. Never name that attribute `data-sound`: that marks the buttons.
   - The choice of sound is kept for the visit (`sessionStorage`). The audio context is made as the page opens when the sound is on, which logs a warning in Chrome where no activation was carried over (a reload); that is expected.
+- **The site's own videos** are not scenes either (`src/scripts/media.ts`, `src/scripts/player.ts`, `player.css`; the README has the full account). All of them start by themselves, silently, and go round; Vimeo's films keep Vimeo's player.
+  - A video with sound is a film from a file, or a clip with `"muted": false`. Its holder is marked `data-player` and gets `PlayerControls.astro`; a silent loop gets the small pill, and its picture pauses and plays it. `<video>` always carries `muted` in the markup: sound is only ever given by the visitor.
+  - `media.ts` (on every page) loads, starts and pauses every video and says what it is doing on its holder: `data-playing`, `data-started`, `data-held` (left for the visitor to start). The styles and the player go by those; a new state belongs there.
+  - `player.ts` is fetched by `media.ts` only on a page with a player. Never import it from an entry script: the eager budget has well under 1 KB to spare.
+  - What a press does is `pressed()` in `src/scripts/lib/player.ts`: the picture turns the sound on first, then pauses and plays; the buttons do what they say.
+  - The controls are unseen by `opacity` and `pointer-events`, never by `visibility` or `display`: the keyboard has to reach them while they are away.
+  - The container for the controls' queries is `.player-ui`, not the holder: a panel's own lengths are in `cqw` of `.composition`.
+  - A clip with sound is not a card (`panelCard()`): no canvas redraws it. Change the mark and the page changes with it.
+  - Browser tests answer video requests with `serveStandInVideos` (`tests/e2e/fixtures.ts`): the test browser cannot play MP4, and CI has no media. To see the real files, use installed Chrome (`channel: 'chrome'`).
 - **The heart** is the site's secret: a heart drawn with the cursor's trail is answered (the README has the full account). Nothing on a page may give it away.
   - `src/scripts/lib/heart-gesture.ts` finds a loop in the pen's path and judges it; its limits are in `HEART`. Change one only with drawings in hand: `?heart=debug` shows what each loop measured and collects them. Drawings by hand, hearts and what was not meant as one, are in `src/scripts/lib/heart-drawings.json` (in the format the debug mode saves; not formatted by Prettier), and the unit tests replay them beside the shapes that must not pass. A saved drawing holds the pen's last six seconds: cut away a heart drawn just before something marked as none.
   - A looser limit lets in what is no heart sooner than it lets in more hearts: a half-drawn heart joined to the stroke that led to it, a notched square, one loop of an ∞. Check a change against shapes like those, drawn with a stroke leading up to them, not only against hearts.

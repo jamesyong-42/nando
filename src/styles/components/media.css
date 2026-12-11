@@ -1,5 +1,6 @@
 /* Artwork, ambient clips, films, slideshows and the scrubbable image sequence.
-   Behaviour lives in src/scripts/media.ts and src/scripts/films.ts. */
+   Behaviour lives in src/scripts/media.ts and src/scripts/films.ts. What plays a video
+   from the site's own files is in player.css. */
 @layer components {
   .artwork,
   .clip,
@@ -41,12 +42,8 @@
     opacity: 0;
   }
   .clip video.ready,
-  .clip video[controls],
   .sequence video.ready {
     opacity: 1;
-  }
-  .clip video[controls]:not(.ready) {
-    background: transparent;
   }
   .media-control {
     position: absolute;
@@ -75,7 +72,7 @@
       color 0.2s 0.06s,
       scale 0.18s cubic-bezier(0.3, 0.7, 0.2, 1);
   }
-  .clip:is(:hover, :focus-within) .clip-toggle {
+  .clip:is(:hover, :has(:focus-visible)) .clip-toggle {
     opacity: 1;
   }
 

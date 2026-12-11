@@ -1,0 +1,515 @@
+/* What plays a video from the site's own files (src/scripts/media.ts, and for one with
+   sound src/scripts/player.ts and src/components/PlayerControls.astro).
+   - A silent loop is paused and played by a press on its picture: a small round pill
+     says which, and for the keyboard is the button.
+   - A video with sound plays silently until the visitor gives it its sound. Its
+     controls are the site's own things: the three dots of the sound, the dark pills,
+     and along the picture's lower edge a line in the acid colour that says how far it
+     has played, and is taken hold of to change that.
+   The script says on the holder (`data-clip`) what the video is doing: `data-playing`,
+   `data-started` once it has ever played, `data-held` while it waits for the visitor,
+   `data-sound` while its sound is on, `data-awake` while the pointer moves over it,
+   `data-invites` for the moment in which the dots say what they are.
+   Must stay after controls.css and media.css: the pills are theirs. */
+@layer components {
+  /* A picture that is a button: pressed, it pauses, plays, or turns the sound on. */
+  [data-press] {
+    cursor: pointer;
+  }
+  .has-cursor [data-press] {
+    cursor: none;
+  }
+
+  /* Two bars that close into a triangle: what a press will do. Each half is cut from a
+     whole number of pixels, so that the halves of the triangle meet without a seam. */
+  .play-glyph {
+    --glyph: 10px;
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: var(--glyph);
+    height: calc(var(--glyph) * 1.2);
+    /* A triangle looks centred a little right of its box's middle. */
+    translate: calc(var(--glyph) * 0.1) 0;
+    transition: translate 0.32s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .play-glyph i {
+    background: currentcolor;
+    transition: clip-path 0.32s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .play-glyph i:first-child {
+    clip-path: polygon(0 0, 100% 25%, 100% 75%, 0 100%);
+  }
+  .play-glyph i:last-child {
+    clip-path: polygon(0 25%, 100% 50%, 100% 50%, 0 75%);
+  }
+  [data-playing] .play-glyph {
+    translate: none;
+  }
+  [data-playing] .play-glyph i:first-child {
+    clip-path: polygon(0 0, 60% 0, 60% 100%, 0 100%);
+  }
+  [data-playing] .play-glyph i:last-child {
+    clip-path: polygon(40% 0, 100% 0, 100% 100%, 40% 100%);
+  }
+
+  /* The pill of a silent loop: there under the pointer or the keyboard, and for as long
+     as the loop is paused. */
+  .clip-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: 0;
+  }
+  .clip[data-held] .clip-toggle {
+    opacity: 1;
+  }
+
+  /* What a press on the picture did, for a moment in its middle: it swells in, and
+     goes as it grows on. */
+  .player-pulse {
+    position: absolute;
+    z-index: 1;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: 3.4rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.55);
+    color: #fff;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .player-pulse > * {
+    grid-area: 1 / 1;
+  }
+  .player-pulse[data-pulse] {
+    animation: player-pulse 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+  @keyframes player-pulse {
+    0% {
+      opacity: 0;
+      scale: 0.6;
+    }
+    22% {
+      opacity: 1;
+      scale: 1.1;
+    }
+    40% {
+      opacity: 1;
+      scale: 1;
+    }
+    100% {
+      opacity: 0;
+      scale: 1.3;
+    }
+  }
+  /* It shows what was done, not what the next press will do. */
+  .player-pulse .play-glyph {
+    --glyph: 18px;
+  }
+  [data-clip] .player-pulse .play-glyph,
+  [data-clip] .player-pulse .play-glyph i {
+    transition: none;
+  }
+  [data-clip] .player-pulse[data-pulse='play'] .play-glyph {
+    translate: calc(var(--glyph) * 0.1) 0;
+  }
+  [data-clip] .player-pulse[data-pulse='play'] .play-glyph i:first-child {
+    clip-path: polygon(0 0, 100% 25%, 100% 75%, 0 100%);
+  }
+  [data-clip] .player-pulse[data-pulse='play'] .play-glyph i:last-child {
+    clip-path: polygon(0 25%, 100% 50%, 100% 50%, 0 75%);
+  }
+  [data-clip] .player-pulse[data-pulse='pause'] .play-glyph {
+    translate: none;
+  }
+  [data-clip] .player-pulse[data-pulse='pause'] .play-glyph i:first-child {
+    clip-path: polygon(0 0, 60% 0, 60% 100%, 0 100%);
+  }
+  [data-clip] .player-pulse[data-pulse='pause'] .play-glyph i:last-child {
+    clip-path: polygon(40% 0, 100% 0, 100% 100%, 40% 100%);
+  }
+  .player-pulse .player-bars,
+  .player-pulse[data-pulse='sound'] .play-glyph {
+    display: none;
+  }
+  .player-pulse[data-pulse='sound'] .player-bars {
+    display: flex;
+    --u: calc(5px / 6.5);
+  }
+  .player-pulse .player-bars i {
+    clip-path: inset(var(--full) 0 round 1em);
+  }
+
+  /* The sound's three dots, as at the top of every page (sound.css, whose measures and
+     figures these are), in a size whose dots are whole pixels. They stand up as bars
+     under the pointer, and play the figure while the video is heard. */
+  .player-bars {
+    --u: calc(3px / 6.5);
+    flex: none;
+    display: flex;
+    gap: calc(6.5 * var(--u));
+    height: calc(31.5 * var(--u));
+  }
+  .player-bars i {
+    width: calc(6.5 * var(--u));
+    border-radius: 1em;
+    background: currentcolor;
+    --dot: 39.68%;
+    clip-path: inset(var(--dot) 0 round 1em);
+    transition: clip-path 0.4s cubic-bezier(0.3, 1.5, 0.4, 1) calc(var(--n) * 40ms);
+  }
+  .player-bars i:nth-child(1) {
+    --n: 0;
+    --full: 6.3%;
+    --mid: 14.8%;
+  }
+  .player-bars i:nth-child(2) {
+    --n: 1;
+    --full: 14.1%;
+    --mid: 20.5%;
+  }
+  .player-bars i:nth-child(3) {
+    --n: 2;
+    --full: 0%;
+    --mid: 9.9%;
+  }
+  .player-sound:focus-visible .player-bars i {
+    clip-path: inset(var(--full) 0 round 1em);
+  }
+  /* On, and paused: they wait half up. */
+  [data-sound] .player-sound .player-bars i {
+    clip-path: inset(var(--mid) 0 round 1em);
+  }
+  [data-sound][data-playing] .player-sound .player-bars i {
+    animation: sound-figure 2.2s ease-in-out calc(var(--n) * 90ms) infinite;
+  }
+
+  /* The controls lie over the picture and take no press themselves: the picture under
+     them does. A container, for a narrow picture to leave some of them out. */
+  .player-ui {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    container-type: size;
+    pointer-events: none;
+    /* Presses that follow each other fast must not select its words. */
+    user-select: none;
+    font-family: Arial, sans-serif;
+    font-size: 0.85rem;
+  }
+  .player-row {
+    position: absolute;
+    z-index: 1;
+    inset: auto 0.6rem calc(0.6rem + 6px);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  /* They come with the pointer or the keyboard, and stay while the video is paused; a
+     video that has yet to be started has only its disc. Never hidden from the keyboard:
+     only unseen, and out of the pointer's way. */
+  .player-row > * {
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-player]:is([data-started]:is([data-awake], [data-held]), :has(:focus-visible)) .player-row > *,
+  /* The dots alone stay on a video that plays silently: there is sound to be had. */
+  [data-player]:not([data-sound], [data-held]) .player-row > .player-sound {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .player-row .media-control {
+    position: static;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.1rem;
+    min-width: 2.1rem;
+    padding: 0;
+    font-size: inherit;
+    /* The pill's own four (controls.css), which the rules there time by their order,
+       and after them the coming and going. */
+    transition:
+      background-size 0.42s cubic-bezier(0.3, 0.7, 0.2, 1),
+      background-color 0s,
+      color 0.2s 0.08s,
+      scale 0.45s cubic-bezier(0.3, 2.2, 0.4, 1),
+      opacity 0.25s ease;
+  }
+  .player-row .player-sound {
+    padding: 0 0.58rem;
+  }
+  /* The sound's words open out of its dots as the other controls come. */
+  .player-word {
+    display: grid;
+    grid-template-columns: 0fr;
+    transition: grid-template-columns 0.36s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .player-word > span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .player-word > span::before {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+  }
+  [data-player]:is(
+      [data-started]:is([data-awake], [data-invites], [data-held]),
+      :has(:focus-visible)
+    )
+    .player-word {
+    grid-template-columns: 1fr;
+  }
+  .player-time {
+    margin-left: auto;
+    padding: 0 0.8em;
+    height: 2.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    border-radius: 2rem;
+    background: rgb(20 20 20 / 0.85);
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition: opacity 0.25s ease;
+  }
+  .player-full svg {
+    width: 0.9rem;
+    height: 0.9rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .player-full-out,
+  [data-player]:fullscreen .player-full-in {
+    display: none;
+  }
+  [data-player]:fullscreen .player-full-out {
+    display: inline;
+  }
+
+  /* The line along the lower edge: a hair while the video plays untouched, a rail with
+     what is loaded on it once the controls are there, thicker under the pointer, with a
+     knob to take hold of. The range input over it is what is pressed, dragged and
+     focused; it is not seen. */
+  .player-line {
+    --line: 2px;
+    position: absolute;
+    inset: auto 0 0;
+    height: 1rem;
+    pointer-events: auto;
+  }
+  [data-player]:is([data-started]:is([data-awake], [data-held]), :has(:focus-visible))
+    .player-line {
+    --line: 4px;
+  }
+  .player-line:has(:focus-visible),
+  [data-scrub] .player-line {
+    --line: 6px;
+  }
+  .player-line::before,
+  .player-loaded,
+  .player-played {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--line);
+    transform-origin: 0 50%;
+    transition:
+      height 0.2s ease,
+      opacity 0.25s ease;
+  }
+  .player-line::before {
+    background: rgb(255 255 255 / 0.28);
+    opacity: 0;
+  }
+  .player-loaded {
+    background: rgb(255 255 255 / 0.4);
+    transform: scaleX(var(--loaded, 0));
+    opacity: 0;
+  }
+  [data-player]:is([data-started]:is([data-awake], [data-held]), :has(:focus-visible))
+    .player-line::before,
+  [data-player]:is([data-started]:is([data-awake], [data-held]), :has(:focus-visible))
+    .player-loaded {
+    opacity: 1;
+  }
+  /* The acid of the headings, as the button of a film's poster takes it. A video says
+     where it is a few times a second: the line runs on between. */
+  .player-played {
+    background: #eaff00;
+    transform: scaleX(var(--played, 0));
+    transition:
+      height 0.2s ease,
+      transform 0.26s linear;
+  }
+  [data-scrub] .player-played {
+    transition: height 0.2s ease;
+  }
+  .player-knob {
+    position: absolute;
+    bottom: calc(var(--line) / 2 - 6px);
+    left: calc(var(--played, 0) * 100% - 6px);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #eaff00;
+    scale: 0;
+    transition:
+      scale 0.35s cubic-bezier(0.3, 1.5, 0.4, 1),
+      left 0.26s linear;
+  }
+  [data-scrub] .player-knob {
+    transition: scale 0.35s cubic-bezier(0.3, 1.5, 0.4, 1);
+  }
+  .player-line:has(:focus-visible) .player-knob,
+  [data-scrub] .player-knob {
+    scale: 1;
+  }
+  .player-line:has(:focus-visible) {
+    outline: 2px solid #eaff00;
+    outline-offset: -2px;
+  }
+  .player-line input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .has-cursor .player-line input {
+    cursor: none;
+  }
+
+  /* A video that waits to be started (motion or data are spared, or it does not play
+     by itself): its poster, and the disc of a film's poster. */
+  .player-ui .player-start {
+    display: none;
+  }
+  [data-held]:not([data-started]) > .player-ui .player-start {
+    display: grid;
+  }
+  [data-held]:not([data-started]) > .player-ui .player-line {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .player-sound:hover .player-bars i {
+      clip-path: inset(var(--full) 0 round 1em);
+    }
+    .player-line:hover {
+      --line: 6px;
+    }
+    .player-line:hover .player-knob {
+      scale: 1;
+    }
+    [data-held]:not([data-started]):hover > .player-ui .player-start {
+      scale: 1.12;
+      background: #eaff00;
+      color: #141414;
+    }
+  }
+  [data-held]:not([data-started]):active > .player-ui .player-start {
+    scale: 0.96;
+  }
+
+  /* Full screen: the whole picture on black, under the system's own pointer (the
+     page's is not in there), which goes with the controls. */
+  [data-player]:fullscreen {
+    background: #000;
+  }
+  [data-player]:fullscreen video {
+    object-fit: contain;
+  }
+  [data-player]:fullscreen .artwork {
+    display: none;
+  }
+  .has-cursor [data-player]:fullscreen,
+  .has-cursor [data-player]:fullscreen :is(button, input) {
+    cursor: pointer;
+  }
+  .has-cursor [data-player]:fullscreen:not([data-awake], [data-held]) {
+    cursor: none;
+  }
+
+  /* A narrow picture has no room for the words, a narrower one none for the time. */
+  @container (max-width: 330px) {
+    .player-row .player-word {
+      grid-template-columns: 0fr;
+    }
+  }
+  @container (max-width: 235px) {
+    .player-time {
+      display: none;
+    }
+  }
+
+  /* Under a finger the controls are larger. */
+  @media (pointer: coarse) {
+    .player-row .media-control,
+    .player-time {
+      height: 2.75rem;
+      min-width: 2.75rem;
+    }
+    .clip-toggle {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+    .player-line {
+      height: 1.75rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .player-pulse[data-pulse] {
+      animation: none;
+    }
+    [data-sound][data-playing] .player-sound .player-bars i {
+      animation: none;
+    }
+    .player-played,
+    .player-knob,
+    .player-word,
+    .play-glyph,
+    .play-glyph i {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .player-time {
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+    .player-bars i,
+    .play-glyph i {
+      background: ButtonText;
+    }
+    .player-line::before {
+      background: CanvasText;
+    }
+    .player-played,
+    .player-knob {
+      background: Highlight;
+    }
+  }
+  @media print {
+    .player-ui,
+    .player-pulse {
+      display: none;
+    }
+  }
+}

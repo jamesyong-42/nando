@@ -3,7 +3,7 @@ import Site from '../layouts/Site.astro';
 import ShowcasePanel from '../components/ShowcasePanel.astro';
 import PageFooter from '../components/PageFooter.astro';
 import WebGLScene from '../components/WebGLScene.astro';
-import { carriedRules, desktopCqw, phoneCqw, phoneFrameStyle } from '../lib/layout';
+import { carriedRules, desktopCqw, marqueeSeconds, phoneCqw, phoneFrameStyle } from '../lib/layout';
 import { headingLines, projectLink, projectsInOrder, type Project } from '../lib/portfolio';
 
 export async function getStaticPaths() {
@@ -60,7 +60,10 @@ const preview =
         </h1>
         {awards && (
           <div class="marquee" aria-label="Awards">
-            <div class="marquee-track">
+            <div
+              class="marquee-track"
+              style={{ '--marquee-time': `${marqueeSeconds(`${awards.join(' | ')} | `)}s` }}
+            >
               {[0, 1, 2, 3].map((i) => (
                 <span aria-hidden={i > 0 ? 'true' : undefined}>{awards.join(' | ')} |&nbsp;</span>
               ))}

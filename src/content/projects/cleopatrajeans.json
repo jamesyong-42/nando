@@ -164,7 +164,7 @@
       "layer": 1,
       "phoneOrder": 9,
       "phoneAspect": 1.775,
-      "autoplay": false,
+      "autoplay": true,
       "loop": true,
       "src": "/media/projects/cleopatrajeans/videos/films/cleopatras-jeans.mp4",
       "duration": 133,

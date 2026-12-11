@@ -1,0 +1,86 @@
+---
+/**
+ * The controls of a video with sound, over its picture (src/scripts/player.ts,
+ * src/styles/components/player.css): the sound's dots, a button to pause and play, the
+ * time, the full screen, and a line along the picture's lower edge to see and change
+ * how far it has played. The script shows them: a page without it has the link in
+ * `<noscript>` beside the video.
+ */
+interface Props {
+  /** What the video is: said with each control, for a page with several. */
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<div class="player-ui" data-player-ui role="group" aria-label={`Player: ${label}`} hidden>
+  {/* Where a video waits to be started: the disc of a film's poster. */}
+  <span class="play-icon player-start" aria-hidden="true">
+    ▶
+  </span>
+  {/* What a press on the picture did, shown for a moment where it was pressed. */}
+  <span class="player-pulse" aria-hidden="true">
+    <span class="play-glyph">
+      <i></i>
+      <i></i>
+    </span>
+    <span class="player-bars">
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
+  </span>
+  <div class="player-row">
+    <button type="button" class="media-control player-sound" data-player-sound aria-pressed="false">
+      <span class="player-bars" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+      <span class="player-word">
+        <span>
+          <span class="sr-only">{label}, </span>Sound: <span data-player-said>Off</span>
+        </span>
+      </span>
+    </button>
+    <button
+      type="button"
+      class="media-control player-play"
+      data-player-play
+      aria-label={`Pause ${label}`}
+    >
+      <span class="play-glyph" aria-hidden="true">
+        <i></i>
+        <i></i>
+      </span>
+    </button>
+    <span class="player-time">
+      <span data-player-now>0:00</span> / <span data-player-length>0:00</span>
+    </span>
+    <button
+      type="button"
+      class="media-control player-full"
+      data-player-full
+      aria-label={`Full screen: ${label}`}
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path class="player-full-in" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"></path>
+        <path class="player-full-out" d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"></path>
+      </svg>
+    </button>
+  </div>
+  <div class="player-line">
+    <i class="player-loaded"></i>
+    <i class="player-played"></i>
+    <i class="player-knob"></i>
+    <input
+      type="range"
+      data-player-line
+      min="0"
+      max="1000"
+      step="any"
+      value="0"
+      aria-label={`Seek: ${label}`}
+    />
+  </div>
+</div>
