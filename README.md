@@ -83,6 +83,7 @@ Projects with a `phoneLayout` use a 320-unit canvas. Its `height` sets the scrol
 | Add, order, delete pages    | The page's name at the top of the sidebar opens the list.                                                                                                                          |
 | Arrange the gallery         | Open **Gallery**: drag and size its cards, on desktop and on phones; the sidebar has each card's project, title and video, a new card for a project, and the list under the cards. |
 | Change the opening, contact | Open **Opening** or **Contact**: their words and links are in the sidebar.                                                                                                         |
+| Tune the effects            | **Effects**: sliders beside the running page for how strong the effects are, on the whole site (see below).                                                                        |
 | Put it online               | **Publish…**                                                                                                                                                                       |
 
 Every change is saved as it is made, to the same JSON files a developer edits, formatted the same way, and refused if the site's schema would refuse it. There is no other copy of the content: what the editor shows is what is in the working tree.
@@ -90,6 +91,23 @@ Every change is saved as it is made, to the same JSON files a developer edits, f
 **Media.** The browser prepares a dropped file itself, so nothing needs installing: it measures it, brings a picture wider than 2560 px down to that, makes the 720 px rendition for phones, takes a clip's first frame as its poster, and marks a picture with see-through parts as a cut-out. Files go to `public/media/projects/<slug>/` under plain names, and `src/data/images.json` is kept up to date. A video becomes a clip (a loop, in `videos/clips/`; silent until "Silent" is unticked in the sidebar, which gives it a player), a film (with its player and sound, in `videos/films/`) or a gallery card's preview (`videos/previews/`); the sidebar turns a clip into a film and back. Films are written to disk as they arrive, up to 2 GB.
 
 **Films.** A film panel has a Vimeo number (`vimeo`), a video file (`src`), or both, and plays from its file whenever that is there. So a film is moved off Vimeo by giving it its file: nothing else about the panel changes, and a file whose place was kept for it (see [MEDIA.md](MEDIA.md#filing-the-originals)) is filed under that name.
+
+**Effects.** The **Effects** button shows the page as visitors have it, moving, with sliders beside it for how strong the site's effects are. Each is a share of what the effect was designed with: 100% is as designed, and a mark on the slider shows where that is.
+
+| Slider               | What it changes                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Picture drift        | The inner parallax of the gallery's cards: how fast a picture moves in its frame, and how much larger than it it is |
+| Flex with the scroll | How far pictures bend, and their colours part, with the speed of the scroll                                         |
+| Elastic pull         | How far the pointer drags a picture, a heading or a link's letters along                                            |
+| Bounce               | How far things swing back and past when let go: pulled pictures and letters, a tilted card, the flex after a scroll |
+| Tilt                 | How far a card leans away under the pointer                                                                         |
+| Lettering swell      | How much larger text and links are drawn under the pointer                                                          |
+| Awards speed         | How fast the line of awards under a case study's heading goes by                                                    |
+
+- A slider changes the page in the frame at once, while it runs: move the pointer and scroll there to feel it. Other pages opened from it take the same strengths.
+- The strengths are for the whole site, saved as they are moved to `src/data/effects.json`, and go live with the next publish. ↺ puts one back as designed, **Reset all** every one.
+- How it reaches the page: a page says the strengths that are not 100% on its root (`data-tune`; `--tune-marquee` for what CSS alone makes), and the scripts and scenes read them there as they run (`tuned()` in `src/scripts/tuning.ts`). With every effect as designed a page says nothing, and is byte for byte what it was.
+- To add a slider, give the effect a name in `src/lib/effects.ts` (its words and its limits) and in the schema, and multiply by `tuned('<name>')` where the effect is worked out.
 
 **Publishing** does what the [Deploy](#deploy) section describes by hand, in this order, and stops at the first step that fails:
 
@@ -110,7 +128,7 @@ So the site is always built from one computer's working tree, and git holds ever
 - Astro reloads every open page when content changes. For the editor's own writes the integration turns that reload into a message to the editor (`edit:changed`), which keeps the selection and the steps back.
 - `editor/lib/` holds the pure parts (geometry and snapping, crops, changes to a case study and to the gallery, the steps back, text markup, names), each with tests; `editor/server/` the store, the filing of media and publishing, tested in throwaway folders and a throwaway repository.
 
-**Not yet.** The opening's and the contact page's artwork (the signature, the WeChat code), a gallery card's scroll motion and caption position, a film's sequence of frames, and a panel's scroll motion are changed in the JSON. On a page without a phone canvas a picture's phone crop follows its desktop crop unless it has one of its own. A new page appears in the project index and in the previous/next links at once, and in the gallery when it is given a card there.
+**Not yet.** The opening's and the contact page's artwork (the signature, the WeChat code), a gallery card's scroll motion and caption position, a film's sequence of frames, and a panel's scroll motion are changed in the JSON (the sliders set how strong an effect is everywhere, not for one card or panel). On a page without a phone canvas a picture's phone crop follows its desktop crop unless it has one of its own. A new page appears in the project index and in the previous/next links at once, and in the gallery when it is given a card there.
 
 ## WebGL
 

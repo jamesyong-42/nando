@@ -113,7 +113,8 @@ describe('changed files', () => {
         { path: 'public/media/projects/bmwf06/posters/b.webp' },
         { path: 'src/data/home.json' },
         { path: 'src/data/images.json' },
+        { path: 'src/data/effects.json' },
       ]),
-    ).toEqual(['bmwf06', 'home', 'moonments']);
+    ).toEqual(['bmwf06', 'effects', 'home', 'moonments']);
   });
 });

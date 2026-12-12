@@ -45,16 +45,18 @@ export function leanAt(x: number, y: number, box: Box): Lean {
  * The custom properties read by gallery.css.
  * @param hover How far the card has responded to the pointer being on it, 0…1.
  * @param size The card's longer side in CSS pixels.
+ * @param strength How far it leans, as a share of `TILT_ANGLE` (`tilt` in
+ *   src/lib/effects.ts).
  */
-export function tiltStyle(lean: Lean, hover: number, size: number) {
+export function tiltStyle(lean: Lean, hover: number, size: number, strength = 1) {
   const zoom = 1 + Math.max(0, hover) * TILT_ZOOM;
   // The media may shift only as far as its growth covers, or its edge would show.
   const room = (zoom - 1) / 2;
   const shift = (amount: number) => (clamp(-amount * TILT_DEPTH, room) * 100).toFixed(3);
   return {
     // The edge under the pointer moves away from the viewer.
-    '--tilt-rx': `${(-lean.y * TILT_ANGLE).toFixed(3)}deg`,
-    '--tilt-ry': `${(lean.x * TILT_ANGLE).toFixed(3)}deg`,
+    '--tilt-rx': `${(-lean.y * TILT_ANGLE * strength).toFixed(3)}deg`,
+    '--tilt-ry': `${(lean.x * TILT_ANGLE * strength).toFixed(3)}deg`,
     '--tilt-distance': `${Math.max(1, Math.round(size * TILT_DISTANCE)).toFixed(0)}px`,
     '--tilt-shift-x': `${shift(lean.x)}%`,
     '--tilt-shift-y': `${shift(lean.y)}%`,

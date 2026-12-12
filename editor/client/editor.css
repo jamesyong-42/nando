@@ -38,6 +38,42 @@ body[data-mode='preview'] {
 body[data-mode='preview'] .side {
   display: none;
 }
+/* The sliders of the effects' strengths take the sidebar's place beside a page that runs. */
+body[data-mode='preview'][data-effects] {
+  grid-template-columns: minmax(0, 1fr) 312px;
+}
+body[data-mode='preview'][data-effects] .side.effects {
+  display: flex;
+}
+.effects .top {
+  justify-content: space-between;
+}
+.effect {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.effect-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.effect-name {
+  flex: 1;
+  font-weight: 600;
+}
+.amount {
+  min-width: 3.2em;
+  text-align: right;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.effect input[type='range'] {
+  width: 100%;
+  margin: 2px 0;
+  accent-color: var(--blue);
+}
 [hidden] {
   display: none !important;
 }
@@ -333,11 +369,21 @@ textarea {
   gap: 8px;
 }
 
-.back {
+.floaters {
   position: fixed;
   right: 14px;
   bottom: 14px;
   display: none;
+  gap: 8px;
+}
+body[data-mode='preview'] .floaters {
+  display: flex;
+}
+body[data-mode='preview'][data-effects] .floaters {
+  right: 326px;
+}
+.tune,
+.back {
   padding: 6px 14px;
   border-radius: 999px;
   background: var(--blue);
@@ -347,12 +393,16 @@ textarea {
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
   opacity: 0.55;
 }
+.tune:hover,
+.tune:focus-visible,
+.tune[aria-pressed='true'],
 .back:hover,
 .back:focus-visible {
   opacity: 1;
 }
-body[data-mode='preview'] .back {
-  display: block;
+.tune:not([aria-pressed='true']) {
+  background: var(--raised);
+  border-color: var(--line);
 }
 
 .toasts {

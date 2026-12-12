@@ -47,6 +47,7 @@ import { slugFrom, slugOk } from '../lib/names.ts';
 import { api, type Listed } from './api.ts';
 import type { App } from './app.ts';
 import { h, typing } from './dom.ts';
+import { createEffects } from './effects.ts';
 import { place, placePoster, placeVideo, type Placed } from './media.ts';
 import { CASE_STUDY, GALLERY, Page } from './page.ts';
 import { createSide } from './side.ts';
@@ -102,6 +103,30 @@ const back = h('button', {
   on: { click: () => setMode('edit') },
 });
 const toasts = h('div', { class: 'toasts' });
+/** The sliders of the effects' strengths, beside the page while it runs. */
+const effects = createEffects({
+  page: () => {
+    const doc = frame.contentDocument;
+    const win = frame.contentWindow;
+    if (mode !== 'preview' || !doc || win?.location.origin !== location.origin) return undefined;
+    return win.location.pathname.startsWith(SHELL) ? undefined : { doc, win };
+  },
+  told: (error) => told(error),
+  shown: (open) => {
+    if (open) document.body.dataset.effects = '';
+    else delete document.body.dataset.effects;
+    tune.setAttribute('aria-pressed', String(open));
+  },
+});
+const tune = h('button', {
+  class: 'tune',
+  textContent: 'Effects',
+  title: 'How strong the site’s effects are',
+  ariaPressed: 'false',
+  on: { click: () => effects.toggle() },
+});
+/** What floats over the page while it is previewed. */
+const floaters = h('div', { class: 'floaters' }, [tune, back]);
 
 function toast(message: string, bad = false) {
   const note = h('div', { class: bad ? 'toast bad' : 'toast', textContent: message });
@@ -204,8 +229,9 @@ const waiting = new Set<() => void>();
 
 import.meta.hot?.on('edit:changed', () => {
   for (const done of [...waiting]) done();
-  if (mode === 'preview') frame.contentWindow?.location.reload();
-  else refreshSoon();
+  if (mode !== 'preview') refreshSoon();
+  // A strength that a slider saved is already on the page in the frame.
+  else if (!effects.ownChange) frame.contentWindow?.location.reload();
 });
 
 // The document and its steps.
@@ -257,7 +283,7 @@ function open(to: string) {
 function setMode(next: 'edit' | 'preview') {
   if (mode === next) return;
   page?.finish();
-  void flush().then(() => {
+  void Promise.all([flush(), effects.settle()]).then(() => {
     mode = next;
     scrollTo = frame.contentWindow?.scrollY;
     document.body.dataset.mode = mode;
@@ -291,6 +317,8 @@ async function bind() {
   if (scrollTo !== undefined) win.scrollTo(0, scrollTo);
 
   if (mode === 'preview') {
+    // A page opened here was drawn from what is saved: the sliders may be ahead of that.
+    effects.apply();
     side.render();
     return;
   }
@@ -822,6 +850,10 @@ const app: App = {
   open,
   setSpace,
   preview: () => setMode('preview'),
+  effects: () => {
+    setMode('preview');
+    effects.toggle(true);
+  },
   addText,
   addFiles: (files) => addFiles(files),
   addSlideshow,
@@ -907,12 +939,12 @@ for (const type of ['dragover', 'drop'] as const) {
   window.addEventListener(type, (event) => event.preventDefault());
 }
 window.addEventListener('beforeunload', (event) => {
-  if (unsaved || saving) event.preventDefault();
+  if (unsaved || saving || effects.unsaved) event.preventDefault();
 });
 
 document.body.dataset.mode = mode;
 document.body.dataset.space = space;
-document.body.append(stage, side.element, back, toasts);
+document.body.append(stage, side.element, effects.element, floaters, toasts);
 side.status('saved');
 
 void loadProjects()

@@ -58,6 +58,16 @@ describe('tiltStyle', () => {
     expect(below['--tilt-rx']).toBe(`${(-TILT_ANGLE).toFixed(3)}deg`);
   });
 
+  it('leans a share as far as it is told, and not at all at none', () => {
+    expect(tiltStyle({ x: 1, y: 0 }, 1, 400, 2)['--tilt-ry']).toBe(
+      `${(TILT_ANGLE * 2).toFixed(3)}deg`,
+    );
+    expect(tiltStyle({ x: 1, y: -1 }, 1, 400, 0)).toMatchObject({
+      '--tilt-rx': '0.000deg',
+      '--tilt-ry': '0.000deg',
+    });
+  });
+
   it('places the viewer by the size of the card', () => {
     expect(tiltStyle({ x: 0, y: 0 }, 1, 400)['--tilt-distance']).toBe('1000px');
   });

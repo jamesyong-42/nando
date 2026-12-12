@@ -8,7 +8,13 @@
  * below the window. (Learnt from rafaelcordeiro.cc, measured there: pictures 1.2 times
  * their frames, moving through them at 0.36 of the scroll's speed.)
  */
-export const INNER = {
+export interface Inner {
+  speed: number;
+  scale: number;
+  spare: number;
+}
+
+export const INNER: Inner = {
   /** How fast the media moves through its frame, as a share of the scroll's speed. */
   speed: 0.4,
   /** How much larger than its frame the media is. */
@@ -19,14 +25,28 @@ export const INNER = {
    * this is what a fast scroll has to use up before a bare strip shows.
    */
   spare: 0.5,
-} as const;
+};
+
+/**
+ * The drift at a share of the strength it was designed with: that much of its speed,
+ * and the media that much of its extra size. The two go together, so that what covers
+ * the frame at 1 covers it at any strength; at 0 the media is its frame's size and
+ * stays put.
+ */
+export function innerAt(strength: number, inner: Inner = INNER): Inner {
+  return {
+    speed: inner.speed * strength,
+    scale: 1 + (inner.scale - 1) * strength,
+    spare: inner.spare,
+  };
+}
 
 /**
  * How fast the media of a frame this tall may move through it. A frame shorter than
  * the window is all in view for a while, and the media has to cover all of it from the
  * moment its foot comes in until its top goes out: the shorter the frame, the slower.
  */
-export function innerSpeed(height: number, viewportHeight: number, inner = INNER): number {
+export function innerSpeed(height: number, viewportHeight: number, inner: Inner = INNER): number {
   const room = viewportHeight - height;
   if (room <= 0) return inner.speed;
   const over = (inner.scale - 1) * height;
@@ -48,7 +68,7 @@ export function innerShift(
   height: number,
   viewportHeight: number,
   late = 0,
-  inner = INNER,
+  inner: Inner = INNER,
 ): number {
   if (height <= 0 || viewportHeight <= 0) return 0;
   const reach = (viewportHeight + height) / 2;

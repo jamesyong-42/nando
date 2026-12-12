@@ -5,6 +5,7 @@
 import { z } from 'astro/zod';
 import * as schema from '../lib/schema';
 import contactJson from './contact.json';
+import effectsJson from './effects.json';
 import homeJson from './home.json';
 import identityJson from './identity.json';
 import imagesJson from './images.json';
@@ -21,6 +22,7 @@ export const home = load('home.json', homeJson, schema.home);
 export const identity = load('identity.json', identityJson, schema.identity);
 export const contact = load('contact.json', contactJson, schema.contact);
 export const images = load('images.json', imagesJson, schema.images);
+export const effects = load('effects.json', effectsJson, schema.effects);
 
 export type FeaturedCard = (typeof home.featured)[number];
 export type ArchiveRow = (typeof home.archive)[number];

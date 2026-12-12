@@ -17,6 +17,7 @@ import {
 } from 'three/webgpu';
 import { GATE_OPENS, gateHolds } from '../../../scripts/lib/gate';
 import { Spring } from '../../../scripts/lib/spring';
+import { tuned } from '../../../scripts/tuning';
 import type { SceneInstance, Stage, Surface } from '../../types';
 import { hasAtlas, loadAtlas } from '../lettering/atlas';
 import type { FontData } from '../lettering/font';
@@ -382,7 +383,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
 
   /** Moves the words that stay HTML aside as the loupe moves the letters around them. */
   function shiftOthers(block: Block) {
-    const strength = Math.max(0, block.lensStrength.value);
+    const strength = Math.max(0, block.lensStrength.value) * tuned('swell');
     const reach = block.fontSize * REACH;
     for (const other of block.others) {
       // A phrase that runs over several lines would move as one, far from the pointer too.
@@ -421,7 +422,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     look.lens.value.set(
       block.lensX.value,
       block.lensY.value,
-      Math.max(0, block.lensStrength.value),
+      // As strong as the page says (`swell` in src/lib/effects.ts).
+      Math.max(0, block.lensStrength.value) * tuned('swell'),
     );
     // In CSS pixels, by the whole device pixels the canvas has: its size in CSS pixels
     // is a fraction off, which would slide the letters down a tall block.

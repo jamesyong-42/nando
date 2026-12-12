@@ -42,6 +42,7 @@ import { Drag, DRAG_REACH, type Place } from './drag';
 import { createCardMaterial } from './material';
 import { mediaPose } from './pose';
 import { ringOf, Ripples } from './ripples';
+import { tuned } from '../../../scripts/tuning';
 import { ScrollSpeed } from './scroll-speed';
 import { stringCount, Strings } from './strings';
 
@@ -353,7 +354,15 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       if (touch) card.drag ??= new Drag();
       if (card.drag) {
         const side = Math.min(card.surface.width, card.surface.height);
-        card.drag.step(touch, travel.x / seconds, travel.y / seconds, side, seconds);
+        card.drag.step(
+          touch,
+          travel.x / seconds,
+          travel.y / seconds,
+          side,
+          seconds,
+          tuned('pull'),
+          tuned('bounce'),
+        );
         resting &&= card.drag.resting;
       }
     }
@@ -531,7 +540,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       const position = window.scrollY;
       const fresh = elapsed <= 0 || elapsed >= MAX_GAP;
       const seconds = fresh ? FRESH_FRAME : elapsed;
-      if (!fresh) speed.step(position - lastPosition, seconds);
+      if (!fresh) speed.step(position - lastPosition, seconds, tuned('bounce'));
       if (elapsed > 0) {
         lastTime = now;
         lastPosition = position;
@@ -545,7 +554,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
 
       if (Math.abs(speed.amount) > TAKE_OVER) flexing = true;
       else if (speed.settled) flexing = false;
-      flex = flexing ? speed.amount : 0;
+      // As strong as the page says (src/lib/effects.ts).
+      flex = flexing ? speed.amount * tuned('flex') : 0;
 
       let showing = false;
       let moving = !speed.settled;

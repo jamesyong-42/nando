@@ -28,6 +28,8 @@ export interface App {
   open(path: string): void;
   setSpace(space: Space): void;
   preview(): void;
+  /** The page as visitors have it, with the sliders of the effects' strengths beside it. */
+  effects(): void;
 
   addText(): void;
   addFiles(files: readonly File[]): Promise<void>;

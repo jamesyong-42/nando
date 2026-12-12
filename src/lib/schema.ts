@@ -3,6 +3,7 @@
  * validated against these schemas at build time, and scripts/media.ts reuses them.
  */
 import { z } from 'astro/zod';
+import { EFFECTS, type EffectName } from './effects.ts';
 
 /** `[left, top, width, height]` on a layout canvas (1024 units wide on desktop, 320 on phones). */
 export const rectangle = z.tuple([
@@ -221,3 +222,20 @@ export const images = z.record(
 
 export type Rectangle = z.infer<typeof rectangle>;
 export type Motion = z.infer<typeof motion>;
+
+const strength = (name: EffectName) =>
+  z.number().min(EFFECTS[name].min).max(EFFECTS[name].max).default(1);
+
+/**
+ * How strong the site's effects are: src/data/effects.json (see effects.ts). Each is a
+ * share of what the effect was designed with; one left out is 1.
+ */
+export const effects = z.strictObject({
+  drift: strength('drift'),
+  flex: strength('flex'),
+  pull: strength('pull'),
+  bounce: strength('bounce'),
+  tilt: strength('tilt'),
+  swell: strength('swell'),
+  marquee: strength('marquee'),
+});

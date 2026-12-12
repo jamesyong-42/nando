@@ -489,6 +489,80 @@ test('card media drifts inside its frame as the page scrolls', async ({ page }) 
   expect(after.offset).toBeCloseTo(after.inner, 3);
 });
 
+test.describe('the strengths of the effects', () => {
+  /**
+   * What the root says of them (src/lib/effects.ts), as the editor's sliders set it.
+   * Every test says them all first: the site's own may be anything (src/data/effects.json).
+   */
+  const tune = (page: Page, strengths: Record<string, number>) =>
+    page.evaluate((text) => {
+      document.documentElement.dataset.tune = text;
+      // What is drawn only as the page scrolls is drawn again.
+      window.dispatchEvent(new Event('resize'));
+    }, JSON.stringify(strengths));
+
+  test('change a card’s drift on a page that is open', async ({ page }) => {
+    await page.goto('/home/');
+    const card = page.locator('.project-card:not(.desktop-only)').first();
+    const scale = () => card.evaluate((element) => element.style.getPropertyValue('--inner-scale'));
+    await tune(page, {});
+    await expect.poll(scale).toBe('1.300');
+    await tune(page, { drift: 1.5 });
+    await expect.poll(scale).toBe('1.450');
+    // At none the picture is its frame's size, and stays put.
+    await tune(page, { drift: 0 });
+    await expect.poll(scale).toBe('1.000');
+    await page.evaluate(() => scrollBy(0, 200));
+    await expect
+      .poll(() => card.evaluate((element) => element.style.getPropertyValue('--inner-shift')))
+      .toBe('0 0.000%');
+  });
+
+  test('set how fast the awards go by', async ({ page }) => {
+    await page.goto('/cleopatrajeans/');
+    const track = page.locator('.marquee-track');
+    const seconds = () =>
+      track.evaluate((element) => Number.parseFloat(getComputedStyle(element).animationDuration));
+    const faster = (times: number) =>
+      page.evaluate(
+        (value) => document.documentElement.style.setProperty('--tune-marquee', value),
+        String(times),
+      );
+    await faster(1);
+    const designed = await seconds();
+    await faster(2);
+    expect(await seconds()).toBeCloseTo(designed / 2, 3);
+  });
+
+  test('set how far a card leans under the pointer', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the lean needs a mouse');
+    await page.goto('/home/?wash=none');
+    const card = page.locator('.featured-work .project-card').first();
+    await card.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    /** The furthest the card leans as the pointer goes to its right edge. */
+    const lean = async () => {
+      await page.mouse.move(5, 5);
+      await expect(card).not.toHaveAttribute('data-tilt');
+      const box = await card.locator('.card-surface').boundingBox();
+      if (!box) throw new Error('The card is not on the page');
+      const y = Math.max(box.y, 60) + 100;
+      await page.mouse.move(box.x + box.width / 2, y);
+      await page.mouse.move(box.x + box.width - 4, y, { steps: 12 });
+      await page.waitForTimeout(700);
+      return card.evaluate((element) =>
+        Math.abs(Number.parseFloat(element.style.getPropertyValue('--tilt-ry')) || 0),
+      );
+    };
+    await tune(page, {});
+    const designed = await lean();
+    expect(designed).toBeGreaterThan(3);
+    await tune(page, { tilt: 2 });
+    expect(await lean()).toBeCloseTo(designed * 2, 0);
+    await tune(page, { tilt: 0 });
+    expect(await lean()).toBe(0);
+  });
+});
+
 test.describe('phone', () => {
   test.skip(({ isMobile }) => !isMobile, 'touch layout');
 

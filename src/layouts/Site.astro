@@ -4,6 +4,8 @@ import ScrollCue from '../components/ScrollCue.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SoundToggle from '../components/SoundToggle.astro';
 import WebGLScene from '../components/WebGLScene.astro';
+import { effects } from '../data';
+import { tuneOf } from '../lib/effects';
 import '../styles/index.css';
 
 interface Props {
@@ -36,10 +38,18 @@ const pageTitle = title ? `${title} — Nando Correa` : 'Nando Correa | Creative
 // Social networks need absolute URLs; they are known once `site` is set (SITE_URL).
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
 const shareImage = image && Astro.site ? new URL(image, Astro.site).href : image;
+
+// How strong the effects are, where that is not as designed (src/lib/effects.ts): the
+// scripts read it from the root, and so the editor can change it on an open page.
+const tune = tuneOf(effects);
+const tuneStyle = Object.entries(tune.properties)
+  .filter(([, value]) => value !== undefined)
+  .map(([name, value]) => `${name}:${value}`)
+  .join(';');
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-tune={tune.attribute} style={tuneStyle || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -49,25 +49,35 @@ export class Drag {
    * @param at The pointer's place on the frame, if it is on it.
    * @param speedX How fast the pointer moves, in CSS pixels per second.
    * @param side The frame's shorter side, in CSS pixels.
+   * @param pull How far it is pulled, as a share of what it was designed with, and
+   * @param bounce how far it swings back past (`pull` and `bounce` in src/lib/effects.ts).
    */
-  step(at: Place | undefined, speedX: number, speedY: number, side: number, seconds: number) {
+  step(
+    at: Place | undefined,
+    speedX: number,
+    speedY: number,
+    side: number,
+    seconds: number,
+    pull = 1,
+    bounce = 1,
+  ) {
     if (seconds <= 0) return;
     let targetX = 0;
     let targetY = 0;
     if (at) {
       this.x = at.x;
       this.y = at.y;
-      targetX = speedX * HOLD;
-      targetY = speedY * HOLD;
+      targetX = speedX * HOLD * pull;
+      targetY = speedY * HOLD * pull;
       const length = Math.hypot(targetX, targetY);
-      const limit = side * DRAG_LIMIT;
+      const limit = side * DRAG_LIMIT * pull;
       if (length > limit) {
         targetX *= limit / length;
         targetY *= limit / length;
       }
     }
-    this.horizontal.step(targetX, seconds);
-    this.vertical.step(targetY, seconds);
+    this.horizontal.step(targetX, seconds, bounce);
+    this.vertical.step(targetY, seconds, bounce);
     const idle = targetX === 0 && targetY === 0;
     this.still =
       idle &&

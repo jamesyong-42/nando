@@ -29,7 +29,7 @@ src/pages/            /, /intro/ (opening spread + gallery), /home/, /[slug]/ (c
 src/layouts/Site.astro  <head>, nav, global script; the only global CSS import
 src/components/       Home, Intro, ShowcasePanel (one case-study panel), Artwork, Clip, PlayerControls, WebGLScene, ScrollCue…
 src/content/projects/ one JSON file per case study; the file name is the slug
-src/data/             site JSON + index.ts (validated exports: import data from here, never the JSON)
+src/data/             site JSON + index.ts (validated exports: import data from here, never the JSON); effects.json: how strong the effects are
 src/lib/schema.ts     Zod data model for every JSON file (also used by scripts/media.ts)
 src/lib/layout.ts     canvas units → CSS (frameStyle, phoneFrameStyle, cropStyle, desktopCqw)
 src/scripts/          browser behaviour; site.ts runs on every page; lib/ holds pure, tested helpers
@@ -137,7 +137,7 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 - **The site's own videos** are not scenes either (`src/scripts/media.ts`, `src/scripts/player.ts`, `player.css`; the README has the full account). All of them start by themselves, silently, and go round; Vimeo's films keep Vimeo's player.
   - A video with sound is a film from a file, or a clip with `"muted": false`. Its holder is marked `data-player` and gets `PlayerControls.astro`; a silent loop gets the small pill, and its picture pauses and plays it. `<video>` always carries `muted` in the markup: sound is only ever given by the visitor.
   - `media.ts` (on every page) loads, starts and pauses every video and says what it is doing on its holder: `data-playing`, `data-started`, `data-held` (left for the visitor to start). The styles and the player go by those; a new state belongs there.
-  - `player.ts` is fetched by `media.ts` only on a page with a player. Never import it from an entry script: the eager budget has well under 1 KB to spare.
+  - `player.ts` is fetched by `media.ts` only on a page with a player. Never import it from an entry script: the eager budget has about 0.2 KB to spare.
   - What a press does is `pressed()` in `src/scripts/lib/player.ts`: the picture turns the sound on first, then pauses and plays; the buttons do what they say.
   - The controls are unseen by `opacity` and `pointer-events`, never by `visibility` or `display`: the keyboard has to reach them while they are away.
   - The container for the controls' queries is `.player-ui`, not the holder: a panel's own lengths are in `cqw` of `.composition`.
@@ -188,6 +188,12 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 - **A crop must have its frame's proportions** (`editor/lib/crop.ts`): the page stretches the cropped part over the frame. Anything that changes a picture's frame has to refit its crop (`fitCrop`).
 - **The gallery is edited as a sheet of panels** (`sheet()` in `editor/lib/gallery.ts`); the opening and the contact page as forms. Their writes go through `Store.writeData`, which holds each file to its schema.
 - **`editor/server/` and `editor/lib/` run in Node as they are** (type stripping): `.ts` in relative imports, `import type`, no parameter properties, no enums.
+- **The effects' strengths** (`src/lib/effects.ts`, `src/data/effects.json`; the **Effects** sliders of the preview, `editor/client/effects.ts`) are shares of what each effect was designed with: 1 is as designed.
+  - A page says the ones that are not 1 on its root (`data-tune`, `--tune-marquee`), and scripts and scenes ask `tuned('<name>')` (`src/scripts/tuning.ts`) each time they work an effect out, never once at the start: the sliders change the root of a page that runs.
+  - A strength multiplies a constant where it is used; the constants stay what the design is. Add one in `EFFECTS`, in `schema.effects`, and at the place of use; the sliders follow from `EFFECTS`.
+  - No script of the site may import `src/lib/effects.ts` except for its types: its words are the editor's. The eager budget has about 0.2 KB to spare.
+  - At 0 an effect must be off cleanly, and at its `max` still sound (a picture that covers its frame, a spring that does not creep: see `innerAt`, `swing`). Try both ends before raising a limit.
+  - Browser tests run with every strength as designed (`tests/e2e/fixtures.ts` takes them off the root), so a test never depends on what the site is set to.
 - **Publishing commits only `CONTENT`** (`editor/server/publish.ts`). Never add a code path to that list.
 - **Never try the editor on real content.** Its tests use throwaway folders. In a browser, make a scratch page from the pages list, delete it there afterwards, and run `Store.sweep(true)` so its media and its `images.json` entries go to `.editor/trash/`; `git status` must then be clean. The gallery, the opening and the contact page have no scratch copy: copy `src/data/*.json` aside first, undo what was tried, and put the copies back.
 - Headless Chromium crashes when the frame leaves a previewed page with scenes running; drive the editor with `channel: 'chrome'`.

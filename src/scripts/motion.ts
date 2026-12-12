@@ -1,7 +1,8 @@
 import type { Motion } from '../lib/schema';
-import { INNER_PROPERTIES, innerShift, innerStyle, lateBy } from './lib/inner-parallax';
+import { INNER_PROPERTIES, innerAt, innerShift, innerStyle, lateBy } from './lib/inner-parallax';
 import { motionProgress, motionStyle, parseMotion } from './lib/scroll-motion';
 import { media } from './lib/preferences';
+import { tuned } from './tuning';
 
 /** Under this the page counts as at rest again, in px (see `lateBy`). */
 const STILL = 0.5;
@@ -35,6 +36,8 @@ export function setupScrollMotion() {
     scheduled = 0;
     const outer = outerAllowed.matches;
     const inner = innerAllowed.matches;
+    // As strong as the page says (the editor's sliders change it while it runs).
+    const drift = innerAt(tuned('drift'));
     late = lateBy(late, window.scrollY - scrolled, drawn ? time - drawn : 0);
     scrolled = window.scrollY;
     drawn = time;
@@ -60,7 +63,10 @@ export function setupScrollMotion() {
         // Where the card is drawn, including the outer motion computed above.
         Object.assign(
           style,
-          innerStyle(innerShift(rect.top + moveY, rect.height, innerHeight, late)),
+          innerStyle(
+            innerShift(rect.top + moveY, rect.height, innerHeight, late, drift),
+            drift.scale,
+          ),
         );
       }
       return [{ element, style, clear: entry.inner && !inner }];

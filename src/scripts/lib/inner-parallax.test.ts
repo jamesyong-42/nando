@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   INNER,
   LATE,
+  innerAt,
   innerShift,
   innerSpeed,
   innerStyle,
@@ -18,13 +19,20 @@ function cardWith(style: Record<string, string>) {
  * How far the media reaches past the part of its frame that is in the window, in px:
  * the lesser of the two ends. Negative if a bare strip shows.
  */
-function cover(top: number, height: number, viewportHeight: number, late = 0, gone = 0) {
+function cover(
+  top: number,
+  height: number,
+  viewportHeight: number,
+  late = 0,
+  gone = 0,
+  inner = INNER,
+) {
   // The drift is worked out for where the frame was; it is painted `gone` further on.
-  const shift = innerShift(top, height, viewportHeight, late);
+  const shift = innerShift(top, height, viewportHeight, late, inner);
   top += gone;
   const middle = top + height / 2 + shift * height;
-  const mediaTop = middle - (INNER.scale * height) / 2;
-  const mediaBottom = middle + (INNER.scale * height) / 2;
+  const mediaTop = middle - (inner.scale * height) / 2;
+  const mediaBottom = middle + (inner.scale * height) / 2;
   const seenTop = Math.max(top, 0);
   const seenBottom = Math.min(top + height, viewportHeight);
   return Math.min(seenTop - mediaTop, mediaBottom - seenBottom);
@@ -103,6 +111,46 @@ describe('innerShift', () => {
     // A tall card coming in at the bottom: its media is further up than covers its foot.
     const { shift, scale } = readInner(cardWith(innerStyle(innerShift(700, 752, 810))));
     expect(0.5 + scale / 2 + shift).toBeLessThan(1);
+  });
+});
+
+describe('innerAt', () => {
+  it('is the drift as designed at 1', () => {
+    expect(innerAt(1)).toEqual(INNER);
+  });
+
+  it('is that share of the speed and of the media’s extra size', () => {
+    expect(innerAt(0.5)).toMatchObject({
+      speed: INNER.speed / 2,
+      scale: 1 + (INNER.scale - 1) / 2,
+    });
+    expect(innerAt(1.5).speed).toBeCloseTo(INNER.speed * 1.5);
+    expect(innerAt(1.5).scale).toBeCloseTo(1 + (INNER.scale - 1) * 1.5);
+  });
+
+  it('leaves the media its frame’s size, and still, at none', () => {
+    const none = innerAt(0);
+    expect(none.scale).toBe(1);
+    for (const top of [-700, -100, 0, 150, 500, 900]) {
+      expect(innerShift(top, 600, 900, 40, none)).toBeCloseTo(0);
+    }
+  });
+
+  it('covers the part of a frame that is in the window at any strength, however late', () => {
+    for (const strength of [0.25, 0.5, 1, 1.25, 1.5]) {
+      const inner = innerAt(strength);
+      for (const [height, viewportHeight] of [
+        [752, 810],
+        [585, 844],
+        [300, 900],
+      ] as const) {
+        for (let top = -height; top <= viewportHeight; top += 13) {
+          for (const late of [0, 60, 400]) {
+            expect(cover(top, height, viewportHeight, late, 0, inner)).toBeGreaterThanOrEqual(0);
+          }
+        }
+      }
+    }
   });
 });
 

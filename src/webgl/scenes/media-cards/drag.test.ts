@@ -54,6 +54,37 @@ describe('Drag', () => {
     expect(pulls.at(-1)).toBeCloseTo(SIDE * DRAG_LIMIT, 0);
   });
 
+  it('is pulled a share as far as it is told, limit and all', () => {
+    const plain = new Drag();
+    const strong = new Drag();
+    const off = new Drag();
+    for (let time = 0; time < 2; time += FRAME) {
+      plain.step({ x: 0.5, y: 0.5 }, 50_000, 0, SIDE, FRAME);
+      strong.step({ x: 0.5, y: 0.5 }, 50_000, 0, SIDE, FRAME, 2);
+      off.step({ x: 0.5, y: 0.5 }, 50_000, 0, SIDE, FRAME, 0);
+    }
+    expect(strong.pullX).toBeCloseTo(plain.pullX * 2, 1);
+    expect(off.pullX).toBe(0);
+  });
+
+  it('swings back less far with less bounce, and not at all with none', () => {
+    const farthest = (bounce: number) => {
+      const drag = new Drag();
+      for (let time = 0; time < 0.5; time += FRAME) {
+        drag.step({ x: 0.5, y: 0.5 }, 2_000, 0, SIDE, FRAME, 1, bounce);
+      }
+      let lowest = 0;
+      for (let time = 0; time < 2; time += FRAME) {
+        drag.step(undefined, 0, 0, SIDE, FRAME, 1, bounce);
+        lowest = Math.min(lowest, drag.pullX);
+      }
+      return -lowest;
+    };
+    expect(farthest(2)).toBeGreaterThan(farthest(1));
+    expect(farthest(1)).toBeGreaterThan(farthest(0.5));
+    expect(farthest(0)).toBeLessThan(0.01);
+  });
+
   it('swings back past rest when let go, then rests exactly', () => {
     const drag = new Drag();
     sweep(drag, 800, 0, 0.5);

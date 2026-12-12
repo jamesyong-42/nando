@@ -40,11 +40,14 @@ export class ScrollSpeed {
     return this.spring.value === 0 && this.spring.velocity === 0;
   }
 
-  /** Advances by `seconds`, during which the page scrolled `distance` px. */
-  step(distance: number, seconds: number): void {
+  /**
+   * Advances by `seconds`, during which the page scrolled `distance` px.
+   * @param bounce How far it swings past zero, as a share of what it was made with.
+   */
+  step(distance: number, seconds: number, bounce = 1): void {
     if (seconds <= 0) return;
     const measured = distance / seconds;
-    this.spring.step(measured, seconds);
+    this.spring.step(measured, seconds, bounce);
     if (measured === 0) this.spring.settle(0, REST_SPEED, REST_RATE);
   }
 }

@@ -12,6 +12,7 @@ import {
 import { wordsOf } from './lib/letters';
 import { media } from './lib/preferences';
 import { Spring } from './lib/spring';
+import { tuned } from './tuning';
 
 /** Where letters may move: a mouse over them, motion allowed, colours the page's own. */
 const CAN =
@@ -284,14 +285,23 @@ export class Jelly {
     const side = this.size * this.side;
     const speedX = this.aim && this.last ? (this.aim.x - this.last.x) / seconds : 0;
     const speedY = this.aim && this.last ? (this.aim.y - this.last.y) / seconds : 0;
-    this.drag.step(this.centred ? undefined : at, speedX, speedY, side, seconds);
+    this.drag.step(
+      this.centred ? undefined : at,
+      speedX,
+      speedY,
+      side,
+      seconds,
+      tuned('pull'),
+      tuned('bounce'),
+    );
     this.last = this.aim && { ...this.aim };
 
     const lens = {
       x: this.lensX.value,
       y: this.lensY.value,
       reach: this.size * this.reach,
-      strength: this.strength.value,
+      // As strong as the page says (`swell` in src/lib/effects.ts).
+      strength: this.strength.value * tuned('swell'),
     };
     const grip = {
       x: this.drag.x,

@@ -8,6 +8,8 @@ import { STAND_IN_VIDEO } from './stand-in-video';
  * - The scroll cue (src/scripts/scroll-cue.ts) is turned off: it comes and goes by the
  *   clock, over pictures that tests compare. A test of the cue itself asks for it with
  *   `test.use({ cue: true })`.
+ * - The effects are as strong as they were designed, whatever the site is set to
+ *   (src/lib/effects.ts): tests measure them.
  * - The opening page's gate (src/scripts/gate.ts) is turned off too: it holds the page
  *   back for a moment that depends on what loads. Its own tests use `{ gate: true }`.
  */
@@ -17,6 +19,18 @@ export const test = base.extend<{ errors: string[]; cue: boolean; gate: boolean 
   page: async ({ page, cue, gate }, use) => {
     await page.route(/\.(mp4|webm)(\?|$)/, (route) => route.abort());
     await page.route(/vimeo\.com/, (route) => route.abort());
+    // The effects as they were designed, whatever strengths the site is set to
+    // (src/data/effects.json, said on each page's root): taken away as the root is made,
+    // before any of the page's scripts run.
+    await page.addInitScript(() => {
+      new MutationObserver((_, observer) => {
+        const root = document.documentElement as HTMLElement | null;
+        if (!root) return;
+        observer.disconnect();
+        delete root.dataset.tune;
+        root.style.removeProperty('--tune-marquee');
+      }).observe(document, { childList: true });
+    });
     if (!cue) {
       await page.addInitScript(() => {
         try {

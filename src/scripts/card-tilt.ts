@@ -2,6 +2,7 @@ import { cardEffects } from './lib/card-effects';
 import { media } from './lib/preferences';
 import { Spring } from './lib/spring';
 import { isOver, leanAt, TILT_PROPERTIES, tiltStyle } from './lib/tilt';
+import { tuned } from './tuning';
 
 /** How quickly a card follows the pointer (radians per second), and how far it swings past. */
 const FOLLOW = 9;
@@ -65,13 +66,15 @@ export function setupCardTilt() {
       box: card.held && pointer ? card.surface.getBoundingClientRect() : undefined,
     }));
     let moving = false;
+    const bounce = tuned('bounce');
+    const strength = tuned('tilt');
     for (const { card, box } of measured) {
       // The page can scroll a card out from under a pointer that has not moved.
       const on = box && pointer && isOver(pointer.x, pointer.y, box) ? box : undefined;
       const lean = on && pointer ? leanAt(pointer.x, pointer.y, on) : { x: 0, y: 0 };
       if (on) card.size = Math.max(on.width, on.height);
-      card.leanX.step(lean.x, seconds);
-      card.leanY.step(lean.y, seconds);
+      card.leanX.step(lean.x, seconds, bounce);
+      card.leanY.step(lean.y, seconds, bounce);
       card.hover.step(on ? 1 : 0, seconds);
       const resting = [
         card.leanX.settle(lean.x, REST, REST_SPEED),
@@ -87,6 +90,7 @@ export function setupCardTilt() {
         { x: card.leanX.value, y: card.leanY.value },
         card.hover.value,
         card.size,
+        strength,
       );
       for (const [property, value] of Object.entries(style)) {
         card.link.style.setProperty(property, value);

@@ -24,7 +24,12 @@ export class Refused extends Error {
 }
 
 /** The data files the editor changes, and the schema each is held to. */
-const DATA = { home: schema.home, identity: schema.identity, contact: schema.contact };
+const DATA = {
+  home: schema.home,
+  identity: schema.identity,
+  contact: schema.contact,
+  effects: schema.effects,
+};
 
 export interface Listed {
   slug: string;

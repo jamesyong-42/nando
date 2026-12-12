@@ -111,6 +111,12 @@ export function createSide(app: App) {
     textContent: 'Preview',
     on: { click: () => app.preview() },
   });
+  const effectsButton = h('button', {
+    class: 'ghost',
+    title: 'How strong the site’s effects are: sliders beside the running page',
+    textContent: 'Effects',
+    on: { click: () => app.effects() },
+  });
 
   const element = h('aside', { class: 'side' }, [
     h('header', { class: 'top' }, [pagesButton, h('div', { class: 'steps' }, [undo, redo])]),
@@ -118,7 +124,7 @@ export function createSide(app: App) {
     h('div', { class: 'bar' }, [spaces, saved]),
     add,
     inspector,
-    h('footer', { class: 'foot' }, [previewButton, publishButton]),
+    h('footer', { class: 'foot' }, [effectsButton, previewButton, publishButton]),
   ]);
 
   // Fields. Each reads the document when it is shown, and again whenever that changes,

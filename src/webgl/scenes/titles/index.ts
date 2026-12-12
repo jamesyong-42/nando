@@ -15,6 +15,7 @@ import {
 } from 'three/webgpu';
 import { GATE_OPENS, gateHolds } from '../../../scripts/lib/gate';
 import { Spring } from '../../../scripts/lib/spring';
+import { tuned } from '../../../scripts/tuning';
 import type { SceneInstance, Stage } from '../../types';
 import { Drag, DRAG_REACH } from '../media-cards/drag';
 import { loadAtlas } from '../lettering/atlas';
@@ -377,7 +378,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         const speedY =
           pointer && lastPointer && delta > 0 ? (pointer.y - lastPointer.y) / delta : 0;
         const place = near && { x: near.x / stage.width, y: near.y / stage.height };
-        drag.step(place, speedX, speedY, side, delta);
+        drag.step(place, speedX, speedY, side, delta, tuned('pull'), tuned('bounce'));
         look.grip.value.set(drag.x * stage.width, drag.y * stage.height);
         look.pull.value.set(drag.pullX, drag.pullY);
         look.hold.value = side * DRAG_REACH;

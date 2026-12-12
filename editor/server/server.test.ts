@@ -197,6 +197,11 @@ describe('the gallery, the opening and the contact page', () => {
     expect(read('src/data/identity.json')).toEqual(next);
     await expect(store.writeData('identity', { wordmark: 'not a path' })).rejects.toThrow(Refused);
     await expect(store.writeData('images', {})).rejects.toThrow(/no “images”/);
+    // The effects' strengths: only those the site knows, inside what each allows.
+    expect(await store.writeData('effects', { tilt: 1.5 })).toBe(true);
+    expect(await store.readData('effects')).toEqual({ tilt: 1.5 });
+    await expect(store.writeData('effects', { tilt: 40 })).rejects.toThrow(Refused);
+    await expect(store.writeData('effects', { wobble: 1 })).rejects.toThrow(Refused);
     await expect(store.readData('../content/projects/one')).rejects.toThrow(Refused);
   });
 

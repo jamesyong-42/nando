@@ -45,7 +45,9 @@
     white-space: nowrap;
     /* At a reading pace, the same for a short list and a long one: the page says how
        long this list takes (`marqueeSeconds()` in src/lib/layout.ts). */
-    animation: marquee var(--marquee-time, 96s) linear infinite;
+    /* `--tune-marquee` is how many times faster the site is set to run it than that
+       (`marquee` in src/lib/effects.ts). */
+    animation: marquee calc(var(--marquee-time, 96s) / var(--tune-marquee, 1)) linear infinite;
   }
   .marquee:hover .marquee-track {
     animation-play-state: paused;
