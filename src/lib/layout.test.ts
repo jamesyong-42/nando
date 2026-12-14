@@ -7,6 +7,9 @@ import {
   marqueeSeconds,
   phoneCqw,
   phoneFrameStyle,
+  phoneHeadingCarried,
+  phoneHeadingStyle,
+  phoneTop,
   RULED,
 } from './layout';
 
@@ -46,6 +49,52 @@ describe('phoneFrameStyle', () => {
       '--phone-width': '50%',
       '--phone-height': '100cqw',
     });
+  });
+});
+
+describe('a phone heading', () => {
+  it('says where it is set and how far its lettering reaches, in plain canvas units', () => {
+    expect(phoneHeadingStyle([-89, 268, 502, 120], [77, 429])).toEqual({
+      '--head-x': '-89',
+      '--head-y': '268',
+      '--head-w': '502',
+      '--head-h': '120',
+      '--head-from': '77',
+      '--head-to': '429',
+    });
+  });
+
+  it('takes the longest lettering of the original for a page that does not say', () => {
+    expect(phoneHeadingStyle([-89, 268, 502, 120])).toMatchObject({
+      '--head-from': '47',
+      '--head-to': '580',
+    });
+  });
+
+  it('is carried by a link in the same order, before the heading as written', () => {
+    const heading = { frame: [-89, 268, 502, 120] as const, title: 'A|B\nC' };
+    expect(phoneHeadingCarried({ ...heading, frame: [...heading.frame], ink: [77, 429] })).toBe(
+      '-89,268,502,120,77,429|A|B\nC',
+    );
+    expect(phoneHeadingCarried({ ...heading, frame: [...heading.frame] })).toBe(
+      '-89,268,502,120,47,580|A|B\nC',
+    );
+  });
+});
+
+describe('phoneTop', () => {
+  it('is a frame\u2019s own top while it lies as it is drawn', () => {
+    expect(phoneTop([0, 600, 320, 200])).toBe(600);
+  });
+
+  it('is higher for a frame on its side, by half of what it is longer than tall', () => {
+    expect(phoneTop([-60, 700, 440, 240], 90)).toBeCloseTo(600);
+    expect(phoneTop([-60, 700, 440, 240], -90)).toBeCloseTo(600);
+  });
+
+  it('counts the size a panel has before its travel starts', () => {
+    expect(phoneTop([0, 600, 320, 200], 0, 1.2)).toBeCloseTo(580);
+    expect(phoneTop([0, 600, 320, 200], 0, 0.5)).toBeCloseTo(650);
   });
 });
 

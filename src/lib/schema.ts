@@ -126,6 +126,12 @@ export const project = z
         heading: z
           .strictObject({
             frame: rectangle,
+            /**
+             * From where to where its lettering reaches down the canvas (the title, the
+             * client, the credits and the category together): the heading is fitted into
+             * the first window by it. Measured in a browser; `tests/e2e` checks it.
+             */
+            ink: z.tuple([z.number(), z.number()]).optional(),
             title: z.string(),
             client: z.string(),
             category: z.string(),

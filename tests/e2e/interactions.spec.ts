@@ -582,9 +582,100 @@ test.describe('phone', () => {
 
   test('phone canvases show their rotated heading instead of the desktop one', async ({ page }) => {
     await page.goto('/devildetails/');
-    // The heading wrapper has no height of its own; its children are absolutely positioned.
     await expect(page.locator('.phone-heading h1')).toBeVisible();
     await expect(page.locator('.case-header.desktop-only')).toBeHidden();
+  });
+
+  test('a phone heading has the first window to itself, whatever the window', async ({ page }) => {
+    // The page with the longest heading; in the last window it has to be made smaller to fit.
+    for (const size of [
+      { width: 390, height: 844 },
+      { width: 390, height: 664 },
+      { width: 360, height: 480 },
+    ]) {
+      await page.setViewportSize(size);
+      await page.goto('/extraordinaryeveryday/');
+      const seen = await page.evaluate(() => {
+        const range = document.createRange();
+        const reach = (selector: string) => {
+          const boxes = [...document.querySelectorAll(selector)].flatMap((element) => {
+            range.selectNodeContents(element);
+            return [...range.getClientRects()].filter((box) => box.width > 0 && box.height > 0);
+          });
+          return {
+            top: Math.min(...boxes.map((box) => box.top)),
+            bottom: Math.max(...boxes.map((box) => box.bottom)),
+            left: Math.min(...boxes.map((box) => box.left)),
+            right: Math.max(...boxes.map((box) => box.right)),
+          };
+        };
+        const below = [
+          ...document.querySelectorAll('.phone-canvas .panel, .phone-marquee, .phone-rule'),
+        ].map((element) => element.getBoundingClientRect().top);
+        return {
+          block: document.querySelector('.phone-heading')?.getBoundingClientRect().height,
+          title: reach('.phone-heading h1'),
+          credits: reach('.phone-credits p'),
+          first: Math.min(...below),
+          window: window.innerHeight,
+          wide: document.documentElement.scrollWidth,
+        };
+      });
+      const where = `${size.width} by ${size.height}`;
+      expect(seen.block, where).toBeCloseTo(size.height, 0);
+      // All of its lettering is in the window, below the navigation…
+      for (const part of [seen.title, seen.credits]) {
+        expect(part.top, where).toBeGreaterThan(20);
+        expect(part.bottom, where).toBeLessThan(size.height);
+        expect(part.left, where).toBeGreaterThanOrEqual(0);
+        expect(part.right, where).toBeLessThanOrEqual(size.width);
+      }
+      // …and what follows on the canvas starts where the window ends.
+      expect(Math.abs(seen.first - size.height), where).toBeLessThan(1.5);
+      expect(seen.wide, where).toBe(size.width);
+    }
+  });
+
+  test('every phone heading says how far its lettering reaches', async ({ page }) => {
+    // Every case study with a phone heading: the gallery's links carry those for the wash.
+    await page.goto('/home/');
+    const paths = await page
+      .locator('a[data-wash-phone]')
+      .evaluateAll((links) => [
+        ...new Set(links.map((link) => new URL((link as HTMLAnchorElement).href).pathname)),
+      ]);
+    expect(paths.length).toBeGreaterThan(20);
+    for (const slug of paths) {
+      await page.goto(slug);
+      // In canvas units down the heading's own composition, as `phoneLayout.heading.ink`
+      // counts them. (The title and the credits: their font comes with the site.)
+      const reach = await page.evaluate(() => {
+        const block = document.querySelector<HTMLElement>('.phone-heading');
+        const title = block?.querySelector('h1');
+        if (!block || !title) return undefined;
+        const set = (name: string) => Number(getComputedStyle(block).getPropertyValue(name));
+        const unit = Number.parseFloat(getComputedStyle(title).fontSize) / 65;
+        // The title is turned about the middle of its box, which stays where it is.
+        const box = title.getBoundingClientRect();
+        const zero = box.top + box.height / 2 - (set('--head-y') + set('--head-h') / 2) * unit;
+        const range = document.createRange();
+        const boxes = [title, ...block.querySelectorAll('.phone-credits p')].flatMap((element) => {
+          range.selectNodeContents(element);
+          return [...range.getClientRects()].filter((part) => part.width > 0 && part.height > 0);
+        });
+        return {
+          from: (Math.min(...boxes.map((part) => part.top)) - zero) / unit,
+          to: (Math.max(...boxes.map((part) => part.bottom)) - zero) / unit,
+          said: [set('--head-from'), set('--head-to')],
+        };
+      });
+      expect(reach, slug).toBeDefined();
+      if (!reach) continue;
+      expect(reach.from, slug).toBeGreaterThan((reach.said[0] ?? Number.NaN) - 2);
+      expect(reach.to, slug).toBeLessThan((reach.said[1] ?? Number.NaN) + 2);
+      // The title starts where the page says the lettering does: nothing reaches higher.
+      expect(reach.from, slug).toBeLessThan((reach.said[0] ?? Number.NaN) + 2);
+    }
   });
 
   test('a case study stands on its phone canvas, panel for panel', async ({ page }) => {

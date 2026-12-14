@@ -4,7 +4,14 @@ import ShowcasePanel from '../components/ShowcasePanel.astro';
 import PageFooter from '../components/PageFooter.astro';
 import AwardsMarquee from '../components/AwardsMarquee.astro';
 import WebGLScene from '../components/WebGLScene.astro';
-import { carriedRules, desktopCqw, phoneCqw, phoneFrameStyle } from '../lib/layout';
+import {
+  carriedRules,
+  desktopCqw,
+  phoneCqw,
+  phoneFrameStyle,
+  phoneHeadingStyle,
+  phoneTop,
+} from '../lib/layout';
 import { headingLines, projectLink, projectsInOrder, type Project } from '../lib/portfolio';
 
 export async function getStaticPaths() {
@@ -23,6 +30,27 @@ const { project, previous, next } = Astro.props;
 const { title, height, client, category, credits, awards, rules, panels, phoneLayout } =
   project.data;
 const phoneHeading = phoneLayout?.heading;
+// On a phone canvas the heading has the first window to itself: what follows starts at
+// the fold, wherever the original has its first thing (`--phone-shift` in case-study.css).
+const phoneLead = phoneLayout
+  ? Math.min(
+      ...panels.flatMap((panel) =>
+        panel.phoneFrame && !panel.desktopOnly
+          ? [
+              // (As it stands before its travel with the scroll starts.)
+              phoneTop(
+                panel.phoneFrame,
+                (panel.phoneAngle ?? 0) + (panel.phoneMotion?.fromRotate ?? 0),
+                (panel.phoneMotion?.fromScale ?? 100) / 100,
+              ),
+            ]
+          : [],
+      ),
+      ...(awards ? (phoneLayout.marquee ?? []) : []),
+      ...(phoneLayout.rules ?? []).map(([, top]) => top),
+      ...(phoneLayout.blocks ?? []).map((block) => block.frame[1]),
+    )
+  : undefined;
 const firstCopy = panels.filter((p) => p.type === 'copy').find((p) => !p.pullquote);
 const firstMedia = panels.find((p) => 'poster' in p || (p.type === 'image' && p.frame[2] > 200));
 const preview =
@@ -40,6 +68,7 @@ const preview =
   image={preview}
   active="projects"
   heading={headingLines(project)}
+  phoneHeading={phoneHeading}
 >
   <main id="main" class="case-page">
     <article
@@ -47,6 +76,8 @@ const preview =
       style={{
         '--page-height': desktopCqw(height),
         '--phone-page-height': phoneLayout && phoneCqw(phoneLayout.height),
+        '--phone-lead':
+          phoneLead === undefined || !Number.isFinite(phoneLead) ? undefined : phoneCqw(phoneLead),
       }}
     >
       <header class:list={['case-header', { 'desktop-only': phoneHeading }]}>
@@ -84,8 +115,11 @@ const preview =
         </div>
       </header>
       {phoneHeading && (
-        <header class="phone-heading phone-only">
-          <h1 style={phoneFrameStyle(phoneHeading.frame)}>{phoneHeading.title}</h1>
+        <header
+          class="phone-heading phone-only"
+          style={phoneHeadingStyle(phoneHeading.frame, phoneHeading.ink)}
+        >
+          <h1>{phoneHeading.title}</h1>
           <p class="phone-client">{phoneHeading.client}</p>
           <div class="phone-credits">
             {phoneHeading.credits.map((line) => (
@@ -102,7 +136,7 @@ const preview =
             awards={awards}
             again={i > 0}
             class="phone-marquee phone-only"
-            style={{ top: phoneCqw(top) }}
+            style={{ '--phone-y': phoneCqw(top) }}
           />
         ))}
       <div class="case-panels">
@@ -127,7 +161,11 @@ const preview =
           <div
             aria-hidden="true"
             class="phone-rule phone-only"
-            style={{ left: `${left / 3.2}%`, top: phoneCqw(top), width: `${width / 3.2}%` }}
+            style={{
+              left: `${left / 3.2}%`,
+              '--phone-y': phoneCqw(top),
+              width: `${width / 3.2}%`,
+            }}
           />
         ))}
         {phoneLayout?.blocks?.map((block) => (

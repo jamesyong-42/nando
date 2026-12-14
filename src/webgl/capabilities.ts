@@ -3,7 +3,10 @@ export type Override = 'on' | 'off' | undefined;
 
 export interface Environment {
   override: Override;
-  /** `?webgl=2`: use the WebGL 2 backend even where WebGPU is available. */
+  /**
+   * Use the WebGL 2 backend even where WebGPU is available: asked for with `?webgl=2`,
+   * and on touch screens, where WebGL 2 is what every phone in use draws alike.
+   */
   forceWebGL: boolean;
   reducedMotion: boolean;
   forcedColors: boolean;
@@ -38,13 +41,14 @@ export function decide(environment: Environment, requirements: Requirements = {}
 export function readEnvironment(): Environment {
   const parameter = new URLSearchParams(location.search).get('webgl');
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  const finePointer = matchMedia('(pointer: fine) and (hover: hover)').matches;
   return {
     override: parameter === 'on' || parameter === 'off' ? parameter : undefined,
-    forceWebGL: parameter === '2',
+    forceWebGL: parameter === '2' || !finePointer,
     reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     forcedColors: matchMedia('(forced-colors: active)').matches,
     saveData: connection?.saveData === true,
-    finePointer: matchMedia('(pointer: fine) and (hover: hover)').matches,
+    finePointer,
     gpu: 'gpu' in navigator || typeof WebGL2RenderingContext !== 'undefined',
   };
 }

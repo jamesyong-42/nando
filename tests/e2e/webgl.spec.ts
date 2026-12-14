@@ -936,17 +936,92 @@ test.describe('the wash between pages', () => {
     }
   }
 
-  test('touch screens change pages without it', async ({ page, isMobile, errors }) => {
-    test.skip(!isMobile, 'touch screens only');
-    await page.goto('/peguinandwhale/');
-    await expect(host(page)).toHaveAttribute('data-webgl-reason', 'needs a mouse or trackpad');
-    await expect(root(page)).not.toHaveAttribute('data-wash-runway');
-    await expect(page.locator('.wash-runway')).toBeHidden();
-    expect(errors).toEqual([]);
+  test.describe('on a touch screen', () => {
+    test.skip(({ isMobile }) => !isMobile, 'touch screens only');
+
+    /** A rectangle as numbers that can be compared. */
+    const lettering = (page: Page, selector: string) =>
+      page.locator(selector).evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const box = range.getBoundingClientRect();
+        return { left: box.left, top: box.top, right: box.right, bottom: box.bottom };
+      });
+
+    test('it runs, on the WebGL 2 backend, and has its runway', async ({ page, errors }) => {
+      await page.goto('/peguinandwhale/');
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      await expect(host(page)).toHaveAttribute('data-webgl-backend', 'webgl2');
+      await expect(root(page)).toHaveAttribute('data-wash-runway');
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active');
+      expect(errors).toEqual([]);
+    });
+
+    test('a tapped link opens its page under the wash, which brings the turned heading home', async ({
+      page,
+      errors,
+    }) => {
+      // How each page opens: whether covered, and how the heading the wash carries then lies.
+      await page.addInitScript(() => {
+        const opened: { covered: boolean; across: number; down: number; turned: boolean }[] = [];
+        Object.assign(window, { opened });
+        document.addEventListener('DOMContentLoaded', () => {
+          const root = document.documentElement;
+          const title = document.querySelector('.wash-title');
+          if (!title) return;
+          const range = document.createRange();
+          range.selectNodeContents(title);
+          const box = range.getBoundingClientRect();
+          opened.push({
+            covered: root.dataset.wash === 'in',
+            across: box.width / root.clientWidth,
+            down: box.height / root.clientHeight,
+            turned: getComputedStyle(title).getPropertyValue('--wash-turned').trim() === '1',
+          });
+        });
+      });
+      await page.goto('/peguinandwhale/');
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      const next = await nextPath(page);
+      const link = page.locator('.neighbors a[rel="next"]');
+      // The link names the phone heading of its page: where it is set, then as written.
+      await expect(link).toHaveAttribute('data-wash-phone', /^-?\d+(,-?\d+){5}\|./);
+      await link.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      await link.tap();
+      await page.waitForURL((url) => url.pathname === next, { timeout: 15_000 });
+
+      // It opened covered, the heading turned and filling the window down its length.
+      await page.waitForFunction(() => 'opened' in window);
+      const opened = await page.evaluate(
+        () =>
+          (window as unknown as { opened: { covered: boolean; down: number; turned: boolean }[] })
+            .opened[0],
+      );
+      expect(opened?.covered).toBe(true);
+      expect(opened?.turned).toBe(true);
+      expect(opened?.down).toBeGreaterThan(0.9);
+
+      // The wash leaves; the page is its own again, at its top, and scrolls.
+      await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+      await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
+      await expect(root(page)).not.toHaveAttribute('data-wash');
+      const heading = page.locator('.phone-heading');
+      await expect(heading).not.toHaveAttribute('data-wash-carried');
+      expect(await heading.evaluate((element) => element.style.cssText)).not.toContain('wash');
+      // The copy the wash carried lies where the page's own heading does: it was one heading.
+      const own = await lettering(page, '.phone-heading h1');
+      const copy = await lettering(page, '.wash-title');
+      for (const side of ['left', 'top', 'right', 'bottom'] as const) {
+        expect(Math.abs(copy[side] - own[side]), side).toBeLessThan(0.75);
+      }
+      await page.evaluate(() => window.scrollTo(0, 300));
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
+      expect(errors).toEqual([]);
+    });
   });
 
   test.describe('with a mouse', () => {
-    test.skip(({ isMobile }) => isMobile, 'the wash needs a mouse or trackpad');
+    test.skip(({ isMobile }) => isMobile, 'these drive the wash with a wheel and a pointer');
 
     test('scrolling on past the footer opens the next page under it', async ({ page, errors }) => {
       // Each frame of every page: where the wash's copy of the heading stands, where the
@@ -1377,7 +1452,7 @@ test.describe('with reduced motion', () => {
 });
 
 test.describe('the wash from the navigation and from the contact page', () => {
-  test.skip(({ isMobile }) => isMobile, 'the wash needs a mouse or trackpad');
+  test.skip(({ isMobile }) => isMobile, 'these drive the wash with a wheel and a pointer');
 
   const host = (page: Page) => page.locator(wash);
   const link = (page: Page, name: string) => page.locator('.site-nav a', { hasText: name }).last();

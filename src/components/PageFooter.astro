@@ -4,6 +4,8 @@ export interface Link {
   title: string;
   /** The heading of the page it leads to, line by line, if that page has one. */
   heading?: readonly string[] | undefined;
+  /** The same page's phone heading, as `phoneHeadingCarried` writes it. */
+  phoneHeading?: string | undefined;
 }
 interface Props {
   previous?: Link | undefined;
@@ -34,6 +36,7 @@ const { previous, next, wash = false } = Astro.props;
           rel="next"
           data-jelly
           data-wash={wash ? (next.heading ?? []).join('\n') : undefined}
+          data-wash-phone={wash ? next.phoneHeading : undefined}
         >
           <small>Next</small>
           {next.title}

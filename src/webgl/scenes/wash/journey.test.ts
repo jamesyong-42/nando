@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   amble,
   carriedBy,
+  carriedSpan,
+  drawnAt,
+  turnedWindow,
   carryWay,
   Departure,
   edgeTravel,
@@ -142,7 +145,7 @@ describe('Departure', () => {
 describe('titleFill', () => {
   // A heading of two lines at 180 pixels, set from 260 across and 86 down a window of
   // 1440 by 810; its longest line is 900 pixels long.
-  const box = { left: 260, top: 86, height: 342 };
+  const box = { left: 260, top: 86, width: 1154, height: 342 };
   const fill = titleFill(1440, 810, box, 262, 1162, 180);
   const margin = Math.round(FILL.margin * 1440);
 
@@ -174,6 +177,66 @@ describe('titleFill', () => {
     expect(Number.isInteger(half.x * 2)).toBe(true);
     expect(Number.isInteger(half.y * 2)).toBe(true);
     expect(filled(fill, 3)).toEqual(filled(fill, 1));
+  });
+});
+
+describe('a turned heading', () => {
+  // A phone's heading at 79 pixels, in a box 612 long and 146 high whose middle is at
+  // 197, 400 of a window of 390 by 664. Its longest line is 428 pixels long.
+  const box = { left: -109, top: 327, width: 612, height: 146 };
+  const middle = { x: 197, y: 400 };
+  const size = 79;
+  const fill = titleFill(390, 664, box, -109, 319, size, true);
+  const margin = Math.round(FILL.margin * 390);
+  /** Where a point of the unturned heading is in the window: carried, then turned about the box's middle. */
+  const seen = (x: number, y: number, now = fill) => {
+    const carriedX = box.left + (x - box.left) * now.wide + now.x;
+    const carriedY = box.top + (y - box.top) * now.tall + now.y;
+    return { x: middle.x - (carriedY - middle.y), y: middle.y + (carriedX - middle.x) };
+  };
+
+  it('sees the window turned the other way', () => {
+    const room = turnedWindow(box, 390, 664);
+    expect(room).toEqual({ x: -203, y: 207, width: 664, height: 390 });
+  });
+
+  it('fills the window down its length, its first line at the right', () => {
+    const top = box.top + FILL.above * size;
+    const foot = box.top + box.height - FILL.below * size;
+    const start = seen(-109, top);
+    const end = seen(319, foot);
+    expect(start.y).toBeCloseTo(margin);
+    expect(start.x).toBeCloseTo(390 - margin);
+    expect(end.y).toBeCloseTo(664 - margin);
+    expect(end.x).toBeCloseTo(margin);
+  });
+
+  it('reaches down the window as far as its box is long', () => {
+    expect(carriedSpan(box, NO_FILL, true)).toEqual({ top: 94, foot: 706 });
+    const span = carriedSpan(box, fill, true);
+    expect(span.top).toBeCloseTo(seen(box.left, box.top).y);
+    expect(span.foot).toBeCloseTo(seen(box.left + box.width, box.top).y);
+    // Unturned, it is the box's own top and foot, stretched about its corner.
+    expect(carriedSpan(box, NO_FILL)).toEqual({ top: 327, foot: 473 });
+  });
+
+  it('is drawn by the canvas where the page lays it out', () => {
+    // The canvas stretches what it read about the camera's corner, turns it and moves it.
+    const draws = (x: number, y: number) => {
+      const at = drawnAt(box, fill, true);
+      return { x: at.x - y * fill.tall, y: at.y + x * fill.wide };
+    };
+    for (const [x, y] of [
+      [-109, 327],
+      [319, 400],
+      [503, 473],
+    ] as const) {
+      expect(draws(x, y).x).toBeCloseTo(seen(x, y).x);
+      expect(draws(x, y).y).toBeCloseTo(seen(x, y).y);
+    }
+    // Unturned, as before: stretched about the box's corner and moved.
+    const plain = { x: 12, y: -30, wide: 2, tall: 3 };
+    expect(drawnAt(box, plain)).toEqual({ x: -109 * -1 + 12, y: 327 * -2 - 30 });
   });
 });
 

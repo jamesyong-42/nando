@@ -44,8 +44,10 @@ import { PageHold } from './hold';
 import {
   amble,
   carriedBy,
+  carriedSpan,
   carryWay,
   Departure,
+  drawnAt,
   edgeTravel,
   filled,
   filmSpread,
@@ -59,6 +61,7 @@ import {
   sweep,
   titleFill,
   NO_FILL,
+  type HeadingBox,
   type Leads,
 } from './journey';
 import { INK_AHEAD, INK_BEHIND, INK_COVERS } from './ink';
@@ -157,6 +160,20 @@ const CARRIED = [
   '--wash-title-tall',
 ] as const;
 const INK_CARRY = { reach: 60, tail: 170 } as const;
+/**
+ * A phone's heading: where it is set and how far its lettering reaches, which a link
+ * names for the page it leads to (`data-wash-phone`), and the quarter turn it lies at,
+ * which is taken off while it is measured (case-study.css, wash.css).
+ */
+const PHONE_SET = [
+  '--head-x',
+  '--head-y',
+  '--head-w',
+  '--head-h',
+  '--head-from',
+  '--head-to',
+] as const;
+const TURN = '--wash-turn';
 /** If the next page has not opened this long after it was asked for, the wash falls back. */
 const GIVE_UP = 5000;
 /** How the page that is left tells the next one to open covered (see Site.astro). */
@@ -275,8 +292,12 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   let fill = NO_FILL;
   /** The heading in its own place, in the window: its middle, its top and its foot. */
   let home = { x: 0, top: 0, foot: 0 };
-  /** The corner the heading is stretched about, from the canvas's: where it was read. */
-  let pivot = { x: 0, y: 0 };
+  /** The foot of the heading while it fills the window. */
+  let filledFoot = 0;
+  /** The heading's box where it was read, from the canvas's corner: it is stretched about its corner. */
+  let pivot: HeadingBox = { left: 0, top: 0, width: 0, height: 0 };
+  /** The heading is set as a phone's: turned a quarter clockwise about its box's middle. */
+  let turned = false;
   /** The share of its way home the heading still has to go, and what is laid out. */
   let left = 1;
   let laid = '';
@@ -295,6 +316,9 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   /** The heading of the page a link leads to, line by line: what the wash brings with it. */
   const linesOf = (link: HTMLAnchorElement | null) =>
     (link?.dataset.wash ?? '').split('\n').filter((line) => line !== '');
+  /** The copy is set as a phone's heading now, turned (`--wash-turned` in wash.css). */
+  const isTurned = () => getComputedStyle(label).getPropertyValue('--wash-turned').trim() === '1';
+  const shown = (element: HTMLElement) => element.getClientRects().length > 0;
   /**
    * Where the heading is read from. On a page that opens covered, its own heading (which
    * moves if the page scrolls); the copy in the wash's layer stands in for it until the
@@ -305,14 +329,26 @@ export async function create(stage: Stage): Promise<SceneInstance> {
    * `--wash-title-…` properties (wash.css). It is read in its own place, without them
    * (`plainly`), and the canvas moves and stretches what it read the same way.
    */
-  let source =
-    (arriving ? document.querySelector<HTMLElement>('.case-header h1') : undefined) ?? label;
+  turned = isTurned();
+  const own = arriving
+    ? [...document.querySelectorAll<HTMLElement>('.case-header h1, .phone-heading h1')].find(shown)
+    : undefined;
+  /** The page's own heading is set as the copy is: the wash can take the one to the other. */
+  const alike = own?.matches(turned ? '.phone-heading h1' : '.case-header h1') === true;
+  /**
+   * The wash takes the heading home as it leaves. Not to a heading that is set another
+   * way than the copy (a page without a phone's heading, on a phone): there the heading
+   * stays as it is, and leaves with the wash.
+   */
+  let carries = !own || alike;
+  let source = (alike ? own : undefined) ?? label;
   /**
    * What holds the page's own heading, for as long as the wash moves it. The heading is
    * moved through that, not by its own style: its lettering's scene watches that for
    * changes, and takes the heading over at each one.
    */
-  let holder = source === label ? null : source.closest<HTMLElement>('.case-header');
+  let holder =
+    source === label ? null : source.closest<HTMLElement>('.case-header, .phone-heading');
   if (holder) holder.dataset.washCarried = '';
   /** Leaves the page's heading to the page again, in its own place. */
   function letGo() {
@@ -339,29 +375,51 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     }
     return now;
   }
-  /** Measures with the heading in its own place: as the page sets it, unmoved. */
+  /** Measures with the heading in its own place: as the page sets it, unmoved and unturned. */
   function plainly<T>(measure: () => T): T {
     for (const property of CARRIED) {
       label.style.removeProperty(property);
       holder?.style.removeProperty(property);
     }
+    label.style.setProperty(TURN, '0deg');
+    holder?.style.setProperty(TURN, '0deg');
     laid = '';
     try {
       return measure();
     } finally {
+      label.style.removeProperty(TURN);
+      holder?.style.removeProperty(TURN);
       lay();
     }
   }
-  function bring(lines: readonly string[]) {
-    const key = lines.join('\n');
+  /** Sets the copy to the heading of the page a link leads to, as this window sets headings. */
+  function bring(link: HTMLAnchorElement | null) {
+    const turn = isTurned();
+    const phone = turn ? link?.dataset.washPhone : undefined;
+    const key = `${turn ? 'turned' : 'plain'}\n${phone ?? link?.dataset.wash ?? ''}`;
     if (source === label && carried === key) return;
     source = label;
     carried = key;
-    label.replaceChildren(
-      ...lines.flatMap((line, index) =>
-        index > 0 ? [document.createElement('br'), line] : [line],
-      ),
-    );
+    carries = true;
+    const lines = linesOf(link);
+    if (phone !== undefined) {
+      // Where that page sets its heading, then the heading as it is written there.
+      const split = phone.indexOf('|');
+      const numbers = phone.slice(0, split).split(',');
+      for (const [index, property] of PHONE_SET.entries()) {
+        label.style.setProperty(property, numbers[index] ?? '');
+      }
+      label.replaceChildren(phone.slice(split + 1));
+    } else {
+      for (const property of PHONE_SET) label.style.removeProperty(property);
+      label.replaceChildren(
+        ...(turn
+          ? [lines.join('\n')]
+          : lines.flatMap((line, index) =>
+              index > 0 ? [document.createElement('br'), line] : [line],
+            )),
+      );
+    }
     stale = true;
   }
 
@@ -395,9 +453,9 @@ export async function create(stage: Stage): Promise<SceneInstance> {
    * (Site.astro).
    */
   function place() {
+    turned = isTurned();
     plainly(() => {
       const box = label.getBoundingClientRect();
-      home = { x: box.left + box.width / 2, top: box.top, foot: box.bottom };
       // Its lines of lettering: the text itself, not the box it is set in.
       const range = document.createRange();
       let from = Infinity;
@@ -412,7 +470,9 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         }
       }
       const size = Number.parseFloat(getComputedStyle(label).fontSize);
-      fill = titleFill(root.clientWidth, root.clientHeight, box, from, to, size);
+      fill = titleFill(root.clientWidth, root.clientHeight, box, from, to, size, turned);
+      home = { x: box.left + box.width / 2, ...carriedSpan(box, NO_FILL, turned) };
+      filledFoot = carriedSpan(box, fill, turned).foot;
     });
   }
   /** Reads the heading's letters in their own place, and the colours. */
@@ -423,7 +483,14 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     const origin = paintedOrigin(stage.host, ratio);
     const placements = plainly(() => {
       const box = source.getBoundingClientRect();
-      if (origin) pivot = { x: box.left - origin.x, y: box.top - origin.y };
+      if (origin) {
+        pivot = {
+          left: box.left - origin.x,
+          top: box.top - origin.y,
+          width: box.width,
+          height: box.height,
+        };
+      }
       return origin && readPlacements(source, font.ascender, origin, ratio)?.placements;
     });
     const quads = placements?.length ? buildQuads(placements, font) : undefined;
@@ -568,7 +635,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     bound = to;
     covered = false;
     stays = phase === 'rest';
-    bring(linesOf(to));
+    bring(to);
     page.hold();
     prefetch(to.href);
     if (phase === 'rest' && look !== 'ribbons') {
@@ -764,7 +831,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         }
       }
       if (phase === 'rest' && progress > 0) {
-        bring(linesOf(next));
+        bring(next);
         ownWay(pointer?.x ?? width / 2);
         front.value = start;
         front.velocity = 0;
@@ -835,19 +902,18 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       }
       // How far the heading still has to go. Under the wash it fills the window; the
       // wash takes it along as it leaves: it goes home as the edge goes.
-      if (phase === 'leave' && fill !== NO_FILL) {
-        const foot = home.top + fill.y + (home.foot - home.top) * fill.tall;
+      if (phase === 'leave' && fill !== NO_FILL && carries) {
         const way = carryWay(
-          onWay(home.x, foot).far,
+          onWay(home.x, filledFoot).far,
           onWay(home.x, home.top).far,
-          foot - home.foot,
+          filledFoot - home.foot,
           carry.reach,
           carry.tail,
           edgeTravel(1, span, leadsFor(true)),
         );
         left = 1 - carriedBy(travel, way);
       } else {
-        left = phase === 'leave' ? 0 : 1;
+        left = phase === 'leave' && carries ? 0 : 1;
       }
       if (stale) read();
       // The page lays the heading out so (wash.css), and the canvas draws it so.
@@ -880,8 +946,11 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       materials.swell.value = phase === 'leave' ? 0 : 1;
       // The heading is drawn as the page lays it out: what was read in its own place,
       // stretched about its corner and moved.
+      const at = drawnAt(pivot, now, turned);
       lettering.scale.set(now.wide, now.tall, 1);
-      lettering.position.set(pivot.x * (1 - now.wide) + now.x, pivot.y * (1 - now.tall) + now.y, 0);
+      lettering.rotation.z = turned ? Math.PI / 2 : 0;
+      lettering.position.set(at.x, at.y, 0);
+      materials.turn.value = turned ? 1 : 0;
       materials.stretch.value.set(now.wide, now.tall);
       materials.lift.value.set(lettering.position.x, lettering.position.y);
       sheet.visible = true;

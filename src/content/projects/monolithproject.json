@@ -189,6 +189,7 @@
     "height": 4285,
     "heading": {
       "frame": [-89, 268, 502, 120],
+      "ink": [77, 419],
       "title": "MONOLITH PROJECT",
       "client": "Nose",
       "category": "Interact",

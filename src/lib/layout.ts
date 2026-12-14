@@ -56,6 +56,54 @@ export function phoneFrameStyle([x, y, width, height]: Rectangle) {
 }
 
 /**
+ * From where to where a phone heading's lettering reaches if its page does not say
+ * (`phoneLayout.heading.ink`): the longest of the original's.
+ */
+const PHONE_HEADING_INK = [47, 580] as const;
+
+/**
+ * A phone heading as a link to its page carries it (`data-wash-phone`), for the wash to
+ * bring with it on a phone (src/webgl/scenes/wash): where it is set and how far its
+ * lettering reaches, in the order of `phoneHeadingStyle`, then the heading as written.
+ */
+export function phoneHeadingCarried(heading: {
+  frame: Rectangle;
+  ink?: readonly [number, number] | undefined;
+  title: string;
+}) {
+  return `${[...heading.frame, ...(heading.ink ?? PHONE_HEADING_INK)].join(',')}|${heading.title}`;
+}
+
+/**
+ * A phone heading's frame and the reach of its lettering, as plain numbers of canvas
+ * units. Its lengths are worked out from the block it is set in, which is as tall as
+ * the window, and the lettering is fitted into that (`--head-unit` in case-study.css).
+ */
+export function phoneHeadingStyle(
+  [x, y, width, height]: Rectangle,
+  [from, to]: readonly [number, number] = PHONE_HEADING_INK,
+) {
+  return {
+    '--head-x': String(x),
+    '--head-y': String(y),
+    '--head-w': String(width),
+    '--head-h': String(height),
+    '--head-from': String(from),
+    '--head-to': String(to),
+  };
+}
+
+/**
+ * Where a frame on the phone canvas begins once it is turned by `angle` degrees about its
+ * middle and shown `scale` times its size (as a panel is before its travel starts).
+ */
+export function phoneTop([, y, width, height]: Rectangle, angle = 0, scale = 1) {
+  const turn = (angle * Math.PI) / 180;
+  const tall = Math.abs(width * Math.sin(turn)) + Math.abs(height * Math.cos(turn));
+  return y + height / 2 - (tall * scale) / 2;
+}
+
+/**
  * Custom properties that show the `[left, top, width, height]` region of an image,
  * in percentages of the original artwork (see `.artwork.cropped` in media.css).
  */

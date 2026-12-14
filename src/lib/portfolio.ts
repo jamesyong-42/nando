@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { phoneHeadingCarried } from './layout';
 
 export type Project = CollectionEntry<'projects'>;
 export type Panel = Project['data']['panels'][number];
@@ -19,7 +20,18 @@ export function headingLines(project: Project): string[] {
   return project.data.titleBreaks ?? [project.data.title];
 }
 
+/** A case study's phone heading, as a link to it carries it for the wash, if it has one. */
+export function phoneHeadingOf(project: Project): string | undefined {
+  const heading = project.data.phoneLayout?.heading;
+  return heading && phoneHeadingCarried(heading);
+}
+
 /** The footer link to a case study. */
 export function projectLink(project: Project) {
-  return { href: `/${project.id}/`, title: project.data.title, heading: headingLines(project) };
+  return {
+    href: `/${project.id}/`,
+    title: project.data.title,
+    heading: headingLines(project),
+    phoneHeading: phoneHeadingOf(project),
+  };
 }

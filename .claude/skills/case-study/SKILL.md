@@ -12,6 +12,7 @@ A case study is one JSON file, `src/content/projects/<slug>.json`, and the file 
 - **Desktop:** `frame` is `[left, top, width, height]` on the 1024-unit canvas. The project's `height` is the canvas height, and `layer` stacks panels.
 - **Phones:** a 320-unit canvas of its own, as every existing case study has.
   - `phoneLayout`: `height`, the rotated `heading`, and optionally `marquee` (tops of the awards lines), `rules` (`[left, top, width]`) and `blocks` (colour behind panels).
+  - The heading has the first window to itself and is fitted into it by `heading.ink`, `[from, to]`: where its lettering starts and ends down the canvas (title, client, credits and category together). After changing any of those, measure it in a phone-sized browser (the `Range` boxes of each text, in canvas units from the heading's own zero) and write it down; `tests/e2e/interactions.spec.ts` checks the title and credits against it. The panels need no change for this: the page moves them to start at the fold.
   - Each panel: `phoneFrame`, `phoneLayer`, `phoneAngle`; `phoneMotion` (moves with the scroll; its timing is the original's, see `src/scripts/lib/phone-motion.ts`) and `phonePan` (sideways and back by itself, for a picture wider than the window).
   - `desktopOnly` leaves a panel out on phones; `phoneOnly` shows it only there (it still needs a `frame`).
   - Copy is 30 units on 31 there; `phoneSize`, `phoneLeading` and `phoneSerif` change one panel's.

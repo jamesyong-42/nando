@@ -157,6 +157,8 @@ export function createWashMaterials(
    */
   const stretch = uniform(new Vector2(1, 1));
   const lift = uniform(new Vector2(0, 0));
+  /** …and turned a quarter clockwise about that corner before it is moved (1), or not (0). */
+  const turn = uniform(0);
 
   function wayOf(place: Node<'vec2'>): Way {
     const up = { travel: size.y.sub(place.y), along: place.x.div(size.x), run: size.x };
@@ -298,7 +300,9 @@ export function createWashMaterials(
   // The title: lettering from the atlas, there only where the body is. As the wash
   // comes in, it is thinner the nearer the body's edge; as the wash leaves, it keeps
   // its weight, to meet the page's own heading where the edge has passed.
-  const titleAt = varying(positionGeometry.xy.mul(stretch).add(lift));
+  const stretched = positionGeometry.xy.mul(stretch);
+  // (A turned heading runs down the window: a quarter clockwise, where y runs down.)
+  const titleAt = varying(mix(stretched, vec2(stretched.y.negate(), stretched.x), turn).add(lift));
   const plain = depthOf(wayOf(titleAt), 2);
   // Under ink the letters go by the ink's own front, which is not its plain edge, and
   // surface in it: there only once the pigment has closed over them some way.
@@ -350,5 +354,6 @@ export function createWashMaterials(
     grow,
     stretch,
     lift,
+    turn,
   };
 }

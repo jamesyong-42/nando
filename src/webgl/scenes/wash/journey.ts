@@ -109,6 +109,26 @@ export const NO_FILL: Fill = { x: 0, y: 0, wide: 1, tall: 1 };
  */
 export const FILL = { margin: 0.023, above: 0.116, below: 0.132 } as const;
 
+/** A heading's box in its own place, in the window: as it lies before any turn. */
+export interface HeadingBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * A phone's heading is turned a quarter clockwise about the middle of its box. Seen
+ * from the heading, as it lies unturned, it is the window that is turned the other way:
+ * this is that window, in the coordinates the heading is measured in. Its first line is
+ * at the window's right, and its lettering runs down the window.
+ */
+export function turnedWindow(box: HeadingBox, width: number, height: number) {
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  return { x: x - y, y: x + y - width, width: height, height: width };
+}
+
 /**
  * How a heading fills a window of `width` by `height`. It is never made smaller than
  * it is.
@@ -117,27 +137,61 @@ export const FILL = { margin: 0.023, above: 0.116, below: 0.132 } as const;
  * @param from Where its longest line of lettering starts, and…
  * @param to …where it ends, in the window.
  * @param size Its font size, in CSS pixels.
+ * @param turned The heading is turned a quarter (a phone's): box and lines are given
+ *   as they lie unturned, and the fill is worked out in the window as it sees it.
  */
 export function titleFill(
   width: number,
   height: number,
-  box: { left: number; top: number; height: number },
+  box: HeadingBox,
   from: number,
   to: number,
   size: number,
+  turned = false,
 ): Fill {
   const margin = Math.round(FILL.margin * width);
+  const room = turned ? turnedWindow(box, width, height) : { x: 0, y: 0, width, height };
   const top = box.top + FILL.above * size;
   const letters = box.height - (FILL.above + FILL.below) * size;
   if (!(to > from) || !(letters > 0)) return NO_FILL;
-  const wide = Math.max(1, (width - 2 * margin) / (to - from));
-  const tall = Math.max(1, (height - 2 * margin) / letters);
+  const wide = Math.max(1, (room.width - 2 * margin) / (to - from));
+  const tall = Math.max(1, (room.height - 2 * margin) / letters);
   return {
-    x: margin - box.left - (from - box.left) * wide,
-    y: margin - box.top - (top - box.top) * tall,
+    x: room.x + margin - box.left - (from - box.left) * wide,
+    y: room.y + margin - box.top - (top - box.top) * tall,
     wide,
     tall,
   };
+}
+
+/**
+ * From where to where a carried heading's box reaches down the window: what the
+ * wash's edge has to pass on its way up.
+ */
+export function carriedSpan(box: HeadingBox, fill: Fill, turned = false) {
+  if (!turned) {
+    const top = box.top + fill.y;
+    return { top, foot: top + box.height * fill.tall };
+  }
+  // Turned, the box's length runs down the window.
+  const top = box.top + box.height / 2 - box.width / 2 + fill.x;
+  return { top, foot: top + box.width * fill.wide };
+}
+
+/**
+ * Where the canvas puts lettering it read in its own place, for it to lie as the page
+ * lays the carried heading out: stretched about the corner of its box and moved, and
+ * for a turned heading then turned about the box's middle (wash.css does the same).
+ *
+ * @param box The heading's box where it was read, unturned, from the canvas's corner.
+ */
+export function drawnAt(box: HeadingBox, now: Fill, turned = false) {
+  if (!turned) {
+    return { x: box.left * (1 - now.wide) + now.x, y: box.top * (1 - now.tall) + now.y };
+  }
+  const across = now.x - box.width / 2 - now.wide * box.left;
+  const down = now.y - box.height / 2 - now.tall * box.top;
+  return { x: box.left + box.width / 2 - down, y: box.top + box.height / 2 + across };
 }
 
 /**

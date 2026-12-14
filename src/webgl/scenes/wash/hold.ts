@@ -3,8 +3,9 @@
  * otherwise carry on down a page nobody has seen yet, and take that page's heading out
  * from under the one the wash carries.
  *
- * The wheel and the keys that scroll are stopped before they move the page. Whatever
- * else moves it (the scrollbar, a search in the page, focus) is put back. The listeners
+ * The wheel, a finger and the keys that scroll are stopped before they move the page.
+ * Whatever else moves it (the scrollbar, a search in the page, focus, a touch scroll
+ * that was already running) is put back. The listeners
  * are there only while the page is held: a wheel listener that may cancel a scroll slows
  * every scroll down.
  */
@@ -34,6 +35,10 @@ export class PageHold {
     // With Control it is a pinch, which zooms.
     if (!event.ctrlKey) event.preventDefault();
   };
+  private readonly onTouch = (event: TouchEvent) => {
+    // Two fingers zoom. A scroll that is under way cannot be stopped: it is put back.
+    if (event.touches.length === 1 && event.cancelable) event.preventDefault();
+  };
   private readonly onKey = (event: KeyboardEvent) => {
     if (scrollsPage(event.key)) event.preventDefault();
   };
@@ -48,6 +53,7 @@ export class PageHold {
     if (this.held) return;
     this.held = true;
     window.addEventListener('wheel', this.onWheel, { passive: false });
+    window.addEventListener('touchmove', this.onTouch, { passive: false });
     window.addEventListener('keydown', this.onKey);
     window.addEventListener('scroll', this.onScroll, { passive: true });
   }
@@ -57,6 +63,7 @@ export class PageHold {
     if (!this.held) return;
     this.held = false;
     window.removeEventListener('wheel', this.onWheel);
+    window.removeEventListener('touchmove', this.onTouch);
     window.removeEventListener('keydown', this.onKey);
     window.removeEventListener('scroll', this.onScroll);
   }

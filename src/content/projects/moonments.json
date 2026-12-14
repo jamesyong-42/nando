@@ -300,6 +300,7 @@
     "height": 4988,
     "heading": {
       "frame": [-89, 268, 502, 60],
+      "ink": [47, 445],
       "title": "MOONMENTS",
       "client": "Tecent Wechat",
       "category": "Interact",

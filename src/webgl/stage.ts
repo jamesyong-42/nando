@@ -58,6 +58,16 @@ function devicePixelBox(entry: ResizeObserverEntry | undefined): ResizeObserverS
 }
 
 /**
+ * How many device pixels a length is shown in: what the observer counted, if that is the
+ * length at this ratio to within a pixel, and otherwise what the layout predicts. A
+ * browser that only pretends to a pixel ratio (a device mode) counts the screen's own
+ * pixels, and a canvas sized by those is drawn at the wrong scale.
+ */
+function devicePixelCount(counted: number | undefined, predicted: number): number {
+  return counted !== undefined && Math.abs(counted - predicted) <= 1 ? counted : predicted;
+}
+
+/**
  * Runs a scene and resolves once its first frame is drawn, with a function that tears
  * everything down again. The scene draws into one canvas that fills `host`, or, if its
  * module exports `surfaces`, into a canvas over each of its targets.
@@ -124,8 +134,8 @@ export async function mountStage(
       const exact = scale === devicePixelRatio ? devicePixelBox(entry) : undefined;
       size.width = entry.contentRect.width;
       size.height = entry.contentRect.height;
-      size.columns = exact?.inlineSize ?? Math.round(size.width * scale);
-      size.rows = exact?.blockSize ?? Math.round(size.height * scale);
+      size.columns = devicePixelCount(exact?.inlineSize, Math.round(size.width * scale));
+      size.rows = devicePixelCount(exact?.blockSize, Math.round(size.height * scale));
       size.stale = true;
     }
     wake();
@@ -283,8 +293,14 @@ export async function mountStage(
       // browser never resamples it. The observer reports them where it can; elsewhere
       // they are predicted from the layout box.
       const exact = ratio === devicePixelRatio ? devicePixels : undefined;
-      const columns = exact?.inlineSize ?? snapToPixels(rect.left, rect.width, ratio).length;
-      const rows = exact?.blockSize ?? snapToPixels(rect.top, rect.height, ratio).length;
+      const columns = devicePixelCount(
+        exact?.inlineSize,
+        snapToPixels(rect.left, rect.width, ratio).length,
+      );
+      const rows = devicePixelCount(
+        exact?.blockSize,
+        snapToPixels(rect.top, rect.height, ratio).length,
+      );
       renderer.setSize(Math.max(1, columns), Math.max(1, rows), false);
       width = Math.max(1, columns) / ratio;
       height = Math.max(1, rows) / ratio;
