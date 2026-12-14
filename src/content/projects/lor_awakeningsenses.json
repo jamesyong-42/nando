@@ -16,12 +16,14 @@
       "frame": [-3, 356, 1029, 586],
       "layer": 8,
       "phoneOrder": 1,
-      "phoneAspect": 1.764,
       "autoplay": true,
       "loop": true,
       "src": "/media/projects/lor_awakeningsenses/videos/films/lor-sensorial-awakening.mp4",
       "duration": 20,
-      "sourceUrl": "https://vimeo.com/870246765"
+      "sourceUrl": "https://vimeo.com/870246765",
+      "phoneFrame": [-123, 838, 568, 322],
+      "phoneLayer": 6,
+      "phoneAngle": 90
     },
     {
       "type": "copy",
@@ -35,7 +37,9 @@
         "y": -45,
         "speed": 0.3
       },
-      "phoneOrder": 2
+      "phoneOrder": 2,
+      "phoneFrame": [20, 1493, 280, 217],
+      "phoneLayer": 8
     },
     {
       "type": "copy",
@@ -47,7 +51,9 @@
         "y": -45,
         "speed": 0.3
       },
-      "phoneOrder": 3
+      "phoneOrder": 3,
+      "phoneFrame": [20, 1792, 280, 124],
+      "phoneLayer": 10
     },
     {
       "type": "clip",
@@ -60,7 +66,8 @@
       "frame": [-3, 1860, 1032, 660],
       "layer": 14,
       "phoneOrder": 4,
-      "phoneAspect": 0.5575
+      "phoneFrame": [0, 2085, 320, 574],
+      "phoneLayer": 14
     },
     {
       "type": "image",
@@ -69,7 +76,27 @@
       "frame": [352, 1944, 318, 492],
       "layer": 15,
       "phoneOrder": 5,
-      "phoneAspect": 0.6467
+      "phoneFrame": [20, 2155, 280, 433],
+      "phoneLayer": 15,
+      "phoneCrop": [0.081, 0.0, 99.919, 99.948],
+      "phoneMotion": {
+        "fromScale": 125,
+        "speed": 0.8
+      }
     }
-  ]
+  ],
+  "phoneLayout": {
+    "height": 2659,
+    "heading": {
+      "frame": [-89, 268, 502, 120],
+      "title": "SENSORIAL\nAWAKENING",
+      "client": "L'OR",
+      "category": "Campaign",
+      "credits": ["agency. Wunderman Thompson", "my role. Creative Direction & Art Director"]
+    },
+    "rules": [
+      [0, 2063.5, 320],
+      [0, 2644.5, 320]
+    ]
+  }
 }

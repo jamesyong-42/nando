@@ -10,6 +10,7 @@ interface Props {
   phoneSrc?: string | undefined;
   /** The region to show, as percentages of the artwork: [left, top, width, height]. */
   crop?: Rectangle | undefined;
+  /** The region a phone shows: the desktop's unless it has its own. It changes nothing on the desktop. */
   phoneCrop?: Rectangle | undefined;
   sizes?: string | undefined;
   eager?: boolean | undefined;
@@ -20,7 +21,7 @@ const srcset = srcsetFor(src);
 ---
 
 <picture
-  class:list={['artwork', { cropped: crop || phoneCrop }]}
+  class:list={['artwork', { cropped: crop, 'phone-cropped': phoneCrop }]}
   style={{ ...cropStyle(crop), ...cropStyle(phoneCrop, 'phone-') }}
 >
   {phoneSrc && (

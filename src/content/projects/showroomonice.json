@@ -21,11 +21,13 @@
       "frame": [-3, 356, 1029, 586],
       "layer": 9,
       "phoneOrder": 1,
-      "phoneAspect": 1.7693,
       "autoplay": false,
       "loop": false,
       "src": "/media/projects/showroomonice/videos/films/showroom-on-ice.mp4",
-      "duration": 72
+      "duration": 72,
+      "phoneFrame": [-124.96, 893.7, 569, 321.59],
+      "phoneLayer": 9,
+      "phoneAngle": 90
     },
     {
       "type": "copy",
@@ -42,7 +44,9 @@
       "phoneOrder": 2,
       "phoneParagraphs": [
         "In the Netherlands, learning to skate starts with holding onto a chair.\n\nLoods 5  turned that tradition into a retail experience, swapping the old chairs at Amsterdam’s Rijksmuseum ice rink for their new collection. *A century-old habit, made new.*"
-      ]
+      ],
+      "phoneFrame": [20, 1509, 280, 498],
+      "phoneLayer": 8
     },
     {
       "type": "clip",
@@ -59,7 +63,12 @@
         "speed": 0.1
       },
       "phoneOrder": 3,
-      "phoneAspect": 0.5809
+      "phoneFrame": [20, 2167, 280, 482],
+      "phoneLayer": 13,
+      "phoneMotion": {
+        "y": -80,
+        "speed": 0.1
+      }
     },
     {
       "type": "image",
@@ -73,8 +82,13 @@
         "speed": 0.2
       },
       "phoneOrder": 4,
-      "phoneAspect": 0.8864,
-      "phoneCrop": [8.938, 23.851, 44.0, 76.054]
+      "phoneCrop": [8.938, 23.851, 44.0, 76.054],
+      "phoneFrame": [0, 2769, 320, 361],
+      "phoneLayer": 10,
+      "phoneMotion": {
+        "y": -80,
+        "speed": 0.2
+      }
     },
     {
       "type": "image",
@@ -88,8 +102,13 @@
         "speed": 0.1
       },
       "phoneOrder": 5,
-      "phoneAspect": 1.4213,
-      "phoneCrop": [25.752, 21.676, 68.358, 73.988]
+      "phoneCrop": [25.752, 21.676, 68.358, 73.988],
+      "phoneFrame": [20, 3230, 280, 197],
+      "phoneLayer": 11,
+      "phoneMotion": {
+        "y": -60,
+        "speed": 0.1
+      }
     },
     {
       "type": "image",
@@ -103,8 +122,31 @@
         "speed": 0.1
       },
       "phoneOrder": 6,
-      "phoneAspect": 1.4222,
-      "phoneCrop": [6.5, 3.161, 87.0, 93.774]
+      "phoneCrop": [6.5, 3.161, 87.0, 93.774],
+      "phoneFrame": [0, 3519, 320, 225],
+      "phoneLayer": 12,
+      "phoneMotion": {
+        "y": -80,
+        "speed": 0.1
+      }
     }
-  ]
+  ],
+  "phoneLayout": {
+    "height": 3743,
+    "heading": {
+      "frame": [-89, 268, 502, 120],
+      "title": "SHOWROOM\nON ICE",
+      "client": "LOODS 5",
+      "category": "Campaign",
+      "credits": ["agency. Ogilvy Amsterdam", "my role. Senior Art Director"]
+    },
+    "marquee": [534, 594],
+    "rules": [
+      [0, 3021.5, 300],
+      [0, 3154.5, 300],
+      [0, 3287.5, 300],
+      [0, 3420.5, 300],
+      [0, 3553.5, 300]
+    ]
+  }
 }

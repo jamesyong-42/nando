@@ -186,11 +186,16 @@
   }
 
   @media (max-width: 700px) {
-    .artwork.cropped img {
+    /* A phone's crop is its own (`phone-cropped`): a picture may have one without being
+       cropped on the desktop, and then nothing about it changes there. */
+    .artwork.phone-cropped img {
+      position: absolute;
       left: var(--phone-left);
       top: var(--phone-top);
       width: var(--phone-w);
       height: var(--phone-h);
+      max-width: none;
+      object-fit: fill;
     }
     .slide-controls,
     .sequence input {

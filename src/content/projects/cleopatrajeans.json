@@ -30,7 +30,8 @@
       "frame": [-2, 477, 1028, 770.83],
       "layer": 8,
       "phoneOrder": 1,
-      "phoneAspect": 0.5565
+      "phoneFrame": [0, 857, 320, 575],
+      "phoneLayer": 8
     },
     {
       "type": "copy",
@@ -43,7 +44,9 @@
       "phoneOrder": 2,
       "phoneParagraphs": [
         "The digital experience was designed to be part of the campaign that *promotes sustainability in the fashion industry. *And all the elements created were designed reflect the theme mixing the old and new."
-      ]
+      ],
+      "phoneFrame": [20, 1552, 280, 436],
+      "phoneLayer": 10
     },
     {
       "type": "clip",
@@ -60,7 +63,12 @@
         "speed": 0.2
       },
       "phoneOrder": 4,
-      "phoneAspect": 1.4286
+      "phoneFrame": [0, 2429, 320, 224],
+      "phoneLayer": 11,
+      "phoneMotion": {
+        "y": -35,
+        "speed": 0.2
+      }
     },
     {
       "type": "clip",
@@ -77,7 +85,12 @@
         "speed": 0.2
       },
       "phoneOrder": 5,
-      "phoneAspect": 0.5575
+      "phoneFrame": [0, 2713, 320, 574],
+      "phoneLayer": 14,
+      "phoneMotion": {
+        "y": -35,
+        "speed": 0.2
+      }
     },
     {
       "type": "clip",
@@ -94,7 +107,12 @@
         "speed": 0.2
       },
       "phoneOrder": 6,
-      "phoneAspect": 1.28
+      "phoneFrame": [0, 3327, 320, 250],
+      "phoneLayer": 12,
+      "phoneMotion": {
+        "y": -35,
+        "speed": 0.2
+      }
     },
     {
       "type": "clip",
@@ -127,7 +145,12 @@
         "speed": 0.2
       },
       "phoneOrder": 8,
-      "phoneAspect": 1.28
+      "phoneFrame": [0, 4185, 320, 250],
+      "phoneLayer": 16,
+      "phoneMotion": {
+        "y": -35,
+        "speed": 0.2
+      }
     },
     {
       "type": "copy",
@@ -140,7 +163,9 @@
       "phoneOrder": 7,
       "phoneParagraphs": [
         "To incorporate the 'scanning aesthetic' into our digital mannequin, we've opted to use the photogrammetry method and *render the model in the browser, in real time.*"
-      ]
+      ],
+      "phoneFrame": [20, 3722, 280, 343],
+      "phoneLayer": 15
     },
     {
       "type": "clip",
@@ -153,7 +178,12 @@
       "frame": [-1, 3167.28, 1026, 641],
       "layer": 17,
       "phoneOrder": 3,
-      "phoneAspect": 1.28
+      "phoneFrame": [0, 2122, 320, 250],
+      "phoneLayer": 26,
+      "phoneMotion": {
+        "y": -35,
+        "speed": 0.2
+      }
     },
     {
       "type": "film",
@@ -163,12 +193,35 @@
       "frame": [-1, 3930.25, 1029.98, 620.4],
       "layer": 1,
       "phoneOrder": 9,
-      "phoneAspect": 1.775,
       "autoplay": true,
       "loop": true,
       "src": "/media/projects/cleopatrajeans/videos/films/cleopatras-jeans.mp4",
       "duration": 133,
-      "sourceUrl": "https://vimeo.com/791916774"
+      "sourceUrl": "https://vimeo.com/791916774",
+      "phoneFrame": [-124, 4667, 568, 320],
+      "phoneLayer": 1,
+      "phoneAngle": 90
     }
-  ]
+  ],
+  "phoneLayout": {
+    "height": 5112,
+    "heading": {
+      "frame": [-89, 268, 502, 120],
+      "title": "CLEOPATRA'S JEANS",
+      "client": "TG3D",
+      "category": "Interact",
+      "credits": [
+        "agency. Wunderman Thompson",
+        "my role. interactive creative direction / art direction / UX/ UI"
+      ]
+    },
+    "marquee": [604, 661],
+    "rules": [
+      [0, 2048.5, 320],
+      [0, 2181.5, 320],
+      [0, 2994.5, 320],
+      [0, 3477.5, 320],
+      [0, 3610.5, 320]
+    ]
+  }
 }

@@ -24,6 +24,9 @@ export const motion = z.strictObject({
   rotate: z.number().optional(),
   speed: z.number().optional(),
   offset: z.number().optional(),
+  /** Where the size and the angle start from (100 and 0 otherwise). Phone motion only. */
+  fromScale: z.number().optional(),
+  fromRotate: z.number().optional(),
 });
 
 const position = z.strictObject({
@@ -37,6 +40,10 @@ const position = z.strictObject({
   phoneAngle: z.number().optional(),
   phoneLayer: z.number().optional(),
   motion: motion.optional(),
+  /** The same on a phone canvas, in its units; see src/scripts/phone-motion.ts. */
+  phoneMotion: motion.optional(),
+  /** On a phone canvas: goes this far sideways and back, for ever, `seconds` each way. */
+  phonePan: z.strictObject({ x: z.number(), seconds: z.number().positive() }).optional(),
 });
 
 export const panel = z.discriminatedUnion('type', [
@@ -44,6 +51,11 @@ export const panel = z.discriminatedUnion('type', [
     type: z.literal('copy'),
     paragraphs: z.array(z.string()),
     phoneParagraphs: z.array(z.string()).optional(),
+    /** On a phone canvas the copy is set in Georgia, as two of the original's are. */
+    phoneSerif: z.boolean().optional(),
+    /** On a phone canvas: the type's size in its units (30 otherwise), and its line height as a share of that (31/30 otherwise). */
+    phoneSize: z.number().positive().optional(),
+    phoneLeading: z.number().positive().optional(),
     size: z.number().optional(),
     pullquote: z.boolean().optional(),
     leading: z.number().optional(),
@@ -119,6 +131,20 @@ export const project = z
             category: z.string(),
             credits: z.array(z.string()),
           })
+          .optional(),
+        /** Where the awards run past, once per line: each line's top. */
+        marquee: z.array(z.number()).optional(),
+        /** Ruled lines: `[left, top, width]` each. */
+        rules: z.array(z.tuple([z.number(), z.number(), z.number().positive()])).optional(),
+        /** Plain blocks of colour behind the panels. */
+        blocks: z
+          .array(
+            z.strictObject({
+              frame: rectangle,
+              color: z.string().regex(/^#[0-9a-f]{6}$/i),
+              layer: z.number(),
+            }),
+          )
           .optional(),
       })
       .optional(),

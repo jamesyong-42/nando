@@ -18,8 +18,13 @@
         "speed": 0.8
       },
       "phoneOrder": 1,
-      "phoneAspect": 0.688,
-      "phoneCrop": [0.0, 6.963, 100.0, 69.497]
+      "phoneCrop": [0.0, 6.963, 100.0, 69.497],
+      "phoneFrame": [-49, 559, 419, 609],
+      "phoneLayer": 5,
+      "phoneMotion": {
+        "scale": 65,
+        "speed": 0.8
+      }
     },
     {
       "type": "copy",
@@ -36,7 +41,10 @@
       "phoneOrder": 2,
       "phoneParagraphs": [
         "*Tiny car, giant plane.\n*\nWhen MINI became the official ‘Follow Me’ car welcoming the massive Airbus A380 to China, for the first time, we turned the runway arrival into a fun interactive activity."
-      ]
+      ],
+      "phoneFrame": [20, 1192, 280, 372],
+      "phoneLayer": 4,
+      "phoneSerif": true
     },
     {
       "type": "image",
@@ -49,7 +57,14 @@
         "speed": 0.2
       },
       "phoneOrder": 3,
-      "phoneAspect": 1.7021
+      "phoneFrame": [0, 1690, 320, 188],
+      "phoneLayer": 6,
+      "phoneCrop": [0.052, 0.177, 99.896, 99.734],
+      "phoneMotion": {
+        "y": 30,
+        "fromScale": 110,
+        "speed": 0.2
+      }
     },
     {
       "type": "image",
@@ -63,8 +78,14 @@
         "speed": 0.2
       },
       "phoneOrder": 4,
-      "phoneAspect": 1.7021,
-      "phoneCrop": [0.104, 1.635, 99.792, 96.816]
+      "phoneCrop": [0.104, 1.635, 99.792, 96.816],
+      "phoneFrame": [0, 1900, 320, 188],
+      "phoneLayer": 7,
+      "phoneMotion": {
+        "y": 30,
+        "fromScale": 110,
+        "speed": 0.2
+      }
     },
     {
       "type": "copy",
@@ -78,7 +99,9 @@
         "y": 66,
         "speed": 0.2
       },
-      "phoneOrder": 5
+      "phoneOrder": 5,
+      "phoneFrame": [20.21, 2275, 279.79, 434],
+      "phoneLayer": 12
     },
     {
       "type": "image",
@@ -92,8 +115,14 @@
         "speed": 0.2
       },
       "phoneOrder": 6,
-      "phoneAspect": 1.7021,
-      "phoneCrop": [0.156, 1.966, 99.74, 96.154]
+      "phoneCrop": [0.156, 1.966, 99.74, 96.154],
+      "phoneFrame": [0, 2857, 320, 188],
+      "phoneLayer": 8,
+      "phoneMotion": {
+        "y": 30,
+        "fromScale": 110,
+        "speed": 0.2
+      }
     },
     {
       "type": "image",
@@ -107,8 +136,14 @@
         "speed": 0.2
       },
       "phoneOrder": 7,
-      "phoneAspect": 1.7021,
-      "phoneCrop": [0.156, 1.799, 99.74, 96.401]
+      "phoneCrop": [0.156, 1.799, 99.74, 96.401],
+      "phoneFrame": [0, 3063, 320, 188],
+      "phoneLayer": 9,
+      "phoneMotion": {
+        "y": 30,
+        "fromScale": 110,
+        "speed": 0.2
+      }
     },
     {
       "type": "image",
@@ -122,8 +157,14 @@
         "speed": 0.2
       },
       "phoneOrder": 8,
-      "phoneAspect": 1.7021,
-      "phoneCrop": [0.156, 1.635, 99.74, 96.816]
+      "phoneCrop": [0.156, 1.635, 99.74, 96.816],
+      "phoneFrame": [0, 3273, 320, 188],
+      "phoneLayer": 10,
+      "phoneMotion": {
+        "y": 30,
+        "fromScale": 110,
+        "speed": 0.2
+      }
     },
     {
       "type": "image",
@@ -137,8 +178,14 @@
         "speed": 0.2
       },
       "phoneOrder": 9,
-      "phoneAspect": 1.7021,
-      "phoneCrop": [0.156, 1.468, 99.74, 97.15]
+      "phoneCrop": [0.156, 1.468, 99.74, 97.15],
+      "phoneFrame": [0, 3480, 320, 188],
+      "phoneLayer": 11,
+      "phoneMotion": {
+        "y": 30,
+        "fromScale": 110,
+        "speed": 0.2
+      }
     },
     {
       "type": "image",
@@ -151,7 +198,26 @@
         "speed": 0.8
       },
       "phoneOrder": 10,
-      "phoneAspect": 1.6744
+      "phoneFrame": [-134, 3728, 464, 277.11],
+      "phoneLayer": 13,
+      "phoneCrop": [0.052, 0.044, 99.896, 99.869],
+      "phoneMotion": {
+        "x": 63,
+        "y": 1,
+        "scale": 70,
+        "speed": 0.2,
+        "offset": 100
+      }
     }
-  ]
+  ],
+  "phoneLayout": {
+    "height": 4038,
+    "heading": {
+      "frame": [-89, 268, 502, 120],
+      "title": "A380\n'FOLLOW ME'",
+      "client": "Mini",
+      "category": "Campaign",
+      "credits": ["agency. Interone", "my role. Creative Direction/ Art Direction"]
+    }
+  }
 }

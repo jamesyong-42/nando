@@ -10,9 +10,12 @@ A case study is one JSON file, `src/content/projects/<slug>.json`, and the file 
 ## Layout
 
 - **Desktop:** `frame` is `[left, top, width, height]` on the 1024-unit canvas. The project's `height` is the canvas height, and `layer` stacks panels.
-- **Phones**, one of two ways:
-  - vertical flow: `phoneOrder` and `phoneAspect`;
-  - a 320-unit canvas: `phoneLayout.height` plus each panel's `phoneFrame`, `phoneLayer` and `phoneAngle`.
+- **Phones:** a 320-unit canvas of its own, as every existing case study has.
+  - `phoneLayout`: `height`, the rotated `heading`, and optionally `marquee` (tops of the awards lines), `rules` (`[left, top, width]`) and `blocks` (colour behind panels).
+  - Each panel: `phoneFrame`, `phoneLayer`, `phoneAngle`; `phoneMotion` (moves with the scroll; its timing is the original's, see `src/scripts/lib/phone-motion.ts`) and `phonePan` (sideways and back by itself, for a picture wider than the window).
+  - `desktopOnly` leaves a panel out on phones; `phoneOnly` shows it only there (it still needs a `frame`).
+  - Copy is 30 units on 31 there; `phoneSize`, `phoneLeading` and `phoneSerif` change one panel's.
+  - Without a `phoneLayout` a project is a vertical flow (`phoneOrder`, `phoneAspect`): only as a stopgap.
 - **Alternates:** `phoneSrc`, `phoneCrop` and `phoneParagraphs` swap content on phones.
 - **Panel types:** `copy`, `image`, `film`, `clip`, `slides`, `sequence`. Copy accepts `*highlights*`.
 - **Crops** are `[left, top, width, height]` in percentages of the original artwork.

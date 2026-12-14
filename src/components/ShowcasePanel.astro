@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { publicDir } from 'astro:config/server';
 import { panelCard } from '../lib/cards';
 import { imageInfo } from '../lib/images';
-import { desktopCqw, frameStyle, phoneFrameStyle } from '../lib/layout';
+import { desktopCqw, frameStyle, phoneCqw, phoneFrameStyle } from '../lib/layout';
 import type { Panel } from '../lib/portfolio';
 import Artwork from './Artwork.astro';
 import Clip from './Clip.astro';
@@ -35,9 +35,15 @@ const style = {
   ...(panel.phoneFrame && phoneFrameStyle(panel.phoneFrame)),
   '--phone-angle': `${panel.phoneAngle ?? 0}deg`,
   '--phone-layer': String(panel.phoneLayer ?? panel.layer),
+  ...(panel.phonePan && {
+    '--pan-x': phoneCqw(panel.phonePan.x),
+    '--pan-time': `${panel.phonePan.seconds}s`,
+  }),
   ...(panel.type === 'copy' && {
     '--type-size': desktopCqw(panel.size ?? 30),
     '--leading': String(panel.leading ?? 1.08),
+    ...(panel.phoneSize !== undefined && { '--phone-type-size': phoneCqw(panel.phoneSize) }),
+    ...(panel.phoneLeading !== undefined && { '--phone-leading': String(panel.phoneLeading) }),
     'text-align': panel.align,
   }),
 };
@@ -51,10 +57,13 @@ const style = {
       'desktop-only': panel.desktopOnly,
       'phone-only': panel.phoneOnly,
       pullquote: panel.type === 'copy' && panel.pullquote,
+      'phone-serif': panel.type === 'copy' && panel.phoneSerif,
     },
   ]}
   style={style}
   data-motion={panel.motion ? JSON.stringify(panel.motion) : undefined}
+  data-phone-motion={panel.phoneMotion ? JSON.stringify(panel.phoneMotion) : undefined}
+  data-phone-pan={panel.phonePan ? '' : undefined}
   data-card={card}
 >
   <div class="panel-content">

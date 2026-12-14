@@ -43,7 +43,8 @@
       "phoneFrame": [0, 1924, 320, 630],
       "phoneLayer": 5,
       "phoneCrop": [63.49, 0.0, 26.25, 99.598],
-      "phoneOrder": 3
+      "phoneOrder": 3,
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "image",
@@ -150,7 +151,8 @@
       "phoneFrame": [-3, 3147, 324, 576],
       "phoneLayer": 4,
       "phoneCrop": [60.781, 0.377, 30.365, 97.552],
-      "phoneOrder": 7
+      "phoneOrder": 7,
+      "crop": [0.0, 0.0, 100.0, 100.0]
     }
   ],
   "draggableCategory": true,

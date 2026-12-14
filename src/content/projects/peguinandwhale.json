@@ -27,12 +27,14 @@
       "frame": [-2, 420, 1028, 576],
       "layer": 7,
       "phoneOrder": 1,
-      "phoneAspect": 1.7708,
       "autoplay": true,
       "loop": true,
       "src": "/media/projects/peguinandwhale/videos/films/the-penguin-and-the-whale.mp4",
       "duration": 152,
-      "sourceUrl": "https://nandocorrea.com/wp-content/uploads/2020/09/PenguinWhale_small.mp4"
+      "sourceUrl": "https://nandocorrea.com/wp-content/uploads/2020/09/PenguinWhale_small.mp4",
+      "phoneFrame": [-126.16, 748.16, 570.46, 322.14],
+      "phoneLayer": 50,
+      "phoneAngle": 90
     },
     {
       "type": "copy",
@@ -57,7 +59,9 @@
       "phoneParagraphs": [
         "The Penguin & The Whale is a short film about global warming, one of the topics on the United Nations 2020 Youth Day's agenda; more than that *it's a story of friendship and hope.*",
         "This animation leaves the audience the questions regarding the future we are shaping to our planet and the less fortunate ones"
-      ]
+      ],
+      "phoneFrame": [20, 1355, 280, 621],
+      "phoneLayer": 51
     },
     {
       "type": "image",
@@ -67,9 +71,27 @@
       "frame": [0, 1980, 1028, 567],
       "layer": 12,
       "phoneOrder": 3,
-      "phoneAspect": 0.5556,
-      "phoneCrop": [21.51, 0.0, 31.25, 100.0]
+      "phoneCrop": [21.51, 0.0, 31.25, 100.0],
+      "phoneFrame": [0, 2077, 320, 576],
+      "phoneLayer": 52
     }
   ],
-  "draggableCategory": true
+  "draggableCategory": true,
+  "phoneLayout": {
+    "height": 2653,
+    "heading": {
+      "frame": [-89, 268, 502, 120],
+      "title": "THE PENGUIN & THE WHALE",
+      "client": "Tencent x United Nations",
+      "category": "Interact",
+      "credits": ["agency. StinkStudios", "role. creative direction / art direction"]
+    },
+    "rules": [
+      [0, 1580, 300],
+      [0, 1615, 300],
+      [0, 1650, 300],
+      [0, 1686, 300],
+      [0, 1721, 300]
+    ]
+  }
 }

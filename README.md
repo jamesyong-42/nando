@@ -52,11 +52,21 @@ Case studies can also be changed without editing a file: see [The editor](#the-e
 
 Every JSON file is validated against `src/lib/schema.ts` when the site builds, so a typo fails the build with a message naming the file and field.
 
-**Ruled lines.** The acid lines behind the gallery and the case studies go through the whole height of the page. A page names where a few of them lie (`rules`, canvas units from the top); the rest follow above and below at the distance those keep (`carriedRules` in `src/lib/layout.ts`). A case study that names none is ruled at the usual distance. They are desktop only, as before.
+**Ruled lines.** The acid lines behind the gallery and the case studies go through the whole height of the page. A page names where a few of them lie (`rules`, canvas units from the top); the rest follow above and below at the distance those keep (`carriedRules` in `src/lib/layout.ts`). A case study that names none is ruled at the usual distance. They are the desktop's; on a phone a case study has the lines its own layout names (`phoneLayout.rules`), and the gallery has none.
 
 Each case study has a URL derived from its filename. `order` sets previous/next navigation, the expanded project index and the numbered Readymag routes, so orders must run from 1 without gaps. Paragraphs accept `*italic highlights*`. Each panel’s `frame` is `[left, top, width, height]` on the 1024-unit desktop canvas. `layer` controls overlaps. Edit the project `height` when extending a desktop composition.
 
-Projects with a `phoneLayout` use a 320-unit canvas. Its `height` sets the scroll length. Each `phoneFrame` places a panel, `phoneLayer` controls stacking, and `phoneAngle` rotates media around its center. Other case studies use a vertical flow with optional `phoneOrder` and `phoneAspect`. Both layouts support alternate `phoneSrc` and `phoneCrop` values. Image crops use percentages of the original artwork.
+**On phones** every case study has a layout of its own on a 320-unit canvas (`phoneLayout`), panel for panel the original's phone version: a rotated heading, pictures from edge to edge or wider than the window, a film on its side.
+
+- `phoneLayout.height` sets the scroll length, and `heading` the rotated title with its client, credits and category.
+- Each panel's `phoneFrame` places it, `phoneLayer` stacks it, and `phoneAngle` rotates it around its centre. A panel marked `desktopOnly` is left out on phones; one marked `phoneOnly` exists only there.
+- `phoneMotion` moves a panel as the page scrolls, in the phone canvas's units (`src/scripts/phone-motion.ts`). With reduced motion the panel stands where its travel ends.
+- `phonePan` sends a panel sideways by `x` and back, for ever, `seconds` each way: it shows a picture wider than the window from end to end. It is a CSS animation, and stops with reduced motion.
+- `phoneLayout.marquee` lists the tops of the lines the awards run past on, `rules` the ruled lines (`[left, top, width]` each), and `blocks` plain blocks of colour behind the panels.
+- The copy keeps the line breaks it is written with, and is set as the original's phone copy is: 30 units on a line height of 31. A panel can name its own `phoneSize` (in units) and `phoneLeading` (a share of the size), and `phoneSerif` sets it in Georgia throughout, as two of the original's pages do.
+- The timing of `phoneMotion` was measured on the original (`src/scripts/lib/phone-motion.ts` has the sums, its tests the measurements): it starts as the panel's top meets the bottom of the window, `offset` units later; a move lasts its length divided by `speed`; a change of size alone lasts 300 units divided by `speed`; `fromScale` and `fromRotate` say where the size and angle start.
+
+A project without a `phoneLayout` falls back to a vertical flow with optional `phoneOrder` and `phoneAspect`. Both layouts support alternate `phoneSrc` and `phoneCrop` values. A `phoneCrop` changes nothing on the desktop: a picture is cropped there only by its `crop` (the pictures that name the whole picture, `[0, 0, 100, 100]`, are stretched over their frame, as they were while a phone crop still had that effect). Image crops use percentages of the original artwork.
 
 ### The editor
 

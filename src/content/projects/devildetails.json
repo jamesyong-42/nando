@@ -25,7 +25,8 @@
       "phoneFrame": [-29, 455, 376, 672],
       "phoneLayer": 6,
       "phoneCrop": [18.724, 0.185, 41.748, 99.63],
-      "phoneOrder": 1
+      "phoneOrder": 1,
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "copy",
@@ -50,7 +51,8 @@
       "phoneFrame": [0, 2356, 635, 299],
       "phoneLayer": 7,
       "phoneCrop": [1.927, 0.115, 96.146, 99.77],
-      "phoneOrder": 5
+      "phoneOrder": 5,
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "image",
@@ -61,7 +63,8 @@
       "phoneFrame": [0, 2749, 320, 574],
       "phoneLayer": 8,
       "phoneCrop": [12.816, 0.081, 74.313, 99.839],
-      "phoneOrder": 6
+      "phoneOrder": 6,
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "image",
@@ -73,7 +76,8 @@
       "phoneFrame": [-29, 1177, 378, 681],
       "phoneLayer": 4,
       "phoneCrop": [23.578, 0.185, 41.401, 99.63],
-      "phoneOrder": 2
+      "phoneOrder": 2,
+      "crop": [0.0, 0.0, 100.0, 100.0]
     }
   ],
   "phoneLayout": {

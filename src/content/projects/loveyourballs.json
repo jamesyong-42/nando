@@ -27,8 +27,14 @@
         "speed": 0.2
       },
       "phoneOrder": 1,
-      "phoneAspect": 0.5567,
-      "phoneCrop": [34.957, 0.195, 30.146, 86.816]
+      "phoneCrop": [34.957, 0.195, 30.146, 86.816],
+      "phoneFrame": [0, 762, 319, 573],
+      "phoneLayer": 9,
+      "phoneMotion": {
+        "y": -60,
+        "fromScale": 120,
+        "speed": 0.2
+      }
     },
     {
       "type": "film",
@@ -42,12 +48,17 @@
         "speed": 0.3
       },
       "phoneOrder": 2,
-      "phoneAspect": 1.7722,
       "autoplay": true,
       "loop": true,
       "src": "/media/projects/loveyourballs/videos/films/love-your-balls.mp4",
       "duration": 105,
-      "sourceUrl": "https://vimeo.com/1246265274"
+      "sourceUrl": "https://vimeo.com/1246265274",
+      "phoneFrame": [20, 969, 280, 158],
+      "phoneLayer": 10,
+      "phoneMotion": {
+        "y": -50,
+        "speed": 0.3
+      }
     },
     {
       "type": "image",
@@ -60,7 +71,13 @@
         "speed": 0.1
       },
       "phoneOrder": 3,
-      "phoneAspect": 0.8
+      "phoneFrame": [20, 1405, 280, 350],
+      "phoneLayer": 12,
+      "phoneMotion": {
+        "y": -20,
+        "fromScale": 105,
+        "speed": 0.1
+      }
     },
     {
       "type": "copy",
@@ -72,7 +89,9 @@
         "y": -45,
         "speed": 0.3
       },
-      "phoneOrder": 4
+      "phoneOrder": 4,
+      "phoneFrame": [20, 1905, 280, 124],
+      "phoneLayer": 15
     },
     {
       "type": "image",
@@ -85,7 +104,13 @@
         "speed": 0.1
       },
       "phoneOrder": 5,
-      "phoneAspect": 0.8
+      "phoneFrame": [20, 2192, 280, 350],
+      "phoneLayer": 13,
+      "phoneMotion": {
+        "y": -20,
+        "fromScale": 105,
+        "speed": 0.1
+      }
     },
     {
       "type": "copy",
@@ -102,7 +127,9 @@
       "phoneOrder": 6,
       "phoneParagraphs": [
         "When it finally snowed in the Netherlands, the country reacted with peak maturity: sculpting snow penises.\n\n*So many, they made the national news.*"
-      ]
+      ],
+      "phoneFrame": [20, 2668, 280, 311],
+      "phoneLayer": 16
     },
     {
       "type": "image",
@@ -115,7 +142,13 @@
         "speed": 0.1
       },
       "phoneOrder": 7,
-      "phoneAspect": 0.8
+      "phoneFrame": [20, 3091, 280, 350],
+      "phoneLayer": 14,
+      "phoneMotion": {
+        "y": -20,
+        "fromScale": 105,
+        "speed": 0.1
+      }
     },
     {
       "type": "copy",
@@ -129,7 +162,27 @@
         "y": -45,
         "speed": 0.3
       },
-      "phoneOrder": 8
+      "phoneOrder": 8,
+      "phoneFrame": [20, 3591, 280, 248],
+      "phoneLayer": 8
     }
-  ]
+  ],
+  "phoneLayout": {
+    "height": 3956,
+    "heading": {
+      "frame": [-89, 268, 502, 120],
+      "title": "LOVE YOUR BALLS",
+      "client": "Testicular Cancer Foundation",
+      "category": "React",
+      "credits": ["agency. Ogilvy Amsterdam", "my role. Senior Art Director"]
+    },
+    "marquee": [624.93],
+    "rules": [
+      [0, 1986.5, 300],
+      [0, 2119.5, 300],
+      [0, 2562.5, 300],
+      [0, 2695.5, 300],
+      [0, 2828.5, 300]
+    ]
+  }
 }

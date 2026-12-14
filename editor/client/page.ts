@@ -299,7 +299,7 @@ export class Page {
   private showCrop(index: number, crop: Box) {
     const art = this.panels[index]?.querySelector<HTMLElement>('.artwork');
     if (!art) return;
-    art.classList.add('cropped');
+    art.classList.add(this.space === 'phone' ? 'phone-cropped' : 'cropped');
     const values = cropStyle([...crop], this.space === 'phone' ? 'phone-' : '');
     for (const [name, value] of Object.entries(values)) art.style.setProperty(name, value);
   }
@@ -414,7 +414,8 @@ export class Page {
         if (item.type === 'image') {
           const art = element.querySelector<HTMLElement>('.artwork');
           if (art) {
-            art.classList.toggle('cropped', Boolean(item.crop ?? item.phoneCrop));
+            art.classList.toggle('cropped', Boolean(item.crop));
+            art.classList.toggle('phone-cropped', Boolean(item.phoneCrop ?? item.crop));
             const crops = {
               ...cropStyle(item.crop),
               ...cropStyle(item.phoneCrop ?? item.crop, 'phone-'),

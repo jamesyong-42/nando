@@ -14,12 +14,14 @@
       "frame": [-2, 412, 1028, 594],
       "layer": 4,
       "phoneOrder": 1,
-      "phoneAspect": 1.7303,
       "autoplay": true,
       "loop": true,
       "src": "/media/projects/findyourwonderful/videos/films/find-your-wonderful.mp4",
       "duration": 30,
-      "sourceUrl": "https://vimeo.com/1247708968"
+      "sourceUrl": "https://vimeo.com/1247708968",
+      "phoneFrame": [-125, 699.5, 571, 330],
+      "phoneLayer": 4,
+      "phoneAngle": 90
     },
     {
       "type": "clip",
@@ -32,7 +34,8 @@
       "frame": [94, 1149, 288, 360],
       "layer": 13,
       "phoneOrder": 6,
-      "phoneAspect": 0.6639
+      "phoneFrame": [0, 3362, 320, 482],
+      "phoneLayer": 13
     },
     {
       "type": "copy",
@@ -49,7 +52,10 @@
       "phoneOrder": 2,
       "phoneParagraphs": [
         "The 'Find Your Wonderful' platform shifts coffee from just another autopilot part of the morning into a genuine moment of everyday joy."
-      ]
+      ],
+      "phoneFrame": [20, 1264, 280, 414],
+      "phoneLayer": 3,
+      "phoneLeading": 1.5333
     },
     {
       "type": "image",
@@ -59,7 +65,8 @@
       "frame": [-5, 1561.18, 1034, 534],
       "layer": 16,
       "phoneOrder": 3,
-      "phoneAspect": 1.9363
+      "phoneFrame": [-357, 1561.18, 1034, 534],
+      "phoneLayer": 16
     },
     {
       "type": "clip",
@@ -72,7 +79,8 @@
       "frame": [593, 2160, 339, 624],
       "layer": 15,
       "phoneOrder": 7,
-      "phoneAspect": 0.6639
+      "phoneFrame": [0, 3782, 320, 482],
+      "phoneLayer": 15
     },
     {
       "type": "copy",
@@ -86,7 +94,10 @@
         "y": 66,
         "speed": 0.2
       },
-      "phoneOrder": 4
+      "phoneOrder": 4,
+      "phoneFrame": [20, 1736, 280, 690],
+      "phoneLayer": 12,
+      "phoneLeading": 1.5333
     },
     {
       "type": "image",
@@ -96,7 +107,18 @@
       "frame": [-5, 3002, 1034, 534],
       "layer": 14,
       "phoneOrder": 5,
-      "phoneAspect": 1.9363
+      "phoneFrame": [-357, 3002, 1034, 534],
+      "phoneLayer": 14
     }
-  ]
+  ],
+  "phoneLayout": {
+    "height": 4264,
+    "heading": {
+      "frame": [-89, 268, 502, 120],
+      "title": "FIND YOUR WONDERFUL",
+      "client": "Jacobs",
+      "category": "Campaign",
+      "credits": ["agency. Interone", "my role. Creative Direction/ Art Direction/ Design"]
+    }
+  }
 }

@@ -520,9 +520,12 @@ test.describe('the strengths of the effects', () => {
 
   test('set how fast the awards go by', async ({ page }) => {
     await page.goto('/cleopatrajeans/');
-    const track = page.locator('.marquee-track');
+    // Every line of them: the desktop's, and the ones a phone canvas has in its place.
+    const tracks = page.locator('.marquee-track');
     const seconds = () =>
-      track.evaluate((element) => Number.parseFloat(getComputedStyle(element).animationDuration));
+      tracks.evaluateAll((elements) =>
+        elements.map((element) => Number.parseFloat(getComputedStyle(element).animationDuration)),
+      );
     const faster = (times: number) =>
       page.evaluate(
         (value) => document.documentElement.style.setProperty('--tune-marquee', value),
@@ -530,8 +533,14 @@ test.describe('the strengths of the effects', () => {
       );
     await faster(1);
     const designed = await seconds();
+    expect(designed.length).toBeGreaterThan(0);
+    for (const duration of designed) expect(duration).toBeGreaterThan(0);
     await faster(2);
-    expect(await seconds()).toBeCloseTo(designed / 2, 3);
+    const tuned = await seconds();
+    expect(tuned).toHaveLength(designed.length);
+    tuned.forEach((duration, line) => {
+      expect(duration).toBeCloseTo((designed[line] ?? Number.NaN) / 2, 3);
+    });
   });
 
   test('set how far a card leans under the pointer', async ({ page, isMobile }) => {
@@ -576,6 +585,56 @@ test.describe('phone', () => {
     // The heading wrapper has no height of its own; its children are absolutely positioned.
     await expect(page.locator('.phone-heading h1')).toBeVisible();
     await expect(page.locator('.case-header.desktop-only')).toBeHidden();
+  });
+
+  test('a case study stands on its phone canvas, panel for panel', async ({ page }) => {
+    await page.goto('/visitcalifornia/');
+    await expect(page.locator('.phone-heading h1')).toBeVisible();
+    // The awards run past on two lines, and only one of them is read out.
+    await expect(page.locator('.phone-marquee')).toHaveCount(2);
+    await expect(page.locator('.phone-marquee[aria-hidden]')).toHaveCount(1);
+    await expect(page.locator('.phone-rule').first()).toBeVisible();
+    // The first copy: 20 units of the canvas's 320 in from the left, 280 wide.
+    const width = await page.evaluate(() => document.documentElement.clientWidth);
+    const copy = await page.locator('.panel-copy').first().boundingBox();
+    expect(copy?.x).toBeCloseTo((20 / 320) * width, 0);
+    expect(copy?.width).toBeCloseTo((280 / 320) * width, 0);
+    // A picture may be far wider than the window; the page is not.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+
+  test('a panel that waits beside the window comes in with the scroll', async ({ page }) => {
+    await page.goto('/visitcalifornia/');
+    const clip = page.locator('.panel[data-phone-motion]').first();
+    const moved = () =>
+      clip.evaluate((element) => parseFloat(element.style.getPropertyValue('--move-x')) || 0);
+    expect(await moved()).toBe(0);
+    await clip.evaluate((element) => {
+      window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY);
+    });
+    // 170 units of the canvas to the left: half the window.
+    const width = await page.evaluate(() => document.documentElement.clientWidth);
+    await expect.poll(moved).toBeCloseTo((-170 / 320) * width, 0);
+    const box = await clip.locator('.panel-content').boundingBox();
+    expect(box?.x).toBeCloseTo(0, 0);
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('such a panel stands where its travel ends', async ({ page }) => {
+      await page.goto('/visitcalifornia/');
+      const clip = page.locator('.panel[data-phone-motion]').first();
+      const width = await page.evaluate(() => document.documentElement.clientWidth);
+      await expect
+        .poll(() =>
+          clip.evaluate((element) => parseFloat(element.style.getPropertyValue('--move-x'))),
+        )
+        .toBeCloseTo((-170 / 320) * width, 0);
+      // And a picture that goes from side to side by itself stays where it is.
+      const pan = page.locator('.panel[data-phone-pan] > .panel-content').first();
+      expect(await pan.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
+    });
   });
 });
 

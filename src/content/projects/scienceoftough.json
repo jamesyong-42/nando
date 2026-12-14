@@ -19,11 +19,13 @@
       "frame": [-2, 412, 1028, 594],
       "layer": 8,
       "phoneOrder": 1,
-      "phoneAspect": 1.8069,
       "autoplay": true,
       "loop": true,
       "src": "/media/projects/scienceoftough/videos/films/the-science-of-tough-intro.mp4",
-      "duration": 20
+      "duration": 20,
+      "phoneFrame": [-130.5, 788.5, 580, 321],
+      "phoneLayer": 6,
+      "phoneAngle": 90
     },
     {
       "type": "film",
@@ -33,11 +35,12 @@
       "frame": [18, 1080, 484, 283],
       "layer": 6,
       "phoneOrder": 2,
-      "phoneAspect": 1.7112,
       "autoplay": true,
       "loop": true,
       "src": "/media/projects/scienceoftough/videos/films/the-science-of-tough-01-heavy-drop.mp4",
-      "duration": 206
+      "duration": 206,
+      "phoneFrame": [0, 1314, 320, 187],
+      "phoneLayer": 4
     },
     {
       "type": "copy",
@@ -49,7 +52,9 @@
         "y": 66,
         "speed": 0.2
       },
-      "phoneOrder": 3
+      "phoneOrder": 3,
+      "phoneFrame": [20, 1661, 280, 124],
+      "phoneLayer": 3
     },
     {
       "type": "film",
@@ -59,11 +64,12 @@
       "frame": [18, 1397, 484, 283],
       "layer": 7,
       "phoneOrder": 4,
-      "phoneAspect": 1.7112,
       "autoplay": true,
       "loop": true,
       "src": "/media/projects/scienceoftough/videos/films/the-science-of-tough-02-tough-towing.mp4",
-      "duration": 206
+      "duration": 206,
+      "phoneFrame": [0, 1921, 320, 187],
+      "phoneLayer": 5
     },
     {
       "type": "image",
@@ -73,8 +79,9 @@
       "frame": [18, 1819, 484, 341],
       "layer": 1,
       "phoneOrder": 5,
-      "phoneAspect": 1.4218,
-      "phoneCrop": [2.621, 3.121, 94.758, 93.759]
+      "phoneCrop": [2.621, 3.121, 94.758, 93.759],
+      "phoneFrame": [0, 2168, 320, 225],
+      "phoneLayer": 6
     },
     {
       "type": "image",
@@ -83,7 +90,8 @@
       "frame": [522, 1851, 484, 342],
       "layer": 2,
       "phoneOrder": 6,
-      "phoneAspect": 1.4218
+      "phoneFrame": [0, 2413, 320, 225],
+      "phoneLayer": 7
     },
     {
       "type": "image",
@@ -93,8 +101,9 @@
       "frame": [18, 2220, 484, 341],
       "layer": 3,
       "phoneOrder": 7,
-      "phoneAspect": 1.4218,
-      "phoneCrop": [2.419, 3.107, 95.161, 93.785]
+      "phoneCrop": [2.419, 3.107, 95.161, 93.785],
+      "phoneFrame": [0, 2658, 320, 225],
+      "phoneLayer": 8
     },
     {
       "type": "image",
@@ -104,8 +113,20 @@
       "frame": [522, 2249, 484, 340],
       "layer": 4,
       "phoneOrder": 8,
-      "phoneAspect": 1.4286,
-      "phoneCrop": [2.823, 3.276, 94.355, 93.305]
+      "phoneCrop": [2.823, 3.276, 94.355, 93.305],
+      "phoneFrame": [0, 2903, 320, 225],
+      "phoneLayer": 9
     }
-  ]
+  ],
+  "phoneLayout": {
+    "height": 3190,
+    "heading": {
+      "frame": [-89, 268, 502, 120],
+      "title": "THE SCIENCE\nOF TOUGH",
+      "client": "Ford",
+      "category": "Campaign",
+      "credits": ["agency. Gtb", "my role. Creative Direction/ Art Direction/ Design"]
+    },
+    "marquee": [539]
+  }
 }

@@ -2,8 +2,9 @@
 import Site from '../layouts/Site.astro';
 import ShowcasePanel from '../components/ShowcasePanel.astro';
 import PageFooter from '../components/PageFooter.astro';
+import AwardsMarquee from '../components/AwardsMarquee.astro';
 import WebGLScene from '../components/WebGLScene.astro';
-import { carriedRules, desktopCqw, marqueeSeconds, phoneCqw, phoneFrameStyle } from '../lib/layout';
+import { carriedRules, desktopCqw, phoneCqw, phoneFrameStyle } from '../lib/layout';
 import { headingLines, projectLink, projectsInOrder, type Project } from '../lib/portfolio';
 
 export async function getStaticPaths() {
@@ -58,18 +59,7 @@ const preview =
           ))}
           <WebGLScene scene="titles" mouseOnly />
         </h1>
-        {awards && (
-          <div class="marquee" aria-label="Awards">
-            <div
-              class="marquee-track"
-              style={{ '--marquee-time': `${marqueeSeconds(`${awards.join(' | ')} | `)}s` }}
-            >
-              {[0, 1, 2, 3].map((i) => (
-                <span aria-hidden={i > 0 ? 'true' : undefined}>{awards.join(' | ')} |&nbsp;</span>
-              ))}
-            </div>
-          </div>
-        )}
+        {awards && <AwardsMarquee awards={awards} />}
         <div class="project-meta">
           <p class="project-client">{client}</p>
           <div class="project-credits">
@@ -105,6 +95,16 @@ const preview =
           <p class="phone-category">{phoneHeading.category}</p>
         </header>
       )}
+      {/* On a phone canvas the awards run past once per line of the original's. */}
+      {awards &&
+        phoneLayout?.marquee?.map((top, i) => (
+          <AwardsMarquee
+            awards={awards}
+            again={i > 0}
+            class="phone-marquee phone-only"
+            style={{ top: phoneCqw(top) }}
+          />
+        ))}
       <div class="case-panels">
         <WebGLScene scene="text" targets=".project-copy:not(.phone-only)" mouseOnly />
         {/* Pictures and loops flex with the scroll and answer the pointer, as the home
@@ -121,6 +121,25 @@ const preview =
         {/* The ruled lines go on through the page's whole height, at their own distance. */}
         {carriedRules(rules, height).map((y) => (
           <div aria-hidden="true" class="ruled-line carried" style={{ top: desktopCqw(y) }}></div>
+        ))}
+        {/* A phone canvas has ruled lines and blocks of colour of its own. */}
+        {phoneLayout?.rules?.map(([left, top, width]) => (
+          <div
+            aria-hidden="true"
+            class="phone-rule phone-only"
+            style={{ left: `${left / 3.2}%`, top: phoneCqw(top), width: `${width / 3.2}%` }}
+          />
+        ))}
+        {phoneLayout?.blocks?.map((block) => (
+          <div
+            aria-hidden="true"
+            class="phone-block phone-only"
+            style={{
+              ...phoneFrameStyle(block.frame),
+              '--phone-layer': String(block.layer),
+              background: block.color,
+            }}
+          />
         ))}
         {panels.map((panel, index) => (
           <ShowcasePanel panel={panel} index={index} />

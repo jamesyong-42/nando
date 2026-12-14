@@ -17,8 +17,14 @@
         "speed": 0.8
       },
       "phoneOrder": 1,
-      "phoneAspect": 1.4296,
-      "phoneCrop": [0.0, 0.698, 100.0, 98.677]
+      "phoneCrop": [0.0, 0.698, 100.0, 98.677],
+      "phoneFrame": [-33, 682, 386, 270],
+      "phoneLayer": 6,
+      "phoneMotion": {
+        "scale": 75,
+        "speed": 0.8
+      },
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "copy",
@@ -32,7 +38,10 @@
         "y": 66,
         "speed": 0.2
       },
-      "phoneOrder": 2
+      "phoneOrder": 2,
+      "phoneFrame": [20, 1126.14, 280, 368],
+      "phoneLayer": 4,
+      "phoneLeading": 1.5333
     },
     {
       "type": "image",
@@ -55,7 +64,14 @@
         "speed": 0.2
       },
       "phoneOrder": 4,
-      "phoneAspect": 0.7089
+      "phoneFrame": [20, 1775.22, 281, 396.4],
+      "phoneLayer": 8,
+      "phoneCrop": [0.077, 0.027, 99.923, 99.918],
+      "phoneMotion": {
+        "y": -20,
+        "fromScale": 140,
+        "speed": 0.1
+      }
     },
     {
       "type": "clip",
@@ -69,7 +85,25 @@
       "layer": 7,
       "phoneOnly": true,
       "phoneOrder": 3,
-      "phoneAspect": 0.561
+      "phoneFrame": [1, 1671, 322, 574],
+      "phoneLayer": 7
     }
-  ]
+  ],
+  "phoneLayout": {
+    "height": 2347,
+    "heading": {
+      "frame": [-89, 268, 502, 120],
+      "title": "FIRST\nOF MANY",
+      "client": "Ford",
+      "category": "Campaign",
+      "credits": ["agency. Gtb", "my role. Creative Direction/ Art Direction/ Design"]
+    },
+    "blocks": [
+      {
+        "frame": [0, 749, 320, 971.65],
+        "color": "#e0e4e7",
+        "layer": 3
+      }
+    ]
+  }
 }

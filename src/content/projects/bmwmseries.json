@@ -18,8 +18,15 @@
         "speed": 0.1
       },
       "phoneOrder": 1,
-      "phoneAspect": 0.9146,
-      "phoneCrop": [0.0, 22.481, 100.0, 99.814]
+      "phoneCrop": [0.0, 22.481, 100.0, 99.814],
+      "phoneFrame": [0, 599, 300, 328],
+      "phoneLayer": 10,
+      "phoneMotion": {
+        "y": 80,
+        "fromScale": 120,
+        "speed": 0.1
+      },
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "image",
@@ -28,7 +35,9 @@
       "frame": [18, 1080, 484, 275],
       "layer": 5,
       "phoneOrder": 2,
-      "phoneAspect": 1.7663
+      "phoneFrame": [0, 980, 319, 180.6],
+      "phoneLayer": 5,
+      "phoneCrop": [0.0, 0.183, 100.0, 99.451]
     },
     {
       "type": "image",
@@ -38,8 +47,9 @@
       "frame": [521.99, 1080, 484, 275],
       "layer": 6,
       "phoneOrder": 3,
-      "phoneAspect": 1.7582,
-      "phoneCrop": [0.208, 0.545, 99.583, 98.818]
+      "phoneCrop": [0.208, 0.545, 99.583, 98.818],
+      "phoneFrame": [0, 1194.9, 320, 182],
+      "phoneLayer": 6
     },
     {
       "type": "image",
@@ -49,8 +59,9 @@
       "frame": [18, 1380, 317, 180],
       "layer": 7,
       "phoneOrder": 4,
-      "phoneAspect": 1.7582,
-      "phoneCrop": [0.208, 0.545, 99.583, 98.818]
+      "phoneCrop": [0.208, 0.545, 99.583, 98.818],
+      "phoneFrame": [0, 1410.22, 320, 182],
+      "phoneLayer": 7
     },
     {
       "type": "image",
@@ -60,8 +71,9 @@
       "frame": [352.99, 1380, 317, 180],
       "layer": 8,
       "phoneOrder": 5,
-      "phoneAspect": 1.7582,
-      "phoneCrop": [0.208, 0.545, 99.583, 98.818]
+      "phoneCrop": [0.208, 0.545, 99.583, 98.818],
+      "phoneFrame": [0, 1625.54, 320, 182],
+      "phoneLayer": 8
     },
     {
       "type": "image",
@@ -71,8 +83,9 @@
       "frame": [687, 1380, 317, 180],
       "layer": 9,
       "phoneOrder": 6,
-      "phoneAspect": 1.7582,
-      "phoneCrop": [0.208, 0.545, 99.583, 98.818]
+      "phoneCrop": [0.208, 0.545, 99.583, 98.818],
+      "phoneFrame": [0, 1840.86, 320, 182],
+      "phoneLayer": 9
     },
     {
       "type": "copy",
@@ -89,7 +102,9 @@
       "phoneOrder": 7,
       "phoneParagraphs": [
         "Online launch campaign, tight timeline, tiny budget, and a ridiculous asset pool:  two global 1M Series spots and a few stills.\n\n*So, we decided to put the viewers in the driver’s seat.*\n\nBy hacking the existing drifting footage and filming a custom ending where the driver steps out of the car to reveal the viewer as the stunt hero."
-      ]
+      ],
+      "phoneFrame": [20, 2147, 280, 684],
+      "phoneLayer": 3
     },
     {
       "type": "clip",
@@ -102,7 +117,18 @@
       "frame": [-3, 2760, 1028, 300],
       "layer": 4,
       "phoneOrder": 8,
-      "phoneAspect": 0.5575
+      "phoneFrame": [0, 2919, 320, 574],
+      "phoneLayer": 4
     }
-  ]
+  ],
+  "phoneLayout": {
+    "height": 3496,
+    "heading": {
+      "frame": [-89, 268, 502, 120],
+      "title": "BMW\nM SERIES",
+      "client": "BMW",
+      "category": "Campaign",
+      "credits": ["agency. Interone", "my role. Creative Direction/ Art Direction/ Design"]
+    }
+  }
 }

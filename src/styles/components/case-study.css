@@ -57,6 +57,11 @@
       transform: translateX(-50%);
     }
   }
+  @keyframes phone-pan {
+    to {
+      translate: var(--pan-x) 0;
+    }
+  }
 
   .project-meta {
     position: absolute;
@@ -245,14 +250,60 @@
       z-index: var(--phone-layer);
       transform: rotate(var(--phone-angle));
     }
+    /* What the original moves on a phone: a panel that travels with the scroll
+       (`phoneMotion`; src/scripts/phone-motion.ts writes the same properties the
+       desktop's motion does), and one that goes sideways and back by itself
+       (`phonePan`), which shows a picture wider than the window from end to end. */
+    .phone-canvas .panel[data-phone-motion] > .panel-content {
+      transform: translate(var(--move-x, 0px), var(--move-y, 0px)) rotate(var(--rotate, 0deg))
+        scale(var(--scale, 1));
+    }
+    .phone-canvas .panel[data-phone-pan] > .panel-content {
+      animation: phone-pan var(--pan-time) ease-in-out infinite alternate;
+    }
     .phone-canvas .panel-copy {
       height: auto;
     }
+    /* The copy keeps its own line breaks here, as the original's does: the frames
+       were drawn around them. Its size and leading are the original's phone style
+       (30 units on 31) unless a panel names its own (`phoneSize`, `phoneLeading`). */
     .phone-canvas .project-copy {
-      font-size: 9.375cqw;
+      font-size: var(--phone-type-size, 9.375cqw);
       font-weight: 450;
-      line-height: 1.0333;
+      line-height: var(--phone-leading, 1.0333);
       letter-spacing: -0.0067em;
+      white-space: pre-line;
+    }
+    /* The awards, a line at a time where the original has them. */
+    .phone-canvas .phone-marquee {
+      position: absolute;
+      inset: auto;
+      left: 0;
+      width: 100%;
+      margin: 0;
+      font-size: 6.25cqw;
+    }
+    /* Not `.ruled-line`: those are the desktop's, and the editor moves them. */
+    .phone-rule {
+      position: absolute;
+      height: 1px;
+      background: var(--acid);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    .phone-block {
+      position: absolute;
+      left: var(--phone-x);
+      top: var(--phone-y);
+      width: var(--phone-width);
+      height: var(--phone-height);
+      z-index: var(--phone-layer);
+    }
+    /* Two of the original's phone pages set a block of copy in Georgia throughout
+       (`phoneSerif`): its size, spacing and leading are the plain copy's. */
+    .phone-canvas .phone-serif .project-copy {
+      font-family: Georgia, serif;
+      font-weight: 400;
     }
     .phone-canvas .case-header:not(.desktop-only) {
       position: absolute;

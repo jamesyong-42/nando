@@ -35,8 +35,27 @@ describe('Artwork', () => {
     const html = await container.renderToString(Artwork, {
       props: { src: '/media/missing.webp', alt: '', crop: [25, 0, 50, 100] },
     });
-    expect(html).toContain('class="artwork cropped"');
+    // A phone shows the desktop's crop unless it has one of its own.
+    expect(html).toContain('class="artwork cropped phone-cropped"');
     expect(html).toContain('--left:-50%');
+    expect(html).toContain('--phone-left:-50%');
+  });
+
+  it('leaves the desktop as it is for a picture only a phone crops', async () => {
+    const html = await container.renderToString(Artwork, {
+      props: { src: '/media/missing.webp', alt: '', phoneCrop: [25, 0, 50, 100] },
+    });
+    // Not `cropped`: that stretches the picture over its frame on every screen.
+    expect(html).toContain('class="artwork phone-cropped"');
+    expect(html).toContain('--phone-left:-50%');
+    expect(html).toContain('--left:0%');
+  });
+
+  it('marks a picture that is not cropped as neither', async () => {
+    const html = await container.renderToString(Artwork, {
+      props: { src: '/media/missing.webp', alt: '' },
+    });
+    expect(html).toContain('class="artwork"');
   });
 });
 

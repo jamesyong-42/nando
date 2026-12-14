@@ -18,7 +18,8 @@
       "frame": [-2, 422, 1028, 418],
       "layer": 9,
       "phoneOrder": 1,
-      "phoneAspect": 1.28
+      "phoneFrame": [0, 624, 320, 250],
+      "phoneLayer": 9
     },
     {
       "type": "copy",
@@ -28,7 +29,10 @@
       "leading": 1.533,
       "frame": [522, 948, 487, 324],
       "layer": 8,
-      "phoneOrder": 2
+      "phoneOrder": 2,
+      "phoneFrame": [20, 974, 280, 403],
+      "phoneLayer": 8,
+      "phoneSerif": true
     },
     {
       "type": "image",
@@ -42,8 +46,13 @@
         "speed": 0.2
       },
       "phoneOrder": 3,
-      "phoneAspect": 1.9512,
-      "phoneCrop": [0.0, 8.87, 100.0, 82.343]
+      "phoneCrop": [0.0, 8.87, 100.0, 82.343],
+      "phoneFrame": [0, 1517, 320, 164],
+      "phoneLayer": 11,
+      "phoneMotion": {
+        "y": -60,
+        "speed": 0.2
+      }
     },
     {
       "type": "image",
@@ -57,8 +66,13 @@
         "speed": 0.2
       },
       "phoneOrder": 4,
-      "phoneAspect": 1.9632,
-      "phoneCrop": [0.0, 9.121, 100.0, 81.841]
+      "phoneCrop": [0.0, 9.121, 100.0, 81.841],
+      "phoneFrame": [0, 1751, 320, 163],
+      "phoneLayer": 15,
+      "phoneMotion": {
+        "y": -60,
+        "speed": 0.2
+      }
     },
     {
       "type": "image",
@@ -72,8 +86,13 @@
         "speed": 0.2
       },
       "phoneOrder": 5,
-      "phoneAspect": 1.9632,
-      "phoneCrop": [0.0, 9.121, 100.0, 81.841]
+      "phoneCrop": [0.0, 9.121, 100.0, 81.841],
+      "phoneFrame": [0, 1985, 320, 163],
+      "phoneLayer": 12,
+      "phoneMotion": {
+        "y": -60,
+        "speed": 0.2
+      }
     },
     {
       "type": "image",
@@ -87,8 +106,13 @@
         "speed": 0.2
       },
       "phoneOrder": 6,
-      "phoneAspect": 1.9876,
-      "phoneCrop": [0.0, 9.623, 99.896, 80.753]
+      "phoneCrop": [0.0, 9.623, 99.896, 80.753],
+      "phoneFrame": [0, 2218, 320, 161],
+      "phoneLayer": 14,
+      "phoneMotion": {
+        "y": -60,
+        "speed": 0.2
+      }
     },
     {
       "type": "image",
@@ -102,8 +126,13 @@
         "speed": 0.2
       },
       "phoneOrder": 7,
-      "phoneAspect": 1.9632,
-      "phoneCrop": [0.0, 9.121, 100.0, 81.757]
+      "phoneCrop": [0.0, 9.121, 100.0, 81.757],
+      "phoneFrame": [0, 2452, 320, 163],
+      "phoneLayer": 13,
+      "phoneMotion": {
+        "y": -60,
+        "speed": 0.2
+      }
     },
     {
       "type": "image",
@@ -117,8 +146,13 @@
         "speed": 0.2
       },
       "phoneOrder": 8,
-      "phoneAspect": 1.9753,
-      "phoneCrop": [0.0, 9.456, 100.0, 81.255]
+      "phoneCrop": [0.0, 9.456, 100.0, 81.255],
+      "phoneFrame": [0, 2693, 320, 162],
+      "phoneLayer": 10,
+      "phoneMotion": {
+        "y": -60,
+        "speed": 0.2
+      }
     },
     {
       "type": "image",
@@ -127,8 +161,14 @@
       "frame": [153, 2376, 719, 600],
       "layer": 16,
       "phoneOrder": 9,
-      "phoneAspect": 1.2,
-      "phoneCrop": [0.0, 5.074, 100.0, 99.836]
+      "phoneCrop": [0.0, 5.074, 100.0, 99.836],
+      "phoneFrame": [-104, 2882, 528, 440],
+      "phoneLayer": 16,
+      "phoneMotion": {
+        "scale": 75,
+        "speed": 0.8
+      },
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "copy",
@@ -138,7 +178,9 @@
       "leading": 1.533,
       "frame": [522, 3060, 487, 276],
       "layer": 20,
-      "phoneOrder": 10
+      "phoneOrder": 10,
+      "phoneFrame": [20, 3353, 280, 310],
+      "phoneLayer": 20
     },
     {
       "type": "sequence",
@@ -149,7 +191,25 @@
       "frame": [-2, 3540, 1028, 423],
       "layer": 17,
       "phoneOrder": 11,
-      "phoneAspect": 1.2308
+      "phoneFrame": [0, 3776, 320, 260],
+      "phoneLayer": 17
     }
-  ]
+  ],
+  "phoneLayout": {
+    "height": 4037,
+    "heading": {
+      "frame": [-89, 268, 502, 120],
+      "title": "F06 SELDOM SEEN",
+      "client": "BMW",
+      "category": "Interact",
+      "credits": ["agency. Interone", "creative & art direction & design. Nando Correa"]
+    },
+    "rules": [
+      [0, 1659.5, 300],
+      [0, 1792.5, 300],
+      [0, 1925.5, 300],
+      [0, 2058.5, 300],
+      [0, 2191.5, 300]
+    ]
+  }
 }

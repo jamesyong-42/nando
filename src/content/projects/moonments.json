@@ -31,12 +31,14 @@
       "frame": [-2, 412, 1028, 594],
       "layer": 3,
       "phoneOrder": 1,
-      "phoneAspect": 1.797,
       "autoplay": true,
       "loop": true,
       "src": "/media/projects/moonments/videos/films/tencent-moonments.mp4",
       "duration": 116,
-      "sourceUrl": "https://nandocorrea.com/wp-content/uploads/2020/03/Moonments_videocase.mp4"
+      "sourceUrl": "https://nandocorrea.com/wp-content/uploads/2020/03/Moonments_videocase.mp4",
+      "phoneFrame": [-125.62, 1014.51, 575, 319.98],
+      "phoneLayer": 3,
+      "phoneAngle": 90
     },
     {
       "type": "clip",
@@ -49,7 +51,8 @@
       "frame": [22, 1200, 500, 500],
       "layer": 7,
       "phoneOrder": 4,
-      "phoneAspect": 0.8718
+      "phoneFrame": [-20, 2182, 340, 390],
+      "phoneLayer": 7
     },
     {
       "type": "copy",
@@ -63,7 +66,9 @@
         "y": -60,
         "speed": 0.2
       },
-      "phoneOrder": 2
+      "phoneOrder": 2,
+      "phoneFrame": [20, 1586, 280, 155],
+      "phoneLayer": 8
     },
     {
       "type": "copy",
@@ -77,7 +82,9 @@
         "y": -60,
         "speed": 0.2
       },
-      "phoneOrder": 3
+      "phoneOrder": 3,
+      "phoneFrame": [20, 1841, 280, 279],
+      "phoneLayer": 14
     },
     {
       "type": "image",
@@ -91,8 +98,15 @@
         "offset": -110
       },
       "phoneOrder": 11,
-      "phoneAspect": 0.6284,
-      "phoneCrop": [0.0, 5.272, 100.0, 89.456]
+      "phoneCrop": [0.0, 5.272, 100.0, 89.456],
+      "phoneFrame": [1407, 3336, 257, 409],
+      "phoneLayer": 25,
+      "phoneMotion": {
+        "x": -815,
+        "speed": 0.3,
+        "offset": -110
+      },
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "image",
@@ -106,8 +120,15 @@
         "offset": -110
       },
       "phoneOrder": 6,
-      "phoneAspect": 0.6259,
-      "phoneCrop": [0.0, 5.078, 100.0, 89.805]
+      "phoneCrop": [0.0, 5.078, 100.0, 89.805],
+      "phoneFrame": [20, 3336, 256, 409],
+      "phoneLayer": 20,
+      "phoneMotion": {
+        "x": -815,
+        "speed": 0.3,
+        "offset": -110
+      },
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "image",
@@ -121,8 +142,15 @@
         "offset": -110
       },
       "phoneOrder": 7,
-      "phoneAspect": 0.6259,
-      "phoneCrop": [0.0, 5.097, 100.0, 89.806]
+      "phoneCrop": [0.0, 5.097, 100.0, 89.806],
+      "phoneFrame": [298, 3336, 256, 409],
+      "phoneLayer": 21,
+      "phoneMotion": {
+        "x": -815,
+        "speed": 0.3,
+        "offset": -110
+      },
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "image",
@@ -136,8 +164,15 @@
         "offset": -110
       },
       "phoneOrder": 8,
-      "phoneAspect": 0.6259,
-      "phoneCrop": [0.0, 5.097, 100.0, 89.806]
+      "phoneCrop": [0.0, 5.097, 100.0, 89.806],
+      "phoneFrame": [575, 3336, 256, 409],
+      "phoneLayer": 22,
+      "phoneMotion": {
+        "x": -815,
+        "speed": 0.3,
+        "offset": -110
+      },
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "image",
@@ -151,8 +186,15 @@
         "offset": -110
       },
       "phoneOrder": 9,
-      "phoneAspect": 0.6259,
-      "phoneCrop": [0.0, 5.097, 100.0, 89.806]
+      "phoneCrop": [0.0, 5.097, 100.0, 89.806],
+      "phoneFrame": [853, 3336, 256, 409],
+      "phoneLayer": 23,
+      "phoneMotion": {
+        "x": -815,
+        "speed": 0.3,
+        "offset": -110
+      },
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "image",
@@ -166,8 +208,15 @@
         "offset": -110
       },
       "phoneOrder": 10,
-      "phoneAspect": 0.6259,
-      "phoneCrop": [0.0, 5.097, 100.0, 89.806]
+      "phoneCrop": [0.0, 5.097, 100.0, 89.806],
+      "phoneFrame": [1131, 3336, 256, 409],
+      "phoneLayer": 24,
+      "phoneMotion": {
+        "x": -815,
+        "speed": 0.3,
+        "offset": -110
+      },
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "clip",
@@ -180,7 +229,8 @@
       "frame": [-2, 2524, 1028, 467],
       "layer": 4,
       "phoneOrder": 5,
-      "phoneAspect": 2.2069
+      "phoneFrame": [0, 2646, 640, 290],
+      "phoneLayer": 19
     },
     {
       "type": "image",
@@ -195,8 +245,14 @@
         "scale": 110
       },
       "phoneOrder": 13,
-      "phoneAspect": 0.5575,
-      "phoneCrop": [19.531, 0.526, 31.615, 95.439]
+      "phoneCrop": [19.531, 0.526, 31.615, 95.439],
+      "phoneFrame": [0, 4387, 320, 574],
+      "phoneLayer": 10,
+      "phoneMotion": {
+        "y": -19,
+        "speed": 1,
+        "scale": 110
+      }
     },
     {
       "type": "slides",
@@ -217,7 +273,45 @@
         "speed": 0.3
       },
       "phoneOrder": 12,
-      "phoneAspect": 0.5604
+      "phoneFrame": [0, 3816, 320, 571],
+      "phoneLayer": 11,
+      "phoneMotion": {
+        "y": 20,
+        "speed": 0.3
+      }
+    },
+    {
+      "type": "clip",
+      "src": "/media/projects/moonments/videos/clips/towers-scene.mp4",
+      "label": "Moonments — motion study",
+      "loop": true,
+      "autoplay": true,
+      "muted": true,
+      "poster": "/media/projects/moonments/posters/towers-scene.webp",
+      "frame": [-320, 2936, 640, 290],
+      "layer": 4,
+      "phoneOrder": 14,
+      "phoneOnly": true,
+      "phoneFrame": [-320, 2936, 640, 290],
+      "phoneLayer": 4
     }
-  ]
+  ],
+  "phoneLayout": {
+    "height": 4988,
+    "heading": {
+      "frame": [-89, 268, 502, 60],
+      "title": "MOONMENTS",
+      "client": "Tecent Wechat",
+      "category": "Interact",
+      "credits": ["agency. StinkStudios", "my role. Creative Direction/ Art Direction/ UX/ UI"]
+    },
+    "marquee": [660, 696, 732],
+    "blocks": [
+      {
+        "frame": [0, 1945, 320, 753],
+        "color": "#e0e4e7",
+        "layer": 6
+      }
+    ]
+  }
 }

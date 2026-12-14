@@ -33,8 +33,14 @@
         "speed": 0.8
       },
       "phoneOrder": 1,
-      "phoneAspect": 1.8354,
-      "phoneCrop": [2.0, 0.119, 95.875, 99.524]
+      "phoneCrop": [2.0, 0.119, 95.875, 99.524],
+      "phoneFrame": [-172, 1026, 1059, 577],
+      "phoneLayer": 21,
+      "phoneMotion": {
+        "x": -200,
+        "speed": 0.3
+      },
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "image",
@@ -62,8 +68,16 @@
         "speed": 0.8
       },
       "phoneOrder": 2,
-      "phoneAspect": 0.8338,
-      "phoneCrop": [0.0, 1.728, 99.733, 96.544]
+      "phoneCrop": [0.0, 1.728, 99.733, 96.544],
+      "phoneFrame": [7, 1240, 296, 355],
+      "phoneLayer": 20,
+      "phoneMotion": {
+        "x": 63,
+        "y": -35,
+        "scale": 120,
+        "speed": 0.5
+      },
+      "crop": [0.0, 0.0, 100.0, 100.0]
     },
     {
       "type": "copy",
@@ -77,7 +91,9 @@
         "y": -45,
         "speed": 0.3
       },
-      "phoneOrder": 3
+      "phoneOrder": 3,
+      "phoneFrame": [20, 1746, 280, 248],
+      "phoneLayer": 10
     },
     {
       "type": "clip",
@@ -90,7 +106,8 @@
       "frame": [15, 1440, 487, 365],
       "layer": 14,
       "phoneOrder": 4,
-      "phoneAspect": 1.6
+      "phoneFrame": [0, 2101, 320, 200],
+      "phoneLayer": 15
     },
     {
       "type": "clip",
@@ -103,7 +120,8 @@
       "frame": [519, 1440, 487, 365],
       "layer": 13,
       "phoneOrder": 5,
-      "phoneAspect": 1.605
+      "phoneFrame": [0, 2402, 321, 200],
+      "phoneLayer": 14
     },
     {
       "type": "clip",
@@ -116,7 +134,12 @@
       "frame": [-5, 1920, 1034, 659],
       "layer": 15,
       "phoneOrder": 7,
-      "phoneAspect": 1.5052
+      "phoneFrame": [-411, 2964, 864, 574],
+      "phoneLayer": 16,
+      "phonePan": {
+        "x": 111,
+        "seconds": 2.5
+      }
     },
     {
       "type": "clip",
@@ -129,7 +152,8 @@
       "frame": [15, 2700, 487, 365],
       "layer": 17,
       "phoneOrder": 6,
-      "phoneAspect": 1.6
+      "phoneFrame": [0, 2681, 320, 200],
+      "phoneLayer": 17
     },
     {
       "type": "clip",
@@ -151,12 +175,35 @@
       "frame": [-3, 3171, 1029, 586],
       "layer": 8,
       "phoneOrder": 8,
-      "phoneAspect": 1.7681,
       "autoplay": true,
       "loop": true,
       "src": "/media/projects/monolithproject/videos/films/the-monolith-project.mp4",
       "duration": 142,
-      "sourceUrl": "https://vimeo.com/1249439303"
+      "sourceUrl": "https://vimeo.com/1249439303",
+      "phoneFrame": [-129.68, 3834.68, 574, 324.65],
+      "phoneLayer": 9,
+      "phoneAngle": 90
     }
-  ]
+  ],
+  "phoneLayout": {
+    "height": 4285,
+    "heading": {
+      "frame": [-89, 268, 502, 120],
+      "title": "MONOLITH PROJECT",
+      "client": "Nose",
+      "category": "Interact",
+      "credits": [
+        "no agency.. just a bnuch of great people.",
+        "my role. Creative Direction & Art Director"
+      ]
+    },
+    "marquee": [788, 854],
+    "rules": [
+      [0, 2494.5, 300],
+      [0, 2627.5, 300],
+      [0, 2760.5, 300],
+      [0, 3593.5, 300],
+      [0, 3726.5, 300]
+    ]
+  }
 }

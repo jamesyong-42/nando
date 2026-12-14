@@ -45,6 +45,10 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 - Desktop compositions use a 1024-unit canvas inside a 1034-unit page; phones use a 320-unit canvas.
 - A JSON `frame` is `[left, top, width, height]` in canvas units. `src/lib/layout.ts` turns frames into custom properties: horizontal values become %, vertical values become `cqw` (`.composition` is a size container). Never position composition elements in px.
 - The phone breakpoint is `max-width: 700px` everywhere: CSS, `src/scripts/lib/preferences.ts` and `sizes` attributes.
+- Every case study has a phone canvas (`phoneLayout` in its JSON): the original's phone layout, panel for panel (`phoneFrame`, `phoneAngle`, `phoneLayer`), with its awards lines, ruled lines and colour blocks. A project without one falls back to a column.
+  - What moves there is `phoneMotion` (with the scroll: `src/scripts/phone-motion.ts`; its sums in `src/scripts/lib/phone-motion.ts` were measured on the original and differ from the desktop's, so change them only with new measurements) and `phonePan` (a CSS animation). Keep phone motion out of `src/scripts/motion.ts` and `src/scripts/lib/scroll-motion.ts` (it has a parser of its own): the opening page loads those, and its eager budget is full. Two key names added there cost it 0.1 KB.
+  - A picture's phone crop marks it `phone-cropped`, its desktop crop `cropped` (`Artwork.astro`, and `Page.show()` in the editor): `cropped` stretches the picture over its frame and is what the cards' scene reads, so a phone-only crop must never set it. The desktop's visual test catches that.
+  - Phone ruled lines are `.phone-rule`, never `.ruled-line`: the editor takes every `.ruled-line` in `.case-panels` for one of the desktop's.
 
 ## CSS
 

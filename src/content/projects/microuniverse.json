@@ -16,12 +16,13 @@
       "frame": [152, 420, 706, 395],
       "layer": 8,
       "phoneOrder": 1,
-      "phoneAspect": 1.7949,
       "autoplay": true,
       "loop": true,
       "src": "/media/projects/microuniverse/videos/films/micro-universe.mp4",
       "duration": 110,
-      "sourceUrl": "https://nandocorrea.com/wp-content/uploads/2020/03/MicroUniverse_VideCase.mp4"
+      "sourceUrl": "https://nandocorrea.com/wp-content/uploads/2020/03/MicroUniverse_VideCase.mp4",
+      "phoneFrame": [20, 687, 280, 156],
+      "phoneLayer": 8
     },
     {
       "type": "image",
@@ -35,8 +36,13 @@
         "speed": 0.1
       },
       "phoneOrder": 2,
-      "phoneAspect": 1.2261,
-      "phoneCrop": [15.625, 0.278, 68.646, 99.537]
+      "phoneCrop": [15.625, 0.278, 68.646, 99.537],
+      "phoneFrame": [0, 753, 320, 261],
+      "phoneLayer": 7,
+      "phoneMotion": {
+        "y": 80,
+        "speed": 0.1
+      }
     },
     {
       "type": "copy",
@@ -50,7 +56,9 @@
         "y": -50,
         "speed": 0.3
       },
-      "phoneOrder": 3
+      "phoneOrder": 3,
+      "phoneFrame": [20, 1193, 280, 186],
+      "phoneLayer": 3
     },
     {
       "type": "clip",
@@ -63,7 +71,8 @@
       "frame": [18, 1528, 484, 752],
       "layer": 9,
       "phoneOrder": 4,
-      "phoneAspect": 0.5575
+      "phoneFrame": [0, 1499, 320, 574],
+      "phoneLayer": 9
     },
     {
       "type": "copy",
@@ -75,7 +84,9 @@
         "y": -50,
         "speed": 0.2
       },
-      "phoneOrder": 5
+      "phoneOrder": 5,
+      "phoneFrame": [20, 2197, 280, 31],
+      "phoneLayer": 13
     },
     {
       "type": "copy",
@@ -89,7 +100,9 @@
         "y": -50,
         "speed": 0.2
       },
-      "phoneOrder": 6
+      "phoneOrder": 6,
+      "phoneFrame": [20, 2309, 280, 310],
+      "phoneLayer": 4
     },
     {
       "type": "clip",
@@ -102,7 +115,23 @@
       "frame": [-2, 2460, 1028, 300],
       "layer": 10,
       "phoneOrder": 7,
-      "phoneAspect": 2.4522
+      "phoneFrame": [0, 2747, 1410, 575],
+      "phoneLayer": 10,
+      "phonePan": {
+        "x": -1090,
+        "seconds": 5
+      }
     }
-  ]
+  ],
+  "phoneLayout": {
+    "height": 3557,
+    "heading": {
+      "frame": [-89, 268, 502, 120],
+      "title": "MICRO\nUNIVERSE",
+      "client": "Tencent",
+      "category": "Interact",
+      "credits": ["agency. StinkStudios", "my role. Creative Direction & Art Director"]
+    },
+    "marquee": [501, 543]
+  }
 }

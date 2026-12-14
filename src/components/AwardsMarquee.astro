@@ -1,0 +1,26 @@
+---
+import { marqueeSeconds } from '../lib/layout';
+
+interface Props {
+  awards: readonly string[];
+  /** Another line of the same awards: for the eye only. */
+  again?: boolean;
+  class?: string;
+  style?: Record<string, string>;
+}
+const { awards, again = false, class: className, style } = Astro.props;
+const line = awards.join(' | ');
+---
+
+<div
+  class:list={['marquee', className]}
+  aria-label={again ? undefined : 'Awards'}
+  aria-hidden={again ? 'true' : undefined}
+  style={style}
+>
+  <div class="marquee-track" style={{ '--marquee-time': `${marqueeSeconds(`${line} | `)}s` }}>
+    {[0, 1, 2, 3].map((i) => (
+      <span aria-hidden={i > 0 ? 'true' : undefined}>{line} |&nbsp;</span>
+    ))}
+  </div>
+</div>

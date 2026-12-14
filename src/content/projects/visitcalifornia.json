@@ -27,12 +27,14 @@
       "frame": [-2, 420, 1028, 576],
       "layer": 7,
       "phoneOrder": 1,
-      "phoneAspect": 1.7943,
       "autoplay": true,
       "loop": true,
       "src": "/media/projects/visitcalifornia/videos/films/visit-california.mp4",
       "duration": 69,
-      "sourceUrl": "https://nandocorrea.com/wp-content/uploads/2020/03/VisitCalifornia_Case_reduced.mp4"
+      "sourceUrl": "https://nandocorrea.com/wp-content/uploads/2020/03/VisitCalifornia_Case_reduced.mp4",
+      "phoneFrame": [-128.51, 789.49, 576, 321.01],
+      "phoneLayer": 7,
+      "phoneAngle": 90
     },
     {
       "type": "copy",
@@ -42,7 +44,9 @@
       "leading": 1.533,
       "frame": [522, 1074, 480, 368],
       "layer": 9,
-      "phoneOrder": 2
+      "phoneOrder": 2,
+      "phoneFrame": [20, 1361, 280, 372],
+      "phoneLayer": 9
     },
     {
       "type": "image",
@@ -56,8 +60,13 @@
         "speed": 0.1
       },
       "phoneOrder": 3,
-      "phoneAspect": 1.0276,
-      "phoneCrop": [10.816, 0.945, 78.367, 98.084]
+      "phoneCrop": [10.816, 0.945, 78.367, 98.084],
+      "phoneFrame": [0, 1853, 634, 617],
+      "phoneLayer": 13,
+      "phonePan": {
+        "x": -314,
+        "seconds": 1.5
+      }
     },
     {
       "type": "clip",
@@ -74,7 +83,12 @@
         "speed": 0.1
       },
       "phoneOrder": 4,
-      "phoneAspect": 1.7778
+      "phoneFrame": [170, 2568, 320, 180],
+      "phoneLayer": 17,
+      "phoneMotion": {
+        "x": -170,
+        "speed": 0.5
+      }
     },
     {
       "type": "clip",
@@ -91,7 +105,12 @@
         "speed": 0.1
       },
       "phoneOrder": 5,
-      "phoneAspect": 1.7833
+      "phoneFrame": [-171, 2803, 321, 180],
+      "phoneLayer": 18,
+      "phoneMotion": {
+        "x": 170,
+        "speed": 0.5
+      }
     },
     {
       "type": "clip",
@@ -104,7 +123,8 @@
       "frame": [63, 3060, 439, 381],
       "layer": 15,
       "phoneOrder": 7,
-      "phoneAspect": 0.9317
+      "phoneFrame": [20, 3461, 300, 322],
+      "phoneLayer": 15
     },
     {
       "type": "copy",
@@ -114,7 +134,9 @@
       "leading": 1.533,
       "frame": [522, 3060, 484, 230],
       "layer": 16,
-      "phoneOrder": 6
+      "phoneOrder": 6,
+      "phoneFrame": [20, 3114, 280, 310],
+      "phoneLayer": 16
     },
     {
       "type": "image",
@@ -124,9 +146,39 @@
       "frame": [-2, 3442, 1028, 567],
       "layer": 12,
       "phoneOrder": 8,
-      "phoneAspect": 1.6829,
-      "phoneCrop": [3.724, 1.111, 92.552, 97.778]
+      "phoneCrop": [3.724, 1.111, 92.552, 97.778],
+      "phoneFrame": [-73, 3823, 966, 574],
+      "phoneLayer": 12,
+      "phonePan": {
+        "x": -573,
+        "seconds": 2
+      }
     }
   ],
-  "draggableCategory": true
+  "draggableCategory": true,
+  "phoneLayout": {
+    "height": 4396,
+    "heading": {
+      "frame": [-89, 268, 502, 120],
+      "title": "VISIT CALIFORNIA",
+      "client": "Visit California",
+      "category": "Interact",
+      "credits": ["agency. Resn & Havas", "role. creative direction / art direction / UI/ UX"]
+    },
+    "marquee": [534, 626],
+    "rules": [
+      [0, 1772.5, 300],
+      [0, 2274.5, 300],
+      [0, 2335.5, 300],
+      [0, 2591.5, 300],
+      [0, 2653.5, 300]
+    ],
+    "blocks": [
+      {
+        "frame": [0, 3063, 320, 760],
+        "color": "#f3f3f3",
+        "layer": 14
+      }
+    ]
+  }
 }

@@ -230,6 +230,8 @@ const PLACE = [
   'phoneAngle',
   'phoneLayer',
   'motion',
+  'phoneMotion',
+  'phonePan',
 ] as const;
 
 /**
