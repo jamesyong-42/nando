@@ -147,6 +147,58 @@ test.describe('desktop', () => {
     await expect(page.locator('.cursor-trail')).toHaveCount(1);
   });
 
+  test('the cursor’s ring grows with its speed and leaves a trail', async ({ page }) => {
+    await page.goto('/contact/');
+    const line = page.locator('.cursor-ring .cursor-line');
+    const radius = () => line.evaluate((circle) => Number(circle.getAttribute('r')));
+    await page.mouse.move(200, 300);
+    await expect(line).toHaveAttribute('r', /^20/);
+    // Fast across the window: the ring is larger than at rest, and drawn out along its
+    // way. Noted as it happens: it is round again a frame after the pointer stops.
+    await page.locator('.cursor-ring').evaluate((ring: HTMLElement) => {
+      const seen = { radius: 0, drawn: false };
+      Object.assign(window, { ringSeen: seen });
+      new MutationObserver(() => {
+        const circle = ring.querySelector('.cursor-line');
+        seen.radius = Math.max(seen.radius, Number(circle?.getAttribute('r')));
+        seen.drawn ||= ring.style.transform.includes('scale(');
+      }).observe(ring, { attributes: true, subtree: true, attributeFilter: ['style', 'r'] });
+    });
+    for (let x = 200; x <= 900; x += 70) await page.mouse.move(x, 300);
+    const widest = await page.evaluate(
+      () => (window as unknown as { ringSeen: { radius: number; drawn: boolean } }).ringSeen,
+    );
+    expect(widest.radius).toBeGreaterThan(21);
+    expect(widest.radius).toBeLessThanOrEqual(34);
+    expect(widest.drawn).toBe(true);
+    // The trail is on its canvas: the line, and its grain beside it.
+    const painted = () =>
+      page.locator('.cursor-trail').evaluate((canvas: HTMLCanvasElement) => {
+        const context = canvas.getContext('2d');
+        if (!context) return { line: 0, beside: 0 };
+        const scale = canvas.width / window.innerWidth;
+        const count = (top: number, height: number) => {
+          const data = context.getImageData(
+            Math.round(300 * scale),
+            Math.round(top * scale),
+            Math.round(500 * scale),
+            Math.round(height * scale),
+          ).data;
+          let pixels = 0;
+          for (let i = 3; i < data.length; i += 4) if ((data[i] ?? 0) > 0) pixels++;
+          return pixels;
+        };
+        return { line: count(299, 2), beside: count(292, 4) + count(304, 4) };
+      });
+    const trail = await painted();
+    expect(trail.line).toBeGreaterThan(500);
+    expect(trail.beside).toBeGreaterThan(0);
+    // At rest the ring is its own size again and round, and the trail fades away.
+    await expect.poll(radius, { timeout: 5000 }).toBeCloseTo(20, 1);
+    await expect(page.locator('.cursor-ring')).not.toHaveAttribute('style', /scale\(/);
+    await expect.poll(async () => (await painted()).line, { timeout: 6000 }).toBe(0);
+  });
+
   test('a heart drawn with the cursor is answered, and the cursor keeps it', async ({
     page,
     errors,

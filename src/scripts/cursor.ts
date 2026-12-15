@@ -1,8 +1,17 @@
+import {
+  dabStrength,
+  grainShift,
+  RING,
+  ringRadius,
+  ringStretch,
+  strokeTo,
+  TRAIL,
+  type Dab,
+} from './lib/cursor';
 import { isKeepsake, stillWorn, worn, WORN } from './lib/heart-beat';
 import type { Point } from './lib/heart-gesture';
 import { media } from './lib/preferences';
 
-const TRAIL_LIFETIME = 1600;
 /** Where the heart the cursor wears is kept, so that it goes with it from page to page. */
 const KEPT = 'heart';
 
@@ -24,7 +33,10 @@ function keep(heart: string | null) {
 }
 
 /**
- * Replaces the mouse cursor with an acid-green ring and a fading trail. The trail is a
+ * Replaces the mouse cursor with an acid-green ring and a fading trail, both as the
+ * original site has them (the numbers are in lib/cursor.ts): a ring that grows and is
+ * drawn out along its way the faster it goes, and a trail three pixels wide with a
+ * grain beside it. The trail is a
  * pen: when the visitor draws a heart with it, the page answers, and the cursor wears
  * that heart for a while, on whatever page, before it is its dot again
  * (src/scripts/heart.ts, which watches the pen and is loaded once the mouse has moved).
@@ -43,10 +55,29 @@ export function setupCursor() {
   const ring = document.createElement('div');
   ring.className = 'cursor-ring';
   ring.setAttribute('aria-hidden', 'true');
+  // The ring and its dot are the original's drawing: a line about a radius, which
+  // changes, and a dot (styled in cursor.css).
+  const SVG = 'http://www.w3.org/2000/svg';
+  const shape = document.createElementNS(SVG, 'svg');
+  shape.setAttribute('viewBox', '-30 -30 60 60');
+  shape.classList.add('cursor-shape');
+  const line = document.createElementNS(SVG, 'circle');
+  line.classList.add('cursor-line');
+  line.setAttribute('r', String(RING.radius));
+  const dot = document.createElementNS(SVG, 'circle');
+  dot.classList.add('cursor-dot');
+  dot.setAttribute('r', '2.5');
+  shape.append(line, dot);
+  ring.append(shape);
   document.body.append(canvas, ring);
 
-  const trail: Point[] = [];
+  const trail: Dab[] = [];
   let pointer: Point | undefined;
+  /** The dab the pen is at while it is down: the next move is drawn from there. */
+  let pen: Dab | undefined;
+  /** Where the pointer was at the last frame, and the ring's radius now. */
+  let before: { x: number; y: number } | undefined;
+  let radius: number = RING.radius;
   let raf = 0;
   /** What watches the pen for a heart, once it is loaded; `false` until it is asked for. */
   let watch: ((point: Point) => void) | false | undefined = false;
@@ -57,9 +88,9 @@ export function setupCursor() {
   /** The heart goes back into the dot: it shrinks to it (cursor.css), and the dot is there. */
   function unwear() {
     keep(null);
-    ring.firstElementChild?.classList.add('going');
+    ring.querySelector('.cursor-kept')?.classList.add('going');
     wears = window.setTimeout(() => {
-      ring.replaceChildren();
+      ring.querySelector('.cursor-kept')?.remove();
       ring.classList.remove('has-heart');
     }, WORN.goes);
   }
@@ -69,12 +100,13 @@ export function setupCursor() {
    */
   function wear(outline: string, left: number) {
     if (!isKeepsake(outline)) return;
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const svg = document.createElementNS(SVG, 'svg');
     svg.setAttribute('viewBox', '0 0 100 100');
     svg.classList.add('cursor-kept');
-    svg.append(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+    svg.append(document.createElementNS(SVG, 'path'));
     svg.firstElementChild?.setAttribute('d', outline);
-    ring.replaceChildren(svg);
+    ring.querySelector('.cursor-kept')?.remove();
+    ring.append(svg);
     ring.classList.add('has-heart');
     window.clearTimeout(wears);
     wears = window.setTimeout(unwear, left);
@@ -91,6 +123,7 @@ export function setupCursor() {
           let from = trail.length;
           while (from > 0 && (trail[from - 1]?.time ?? 0) >= since) from--;
           trail.length = from;
+          pen = undefined;
         },
         keep(outline) {
           wear(outline, WORN.lasts);
@@ -114,34 +147,67 @@ export function setupCursor() {
     context?.setTransform(density, 0, 0, density, 0, 0);
   }
 
-  function paint(time: number) {
+  /** A stretch of the trail, or of its grain: `shift` pixels off the line, across and down. */
+  function stretch(from: Dab, to: Dab, alpha: number, width: number, shift: number) {
     if (!context) return;
+    context.globalAlpha = alpha;
+    context.lineWidth = width;
+    context.beginPath();
+    context.moveTo(from.x + shift, from.y + shift);
+    context.lineTo(to.x + shift, to.y + shift);
+    context.stroke();
+  }
+
+  /** The ring follows the pointer, larger and drawn out along its way the faster it goes. */
+  function follow() {
+    if (!pointer) return false;
+    const x = pointer.x - (before?.x ?? pointer.x);
+    const y = pointer.y - (before?.y ?? pointer.y);
+    before = { x: pointer.x, y: pointer.y };
+    radius += (ringRadius(Math.hypot(x, y)) - radius) * RING.eases;
+    line.setAttribute('r', radius.toFixed(2));
+    const drawn = ringStretch(x, y);
+    const place = `translate3d(${pointer.x}px, ${pointer.y}px, 0)`;
+    ring.style.transform = drawn
+      ? `${place} rotate(${drawn.angle}deg) scale(${drawn.along.toFixed(3)}, ${drawn.across.toFixed(3)}) rotate(${-drawn.angle}deg)`
+      : place;
+    // It moves, or has not yet come back to its size.
+    return x !== 0 || y !== 0 || Math.abs(radius - RING.radius) > 0.01;
+  }
+
+  function paint() {
+    if (!context) return;
+    // The clock the dabs were timed by: a frame's own time may be a little behind it.
+    const time = performance.now();
+    const moving = follow();
     context.clearRect(0, 0, innerWidth, innerHeight);
-    while (trail[0] && time - trail[0].time > TRAIL_LIFETIME) trail.shift();
+    while (trail[0] && time - trail[0].time >= TRAIL.lasts) trail.shift();
     context.lineCap = 'round';
+    context.lineJoin = 'round';
     context.strokeStyle = '#eaff00';
-    let previous: Point | undefined;
-    for (const point of trail) {
-      const joined =
-        previous &&
-        point.time - previous.time <= 140 &&
-        Math.hypot(point.x - previous.x, point.y - previous.y) <= 160;
-      if (previous && joined) {
-        context.globalAlpha = Math.max(0, 1 - (time - point.time) / TRAIL_LIFETIME) * 0.68;
-        context.lineWidth = 2.5 * context.globalAlpha + 0.5;
-        context.beginPath();
-        context.moveTo(previous.x, previous.y);
-        context.lineTo(point.x, point.y);
-        context.stroke();
+    let previous: Dab | undefined;
+    for (const dab of trail) {
+      const strength = dabStrength(dab, time);
+      if (previous && !dab.starts && strength > 0) {
+        stretch(previous, dab, strength * TRAIL.alpha, dab.width, 0);
+        stretch(
+          previous,
+          dab,
+          strength * TRAIL.grainAlpha,
+          Math.max(1, dab.width * TRAIL.grainWidth),
+          grainShift(dab.seed),
+        );
       }
-      previous = point;
+      previous = dab;
     }
     context.globalAlpha = 1;
-    raf = trail.length ? requestAnimationFrame(paint) : 0;
+    raf = trail.length > 0 || moving ? requestAnimationFrame(paint) : 0;
   }
 
   function hide() {
     ring.hidden = true;
+    // The pen is lifted: where it comes down again, a new line starts.
+    pen = undefined;
     document.documentElement.classList.remove('has-cursor');
   }
 
@@ -164,13 +230,18 @@ export function setupCursor() {
       const point = { x: event.clientX, y: event.clientY, time };
       ring.hidden = false;
       document.documentElement.classList.add('has-cursor');
-      ring.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
+      // (The ring is placed at the next frame, with the stretch its speed gives it.)
+      if (ring.style.transform === '') {
+        ring.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
+      }
       const target = event.target instanceof Element ? event.target : null;
       ring.classList.toggle(
         'over-link',
         !!target?.closest('a, button, input, summary, [data-press]'),
       );
-      trail.push(point);
+      const dabs = strokeTo(pen, point.x, point.y, time);
+      trail.push(...dabs);
+      pen = dabs.at(-1);
       pointer = point;
       if (watch === false) watchPen();
       if (watch) watch(point);

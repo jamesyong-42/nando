@@ -787,8 +787,11 @@ test.describe('the running text', () => {
       const clip = await upperPart(statement(page));
       expect(await page.screenshot({ clip })).toEqual(html);
 
-      // Just below the compared part: its letters are within the pointer's reach.
+      // Just below the compared part: its letters are within the pointer's reach. It comes
+      // from the side and from below: the cursor's trail is a line from where the pointer
+      // was to where it is now, and takes two seconds to fade.
       const y = clip.y + clip.height + 24;
+      await page.mouse.move(2, y + 120);
       await page.mouse.move(clip.x + 40, y);
       await page.mouse.move(clip.x + 140, y, { steps: 5 });
       await expect(statement(page)).toHaveAttribute('data-webgl-text', '');
@@ -797,7 +800,8 @@ test.describe('the running text', () => {
         .poll(async () => (await page.screenshot({ clip })).equals(html), { timeout: 5_000 })
         .toBe(false);
 
-      await page.mouse.move(2, 2);
+      // And away the way it came.
+      await page.mouse.move(2, y + 120);
       await expect(statement(page)).not.toHaveAttribute('data-webgl-text', { timeout: 8_000 });
       expect(await page.screenshot({ clip })).toEqual(html);
       expect(errors).toEqual([]);

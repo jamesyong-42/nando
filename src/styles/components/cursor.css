@@ -24,30 +24,33 @@
   .has-cursor :is(a, button, input, summary) {
     cursor: none;
   }
-  .cursor-ring::before,
-  .cursor-ring::after {
-    content: '';
+  /* The ring and the dot are the original's drawing: a line 1.5 pixels wide about a
+     radius the script sets, larger the faster the pointer goes (RING in
+     src/scripts/lib/cursor.ts), and a dot of 5 pixels. An SVG, as there: a border would
+     be a whole pixel wide on a plain screen. Literal colours: the cursor keeps its acid
+     green in high-contrast mode. */
+  .cursor-shape {
     position: absolute;
-    top: 0;
-    left: 0;
-    translate: -50% -50%;
-    border-radius: 50%;
+    top: -30px;
+    left: -30px;
+    width: 60px;
+    height: 60px;
+    overflow: visible;
   }
-  /* Literal colours: the cursor keeps its acid green in high-contrast mode. */
-  .cursor-ring::before {
-    width: 40px;
-    height: 40px;
-    border: 1.5px solid #eaff00;
+  .cursor-line {
+    fill: none;
+    stroke: #eaff00;
+    stroke-width: 1.5;
     opacity: 0.85;
+    transform-box: fill-box;
+    transform-origin: center;
     transition: scale 0.18s ease;
   }
-  .cursor-ring.over-link::before {
+  .cursor-ring.over-link .cursor-line {
     scale: 1.3;
   }
-  .cursor-ring::after {
-    width: 5px;
-    height: 5px;
-    background: #eaff00;
+  .cursor-dot {
+    fill: #eaff00;
   }
   .cursor-trail,
   .cursor-heart {
@@ -60,8 +63,8 @@
      src/scripts/lib/heart-beat.ts). It beats now and then; when its time is up it beats
      once more and goes back into the dot: down to the dot's own size, which then takes
      its place. */
-  .cursor-ring.has-heart::after {
-    content: none;
+  .cursor-ring.has-heart .cursor-dot {
+    display: none;
   }
   .cursor-kept {
     position: absolute;

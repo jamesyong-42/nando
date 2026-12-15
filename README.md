@@ -330,7 +330,21 @@ None of these is a scene, but they move as the scenes' lettering and cards do: t
 
 - **It is the only one.** The original's pill at the foot of the opening spread is gone.
 - **The three dots at the top right of every page** are the original's too, in its grey and its measures, drawn in CSS so that they can show what the sound is doing. As a page opens they play the original's figure once: twice up into bars and back. Under the pointer they stand up as bars. With the sound on they are darker, as the original's were; they breathe while there is nothing to hear (the pointer rests, the tab is hidden, a film plays with its own sound) and play the figure over and over while it sounds. Their words ("Sound: off") show only under the pointer or the keyboard, and for a moment after a change.
+- **What it plays is the original's**, number for number (`src/scripts/lib/sound.ts` has the numbers and the sums, `src/scripts/instrument.ts` the instrument; the original's code is the custom code on its opening page).
+  - Two voices a fifth apart, through a filter that is swept, a stage that drives them hard in chaos, a flanger, and a place between the ears.
+  - The pointer's place picks a note of a pentatonic scale (across the window) and how open the filter is (down it). Faster than 0.6 pixels a millisecond it plays an arpeggio from that note, a note every 140 ms; faster than 2.8 it is chaos: distortion, a ringing filter, each note up to 20 Hz off its pitch.
+  - It comes and goes over five seconds, and goes when the pointer has rested for two, when the tab is hidden or while a film is heard.
+  - One thing is this site's own: the original never leaves its page, so its sound goes on through a page change. Here a page that is left says how loud the sound was (`sessionStorage`), and the next page's instrument takes it up from there instead of from silence.
+  - The instrument is not part of what a page loads with: it is fetched at a quiet moment, and made within the press that turns the sound on, as some browsers ask.
+  - Changing any of it: run the original's code and this one against the same stand-in for Web Audio with the same mouse, and compare what they ask of it. They ask the same, instruction for instruction.
 - **The choice holds for the visit.** It is kept in `sessionStorage`, and a page opened with the sound on shows that from its first paint (the script in `Site.astro`'s head) and goes on sounding. A browser starts no sound on a page before the visitor has done something there. Chrome counts a click or a scroll-through from the page before; elsewhere, and after a reload, the sound comes back at the first press or key.
+
+**The cursor** (`src/scripts/cursor.ts`, `cursor.css`) is the original's, number for number (`src/scripts/lib/cursor.ts`; the original's code is the script in its page's head). Mouse only: not on touch screens, with reduced motion or in forced colours.
+
+- **The ring** is a line 1.5 pixels wide about a radius of 20, with a dot of 5 in it, drawn as an SVG. The faster the pointer goes the larger it is (up to 34) and the more it is drawn out along its way (up to a third), and it comes back to its size when the pointer rests. Over a link it is a third larger: that is this site's own.
+- **The trail** is 3 pixels wide, a little thinner in a fast stroke, and fades over two seconds. It is a line of dabs at most four pixels apart, and beside each stretch of it lies its grain: the same stretch again, a third as wide and fainter, up to five pixels off the line.
+- Both are worked out once a frame, as the original does: on a screen that draws faster the ring answers a little less, there as here.
+- Where the pointer leaves the window, or the heart takes the line over, the trail ends, and a new one starts where the pointer comes back. (The original joins the two with a straight line.)
 
 ### The heart
 
