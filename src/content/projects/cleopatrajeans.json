@@ -17,7 +17,7 @@
     "CSSA Design of the Day",
     "CSSA Website of the Month"
   ],
-  "rules": [1141.0, 1261.43, 1381.43, 1502.43, 1623.43],
+  "rules": [1141, 1261.43, 1381.43, 1502.43, 1623.43],
   "panels": [
     {
       "type": "clip",
@@ -39,7 +39,7 @@
         "The digital experience was designed to be part of the campaign that *promotes sustainability in the fashion industry*. And all the elements created were designed reflect the theme mixing the old and new."
       ],
       "leading": 1.533,
-      "frame": [522, 1338.69, 480, 370],
+      "frame": [521.7, 1454.7, 480, 370],
       "layer": 10,
       "phoneOrder": 2,
       "phoneParagraphs": [

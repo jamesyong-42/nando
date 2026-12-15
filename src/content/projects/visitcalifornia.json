@@ -17,7 +17,7 @@
     "AdForum Act - Top 6",
     "Animation Studio Festival - Quarter Finalist"
   ],
-  "rules": [1084.0, 1204.43, 1324.43, 1445.43, 1566.43],
+  "rules": [1084, 1204.43, 1324.43, 1445.43, 1566.43],
   "panels": [
     {
       "type": "film",
@@ -52,7 +52,7 @@
       "type": "image",
       "src": "/media/projects/visitcalifornia/images/illustrated-monster-cast.webp",
       "alt": "A cast of colorful illustrated monsters for the children’s California travel guide.",
-      "crop": [10.818, 0.0, 78.365, 100.0],
+      "crop": [10.818, 0, 78.365, 100],
       "frame": [-2, 1363, 1028, 1020],
       "layer": 13,
       "motion": {
@@ -132,7 +132,7 @@
         "In collaboration with an emerging illustrator, we brought four fantastic short stories to life for the kids' experience, adding a whole new layer of magic."
       ],
       "leading": 1.533,
-      "frame": [522, 3060, 484, 230],
+      "frame": [522, 3111, 484, 230],
       "layer": 16,
       "phoneOrder": 6,
       "phoneFrame": [20, 3114, 280, 310],
@@ -142,7 +142,7 @@
       "type": "image",
       "src": "/media/projects/visitcalifornia/images/guide-illustration-cards.webp",
       "alt": "Illustration cards from the California guide arranged on a yellow background.",
-      "crop": [0.0, 0.972, 100.0, 98.056],
+      "crop": [0, 0.972, 100, 98.056],
       "frame": [-2, 3442, 1028, 567],
       "layer": 12,
       "phoneOrder": 8,
