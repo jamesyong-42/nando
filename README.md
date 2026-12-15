@@ -130,6 +130,18 @@ Every change is saved as it is made, to the same JSON files a developer edits, f
 
 So the site is always built from one computer's working tree, and git holds every published state: `git diff published` shows what is not yet live, and `git revert` plus another publish takes a release back. Publishing refuses to run while files outside the content have uncommitted changes, unless told to go ahead, because those would go out too. Without hosting set up, **Publish** builds the site and commits a version without updating anything online. It needs the AWS CLI signed in with rights to the bucket and to invalidate the distribution, and Git LFS for the media.
 
+**The editor from elsewhere.** The editor answers this computer only. To use it from another place, a tunnel that ends at this computer can hand its requests on to it (Tailscale Funnel, for one), and the editor is started for the address it has there:
+
+```sh
+EDITOR_PASSWORD='…' pnpm editor --no-open --public-host NAME.ts.net:8443
+tailscale funnel --bg --https=8443 http://127.0.0.1:4400
+```
+
+- **It asks for the password first**, of everyone, this computer's own browser included (`editor/server/door.ts`): no page, no script and no request of the editor's is answered without it. The editor writes into this folder and publishes with this computer's own access to the hosting, so the password is all that stands between the open internet and the site. It has to be at least 12 characters; a long random one is best (`openssl rand -base64 18`).
+- Who gives it gets a cookie that lasts for this run of the editor. Starting the editor again closes the door on everyone.
+- The editor's requests are answered only for that address over https, or this computer's own (`allowed()` in `editor/server/api.ts`).
+- The work is still done on this computer: it has to be on, with the editor running. `tailscale funnel --https=8443 off` takes the address away again.
+
 **How it works.** `editor/` is an Astro integration that exists only in `pnpm editor`'s dev server; the built site contains none of it.
 
 - `editor/start.ts` starts Astro's dev server with the integration. `editor/integration.ts` adds the editor's page (`/__edit/…`), its requests (`/__edit/api/…`, answered only to this computer's own editor: a token, the `Host` and the `Origin` are checked), and one line in every page's head.

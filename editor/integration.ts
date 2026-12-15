@@ -7,9 +7,11 @@
  *   (`data-still`, src/scripts/lib/preferences.ts), for the editor to work on.
  */
 import { randomUUID } from 'node:crypto';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { API, createApi } from './server/api.ts';
+import { createDoor, type DoorOptions } from './server/door.ts';
 
 /** How long after one of the editor's writes a page reload is taken to be its doing. */
 const OWN_RELOADS_MS = 10_000;
@@ -42,8 +44,13 @@ function shell(token: string) {
 </html>`;
 }
 
-export function editor(): AstroIntegration {
+/**
+ * @param outside Where the editor is reached from outside this computer, and the password
+ *   it asks for there (server/door.ts). Left out, it answers this computer only.
+ */
+export function editor(outside?: DoorOptions): AstroIntegration {
   const token = randomUUID();
+  const door = outside && createDoor(outside);
   return {
     name: 'nando-editor',
     hooks: {
@@ -56,8 +63,24 @@ export function editor(): AstroIntegration {
         const api = createApi({
           root,
           token,
+          publicHost: outside?.host,
           writing: () => (ownUntil = Date.now() + OWN_RELOADS_MS),
         });
+
+        if (door) {
+          // In front of everything the server answers, its own files and scripts
+          // included: first in the line, not where a plugin's turn happens to come.
+          server.middlewares.stack.unshift({
+            route: '',
+            handle: (request: IncomingMessage, response: ServerResponse, next: () => void) => {
+              if (!door.answers(request, response)) next();
+            },
+          });
+          // The live connection to the page is not for strangers either.
+          server.httpServer?.prependListener('upgrade', (request: IncomingMessage, socket) => {
+            if (!door.open(request)) (socket as { destroy: () => void }).destroy();
+          });
+        }
 
         // A change to the content makes Astro reload every open page. After one of the
         // editor's own writes, the editor is told instead, and brings its page up to

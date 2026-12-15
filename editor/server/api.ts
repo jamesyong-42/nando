@@ -43,23 +43,31 @@ function field(value: unknown, key: string): unknown {
     : undefined;
 }
 
-/** Only this computer's own pages may ask: not another site open in the browser. */
-export function allowed(request: IncomingMessage, token: string): boolean {
+/**
+ * Only the editor's own pages may ask: not another site open in the browser. They are
+ * this computer's, or, when the editor is reached from outside (`publicHost`, behind the
+ * door in door.ts), that address's over https.
+ */
+export function allowed(request: IncomingMessage, token: string, publicHost?: string): boolean {
   const host = request.headers.host ?? '';
-  if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)) return false;
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
+  const outside = publicHost !== undefined && host === publicHost;
+  if (!local && !outside) return false;
   const origin = request.headers.origin;
-  if (origin !== undefined && origin !== `http://${host}`) return false;
+  if (origin !== undefined && origin !== `${outside ? 'https' : 'http'}://${host}`) return false;
   return request.headers['x-edit-token'] === token;
 }
 
 export interface ApiOptions {
   root: string;
   token: string;
+  /** The address the editor is reached at from outside, if it is (see door.ts). */
+  publicHost?: string | undefined;
   /** Called before the editor writes: the page reloads that follow are its own. */
   writing: () => void;
 }
 
-export function createApi({ root, token, writing }: ApiOptions) {
+export function createApi({ root, token, writing, publicHost }: ApiOptions) {
   const store = new Store(root);
   let publishing = false;
 
@@ -157,7 +165,7 @@ export function createApi({ root, token, writing }: ApiOptions) {
 
   return (request: IncomingMessage, response: ServerResponse) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
-    if (!allowed(request, token)) {
+    if (!allowed(request, token, publicHost)) {
       response.writeHead(403, { 'content-type': 'application/json' });
       response.end(JSON.stringify({ error: 'Only the editor on this computer may ask.' }));
       return;

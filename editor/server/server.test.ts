@@ -1,11 +1,13 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import type { IncomingMessage } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { Readable } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { addPanel, newImage, newProject } from '../lib/document.ts';
 import { allowed } from './api.ts';
+import { createDoor, LOGIN } from './door.ts';
 import { fileMedia, refile } from './media.ts';
 import {
   checkSettings,
@@ -292,6 +294,111 @@ describe('who may ask', () => {
     expect(allowed(request({ ...mine, host: 'example.com' }), 'secret')).toBe(false);
     expect(allowed(request({ host: 'localhost:4400' }), 'secret')).toBe(false);
     expect(allowed(request({ ...mine, 'x-edit-token': 'guess' }), 'secret')).toBe(false);
+  });
+
+  it('or the editor at the address it has from outside, over https', () => {
+    const outside = 'editor.example.ts.net:8443';
+    const theirs = { host: outside, 'x-edit-token': 'secret' };
+    expect(allowed(request(theirs), 'secret', outside)).toBe(true);
+    expect(allowed(request({ ...theirs, origin: `https://${outside}` }), 'secret', outside)).toBe(
+      true,
+    );
+    // Not without the door being there, not over plain http, not from another address.
+    expect(allowed(request(theirs), 'secret')).toBe(false);
+    expect(allowed(request({ ...theirs, origin: `http://${outside}` }), 'secret', outside)).toBe(
+      false,
+    );
+    expect(allowed(request({ ...theirs, host: 'editor.example.ts.net' }), 'secret', outside)).toBe(
+      false,
+    );
+    expect(allowed(request({ ...theirs, 'x-edit-token': 'guess' }), 'secret', outside)).toBe(false);
+    // This computer's own editor goes on as before.
+    expect(
+      allowed(request({ host: 'localhost:4400', 'x-edit-token': 'secret' }), 'secret', outside),
+    ).toBe(true);
+  });
+});
+
+describe('the door of an editor reached from outside', () => {
+  const password = 'correct horse battery';
+  const request = (headers: Record<string, string>) => ({ headers }) as unknown as IncomingMessage;
+  /** A response that keeps what it was sent. */
+  function answer() {
+    const kept = { code: 0, headers: {} as Record<string, string>, body: '' };
+    const response = {
+      headersSent: false,
+      writeHead(code: number, headers: Record<string, string> = {}) {
+        kept.code = code;
+        kept.headers = headers;
+      },
+      end(body = '') {
+        kept.body = body;
+      },
+    } as unknown as ServerResponse;
+    return { kept, response };
+  }
+  /** A request with a body, as a form sends it. */
+  function posted(body: string, headers: Record<string, string> = {}) {
+    const stream = Readable.from([Buffer.from(body)]) as unknown as IncomingMessage;
+    Object.assign(stream, { method: 'POST', url: LOGIN, headers });
+    return stream;
+  }
+  const asks = (url: string, headers: Record<string, string> = {}) =>
+    Object.assign(request(headers), { method: 'GET', url });
+  /** Waits for the door to have answered. */
+  const answered = async (kept: { code: number }) => {
+    for (let i = 0; i < 100 && kept.code === 0; i++)
+      await new Promise((done) => setTimeout(done, 5));
+  };
+
+  it('refuses a password that is too short to stand on the internet', () => {
+    expect(() => createDoor({ host: 'a', password: 'short' })).toThrow(/at least 12/);
+  });
+
+  it('shows a page the form, and refuses everything else, until the password is given', () => {
+    const door = createDoor({ host: 'a', password }, 0);
+    const page = answer();
+    expect(door.answers(asks('/__edit/', { accept: 'text/html' }), page.response)).toBe(true);
+    expect(page.kept.code).toBe(401);
+    expect(page.kept.body).toContain('name="password"');
+    for (const url of ['/__edit/api/pages', '/src/data/home.json', '/@vite/client', '/@fs/etc/x']) {
+      const other = answer();
+      expect(door.answers(asks(url), other.response)).toBe(true);
+      expect(other.kept.code).toBe(401);
+      expect(other.kept.body).not.toContain('<form');
+    }
+  });
+
+  it('lets the right password in, with a cookie for this run only', async () => {
+    const door = createDoor({ host: 'a', password }, 0);
+    const wrong = answer();
+    door.answers(posted('password=correct+horse'), wrong.response);
+    await answered(wrong.kept);
+    expect(wrong.kept.code).toBe(401);
+    expect(wrong.kept.headers['set-cookie']).toBeUndefined();
+    expect(wrong.kept.body).toContain('not the password');
+
+    const right = answer();
+    door.answers(
+      posted('password=correct+horse+battery', { 'x-forwarded-proto': 'https' }),
+      right.response,
+    );
+    await answered(right.kept);
+    expect(right.kept.code).toBe(303);
+    expect(right.kept.headers.location).toBe('/__edit/');
+    const cookie = right.kept.headers['set-cookie'] ?? '';
+    expect(cookie).toMatch(/^edit-session=[^;]+; Path=\/; HttpOnly; Secure; SameSite=Strict$/);
+
+    const session = cookie.split(';')[0] ?? '';
+    const through = answer();
+    expect(door.open(asks('/', { cookie: session }))).toBe(true);
+    expect(
+      door.answers(asks('/__edit/api/pages', { cookie: `other=1; ${session}` }), through.response),
+    ).toBe(false);
+    expect(through.kept.code).toBe(0);
+    // A guessed cookie, or one from another run of the editor, opens nothing.
+    expect(door.open(asks('/', { cookie: 'edit-session=guess' }))).toBe(false);
+    expect(createDoor({ host: 'a', password }, 0).open(asks('/', { cookie: session }))).toBe(false);
   });
 });
 
