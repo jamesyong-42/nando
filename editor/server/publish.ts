@@ -15,7 +15,10 @@ import path from 'node:path';
 import { pagesIn } from '../lib/changes.ts';
 import type { Store } from './store.ts';
 
-/** What the editor changes, and so what a publish commits. Nothing else ever is. */
+/**
+ * What the editor changes, and so what a publish commits. Nothing else ever is.
+ * A push of these alone goes without the full checks: `paths-ignore` in `.github/workflows/ci.yml`.
+ */
 export const CONTENT = [
   'src/content',
   'src/data',

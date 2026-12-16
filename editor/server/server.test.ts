@@ -11,6 +11,7 @@ import { createDoor, LOGIN } from './door.ts';
 import { fileMedia, refile } from './media.ts';
 import {
   checkSettings,
+  CONTENT,
   message,
   publish,
   PUBLISHED,
@@ -446,6 +447,19 @@ describe('reading git', () => {
     expect(wayOf({ target }, true, false)).toBe('none');
     expect(wayOf({ deploy: ['make', 'live'] }, false, false)).toBe('command');
     expect(wayOf({}, true, true)).toBe('none');
+  });
+
+  it('spares a publish the full checks: they pass over exactly what a publish commits', () => {
+    const checks = readFileSync(
+      path.resolve(import.meta.dirname, '../../.github/workflows/ci.yml'),
+      'utf8',
+    );
+    const list = /\n {4}paths-ignore:\n((?: {6}- .+\n)+)/.exec(checks)?.[1] ?? '';
+    const passed = list
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => line.replace(/^ {6}- /, '').replace(/\/\*\*$/, ''));
+    expect(passed.toSorted()).toEqual([...CONTENT].toSorted());
   });
 
   it('reads a run of the repository, and nothing from what is not one', () => {

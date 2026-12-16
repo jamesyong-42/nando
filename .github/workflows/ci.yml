@@ -3,6 +3,17 @@ name: CI
 on:
   push:
     branches: [main]
+    # A push of content alone, which is what the editor publishes (`CONTENT` in
+    # editor/server/publish.ts; a test holds the two lists together), goes without these
+    # checks. The release still runs the unit tests, which hold the content to its rules,
+    # and the media audit still runs.
+    paths-ignore:
+      - src/content/**
+      - src/data/**
+      - public/media/**
+      - media-sources/**
+      - MEDIA.md
+      - FILMS-TO-REQUEST.md
   pull_request:
   workflow_dispatch:
 
