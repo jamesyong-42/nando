@@ -1,8 +1,12 @@
 /**
  * Publishing: what is on this computer becomes what is on the site. The steps are
- * the ones a developer takes by hand (README, "Deploy"): check the content, build and
- * upload with the hosting script, then keep the published state as a commit, so every
- * release can be found again and undone.
+ * the ones a developer takes by hand (README, "Deploy"): check the content, keep it
+ * as a commit, so every release can be found again and undone, and put it online.
+ *
+ * Who puts it online is this computer's choice (`wayOf`). Through the repository, the
+ * commit is pushed and the repository's own workflow builds and uploads the site
+ * (.github/workflows/deploy.yml); publishing then follows that run to its end. Without
+ * one, this computer builds and uploads with the hosting script before it commits.
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -24,6 +28,9 @@ export const CONTENT = [
 /** The tag on the commit that is live. */
 export const PUBLISHED = 'published';
 
+/** The repository's workflow that puts a pushed commit online. */
+export const WORKFLOW = 'deploy.yml';
+
 export interface Target {
   /** `s3://bucket` or `s3://bucket/prefix`. */
   bucket: string;
@@ -33,7 +40,7 @@ export interface Target {
 
 export interface Settings {
   target?: Target;
-  /** Send each published commit to the repository's remote as well. */
+  /** Publish through the repository: push the commit, and its workflow puts the site online. */
   push?: boolean;
   /** Another way to put `dist/` online, in place of scripts/deploy-aws.sh. */
   deploy?: string[];
@@ -42,6 +49,19 @@ export interface Settings {
 export interface Change {
   path: string;
   state: 'added' | 'changed' | 'removed';
+}
+
+/**
+ * Who puts the site online: the repository's workflow, a command of this computer's
+ * own, this computer with the hosting script, or nobody.
+ */
+export type Way = 'repository' | 'command' | 'here' | 'none';
+
+export function wayOf(settings: Settings, remote: boolean, script: boolean): Way {
+  if (settings.push && remote) return 'repository';
+  if (settings.deploy) return 'command';
+  if (settings.target && script) return 'here';
+  return 'none';
 }
 
 export interface Status {
@@ -54,6 +74,7 @@ export interface Status {
   published?: string;
   remote: boolean;
   settings: Settings;
+  way: Way;
 }
 
 export interface Ran {
@@ -124,7 +145,7 @@ export function checkSettings(value: unknown): Settings {
       settings.target = { bucket, distribution };
     }
   }
-  if (push === true) settings.push = true;
+  if (typeof push === 'boolean') settings.push = push;
   if (
     Array.isArray(deploy) &&
     deploy.length > 0 &&
@@ -202,13 +223,15 @@ export async function status(root: string, run: Run = runner(root)): Promise<Sta
     else other.push(change.path);
   }
   const remote = (await git('remote')).output.trim() !== '';
+  const settings = await readSettings(root);
   return {
     branch,
     changes: [...changes.values()].sort((a, b) => a.path.localeCompare(b.path)),
     other,
     ...(published ? { published } : {}),
     remote,
-    settings: await readSettings(root),
+    settings,
+    way: wayOf(settings, remote, existsSync(path.join(root, 'scripts/deploy-aws.sh'))),
   };
 }
 
@@ -223,6 +246,168 @@ export interface Outcome {
   ok: boolean;
   /** Whether the site itself was updated, or only a version kept. */
   live: boolean;
+  /** Handed to the repository, whose work could not be followed to its end from here. */
+  sent?: true;
+}
+
+/** How often to ask the repository how far it is, and how long to wait for it (ms). */
+export interface Pace {
+  every: number;
+  /** For its workflow to start after a push. */
+  starts: number;
+  /** For the workflow to finish. */
+  longest: number;
+}
+
+const PACE: Pace = { every: 4000, starts: 90_000, longest: 30 * 60_000 };
+
+interface Deploy {
+  id: number;
+  status: string;
+  conclusion: string;
+  url: string;
+  steps: { name: string; status: string; conclusion: string }[];
+}
+
+const text = (value: unknown) => (typeof value === 'string' ? value : '');
+
+/** Reads what `gh run list` or `gh run view` printed as JSON: the run, if there is one. */
+export function readRun(output: string): Deploy | undefined {
+  let value: unknown;
+  try {
+    value = JSON.parse(output.slice(output.search(/[[{]/))) as unknown;
+  } catch {
+    return undefined;
+  }
+  const run: unknown = Array.isArray(value) ? value[0] : value;
+  if (typeof run !== 'object' || run === null) return undefined;
+  const { databaseId, status, conclusion, url, jobs } = run as Record<string, unknown>;
+  if (typeof databaseId !== 'number') return undefined;
+  const steps: Deploy['steps'] = [];
+  for (const job of Array.isArray(jobs) ? (jobs as unknown[]) : []) {
+    const listed =
+      typeof job === 'object' && job !== null ? (job as { steps?: unknown }).steps : [];
+    for (const step of Array.isArray(listed) ? (listed as Record<string, unknown>[]) : []) {
+      const { name, status: state, conclusion: end } = step;
+      steps.push({ name: text(name), status: text(state), conclusion: text(end) });
+    }
+  }
+  return {
+    id: databaseId,
+    status: text(status),
+    conclusion: text(conclusion),
+    url: text(url),
+    steps,
+  };
+}
+
+/** Steps of a run that are the runner's own housekeeping, not the site's. */
+const HOUSEKEEPING = /^(Set up job|Complete job|Post |Pre )/;
+
+/**
+ * Follows the repository's workflow for a commit to its end. `fresh` says the push
+ * brought the commit there just now, so that a run for it is about to start; otherwise
+ * the run it had is looked up, and started again if it did not put the site online.
+ */
+async function follow(
+  commit: string,
+  branch: string,
+  fresh: boolean,
+  run: Run,
+  log: (line: string) => void,
+  pace: Pace,
+): Promise<'live' | 'sent' | 'failed'> {
+  const wait = () => new Promise((done) => setTimeout(done, pace.every));
+  const unseen = (why: string): 'sent' => {
+    log(`  ${why}`);
+    log('  The repository builds and uploads the site by itself; that takes a few minutes.');
+    return 'sent';
+  };
+  const FIELDS = 'databaseId,status,conclusion,url';
+  const find = async () =>
+    run('gh', [
+      'run',
+      'list',
+      '--workflow',
+      WORKFLOW,
+      '--commit',
+      commit,
+      '--limit',
+      '1',
+      '--json',
+      FIELDS,
+    ]);
+
+  let found = await find();
+  if (found.code !== 0) {
+    return unseen(
+      'Its progress cannot be followed from here: the GitHub CLI (gh) is not signed in.',
+    );
+  }
+  let deploy = readRun(found.output);
+  if (!fresh && deploy?.status === 'completed') {
+    if (deploy.conclusion === 'success') {
+      log('  The site already shows this version.');
+      return 'live';
+    }
+    log('  The repository did not put this version online last time. Asking it again.');
+    if ((await run('gh', ['run', 'rerun', String(deploy.id)])).code !== 0) deploy = undefined;
+    else {
+      const asked = Date.now();
+      while (deploy?.status === 'completed' && Date.now() - asked < pace.starts) {
+        await wait();
+        deploy = readRun((await find()).output);
+      }
+    }
+  }
+  if (!fresh && !deploy) {
+    const started = await run('gh', ['workflow', 'run', WORKFLOW, '--ref', branch]);
+    if (started.code !== 0) {
+      return unseen(`The repository has no workflow that puts ${branch} online (${WORKFLOW}).`);
+    }
+  }
+  const since = Date.now();
+  while (!deploy && Date.now() - since < pace.starts) {
+    await wait();
+    found = await find();
+    deploy = readRun(found.output);
+  }
+  if (!deploy) return unseen(`The repository has not started on this version (branch ${branch}).`);
+
+  log(`  ${deploy.url}`);
+  const said = new Set<string>();
+  let missed = 0;
+  while (Date.now() - since < pace.longest) {
+    const seen = await run('gh', ['run', 'view', String(deploy.id), '--json', `${FIELDS},jobs`]);
+    const now = seen.code === 0 ? readRun(seen.output) : undefined;
+    if (!now) {
+      if (++missed > 8) return unseen('The repository stopped answering.');
+    } else {
+      missed = 0;
+      deploy = now;
+      for (const step of now.steps) {
+        if (HOUSEKEEPING.test(step.name) || step.status === 'queued' || said.has(step.name))
+          continue;
+        if (step.status === 'completed' && step.conclusion === 'skipped') continue;
+        said.add(step.name);
+        log(`  ${step.name}`);
+      }
+      if (now.status === 'completed') break;
+    }
+    await wait();
+  }
+  if (deploy.status !== 'completed') return unseen('The repository is taking longer than usual.');
+  if (deploy.conclusion === 'success') return 'live';
+  const broke = deploy.steps.find((step) => step.conclusion === 'failure');
+  if (deploy.conclusion === 'cancelled')
+    log('✗ The repository stopped before the site was online.');
+  else
+    log(
+      `✗ The repository could not put the site online${broke ? `: “${broke.name}” failed` : ''}.`,
+    );
+  log(`  What went wrong: ${deploy.url}`);
+  log('  The version is kept, here and in the repository. Publish again to try once more.');
+  return 'failed';
 }
 
 /**
@@ -235,6 +420,7 @@ export async function publish(
   options: { allowOther?: boolean },
   log: (line: string) => void,
   run: Run = runner(root),
+  pace: Pace = PACE,
 ): Promise<Outcome> {
   const failed = (line: string): Outcome => {
     log(`✗ ${line}`);
@@ -253,7 +439,9 @@ export async function publish(
     return failed('The content has problems. Nothing was published.');
   }
   const before = await status(root, run);
-  if (before.other.length > 0 && !options.allowOther) {
+  const { settings, way } = before;
+  // The repository builds from what is committed: what else lies about here stays here.
+  if (way !== 'repository' && before.other.length > 0 && !options.allowOther) {
     for (const file of before.other.slice(0, 12)) log(`  ${file}`);
     return failed('Files outside the content have changes that are not committed.');
   }
@@ -267,23 +455,21 @@ export async function publish(
     }
   }
 
-  const { settings } = before;
-  const script = existsSync(path.join(root, 'scripts/deploy-aws.sh'));
   let live = false;
-  if (settings.deploy) {
-    const [command = '', ...args] = settings.deploy;
+  if (way === 'command') {
+    const [command = '', ...args] = settings.deploy ?? [];
     if (!(await step('Building and uploading the site', command, args))) {
       return failed('The site could not be published. It is as it was.');
     }
     live = true;
-  } else if (settings.target && script) {
-    const { bucket, distribution } = settings.target;
+  } else if (way === 'here') {
+    const { bucket = '', distribution = '' } = settings.target ?? {};
     const args = ['scripts/deploy-aws.sh', bucket, distribution];
     if (!(await step('Building and uploading the site', 'bash', args))) {
       return failed('The site could not be published. It is as it was.');
     }
     live = true;
-  } else {
+  } else if (way === 'none') {
     if (!(await step('Building the site', 'pnpm', ['--silent', 'build']))) {
       return failed('The site does not build. Nothing was published.');
     }
@@ -310,21 +496,28 @@ export async function publish(
       return { ...failed('The version could not be committed.'), live };
     }
   } else log('  Nothing new to commit.');
-  if (live) await run('git', ['tag', '-f', PUBLISHED]);
   const head = (await run('git', ['log', '-1', '--format=%h %s'])).output.trim();
   log(`  ${head}`);
 
-  if (settings.push && after.remote) {
-    if (
-      !(await step('Sending the version to the remote repository', 'git', [
-        'push',
-        'origin',
-        'HEAD',
-      ]))
-    ) {
-      log('  The push failed. The site is published; push again later.');
+  if (way === 'repository') {
+    log('— Sending the version to the repository');
+    const pushed = await run('git', ['push', 'origin', 'HEAD'], (line) => log(`  ${line}`));
+    if (pushed.code !== 0) {
+      return failed(
+        'The repository did not take the version. It is kept on this computer; the site is as it was.',
+      );
     }
+    log('— The repository builds the site and puts it online');
+    const commit = (await run('git', ['rev-parse', 'HEAD'])).output.trim();
+    const fresh = !pushed.output.includes('Everything up-to-date');
+    const ended = await follow(commit, after.branch, fresh, run, log, pace);
+    if (ended === 'failed') return { ok: false, live: false };
+    await run('git', ['tag', '-f', PUBLISHED]);
+    log(ended === 'live' ? '✓ Published.' : '✓ Sent. The site follows in a few minutes.');
+    return ended === 'live' ? { ok: true, live: true } : { ok: true, live: false, sent: true };
   }
+
+  if (live) await run('git', ['tag', '-f', PUBLISHED]);
   log(live ? '✓ Published.' : '✓ Version kept. The site itself was not updated.');
   return { ok: true, live };
 }

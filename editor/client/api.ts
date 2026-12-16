@@ -85,7 +85,7 @@ export const api = {
     const response = await ask('publish', sent('POST', { allowOther }));
     const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader();
     let pending = '';
-    let outcome = 'failed' as 'live' | 'kept' | 'failed';
+    let outcome = 'failed' as 'live' | 'sent' | 'kept' | 'failed';
     const take = (line: string) => {
       if (line.startsWith('::')) outcome = line.slice(2) as typeof outcome;
       else if (line) onLine(line);

@@ -141,6 +141,9 @@ export function createApi({ root, token, writing, publicHost }: ApiOptions) {
         'cache-control': 'no-store',
         'x-accel-buffering': 'no',
       });
+      // A line now and then while a step is quiet (the repository at work): a tunnel
+      // drops an answer that says nothing for too long. The editor skips empty lines.
+      const beat = setInterval(() => response.write('\n'), 15_000);
       try {
         writing();
         const outcome = await publish(
@@ -152,10 +155,12 @@ export function createApi({ root, token, writing, publicHost }: ApiOptions) {
             response.write(line + '\n');
           },
         );
-        response.end(`::${outcome.ok ? (outcome.live ? 'live' : 'kept') : 'failed'}\n`);
+        const ended = outcome.live ? 'live' : outcome.sent ? 'sent' : 'kept';
+        response.end(`::${outcome.ok ? ended : 'failed'}\n`);
       } catch (error) {
         response.end(`✗ ${error instanceof Error ? error.message : String(error)}\n::failed\n`);
       } finally {
+        clearInterval(beat);
         publishing = false;
       }
     } else {

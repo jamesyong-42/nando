@@ -1066,9 +1066,19 @@ export function createSide(app: App) {
     }
   }
 
+  async function saveThrough(push: boolean) {
+    try {
+      await api.settings({ push });
+      showStatus(await api.status());
+    } catch (error) {
+      app.toast(error instanceof Error ? error.message : String(error), true);
+    }
+  }
+
   function showStatus(status: Status) {
     const changed = pagesIn(status.changes);
     const target = status.settings.target;
+    const through = status.way === 'repository';
     const bucket = h('input', {
       type: 'text',
       placeholder: 's3://bucket-name',
@@ -1080,13 +1090,20 @@ export function createSide(app: App) {
       value: target?.distribution ?? '',
     });
     const anyway = h('input', { type: 'checkbox' });
-    const hosted = target !== undefined || status.settings.deploy !== undefined;
+    const hosted = status.way !== 'none';
+    const pushes = h('input', {
+      type: 'checkbox',
+      checked: through,
+      on: { change: () => void saveThrough(pushes.checked) },
+    });
     const go = h('button', {
       class: 'primary',
       textContent: hosted ? 'Publish' : 'Keep a version',
       on: { click: () => void run(anyway.checked) },
     });
-    if (status.other.length > 0) {
+    // The repository builds from what is committed, so what else has changed stays here.
+    const others = through ? [] : status.other;
+    if (others.length > 0) {
       go.disabled = true;
       anyway.addEventListener('change', () => (go.disabled = !anyway.checked));
     }
@@ -1108,7 +1125,14 @@ export function createSide(app: App) {
             textContent: `Last published ${new Date(status.published).toLocaleString()}.`,
           })
         : null,
-      status.other.length > 0
+      through
+        ? h('p', {
+            class: 'hint',
+            textContent:
+              'Publishing sends the content to the repository, which builds the site and puts it online. That takes a few minutes; this window follows it to the end.',
+          })
+        : null,
+      others.length > 0
         ? h('div', { class: 'warning' }, [
             h('p', {
               textContent:
@@ -1116,8 +1140,8 @@ export function createSide(app: App) {
             }),
             h('pre', {
               textContent:
-                status.other.slice(0, 10).join('\n') +
-                (status.other.length > 10 ? `\n… and ${status.other.length - 10} more` : ''),
+                others.slice(0, 10).join('\n') +
+                (others.length > 10 ? `\n… and ${others.length - 10} more` : ''),
             }),
             h('label', { class: 'check' }, [anyway, h('span', { textContent: 'Publish anyway' })]),
           ])
@@ -1129,18 +1153,30 @@ export function createSide(app: App) {
           })
         : h('details', { class: 'hosting', open: !hosted }, [
             h('summary', {
-              textContent: hosted
-                ? `Hosting: ${target?.bucket ?? ''}`
-                : 'Hosting is not set up on this computer',
+              textContent: through
+                ? 'Hosting: through the repository'
+                : hosted
+                  ? `Hosting: ${target?.bucket ?? ''}`
+                  : 'Hosting is not set up on this computer',
             }),
-            h('p', {
-              class: 'hint',
-              textContent:
-                'The S3 bucket and the CloudFront distribution the site is served from (the README says where to find them). Without them, Publish keeps a version but does not update the site.',
-            }),
-            row('Bucket', bucket),
-            row('Distribution', distribution),
-            button('Save', () => void saveHosting(bucket.value, distribution.value)),
+            status.remote
+              ? h('label', { class: 'check' }, [
+                  pushes,
+                  h('span', { textContent: 'Publish through the repository' }),
+                ])
+              : null,
+            ...(through
+              ? []
+              : [
+                  h('p', {
+                    class: 'hint',
+                    textContent:
+                      'The S3 bucket and the CloudFront distribution the site is served from (the README says where to find them). Without them, Publish keeps a version but does not update the site.',
+                  }),
+                  row('Bucket', bucket),
+                  row('Distribution', distribution),
+                  button('Save', () => void saveHosting(bucket.value, distribution.value)),
+                ]),
           ]),
       h('div', { class: 'dialog-actions' }, [button('Cancel', () => dialog.close()), go]),
     ];
@@ -1159,7 +1195,13 @@ export function createSide(app: App) {
         log.scrollTop = log.scrollHeight;
       });
       heading.textContent =
-        outcome === 'live' ? 'Published' : outcome === 'kept' ? 'Version kept' : 'Not published';
+        outcome === 'live'
+          ? 'Published'
+          : outcome === 'sent'
+            ? 'Sent to the repository'
+            : outcome === 'kept'
+              ? 'Version kept'
+              : 'Not published';
       heading.className = outcome === 'failed' ? 'bad' : 'good';
     } catch (error) {
       heading.textContent = 'Not published';

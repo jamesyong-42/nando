@@ -5,6 +5,7 @@ Portfolio of creative director Nando Correa: a static Astro 7 site rebuilt pixel
 ## Commands
 
 - `pnpm verify` runs everything CI runs: lint, format check, `astro check`, Vitest, build, bundle budget, Playwright e2e. Run it before calling work done.
+- A push to `main` deploys (`.github/workflows/deploy.yml`). `pnpm deploy:aws s3://BUCKET DISTRIBUTION_ID` does the same from here, with the AWS CLI signed in.
 - `pnpm editor` starts the local editor (`editor/`): Astro's dev server with an integration, on port 4400. `node editor/start.ts --no-open --port 4400` for a run without a browser.
 - `pnpm test` (Vitest, ~1 s). One file: `pnpm exec vitest run src/lib/layout.test.ts`.
 - `pnpm test:e2e` tests the production build in `dist/`, so run `pnpm build` first. One file: `pnpm exec playwright test tests/e2e/webgl.spec.ts --project=desktop`.
@@ -206,6 +207,7 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - At 0 an effect must be off cleanly, and at its `max` still sound (a picture that covers its frame, a spring that does not creep: see `innerAt`, `swing`). Try both ends before raising a limit.
   - Browser tests run with every strength as designed (`tests/e2e/fixtures.ts` takes them off the root), so a test never depends on what the site is set to.
 - **Publishing commits only `CONTENT`** (`editor/server/publish.ts`). Never add a code path to that list.
+- **The repository puts the site online** (`.github/workflows/deploy.yml`, on every push to `main`): on this computer the editor commits, pushes and follows that run with `gh` (`follow()`, by the workflow's file name and its steps' names). So a push to `main` is a release: push code there only when it may go live. Rename the workflow file and change `WORKFLOW`; give a new step there a name a visitor to the editor can read.
 - **The editor answers this computer only**, unless it is started with `--public-host` for a tunnel (the README's "The editor from elsewhere"). Then the door (`editor/server/door.ts`) is the first middleware of the server, in front of Vite's own files, and asks everyone for the password: never trust a request's `Host` or forwarded headers to tell this computer's browser from a stranger, a tunnel passes them on as they were sent. A new way into the server (a middleware, a WebSocket) has to stand behind the door.
 - **Never try the editor on real content.** Its tests use throwaway folders. In a browser, make a scratch page from the pages list, delete it there afterwards, and run `Store.sweep(true)` so its media and its `images.json` entries go to `.editor/trash/`; `git status` must then be clean. The gallery, the opening and the contact page have no scratch copy: copy `src/data/*.json` aside first, undo what was tried, and put the copies back.
 - Headless Chromium crashes when the frame leaves a previewed page with scenes running; drive the editor with `channel: 'chrome'`.

@@ -16,8 +16,12 @@ import {
   PUBLISHED,
   readNameStatus,
   readPorcelain,
+  readRun,
+  runner,
   status,
+  wayOf,
 } from './publish.ts';
+import type { Ran } from './publish.ts';
 import { Refused, Store } from './store.ts';
 
 let root: string;
@@ -431,6 +435,33 @@ describe('reading git', () => {
     ).toEqual({});
     expect(checkSettings({ target: { bucket: 'my-bucket', distribution: 'e1' } })).toEqual({});
     expect(checkSettings('nonsense')).toEqual({});
+    expect(checkSettings({ push: false })).toEqual({ push: false });
+  });
+
+  it('lets the repository put the site online only where there is one and it was chosen', () => {
+    const target = { bucket: 's3://my-bucket', distribution: 'E1ABCDEFGHIJKL' };
+    expect(wayOf({ push: true, target }, true, true)).toBe('repository');
+    expect(wayOf({ push: true, target }, false, true)).toBe('here');
+    expect(wayOf({ target }, true, true)).toBe('here');
+    expect(wayOf({ target }, true, false)).toBe('none');
+    expect(wayOf({ deploy: ['make', 'live'] }, false, false)).toBe('command');
+    expect(wayOf({}, true, true)).toBe('none');
+  });
+
+  it('reads a run of the repository, and nothing from what is not one', () => {
+    const jobs = [
+      { steps: [{ name: 'Fetch the media', status: 'completed', conclusion: 'success' }] },
+    ];
+    const run = { databaseId: 7, status: 'completed', conclusion: 'success', url: 'https://x/7' };
+    expect(readRun(JSON.stringify([run]))).toEqual({
+      ...run,
+      databaseId: undefined,
+      id: 7,
+      steps: [],
+    });
+    expect(readRun('a notice\n' + JSON.stringify({ ...run, jobs }))?.steps).toEqual(jobs[0]?.steps);
+    expect(readRun('[]')).toBeUndefined();
+    expect(readRun('no such workflow')).toBeUndefined();
   });
 
   it('names the pages in the commit', () => {
@@ -543,5 +574,212 @@ describe('publishing', () => {
     expect((await status(root)).changes).toEqual([
       { path: 'src/content/projects/one.json', state: 'changed' },
     ]);
+  });
+});
+
+describe('publishing through the repository', () => {
+  const lines: string[] = [];
+  const log = (line: string) => lines.push(line);
+  const QUICK = { every: 1, starts: 300, longest: 3000 };
+  let origin: string;
+  /** What the stand-in for the GitHub CLI was asked. */
+  let asked: string[];
+
+  /** Git as it is, and a GitHub CLI that answers as `answers` says (or is not there). */
+  const github = (answers: (args: string) => unknown) => {
+    const real = runner(root);
+    return (command: string, args: readonly string[], onLine?: (line: string) => void) => {
+      if (command !== 'gh') return real(command, args, onLine);
+      asked.push(args.join(' '));
+      const answer = answers(args.join(' '));
+      const ran: Ran =
+        answer === undefined
+          ? { code: 127, output: '' }
+          : { code: 0, output: JSON.stringify(answer) };
+      return Promise.resolve(ran);
+    };
+  };
+  const run = (status: string, conclusion = '', steps: [string, string, string][] = []) => ({
+    databaseId: 7,
+    status,
+    conclusion,
+    url: 'https://github.example/runs/7',
+    jobs: [
+      { steps: steps.map(([name, state, end]) => ({ name, status: state, conclusion: end })) },
+    ],
+  });
+
+  beforeEach(() => {
+    lines.length = 0;
+    asked = [];
+    write('.gitignore', '.editor/\n');
+    write('package.json', {
+      name: 'site',
+      private: true,
+      scripts: { 'media:catalog': 'node -e ""', build: 'node -e "process.exit(9)"' },
+    });
+    write('.editor/publish.json', { push: true });
+    git('init', '--quiet', '--initial-branch=main');
+    git('config', 'user.email', 'editor@example.com');
+    git('config', 'user.name', 'Editor');
+    git('config', 'commit.gpgsign', 'false');
+    git('add', '-A');
+    git('commit', '--quiet', '-m', 'first');
+    origin = mkdtempSync(path.join(tmpdir(), 'editor-origin-'));
+    execFileSync('git', ['init', '--quiet', '--bare', '--initial-branch=main', origin]);
+    git('remote', 'add', 'origin', origin);
+    git('push', '--quiet', 'origin', 'main');
+  });
+  afterEach(() => rmSync(origin, { recursive: true, force: true }));
+
+  const there = () =>
+    execFileSync('git', ['rev-parse', 'main'], { cwd: origin, encoding: 'utf8' }).trim();
+
+  it('pushes the version and follows the repository until the site is online', async () => {
+    await store.write('two', { ...newProject('Two, edited', 2) });
+    write('src/code.ts', 'export {};\n');
+    expect(await status(root)).toMatchObject({ way: 'repository', other: ['src/code.ts'] });
+
+    let asks = 0;
+    const outcome = await publish(
+      root,
+      store,
+      {},
+      log,
+      github((args) => {
+        if (args.startsWith('run list')) return ++asks < 3 ? [] : [run('queued')];
+        if (++asks < 6) {
+          return run('in_progress', '', [
+            ['Set up job', 'completed', 'success'],
+            ['Fetch the media', 'in_progress', ''],
+            ['Build, upload and clear the cache', 'queued', ''],
+          ]);
+        }
+        return run('completed', 'success', [
+          ['Fetch the media', 'completed', 'success'],
+          ['Build, upload and clear the cache', 'completed', 'success'],
+        ]);
+      }),
+      QUICK,
+    );
+    expect(outcome, lines.join('\n')).toEqual({ ok: true, live: true });
+    // The repository has the commit, and builds from it: nothing was built here, and
+    // the file that is not content neither held the publish up nor went along.
+    expect(there()).toBe(git('rev-parse', 'HEAD').trim());
+    expect(git('log', '-1', '--format=%s').trim()).toBe('content: publish two');
+    expect(git('status', '--porcelain').trim()).toBe('?? src/code.ts');
+    expect(git('rev-parse', PUBLISHED).trim()).toBe(git('rev-parse', 'HEAD').trim());
+    expect(asked[0]).toContain(`--workflow deploy.yml --commit ${there()}`);
+    const account = lines.join('\n');
+    expect(account).toContain('  Fetch the media\n  Build, upload and clear the cache');
+    expect(account).not.toContain('Set up job');
+    expect(lines.at(-1)).toBe('✓ Published.');
+  });
+
+  it('says so when the repository could not put the site online, and asks again next time', async () => {
+    git('tag', PUBLISHED);
+    const live = git('rev-parse', 'HEAD').trim();
+    await store.write('two', { ...newProject('Two, edited', 2) });
+    const broken = run('completed', 'failure', [['Check the content', 'completed', 'failure']]);
+    const first = await publish(
+      root,
+      store,
+      {},
+      log,
+      github(() => [broken]),
+      QUICK,
+    );
+    expect(first, lines.join('\n')).toEqual({ ok: false, live: false });
+    expect(lines.join('\n')).toContain('“Check the content” failed');
+    expect(lines.join('\n')).toContain('https://github.example/runs/7');
+    // The version is kept, here and there, but nothing says it is live.
+    expect(there()).toBe(git('rev-parse', 'HEAD').trim());
+    expect(git('rev-parse', PUBLISHED).trim()).toBe(live);
+    expect((await status(root)).changes).toHaveLength(1);
+
+    lines.length = 0;
+    asked = [];
+    let again = false;
+    const second = await publish(
+      root,
+      store,
+      {},
+      log,
+      github((args) => {
+        if (args === 'run rerun 7') again = true;
+        if (args.startsWith('run list')) return [again ? run('queued') : broken];
+        return again ? run('completed', 'success') : broken;
+      }),
+      QUICK,
+    );
+    expect(second, lines.join('\n')).toEqual({ ok: true, live: true });
+    expect(asked).toContain('run rerun 7');
+    expect(git('log', '-1', '--format=%s').trim()).toBe('content: publish two');
+    expect((await status(root)).changes).toEqual([]);
+  });
+
+  it('does nothing over again for a version that is online', async () => {
+    const outcome = await publish(
+      root,
+      store,
+      {},
+      log,
+      github(() => [run('completed', 'success')]),
+      QUICK,
+    );
+    expect(outcome, lines.join('\n')).toEqual({ ok: true, live: true });
+    expect(asked).toHaveLength(1);
+    expect(lines.join('\n')).toContain('already shows this version');
+  });
+
+  it('hands the version over where the repository cannot be followed', async () => {
+    await store.write('two', { ...newProject('Two, edited', 2) });
+    const outcome = await publish(
+      root,
+      store,
+      {},
+      log,
+      github(() => undefined),
+      QUICK,
+    );
+    expect(outcome, lines.join('\n')).toEqual({ ok: true, live: false, sent: true });
+    expect(there()).toBe(git('rev-parse', 'HEAD').trim());
+    expect(git('rev-parse', PUBLISHED).trim()).toBe(git('rev-parse', 'HEAD').trim());
+  });
+
+  it('keeps the version here when the repository does not take it', async () => {
+    // Someone else has pushed in the meantime.
+    const other = mkdtempSync(path.join(tmpdir(), 'editor-other-'));
+    const elsewhere = (...args: string[]) => execFileSync('git', args, { cwd: other });
+    execFileSync('git', ['clone', '--quiet', origin, other]);
+    writeFileSync(path.join(other, 'note.txt'), 'x');
+    elsewhere('add', '-A');
+    elsewhere(
+      '-c',
+      'user.email=o@example.com',
+      '-c',
+      'user.name=O',
+      'commit',
+      '--quiet',
+      '-m',
+      'theirs',
+    );
+    elsewhere('push', '--quiet', 'origin', 'main');
+    rmSync(other, { recursive: true, force: true });
+    const theirs = there();
+
+    await store.write('two', { ...newProject('Two, edited', 2) });
+    const outcome = await publish(
+      root,
+      store,
+      {},
+      log,
+      github(() => undefined),
+      QUICK,
+    );
+    expect(outcome, lines.join('\n')).toEqual({ ok: false, live: false });
+    expect(there()).toBe(theirs);
+    expect(git('log', '-1', '--format=%s').trim()).toBe('content: publish two');
+    expect(asked).toEqual([]);
   });
 });

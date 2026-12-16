@@ -60,6 +60,38 @@ The dry run builds the portfolio and previews the S3 transfers. A release upload
 
 For a shared bucket, supply the prefix in the S3 URI and set the same prefix as the default behavior's **Origin path**. Public URLs still start at the root of the hostname. Grant CloudFront read access to that prefix and associate the template's directory-index function with the **Viewer request** event. Deleting the project stack after a successful creation retains its bucket and objects. [AWS origin access guide](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html)
 
+#### From the repository
+
+Every push to `main` goes online by itself. [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) fetches the site's media from Git LFS, runs the unit tests (they hold the content to its rules) and then `pnpm deploy:aws` as above: build, upload, clear CloudFront's cache.
+
+- Releases go one at a time, in the order they were pushed.
+- The media's LFS objects are cached between runs, so a release downloads only the files that are new.
+- The full checks (`ci.yml`: lint, types, browser tests) run beside a release, not before it. A failure there does not hold the site back; look at it.
+- **Actions → Deploy → Run workflow** puts `main` online again without a push.
+
+The repository has to be given these, under **Settings → Secrets and variables → Actions**:
+
+| Kind     | Name                                         | What                                                               |
+| -------- | -------------------------------------------- | ------------------------------------------------------------------ |
+| Variable | `DEPLOY_BUCKET`                              | The stack's `BucketName`, as `s3://…`                              |
+| Variable | `DEPLOY_DISTRIBUTION`                        | The stack's `DistributionId`                                       |
+| Variable | `AWS_REGION`                                 | The bucket's region (`us-east-2`)                                  |
+| Variable | `SITE_URL`                                   | Only for a custom domain; otherwise the distribution's own is used |
+| Secret   | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | An access key of the deploying user                                |
+
+The deploying user may do what the script does and nothing else: list and write the bucket, read the distribution and clear its cache ([template](infra/deployer.yaml)). To make it, and to hand its key to the repository without the key appearing anywhere:
+
+```sh
+aws cloudformation deploy --region us-east-2 --stack-name nando-portfolio-deployer --template-file infra/deployer.yaml \
+  --capabilities CAPABILITY_IAM --parameter-overrides BucketName=YOUR-BUCKET DistributionId=YOUR-DISTRIBUTION-ID
+user=$(aws cloudformation describe-stacks --region us-east-2 --stack-name nando-portfolio-deployer --query 'Stacks[0].Outputs[0].OutputValue' --output text)
+read -r id secret < <(aws iam create-access-key --user-name "$user" --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text)
+printf %s "$id" | gh secret set AWS_ACCESS_KEY_ID
+printf %s "$secret" | gh secret set AWS_SECRET_ACCESS_KEY
+```
+
+To change the key, make a new one the same way, then remove the old one with `aws iam delete-access-key`. A user holds two keys at most.
+
 ## Edit the portfolio
 
 | To change                                                | Edit                                                              |
@@ -144,15 +176,22 @@ Every change is saved as it is made, to the same JSON files a developer edits, f
 - How it reaches the page: a page says the strengths that are not 100% on its root (`data-tune`; `--tune-marquee` for what CSS alone makes), and the scripts and scenes read them there as they run (`tuned()` in `src/scripts/tuning.ts`). With every effect as designed a page says nothing, and is byte for byte what it was.
 - To add a slider, give the effect a name in `src/lib/effects.ts` (its words and its limits) and in the schema, and multiply by `tuned('<name>')` where the effect is worked out.
 
-**Publishing** does what the [Deploy](#deploy) section describes by hand, in this order, and stops at the first step that fails:
+**Publishing** keeps the content as a commit and puts it online, in this order, and stops at the first step that fails:
 
 1. Checks the content: every page valid, the pages numbered without gaps, every file a page shows present.
 2. Moves media that no page shows any more to `.editor/trash/`, where a deleted page's file already is (the editor never deletes anything outright).
 3. Regenerates the media catalogue, where `ffprobe` is installed.
-4. Builds the site and uploads it with `scripts/deploy-aws.sh`, to the bucket and distribution entered once in the dialog (kept in `.editor/publish.json`, on this computer only).
-5. Commits the content, and only the content (`src/content`, `src/data`, `public/media`, the catalogue), as `content: publish <pages>`, and moves the `published` tag to that commit. With `"push": true` in the settings it then pushes.
+4. Commits the content, and only the content (`src/content`, `src/data`, `public/media`, the catalogue), as `content: publish <pages>`.
+5. Pushes the commit. The repository builds the site and puts it online ([From the repository](#from-the-repository)), and the dialog follows that to its end, step by step: a few minutes. Then the `published` tag moves to the commit.
 
-So the site is always built from one computer's working tree, and git holds every published state: `git diff published` shows what is not yet live, and `git revert` plus another publish takes a release back. Publishing refuses to run while files outside the content have uncommitted changes, unless told to go ahead, because those would go out too. Without hosting set up, **Publish** builds the site and commits a version without updating anything online. It needs the AWS CLI signed in with rights to the bucket and to invalidate the distribution, and Git LFS for the media.
+So the site is always built from what is committed, and git holds every published state: `git diff published` shows what is not yet live, and `git revert` plus another publish takes a release back.
+
+- **What else has changed on this computer stays on it.** Code that is not committed is not published; code that is committed goes out with the next push, the editor's or anyone's.
+- **If the repository cannot put the version online**, the dialog says which step failed and where to read why. The version is kept, here and there, and the next **Publish** asks the repository again.
+- **If the repository has commits this computer does not have**, the push is refused and the version stays here. Bring the two together by hand (`git pull --rebase`), then publish again.
+- Following the repository takes GitHub's CLI, signed in (`gh auth login`). Without it the version is sent all the same, and the dialog says that it could not watch.
+
+This is the setting `"push": true` in `.editor/publish.json` (on this computer only), the dialog's **Publish through the repository**, offered where the repository has a remote. Without it, this computer puts the site online itself, before it commits: with `scripts/deploy-aws.sh`, to the bucket and distribution entered in the dialog, or with the command given as `"deploy"`. The site is then built from the working tree, so publishing refuses to run while files outside the content have uncommitted changes, unless told to go ahead; and it needs the AWS CLI signed in on this computer. With no hosting at all, **Publish** builds the site and commits a version without updating anything online.
 
 **The editor from elsewhere.** The editor answers this computer only. To use it from another place, a tunnel that ends at this computer can hand its requests on to it (Tailscale Funnel, for one), and the editor is started for the address it has there:
 

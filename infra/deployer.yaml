@@ -1,0 +1,41 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: The user the repository's workflow puts Nando Correa's portfolio online as
+
+# The user may do what scripts/deploy-aws.sh does and nothing more: list the bucket,
+# write to it, look at the distribution and clear its cache. Its access key is made
+# by hand and kept in the repository's secrets (the README's "Deploy").
+Parameters:
+  BucketName:
+    Type: String
+    Description: The hosting stack's BucketName output
+  DistributionId:
+    Type: String
+    Description: The hosting stack's DistributionId output
+
+Resources:
+  Deployer:
+    Type: AWS::IAM::User
+    Properties:
+      Policies:
+        - PolicyName: deploy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${BucketName}'
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:AbortMultipartUpload
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${BucketName}/*'
+              - Effect: Allow
+                Action:
+                  - cloudfront:GetDistribution
+                  - cloudfront:CreateInvalidation
+                  - cloudfront:GetInvalidation
+                Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${DistributionId}'
+
+Outputs:
+  UserName:
+    Value: !Ref Deployer

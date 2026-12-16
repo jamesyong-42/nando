@@ -1,0 +1,63 @@
+name: Deploy
+
+# Every push to main goes online: the site is built here with its media, uploaded to
+# the S3 bucket and CloudFront's cache is cleared (scripts/deploy-aws.sh; the README's
+# "Deploy" says what the repository has to be given). The editor's Publish pushes and
+# then follows this run by its file name and its steps' names.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One release at a time, in the order they were pushed; a newer one waits its turn.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Put the site online
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Fetch the site
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: false
+      # The site's media is in Git LFS. Its objects are cached, so that each file is
+      # downloaded once and a release spends LFS bandwidth only on what is new.
+      - name: List the media
+        run: git lfs ls-files --long --include="public/**,src/**" | cut -d ' ' -f1 | sort > .lfs-site
+      - name: Look for media fetched before
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git/lfs
+          key: lfs-site-${{ hashFiles('.lfs-site') }}
+          restore-keys: lfs-site-
+      - name: Fetch the media
+        run: git lfs pull --include="public/**,src/**"
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - name: Install what the build needs
+        run: pnpm install --frozen-lockfile
+      - name: Check the content
+        run: pnpm test
+      - name: Build, upload and clear the cache
+        run: pnpm deploy:aws "$DEPLOY_BUCKET" "$DEPLOY_DISTRIBUTION"
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.AWS_REGION }}
+          DEPLOY_BUCKET: ${{ vars.DEPLOY_BUCKET }}
+          DEPLOY_DISTRIBUTION: ${{ vars.DEPLOY_DISTRIBUTION }}
+          SITE_URL: ${{ vars.SITE_URL }}
