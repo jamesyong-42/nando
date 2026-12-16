@@ -341,7 +341,7 @@ async function follow(
   let found = await find();
   if (found.code !== 0) {
     return unseen(
-      'Its progress cannot be followed from here: the GitHub CLI (gh) is not signed in.',
+      'Its progress cannot be followed from here: the GitHub CLI (gh) does not answer for it.',
     );
   }
   let deploy = readRun(found.output);

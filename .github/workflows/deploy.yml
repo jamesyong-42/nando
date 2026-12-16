@@ -39,7 +39,9 @@ jobs:
           key: lfs-site-${{ hashFiles('.lfs-site') }}
           restore-keys: lfs-site-
       - name: Fetch the media
-        run: git lfs pull --include="public/**,src/**"
+        run: |
+          git lfs install --local
+          git lfs pull --include="public/**,src/**"
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
