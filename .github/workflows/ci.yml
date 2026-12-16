@@ -31,6 +31,8 @@ jobs:
         with:
           cache: true
       - run: pnpm install --frozen-lockfile
+      # The linter reads types, and the content's are generated (`.astro/`, not committed).
+      - run: pnpm exec astro sync
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm check
