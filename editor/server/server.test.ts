@@ -652,7 +652,7 @@ describe('publishing through the repository', () => {
           return run('in_progress', '', [
             ['Set up job', 'completed', 'success'],
             ['Fetch the media', 'in_progress', ''],
-            ['Build, upload and clear the cache', 'queued', ''],
+            ['Build, upload and clear the cache', 'pending', ''],
           ]);
         }
         return run('completed', 'success', [

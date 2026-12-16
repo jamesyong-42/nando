@@ -309,7 +309,7 @@ const HOUSEKEEPING = /^(Set up job|Complete job|Post |Pre )/;
  * brought the commit there just now, so that a run for it is about to start; otherwise
  * the run it had is looked up, and started again if it did not put the site online.
  */
-async function follow(
+export async function follow(
   commit: string,
   branch: string,
   fresh: boolean,
@@ -386,8 +386,8 @@ async function follow(
       missed = 0;
       deploy = now;
       for (const step of now.steps) {
-        if (HOUSEKEEPING.test(step.name) || step.status === 'queued' || said.has(step.name))
-          continue;
+        const begun = step.status === 'in_progress' || step.status === 'completed';
+        if (HOUSEKEEPING.test(step.name) || !begun || said.has(step.name)) continue;
         if (step.status === 'completed' && step.conclusion === 'skipped') continue;
         said.add(step.name);
         log(`  ${step.name}`);
