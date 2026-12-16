@@ -36,6 +36,30 @@ Browser tests need Chromium once: `pnpm exec playwright install chromium`.
 - Set `SITE_URL` (for example `https://nandocorrea.com`) in the build environment. Pages then get canonical URLs and absolute Open Graph image URLs, which LinkedIn and other networks require.
 - The numbered Readymag routes are built as `/3/` and so on. Whether `/3` without a slash also works depends on the host.
 
+#### Amazon S3 and CloudFront
+
+The `nando-portfolio` CloudFormation stack in `us-east-2` hosts the portfolio. Its template creates a private S3 bucket, a CloudFront distribution with signed origin requests, and the viewer-request function that resolves directory URLs. The stack outputs give the bucket name, distribution ID and public HTTPS URL. [Live portfolio](https://d12xmq5wqpslxz.cloudfront.net/) · [Hosting template](infra/portfolio.yaml)
+
+To provision the stack or apply a hosting change, run the first command. To look up an existing deployment, run the second.
+
+```sh
+aws cloudformation deploy --region us-east-2 --stack-name nando-portfolio --template-file infra/portfolio.yaml
+aws cloudformation describe-stacks --region us-east-2 --stack-name nando-portfolio --query 'Stacks[0].Outputs[].[OutputKey,OutputValue]' --output table
+```
+
+From a checkout with Git LFS media, use an authenticated AWS CLI v2 profile and `jq`. Substitute the `BucketName` and `DistributionId` outputs below. Set `SITE_URL` if using a custom domain. By default the build uses the distribution's HTTPS hostname.
+
+```sh
+git lfs pull
+pnpm install --frozen-lockfile
+pnpm deploy:aws s3://YOUR-BUCKET YOUR-DISTRIBUTION-ID --dry-run
+pnpm deploy:aws s3://YOUR-BUCKET YOUR-DISTRIBUTION-ID
+```
+
+The dry run builds the portfolio and previews the S3 transfers. A release uploads assets before HTML, caches fingerprinted assets for a year, and waits for the CloudFront invalidation. Older assets stay available to visitors with an open page. To verify the release, open `/`, `/contact/`, and `/3` (which leads to the first case study), then play a local clip and seek forward.
+
+For a shared bucket, supply the prefix in the S3 URI and set the same prefix as the default behavior's **Origin path**. Public URLs still start at the root of the hostname. Grant CloudFront read access to that prefix and associate the template's directory-index function with the **Viewer request** event. Deleting the project stack after a successful creation retains its bucket and objects. [AWS origin access guide](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html)
+
 ## Edit the portfolio
 
 | To change                                                | Edit                                                              |
