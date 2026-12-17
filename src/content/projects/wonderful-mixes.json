@@ -4,7 +4,7 @@
   "client": "Jacobs",
   "category": "Campaign",
   "credits": ["agency. Ogilvy", "my role. Creative direction/ Art Direction"],
-  "height": 2851,
+  "height": 2641,
   "panels": [
     {
       "type": "image",
@@ -55,7 +55,7 @@
       "size": 80,
       "leading": 1.0625,
       "pullquote": true,
-      "frame": [15, 1184, 487, 510],
+      "frame": [15, 1140, 487, 510],
       "layer": 11,
       "motion": {
         "y": 60,
@@ -67,12 +67,12 @@
       "type": "image",
       "src": "/media/projects/wonderful-mixes/images/coffee-around-the-table.webp",
       "alt": "People share coffee around a table in the Jacobs Wonderful Mixes film.",
-      "crop": [0.0, 0.6, 100.0, 98.801],
-      "frame": [-9, 1920, 1043, 687.58],
+      "crop": [0, 0.6, 100, 98.801],
+      "frame": [-9.5, 1843, 1043, 687.6],
       "layer": 6,
       "phoneFrame": [0, 3210, 300, 197],
       "phoneLayer": 6,
-      "phoneCrop": [0.0, 0.75, 100.0, 98.426],
+      "phoneCrop": [0, 0.75, 100, 98.426],
       "phoneOrder": 4
     }
   ],
