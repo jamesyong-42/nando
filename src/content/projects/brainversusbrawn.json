@@ -4,7 +4,7 @@
   "client": "Castrol Magnatec",
   "category": "Interact",
   "credits": ["agency. Interone", "my role. Creative Direction / Art Direction"],
-  "height": 2415,
+  "height": 2285,
   "panels": [
     {
       "type": "image",
@@ -50,9 +50,9 @@
       "type": "copy",
       "paragraphs": ["Brain vs. Brawn\nWho", "clings best?"],
       "size": 80,
-      "leading": 1.0,
+      "leading": 1,
       "pullquote": true,
-      "frame": [15, 1430, 487, 400],
+      "frame": [15, 1380, 487, 400],
       "layer": 13,
       "motion": {
         "y": 60,
@@ -68,7 +68,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/brainversusbrawn/posters/castrol-loop.webp",
-      "frame": [-5, 2037, 1035, 243],
+      "frame": [-5, 1967, 1035, 243],
       "layer": 6,
       "phoneFrame": [0, 2278, 320, 150],
       "phoneLayer": 6,
