@@ -11,14 +11,14 @@
       "type": "image",
       "src": "/media/projects/bmwmseries/images/launch-art.svg",
       "alt": "BMW M Series launch artwork.",
-      "frame": [229.11, 420, 565.79, 620],
+      "frame": [229, 425, 561, 615],
       "layer": 10,
       "motion": {
         "y": 80,
         "speed": 0.1
       },
       "phoneOrder": 1,
-      "phoneCrop": [0.0, 22.481, 100.0, 99.814],
+      "phoneCrop": [0, 22.481, 100, 99.814],
       "phoneFrame": [0, 599, 300, 328],
       "phoneLayer": 10,
       "phoneMotion": {
@@ -26,7 +26,7 @@
         "fromScale": 120,
         "speed": 0.1
       },
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0.02, 0, 99.96, 100]
     },
     {
       "type": "image",
@@ -37,13 +37,13 @@
       "phoneOrder": 2,
       "phoneFrame": [0, 980, 319, 180.6],
       "phoneLayer": 5,
-      "phoneCrop": [0.0, 0.183, 100.0, 99.451]
+      "phoneCrop": [0, 0.183, 100, 99.451]
     },
     {
       "type": "image",
       "src": "/media/projects/bmwmseries/images/microsite-video-player.webp",
       "alt": "Video-player interface inside the BMW M Series microsite.",
-      "crop": [0.0, 0.439, 100.0, 99.122],
+      "crop": [0, 0.439, 100, 99.122],
       "frame": [521.99, 1080, 484, 275],
       "layer": 6,
       "phoneOrder": 3,
@@ -55,7 +55,7 @@
       "type": "image",
       "src": "/media/projects/bmwmseries/images/helmeted-driver.webp",
       "alt": "A helmeted driver inside a floating window in the microsite.",
-      "crop": [0.0, 0.47, 100.0, 99.059],
+      "crop": [0, 0.47, 100, 99.059],
       "frame": [18, 1380, 317, 180],
       "layer": 7,
       "phoneOrder": 4,
@@ -67,7 +67,7 @@
       "type": "image",
       "src": "/media/projects/bmwmseries/images/in-car-view.webp",
       "alt": "A sunlit shot from inside the car in the BMW video player.",
-      "crop": [0.0, 0.47, 100.0, 99.059],
+      "crop": [0, 0.47, 100, 99.059],
       "frame": [352.99, 1380, 317, 180],
       "layer": 8,
       "phoneOrder": 5,
@@ -79,7 +79,7 @@
       "type": "image",
       "src": "/media/projects/bmwmseries/images/driver-helmet.webp",
       "alt": "A driver pulls on a helmet in the online campaign.",
-      "crop": [0.0, 0.47, 100.0, 99.059],
+      "crop": [0, 0.47, 100, 99.059],
       "frame": [687, 1380, 317, 180],
       "layer": 9,
       "phoneOrder": 6,

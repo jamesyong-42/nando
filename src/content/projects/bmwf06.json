@@ -3,9 +3,8 @@
   "title": "F06 Seldom Seen",
   "client": "BMW",
   "category": "Interact",
-  "credits": ["agency. Interone", "creative & art direction & design. Nando Correa"],
   "height": 4157,
-  "rules": [1081.0, 1201.43, 1321.43, 1442.43, 1563.43],
+  "rules": [1081, 1201.43, 1321.43, 1442.43, 1563.43],
   "panels": [
     {
       "type": "clip",
@@ -27,7 +26,7 @@
         "*An audiovisual experience revealing seldom-seen beauties.*\n\nBy playing with their keyboard, participants uncovered rare, hidden moments, leading them to discover the BMW F06."
       ],
       "leading": 1.533,
-      "frame": [522, 948, 487, 324],
+      "frame": [522, 969, 487, 324],
       "layer": 8,
       "phoneOrder": 2,
       "phoneFrame": [20, 974, 280, 403],
@@ -38,7 +37,7 @@
       "type": "image",
       "src": "/media/projects/bmwf06/images/mountain-eclipse.webp",
       "alt": "An eclipse illuminates a mountain landscape in the Seldom Seen experience.",
-      "crop": [0.0, 5.858, 100.0, 88.285],
+      "crop": [0, 5.858, 100, 88.285],
       "frame": [22, 1620, 477, 262],
       "layer": 11,
       "motion": {
@@ -46,7 +45,7 @@
         "speed": 0.2
       },
       "phoneOrder": 3,
-      "phoneCrop": [0.0, 8.87, 100.0, 82.343],
+      "phoneCrop": [0, 8.87, 100, 82.343],
       "phoneFrame": [0, 1517, 320, 164],
       "phoneLayer": 11,
       "phoneMotion": {
@@ -58,7 +57,7 @@
       "type": "image",
       "src": "/media/projects/bmwf06/images/eclipse-silhouette.webp",
       "alt": "An unlit BMW silhouette beneath a ring of light in the night sky.",
-      "crop": [0.0, 6.276, 100.0, 87.531],
+      "crop": [0, 6.276, 100, 87.531],
       "frame": [521, 1620, 481, 262],
       "layer": 15,
       "motion": {
@@ -66,7 +65,7 @@
         "speed": 0.2
       },
       "phoneOrder": 4,
-      "phoneCrop": [0.0, 9.121, 100.0, 81.841],
+      "phoneCrop": [0, 9.121, 100, 81.841],
       "phoneFrame": [0, 1751, 320, 163],
       "phoneLayer": 15,
       "phoneMotion": {
@@ -78,7 +77,7 @@
       "type": "image",
       "src": "/media/projects/bmwf06/images/eclipse-silhouette.webp",
       "alt": "The night-sky chapter of the interactive BMW launch.",
-      "crop": [0.0, 6.276, 100.0, 87.531],
+      "crop": [0, 6.276, 100, 87.531],
       "frame": [21, 1912, 481, 262],
       "layer": 12,
       "motion": {
@@ -86,7 +85,7 @@
         "speed": 0.2
       },
       "phoneOrder": 5,
-      "phoneCrop": [0.0, 9.121, 100.0, 81.841],
+      "phoneCrop": [0, 9.121, 100, 81.841],
       "phoneFrame": [0, 1985, 320, 163],
       "phoneLayer": 12,
       "phoneMotion": {
@@ -98,7 +97,7 @@
       "type": "image",
       "src": "/media/projects/bmwf06/images/northern-lights.webp",
       "alt": "The BMW’s profile under the northern lights.",
-      "crop": [0.0, 6.695, 99.896, 86.527],
+      "crop": [0, 6.695, 99.896, 86.527],
       "frame": [522, 1912, 484, 261],
       "layer": 14,
       "motion": {
@@ -106,7 +105,7 @@
         "speed": 0.2
       },
       "phoneOrder": 6,
-      "phoneCrop": [0.0, 9.623, 99.896, 80.753],
+      "phoneCrop": [0, 9.623, 99.896, 80.753],
       "phoneFrame": [0, 2218, 320, 161],
       "phoneLayer": 14,
       "phoneMotion": {
@@ -118,7 +117,7 @@
       "type": "image",
       "src": "/media/projects/bmwf06/images/loading-screen.webp",
       "alt": "A black-on-black silhouette of the car and a loading indicator.",
-      "crop": [0.0, 6.287, 100.0, 87.425],
+      "crop": [0, 6.287, 100, 87.425],
       "frame": [521, 2198, 481, 262],
       "layer": 13,
       "motion": {
@@ -126,7 +125,7 @@
         "speed": 0.2
       },
       "phoneOrder": 7,
-      "phoneCrop": [0.0, 9.121, 100.0, 81.757],
+      "phoneCrop": [0, 9.121, 100, 81.757],
       "phoneFrame": [0, 2452, 320, 163],
       "phoneLayer": 13,
       "phoneMotion": {
@@ -138,7 +137,7 @@
       "type": "image",
       "src": "/media/projects/bmwf06/images/interior-dashboard.webp",
       "alt": "The BMW’s two-tone dashboard and passenger door inside the interactive experience.",
-      "crop": [0.0, 6.527, 100.0, 86.946],
+      "crop": [0, 6.527, 100, 86.946],
       "frame": [21, 2199, 482, 261],
       "layer": 10,
       "motion": {
@@ -146,7 +145,7 @@
         "speed": 0.2
       },
       "phoneOrder": 8,
-      "phoneCrop": [0.0, 9.456, 100.0, 81.255],
+      "phoneCrop": [0, 9.456, 100, 81.255],
       "phoneFrame": [0, 2693, 320, 162],
       "phoneLayer": 10,
       "phoneMotion": {
@@ -161,14 +160,14 @@
       "frame": [153, 2376, 719, 600],
       "layer": 16,
       "phoneOrder": 9,
-      "phoneCrop": [0.0, 5.074, 100.0, 99.836],
+      "phoneCrop": [0, 5.074, 100, 99.836],
       "phoneFrame": [-104, 2882, 528, 440],
       "phoneLayer": 16,
       "phoneMotion": {
         "scale": 75,
         "speed": 0.8
       },
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "copy",
@@ -176,7 +175,7 @@
         "Ahead of the official launch, online banners, magazine ads, social media, and billboards dropped secret hint words that unlocked exclusive parts of the car."
       ],
       "leading": 1.533,
-      "frame": [522, 3060, 487, 276],
+      "frame": [522, 3139, 487, 276],
       "layer": 20,
       "phoneOrder": 10,
       "phoneFrame": [20, 3353, 280, 310],
@@ -212,5 +211,6 @@
       [0, 2058.5, 300],
       [0, 2191.5, 300]
     ]
-  }
+  },
+  "credits": ["agency. Interone", "my role. Creative & Art Direction & design"]
 }

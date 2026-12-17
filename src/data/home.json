@@ -1,5 +1,5 @@
 {
-  "statement": "I believe small groups can achieve better results.",
+  "statement": "I don't trust commentators who never had their hands dirty on craft. ",
   "featured": [
     {
       "project": "peguinandwhale",
@@ -9,11 +9,14 @@
       "frame": [17, 170.13, 316, 540],
       "radius": 200,
       "hoverTitle": true,
-      "motion": { "y": -936, "speed": 0.3 },
+      "motion": {
+        "y": -936,
+        "speed": 0.3
+      },
       "phoneFrame": [20, 1673, 280, 478],
       "phoneRadius": 2,
       "phoneCaption": "THE PENGUIN & THE WHALE",
-      "captionPosition": [0.0, 83.682, 88.929]
+      "captionPosition": [0, 83.682, 88.929]
     },
     {
       "project": "visitcalifornia",
@@ -23,11 +26,14 @@
       "frame": [522, 532, 315, 540],
       "radius": 2,
       "hoverTitle": true,
-      "motion": { "y": -300, "speed": 0.3 },
+      "motion": {
+        "y": -300,
+        "speed": 0.3
+      },
       "phoneFrame": [20, 2259, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "VISIT CALIFORNIA",
-      "captionPosition": [0.0, 83.75, 88.929]
+      "captionPosition": [0, 83.75, 88.929]
     },
     {
       "project": "lor_awakeningsenses",
@@ -37,11 +43,14 @@
       "frame": [19, 822.45, 315, 540],
       "radius": 2,
       "hoverTitle": true,
-      "motion": { "y": -300, "speed": 0.3 },
+      "motion": {
+        "y": -300,
+        "speed": 0.3
+      },
       "phoneFrame": [20, 3045, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "SENSORIAL AWAKENING",
-      "captionPosition": [0.0, 83.75, 88.929]
+      "captionPosition": [0, 83.75, 88.929]
     },
     {
       "project": "findyourwonderful",
@@ -50,7 +59,10 @@
       "poster": "/media/projects/findyourwonderful/posters/pineapple.webp",
       "frame": [690, 1493, 316, 540],
       "radius": 2,
-      "motion": { "y": -300, "speed": 0.3 },
+      "motion": {
+        "y": -300,
+        "speed": 0.3
+      },
       "desktopOnly": true,
       "phoneFrame": [692, 3033.01, 280, 478]
     },
@@ -62,11 +74,14 @@
       "frame": [18, 1779.99, 316, 540],
       "radius": 2,
       "hoverTitle": true,
-      "motion": { "y": -300, "speed": 0.3 },
+      "motion": {
+        "y": -300,
+        "speed": 0.3
+      },
       "phoneFrame": [20, 3633, 280, 478],
       "phoneRadius": 2,
       "phoneCaption": "FIND YOUR WUNDERFUL",
-      "captionPosition": [0.0, 84.728, 88.929]
+      "captionPosition": [0, 84.728, 88.929]
     },
     {
       "project": "cleopatrajeans",
@@ -76,11 +91,14 @@
       "frame": [356, 2280, 315, 540],
       "radius": 2,
       "hoverTitle": true,
-      "motion": { "y": -300, "speed": 0.3 },
+      "motion": {
+        "y": -300,
+        "speed": 0.3
+      },
       "phoneFrame": [20, 4226, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "CLEOPATRA'S JEANS",
-      "captionPosition": [0.0, 84.792, 88.929]
+      "captionPosition": [0, 84.792, 88.929]
     },
     {
       "project": "showroomonice",
@@ -90,7 +108,10 @@
       "frame": [18, 2875.34, 316, 540],
       "radius": 2,
       "hoverTitle": true,
-      "motion": { "y": -300, "speed": 0.3 },
+      "motion": {
+        "y": -300,
+        "speed": 0.3
+      },
       "phoneFrame": [20, 4897, 280, 478],
       "phoneRadius": 2,
       "phoneCaption": "SHOWROOM ON ICE",
@@ -103,7 +124,10 @@
       "poster": "/media/projects/bmwf06/posters/portfolio-preview.webp",
       "frame": [691, 2875.34, 315, 540],
       "radius": 2,
-      "motion": { "y": -336, "speed": 0.3 },
+      "motion": {
+        "y": -336,
+        "speed": 0.3
+      },
       "phoneFrame": [18, 5475, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "BMW F06 SELDOM SEEN",
@@ -117,11 +141,14 @@
       "frame": [354.01, 2995.34, 315, 540],
       "radius": 200,
       "hoverTitle": true,
-      "motion": { "y": -390, "speed": 0.3 },
+      "motion": {
+        "y": -390,
+        "speed": 0.3
+      },
       "phoneFrame": [18, 6057, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "POCKET MUSTANG",
-      "captionPosition": [0.0, 84.792, 88.929]
+      "captionPosition": [0, 84.792, 88.929]
     },
     {
       "project": "microuniverse",
@@ -130,7 +157,10 @@
       "poster": "/media/projects/cleopatrajeans/posters/portfolio-preview.webp",
       "frame": [18, 3540, 315, 540],
       "radius": 2,
-      "motion": { "y": -300, "speed": 0.3 },
+      "motion": {
+        "y": -300,
+        "speed": 0.3
+      },
       "phoneFrame": [18, 6637, 279, 478],
       "phoneRadius": 2,
       "phoneCaption": "MICRO UNIVERSE",
@@ -143,11 +173,14 @@
       "poster": "/media/projects/moonments/posters/towers-scene.webp",
       "frame": [691, 3600, 315, 540],
       "radius": 2,
-      "motion": { "y": -390, "speed": 0.3 },
+      "motion": {
+        "y": -390,
+        "speed": 0.3
+      },
       "phoneFrame": [20, 7222, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "MOONMENTS",
-      "captionPosition": [0.0, 92.5, 88.929]
+      "captionPosition": [0, 92.5, 88.929]
     },
     {
       "project": "bmwmseries",
@@ -156,11 +189,14 @@
       "poster": "/media/projects/bmwmseries/posters/portfolio-preview.webp",
       "frame": [354.01, 3720, 315, 540],
       "radius": 2,
-      "motion": { "y": -390, "speed": 0.3 },
+      "motion": {
+        "y": -390,
+        "speed": 0.3
+      },
       "phoneFrame": [20, 7801, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "BMW M SERIES",
-      "captionPosition": [0.0, 84.792, 88.929]
+      "captionPosition": [0, 84.792, 88.929]
     },
     {
       "project": "firstofmany",
@@ -169,11 +205,14 @@
       "poster": "/media/projects/firstofmany/posters/focus-card.webp",
       "frame": [691, 4260, 315, 540],
       "radius": 200,
-      "motion": { "y": -390, "speed": 0.3 },
+      "motion": {
+        "y": -390,
+        "speed": 0.3
+      },
       "phoneFrame": [20, 8405, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "FIRST OF MANY",
-      "captionPosition": [0.0, 84.792, 88.929]
+      "captionPosition": [0, 84.792, 88.929]
     },
     {
       "project": "monolithproject",
@@ -182,11 +221,14 @@
       "poster": "/media/projects/monolithproject/posters/motion-study-03.webp",
       "frame": [18, 4260, 315, 540],
       "radius": 2,
-      "motion": { "y": -390, "speed": 0.3 },
+      "motion": {
+        "y": -390,
+        "speed": 0.3
+      },
       "phoneFrame": [20, 9014, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "THE MONOLITH PROJECT",
-      "captionPosition": [0.0, 77.292, 88.929]
+      "captionPosition": [0, 77.292, 88.929]
     }
   ],
   "archive": [
@@ -201,7 +243,7 @@
       "project": "haiermien",
       "title": "KIDS HAPPY, MOMS DON'T WORRY",
       "poster": "/media/projects/haiermien/images/mushroom-hat-characters.webp",
-      "crop": [0.0, 19.16, 100.0, 61.68],
+      "crop": [0, 19.16, 100, 61.68],
       "phoneFrame": [20, 9899, 280, 114]
     },
     {
@@ -222,7 +264,7 @@
       "project": "devildetails",
       "title": "MONSTERS",
       "poster": "/media/projects/devildetails/images/creature-closeup.webp",
-      "crop": [0.0, 6.985, 100.0, 86.03],
+      "crop": [0, 6.985, 100, 86.03],
       "phoneFrame": [20, 10149, 280, 38]
     }
   ],
