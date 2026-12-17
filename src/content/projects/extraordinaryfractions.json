@@ -4,42 +4,26 @@
   "client": "Ford",
   "category": "Campaign",
   "credits": ["agency. Gtb", "my role. Creative Direction/ Art Direction/ Design"],
-  "height": 5652,
+  "height": 5272,
   "panels": [
     {
       "type": "image",
       "src": "/media/projects/extraordinaryfractions/images/everest-river-crossing.webp",
       "alt": "A red Ford Everest fording water.",
-      "crop": [0.0, 4.364, 100.0, 91.272],
-      "frame": [-5, 480, 1028, 533],
+      "crop": [0, 4.364, 100, 91.272],
+      "frame": [-2, 480, 1028, 533],
       "layer": 9,
       "phoneFrame": [-121, 777, 1111, 574],
       "phoneLayer": 11,
-      "phoneCrop": [0.0, 5.253, 100.0, 90.968],
+      "phoneCrop": [0, 5.253, 100, 90.968],
       "phoneOrder": 1
-    },
-    {
-      "type": "copy",
-      "paragraphs": [
-        "Long-form series showcasing\nFord Everest's best features happening in a fraction of time."
-      ],
-      "leading": 1.533,
-      "frame": [522, 1140, 487, 238],
-      "layer": 4,
-      "motion": {
-        "y": 60,
-        "speed": 0.2
-      },
-      "phoneFrame": [20, 2198, 280, 186],
-      "phoneLayer": 4,
-      "phoneOrder": 3
     },
     {
       "type": "image",
       "src": "/media/projects/extraordinaryfractions/images/everest-rocky-ridge.webp",
       "alt": "A red Ford Everest on a rocky ridge.",
-      "crop": [0.0, 1.715, 100.0, 96.571],
-      "frame": [16, 1620, 486, 264],
+      "crop": [0, 1.715, 100, 96.571],
+      "frame": [16, 1670, 486, 264],
       "layer": 11,
       "motion": {
         "y": -100,
@@ -47,15 +31,15 @@
       },
       "phoneFrame": [20, 2733, 280, 151],
       "phoneLayer": 13,
-      "phoneCrop": [0.0, 2.037, 100.0, 95.833],
+      "phoneCrop": [0, 2.037, 100, 95.833],
       "phoneOrder": 5
     },
     {
       "type": "image",
       "src": "/media/projects/extraordinaryfractions/images/everest-forest-road.webp",
       "alt": "The Ford Everest on a winding forest road.",
-      "crop": [0.0, 1.715, 100.0, 96.571],
-      "frame": [522, 1680, 486, 264],
+      "crop": [0, 1.715, 100, 96.571],
+      "frame": [522, 1730, 486, 264],
       "layer": 10,
       "motion": {
         "y": -100,
@@ -63,15 +47,15 @@
       },
       "phoneFrame": [20, 2961, 280, 151],
       "phoneLayer": 12,
-      "phoneCrop": [0.0, 2.037, 100.0, 95.833],
+      "phoneCrop": [0, 2.037, 100, 95.833],
       "phoneOrder": 6
     },
     {
       "type": "image",
       "src": "/media/projects/extraordinaryfractions/images/everest-open-terrain.webp",
       "alt": "The red SUV crossing an open rocky landscape.",
-      "crop": [0.0, 3.784, 100.0, 92.431],
-      "frame": [-5, 2040, 1028, 533],
+      "crop": [0, 3.784, 100, 92.431],
+      "frame": [-2, 2067, 1028, 533],
       "layer": 5,
       "phoneFrame": [20, 3188, 280, 145],
       "phoneLayer": 7,
@@ -83,7 +67,7 @@
       "vimeo": "315409754",
       "label": "Extraordinary Fractions - Warning",
       "poster": "/media/projects/extraordinaryfractions/posters/film-extraordinary-fractions-warning.webp",
-      "frame": [-6, 2700, 1034, 593],
+      "frame": [-6, 2692, 1034, 593],
       "layer": 6,
       "autoplay": true,
       "loop": true,
@@ -98,7 +82,7 @@
       "vimeo": "315409263",
       "label": "Extraordinary Fractions - Wading",
       "poster": "/media/projects/extraordinaryfractions/posters/film-extraordinary-fractions-wading.webp",
-      "frame": [-6, 3480, 1034, 593],
+      "frame": [227, 3460, 590, 338],
       "layer": 7,
       "autoplay": true,
       "loop": true,
@@ -114,7 +98,7 @@
       "vimeo": "315410237",
       "label": "Extraordinary Fractions - Climb",
       "poster": "/media/projects/extraordinaryfractions/posters/film-extraordinary-fractions-climb.webp",
-      "frame": [-6, 4253, 1034, 593],
+      "frame": [-6, 3953, 1034, 593],
       "layer": 8,
       "autoplay": true,
       "loop": true,
@@ -134,7 +118,7 @@
       ],
       "label": "Extraordinary Fractions — image gallery",
       "interval": 2.5,
-      "frame": [-5, 4973, 1034, 540],
+      "frame": [-5, 4622, 1034, 540],
       "layer": 13,
       "phoneFrame": [0, 4085, 320, 330],
       "phoneLayer": 15,
@@ -151,7 +135,7 @@
       "phoneLayer": 6,
       "phoneCrop": [26.073, 9.124, 19.791, 90.876],
       "phoneOrder": 4,
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "image",
@@ -164,12 +148,30 @@
       "phoneLayer": 5,
       "phoneCrop": [54.271, 3.519, 25.156, 96.019],
       "phoneOrder": 8,
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "We dive into the tech working behind the scenes during an emergency brake, climbing tough terrain, and crossing a river."
+      ],
+      "frame": [522, 1365, 480, 130],
+      "layer": 14,
+      "phoneFrame": [16, 4439, 288, 24]
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "Long-form series showcasing Ford Everest's best features happening in a fraction of time."
+      ],
+      "frame": [522, 1196, 480, 97],
+      "layer": 15,
+      "phoneFrame": [24, 4447, 288, 24]
     }
   ],
   "draggableCategory": true,
   "phoneLayout": {
-    "height": 4508,
+    "height": 4511,
     "heading": {
       "frame": [-93, 272, 510, 120],
       "ink": [77, 580],
