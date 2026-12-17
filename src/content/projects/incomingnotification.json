@@ -4,13 +4,13 @@
   "client": "Vivo",
   "category": "Campaign",
   "credits": ["agency. We Are Social", "my role. Art Direction/ Design"],
-  "height": 4638,
+  "height": 4440,
   "panels": [
     {
       "type": "image",
       "src": "/media/projects/incomingnotification/images/battle-interrupted.webp",
       "alt": "A phone notification interrupts an illustrated battle in the Vivo campaign.",
-      "crop": [0.0, 0.484, 100.0, 99.032],
+      "crop": [0, 0.484, 100, 99.032],
       "frame": [-2, 420, 1028, 720],
       "layer": 4,
       "motion": {
@@ -18,7 +18,7 @@
         "speed": 0.8
       },
       "phoneOrder": 1,
-      "phoneCrop": [0.0, 0.532, 100.0, 98.887],
+      "phoneCrop": [0, 0.532, 100, 98.887],
       "phoneFrame": [-250, 578.3, 821, 574],
       "phoneLayer": 2,
       "phoneMotion": {
@@ -32,7 +32,7 @@
         "Nothing more annoying than a notification message in the middle of those crucial battles.\nThat's when the *V5's Disruption Free Mode *comes in hand... And to highlight this feature to the gamers, a series of visuals were created."
       ],
       "leading": 1.533,
-      "frame": [-5, 1140, 1034, 285],
+      "frame": [12, 1171, 1000, 184],
       "layer": 3,
       "motion": {
         "y": 60,
@@ -49,11 +49,11 @@
       "type": "image",
       "src": "/media/projects/incomingnotification/images/fantasy-game-message.webp",
       "alt": "A message overlays a dark fantasy game scene.",
-      "crop": [0.0, 0.479, 100.0, 99.042],
-      "frame": [-2, 1680, 514, 720],
+      "crop": [0, 0.479, 100, 99.042],
+      "frame": [-2, 1600, 514, 720],
       "layer": 6,
       "phoneOrder": 3,
-      "phoneCrop": [0.0, 0.547, 100.0, 98.939],
+      "phoneCrop": [0, 0.547, 100, 98.939],
       "phoneFrame": [-46, 1790, 411, 575],
       "phoneLayer": 6,
       "phoneMotion": {
@@ -66,11 +66,11 @@
       "type": "image",
       "src": "/media/projects/incomingnotification/images/desert-notification.webp",
       "alt": "A notification floats over an illustrated desert battle.",
-      "crop": [0.0, 0.445, 100.0, 99.042],
-      "frame": [512, 1680, 514, 720],
+      "crop": [0, 0.445, 100, 99.042],
+      "frame": [512, 1600, 514, 720],
       "layer": 5,
       "phoneOrder": 4,
-      "phoneCrop": [0.0, 0.513, 100.0, 98.939],
+      "phoneCrop": [0, 0.513, 100, 98.939],
       "phoneFrame": [-46, 2365, 411, 575],
       "phoneLayer": 4,
       "phoneMotion": {
@@ -83,7 +83,7 @@
       "type": "image",
       "src": "/media/projects/incomingnotification/images/helmet-closeup.webp",
       "alt": "A close-up of a helmeted character interrupted by a message.",
-      "crop": [0.0, 0.478, 100.0, 99.044],
+      "crop": [0, 0.478, 100, 99.044],
       "frame": [-2, 2430, 1028, 720],
       "layer": 7,
       "phoneOrder": 5,
@@ -99,7 +99,7 @@
       "type": "image",
       "src": "/media/projects/incomingnotification/images/blue-battlefield.webp",
       "alt": "A blue-toned battlefield and oversized notification in a Vivo poster.",
-      "crop": [0.0, 0.439, 100.0, 99.048],
+      "crop": [0, 0.439, 100, 99.048],
       "frame": [15, 3300, 319, 316],
       "layer": 8,
       "motion": {
@@ -136,16 +136,16 @@
       "frame": [354.01, 3301, 316, 316],
       "layer": 12,
       "phoneOrder": 12,
-      "phoneCrop": [0.0, 0.439, 100.0, 99.072],
+      "phoneCrop": [0, 0.439, 100, 99.072],
       "phoneFrame": [0, 5646, 320, 317],
       "phoneLayer": 13,
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "image",
       "src": "/media/projects/incomingnotification/images/message-card.webp",
       "alt": "A Vivo message card cuts across the illustrated action.",
-      "crop": [0.0, 0.293, 100.0, 99.365],
+      "crop": [0, 0.293, 100, 99.365],
       "frame": [15, 3637, 318, 316],
       "layer": 9,
       "motion": {
@@ -153,7 +153,7 @@
         "speed": 0.2
       },
       "phoneOrder": 11,
-      "phoneCrop": [0.0, 0.488, 100.0, 99.072],
+      "phoneCrop": [0, 0.488, 100, 99.072],
       "phoneFrame": [0, 5329, 320, 317],
       "phoneLayer": 17
     },
@@ -184,7 +184,7 @@
       "phoneOrder": 13,
       "phoneFrame": [0, 5963, 320, 319],
       "phoneLayer": 10,
-      "phoneCrop": [0.0, 0.146, 99.951, 99.658]
+      "phoneCrop": [0, 0.146, 99.951, 99.658]
     },
     {
       "type": "clip",
@@ -213,7 +213,7 @@
       "phoneOrder": 8,
       "phoneFrame": [0, 4375, 320, 319],
       "phoneLayer": 14,
-      "phoneCrop": [0.0, 0.146, 99.951, 99.658]
+      "phoneCrop": [0, 0.146, 99.951, 99.658]
     },
     {
       "type": "image",
@@ -226,10 +226,10 @@
         "speed": 0.2
       },
       "phoneOrder": 9,
-      "phoneCrop": [0.0, 0.439, 100.0, 99.072],
+      "phoneCrop": [0, 0.439, 100, 99.072],
       "phoneFrame": [0, 4694, 320, 317],
       "phoneLayer": 8,
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     }
   ],
   "phoneLayout": {

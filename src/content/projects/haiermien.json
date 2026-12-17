@@ -25,10 +25,10 @@
     {
       "type": "copy",
       "paragraphs": [
-        "Developed for our winning Haiermian pitch around the idea \"Kids happy, Moms don't worry!\", this work included an unbriefed mascot redesign.\n\n\nSpotting an opportunity during the pitch, I proposed redesigning the brand’s existing mascots, by simplifying them into a cleaner, softer style that instantly communicates comfort and care."
+        "Developed for our winning Haiermian pitch around the idea \"Kids happy, Moms don't worry!\", this work included an unbriefed mascot redesign."
       ],
       "leading": 1.533,
-      "frame": [522, 1320, 487, 698],
+      "frame": [522, 1457, 487, 230],
       "layer": 3,
       "motion": {
         "y": 60,
@@ -42,7 +42,7 @@
       "type": "image",
       "src": "/media/projects/haiermien/images/yellow-hat-character.webp",
       "alt": "A child in a yellow hat in one of the campaign illustrations.",
-      "crop": [0.0, 6.879, 99.943, 93.121],
+      "crop": [0, 6.879, 99.943, 93.121],
       "frame": [114, 2132, 812, 916],
       "layer": 5,
       "motion": {
@@ -86,8 +86,8 @@
       "paragraphs": [
         "*The photos were used only for reference purposes. All photos rights are reserved to the author."
       ],
-      "size": 9.0,
-      "leading": 1.0,
+      "size": 9,
+      "leading": 1,
       "frame": [184, 4302, 656, 18],
       "layer": 8,
       "phoneOrder": 6,
@@ -95,6 +95,22 @@
       "phoneLayer": 8,
       "phoneSize": 9,
       "phoneLeading": 1
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "Spotting an opportunity during the pitch, I proposed redesigning the brand’s existing mascots, by simplifying them into a cleaner, softer style that instantly communicates comfort and care."
+      ],
+      "leading": 1.533,
+      "frame": [522, 1773, 487, 276],
+      "layer": 9,
+      "motion": {
+        "y": 60,
+        "speed": 0.2
+      },
+      "phoneOrder": 2,
+      "phoneFrame": [20, 1012, 280, 744],
+      "phoneLayer": 3
     }
   ],
   "phoneLayout": {
