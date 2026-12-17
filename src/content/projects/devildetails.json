@@ -4,7 +4,7 @@
   "client": "Devil&Detail",
   "category": "Campaign",
   "credits": ["agency. JWT HongKong", "my role. Art Direction/ Design"],
-  "height": 4219,
+  "height": 3965,
   "panels": [
     {
       "type": "image",
@@ -26,13 +26,13 @@
       "phoneLayer": 6,
       "phoneCrop": [18.724, 0.185, 41.748, 99.63],
       "phoneOrder": 1,
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "copy",
       "paragraphs": ["As amazing as things can sound,\nNobody looks good with bad breath."],
       "leading": 1.533,
-      "frame": [522, 1739.94, 487, 238],
+      "frame": [522, 1835.9, 487, 238],
       "layer": 3,
       "motion": {
         "y": 60,
@@ -46,25 +46,25 @@
       "type": "image",
       "src": "/media/projects/devildetails/images/character-development.webp",
       "alt": "Character sketches, 3D development and reference views of the creature.",
-      "frame": [-9, 2398.05, 1042, 473],
+      "frame": [-9, 2138.1, 1042, 473],
       "layer": 6,
       "phoneFrame": [0, 2356, 635, 299],
       "phoneLayer": 7,
       "phoneCrop": [1.927, 0.115, 96.146, 99.77],
       "phoneOrder": 5,
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "image",
       "src": "/media/projects/devildetails/images/monster-poster.webp",
       "alt": "The finished monster portrait on the campaign poster.",
-      "frame": [117, 2997.7, 790, 1055],
+      "frame": [117, 2767.7, 790, 1055],
       "layer": 7,
       "phoneFrame": [0, 2749, 320, 574],
       "phoneLayer": 8,
       "phoneCrop": [12.816, 0.081, 74.313, 99.839],
       "phoneOrder": 6,
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "image",
@@ -77,7 +77,7 @@
       "phoneLayer": 4,
       "phoneCrop": [23.578, 0.185, 41.401, 99.63],
       "phoneOrder": 2,
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     }
   ],
   "phoneLayout": {
