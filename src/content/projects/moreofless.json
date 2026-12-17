@@ -4,14 +4,14 @@
   "client": "Airbnb",
   "category": "Interact",
   "credits": ["agency. Resn / Anomaly", "my role. Creative Direction / Art Direction/ Design"],
-  "height": 3977,
+  "height": 3585,
   "panels": [
     {
       "type": "film",
       "vimeo": "316772981",
       "label": "Airbnb_MoreOfLess",
       "poster": "/media/projects/moreofless/posters/film-airbnb-moreofless.webp",
-      "frame": [-6, 411, 1034, 593],
+      "frame": [-6, 424, 1034, 580],
       "layer": 5,
       "autoplay": true,
       "loop": true,
@@ -29,7 +29,7 @@
         "Airbnb China renovated a house in Jiang Bian Zhai to help preserve the village's ancient living traditions.\n\nWe crafted five interactive stories celebrating life in the village, an ode to gratitude where centuries-old tea rituals take the place of souless Starbucks lattes."
       ],
       "leading": 1.533,
-      "frame": [522, 1084, 487, 560],
+      "frame": [521.5, 1135, 487, 560],
       "layer": 3,
       "motion": {
         "y": 60,
@@ -43,8 +43,8 @@
       "type": "image",
       "src": "/media/projects/moreofless/images/hand-painted-lettering.webp",
       "alt": "Hand-drawn Chinese characters from the custom Airbnb lettering.",
-      "crop": [5.16, 0.0, 17.279, 100.0],
-      "frame": [203, 2040, 114, 444],
+      "crop": [5.16, 0, 17.279, 100],
+      "frame": [203, 1700, 114, 444],
       "layer": 7,
       "motion": {
         "y": -30,
@@ -58,8 +58,8 @@
       "type": "image",
       "src": "/media/projects/moreofless/images/hand-painted-lettering.webp",
       "alt": "Illustrated letterforms developed for the village project.",
-      "crop": [29.867, 0.0, 17.279, 100.0],
-      "frame": [372, 2100, 114, 444],
+      "crop": [29.867, 0, 17.279, 100],
+      "frame": [372, 1780, 114, 444],
       "layer": 8,
       "motion": {
         "y": -30,
@@ -73,8 +73,8 @@
       "type": "image",
       "src": "/media/projects/moreofless/images/hand-painted-lettering.webp",
       "alt": "Detail of the project’s hand-painted Chinese lettering.",
-      "crop": [52.15, 0.0, 17.279, 100.0],
-      "frame": [540, 2136, 114, 444],
+      "crop": [52.15, 0, 17.279, 100],
+      "frame": [540, 1856, 114, 444],
       "layer": 9,
       "motion": {
         "y": -30,
@@ -88,8 +88,8 @@
       "type": "image",
       "src": "/media/projects/moreofless/images/hand-painted-lettering.webp",
       "alt": "The project’s Chinese lettering arranged in vertical columns.",
-      "crop": [76.231, 0.0, 17.279, 100.0],
-      "frame": [708, 2196, 114, 444],
+      "crop": [76.231, 0, 17.279, 100],
+      "frame": [708, 1976, 114, 444],
       "layer": 10,
       "motion": {
         "y": -30,
@@ -103,7 +103,7 @@
       "type": "copy",
       "paragraphs": ["Typography designed especially for the project."],
       "leading": 1.533,
-      "frame": [15, 2340, 318, 238],
+      "frame": [15, 2080, 318, 238],
       "layer": 11,
       "motion": {
         "y": 60,
@@ -117,8 +117,8 @@
       "type": "image",
       "src": "/media/projects/moreofless/images/village-phone-grid.webp",
       "alt": "A grid of phones showing scenes from the illustrated village experience.",
-      "crop": [0.388, 0.0, 99.224, 100.0],
-      "frame": [-5, 2760, 1034, 720],
+      "crop": [0.388, 0, 99.224, 100],
+      "frame": [-5, 2540, 1034, 720],
       "layer": 4,
       "phoneFrame": [-119, 3964, 558, 387],
       "phoneLayer": 4,
@@ -128,10 +128,10 @@
     {
       "type": "copy",
       "paragraphs": [
-        "All stories' assets were intentionally hand-painted and later animated in 3D."
+        "All elements of the stories were intentionally hand-painted and later animated in 3D."
       ],
       "leading": 1.533,
-      "frame": [15, 3420, 487, 238],
+      "frame": [15, 3284, 487, 138],
       "layer": 12,
       "motion": {
         "y": 60,
