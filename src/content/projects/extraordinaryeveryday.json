@@ -4,14 +4,14 @@
   "client": "Ford",
   "category": "Campaign",
   "credits": ["agency. Gtb", "my role. Creative concept"],
-  "height": 5756,
+  "height": 5585,
   "panels": [
     {
       "type": "image",
       "src": "/media/projects/extraordinaryeveryday/images/everest-country-road.webp",
       "alt": "A Ford Everest on a country road against a rugged landscape.",
-      "crop": [2.184, 0.0, 95.632, 100.0],
-      "frame": [-5, 480, 1028, 533],
+      "crop": [2.184, 0, 95.632, 100],
+      "frame": [-2, 480, 1028, 533],
       "layer": 9,
       "phoneFrame": [-121, 741, 1161, 574],
       "phoneLayer": 10,
@@ -38,20 +38,20 @@
       "type": "image",
       "src": "/media/projects/extraordinaryeveryday/images/everest-forest-road.webp",
       "alt": "The Ford Everest on a winding road through a forest.",
-      "frame": [-5, 1623, 1028, 533],
+      "frame": [-2, 1623, 1028, 533],
       "layer": 4,
       "phoneFrame": [0, 1924, 320, 630],
       "phoneLayer": 5,
-      "phoneCrop": [63.49, 0.0, 26.25, 99.598],
+      "phoneCrop": [63.49, 0, 26.25, 99.598],
       "phoneOrder": 3,
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "image",
       "src": "/media/projects/extraordinaryeveryday/images/everest-mountain-road.webp",
       "alt": "A Ford Everest driving on a rocky mountain road.",
-      "crop": [0.0, 0.094, 99.896, 98.117],
-      "frame": [15, 2376, 486, 264],
+      "crop": [0, 0.094, 99.896, 98.117],
+      "frame": [15, 2336, 486, 264],
       "layer": 10,
       "motion": {
         "y": -100,
@@ -59,7 +59,7 @@
       },
       "phoneFrame": [10, 2130, 300, 162],
       "phoneLayer": 11,
-      "phoneCrop": [0.0, 0.377, 99.896, 97.552],
+      "phoneCrop": [0, 0.377, 99.896, 97.552],
       "phoneOrder": 4
     },
     {
@@ -83,7 +83,7 @@
       "vimeo": "318187493",
       "label": "FORD EVEREST MOONROOF TVC",
       "poster": "/media/projects/extraordinaryeveryday/posters/film-ford-everest-moonroof-tvc.webp",
-      "frame": [-6, 2768, 1034, 593],
+      "frame": [-5, 2848, 1034, 593],
       "layer": 5,
       "autoplay": true,
       "loop": true,
@@ -99,7 +99,7 @@
       "vimeo": "318187233",
       "label": "FORD EVEREST E-BRAKES TVC",
       "poster": "/media/projects/extraordinaryeveryday/posters/film-ford-everest-e-brakes-tvc.webp",
-      "frame": [-6, 3488, 1034, 593],
+      "frame": [246, 3605, 600, 343],
       "layer": 6,
       "autoplay": true,
       "loop": true,
@@ -114,7 +114,7 @@
       "vimeo": "318187398",
       "label": "FORD EVEREST AUTOPARK TVC",
       "poster": "/media/projects/extraordinaryeveryday/posters/film-ford-everest-autopark-tvc.webp",
-      "frame": [-6, 4193, 1034, 593],
+      "frame": [-6, 4151, 1034, 580],
       "layer": 7,
       "autoplay": true,
       "loop": true,
@@ -130,7 +130,7 @@
       "vimeo": "318187445",
       "label": "FORD EVEREST HFLG TVC",
       "poster": "/media/projects/extraordinaryeveryday/posters/film-ford-everest-hflg-tvc.webp",
-      "frame": [-6, 4921, 1034, 593],
+      "frame": [-5, 4861, 1034, 593],
       "layer": 8,
       "autoplay": true,
       "loop": true,
@@ -152,7 +152,7 @@
       "phoneLayer": 4,
       "phoneCrop": [60.781, 0.377, 30.365, 97.552],
       "phoneOrder": 7,
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     }
   ],
   "draggableCategory": true,
