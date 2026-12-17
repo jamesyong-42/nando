@@ -4,7 +4,7 @@
   "client": "Jacobs",
   "category": "Campaign",
   "credits": ["agency. Interone", "my role. Creative Direction/ Art Direction/ Design"],
-  "height": 3883,
+  "height": 4375,
   "panels": [
     {
       "type": "film",
@@ -30,7 +30,7 @@
       "loop": true,
       "autoplay": true,
       "muted": true,
-      "frame": [94, 1149, 288, 360],
+      "frame": [94, 1058, 288, 512],
       "layer": 13,
       "phoneOrder": 6,
       "phoneFrame": [0, 3362, 320, 482],
@@ -62,7 +62,7 @@
       "src": "/media/projects/findyourwonderful/images/coffee-in-sunlight.webp",
       "alt": "Two people share a coffee in a warm, sunlit room.",
       "crop": [0, 6.471, 100, 87.057],
-      "frame": [-5, 1561.18, 1034, 534],
+      "frame": [-5, 1611.2, 1034, 534],
       "layer": 16,
       "phoneOrder": 3,
       "phoneFrame": [-357, 1561.18, 1034, 534],
@@ -76,7 +76,7 @@
       "autoplay": true,
       "muted": false,
       "poster": "/media/projects/findyourwonderful/posters/vertical-social-cut.webp",
-      "frame": [593, 2160, 339, 624],
+      "frame": [593, 2260, 339, 624],
       "layer": 15,
       "phoneOrder": 7,
       "phoneFrame": [0, 3782, 320, 482],
@@ -88,7 +88,7 @@
         "Launched first in South Africa, it leans into an upbeat relatable track and feel-good moments. From there, we scaled it globally with creators’ partnerships and organic storytelling around finding magic where you least expect it."
       ],
       "leading": 1.533,
-      "frame": [126, 2272.14, 335, 552],
+      "frame": [126, 2322.1, 335, 552],
       "layer": 12,
       "motion": {
         "y": 66,
@@ -109,10 +109,34 @@
       "phoneOrder": 5,
       "phoneFrame": [-357, 3002, 1034, 534],
       "phoneLayer": 14
+    },
+    {
+      "type": "film",
+      "label": "Film",
+      "poster": "/media/projects/findyourwonderful/posters/jacobs-stories-ladybird-9x16-eu-black-opt.webp",
+      "src": "/media/projects/findyourwonderful/videos/films/jacobs-stories-ladybird-9x16-eu-black-opt.mp4",
+      "duration": 10,
+      "autoplay": true,
+      "loop": true,
+      "frame": [141, 3637, 314, 558],
+      "layer": 17,
+      "phoneFrame": [16, 4288, 288, 512]
+    },
+    {
+      "type": "film",
+      "label": "Film",
+      "poster": "/media/projects/findyourwonderful/posters/jacobs-stories-ladybird-9x16-eu-black-opt.webp",
+      "autoplay": true,
+      "loop": true,
+      "frame": [605.5, 3637, 314, 558],
+      "layer": 18,
+      "phoneFrame": [24, 4296, 288, 512],
+      "src": "/media/projects/findyourwonderful/videos/films/jacobs-stories-dog-9x16-eu-opt.mp4",
+      "duration": 10
     }
   ],
   "phoneLayout": {
-    "height": 4264,
+    "height": 4848,
     "heading": {
       "frame": [-89, 268, 502, 120],
       "ink": [77, 454],
