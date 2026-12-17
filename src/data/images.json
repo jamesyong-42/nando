@@ -904,5 +904,11 @@
   "/media/projects/findyourwonderful/posters/pineapple.webp": {
     "width": 720,
     "height": 1280
+  },
+  "/media/projects/firstofmany/images/firstofmany-streetfashion.webp": {
+    "width": 2560,
+    "height": 1440,
+    "small": "/media/projects/firstofmany/images/firstofmany-streetfashion-720w.webp",
+    "smallWidth": 720
   }
 }

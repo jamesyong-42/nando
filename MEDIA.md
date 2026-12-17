@@ -1,6 +1,6 @@
 # Portfolio media library
 
-24 case studies · 354 site files · 13 of 23 full films on disk
+24 case studies · 356 site files · 13 of 23 full films on disk
 
 Image and poster counts include responsive renditions. Each case study and its homepage previews reference the same library. The source archive preserves the published image files and individual sequence frames for editing.
 
@@ -22,7 +22,7 @@ Image and poster counts include responsive renditions. Each case study and its h
 | [BMW M Series](public/media/projects/bmwmseries/) | 11 | 3 | 2 | 0 | [Sources](media-sources/projects/bmwmseries/) |
 | [Find Your Wonderful](public/media/projects/findyourwonderful/) | 4 | 6 | 4 | 1 | [Sources](media-sources/projects/findyourwonderful/) |
 | [The Science of Tough](public/media/projects/scienceoftough/) | 8 | 6 | 0 | 0 | [Sources](media-sources/projects/scienceoftough/) |
-| [First of Many](public/media/projects/firstofmany/) | 4 | 1 | 1 | 0 | [Sources](media-sources/projects/firstofmany/) |
+| [First of Many](public/media/projects/firstofmany/) | 6 | 1 | 1 | 0 | [Sources](media-sources/projects/firstofmany/) |
 | [A380 ‘Follow Me’](public/media/projects/followme/) | 16 | 0 | 0 | 0 | [Sources](media-sources/projects/followme/) |
 | [Incoming Notification](public/media/projects/incomingnotification/) | 20 | 6 | 3 | 0 | [Sources](media-sources/projects/incomingnotification/) |
 | [Kids Happy, Mom Don’t Worry](public/media/projects/haiermien/) | 8 | 0 | 0 | 0 | [Sources](media-sources/projects/haiermien/) |

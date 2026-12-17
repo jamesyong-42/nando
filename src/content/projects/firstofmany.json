@@ -4,7 +4,7 @@
   "client": "Ford",
   "category": "Campaign",
   "credits": ["agency. Gtb", "my role. Creative Direction/ Art Direction/ Design"],
-  "height": 3077,
+  "height": 3630,
   "panels": [
     {
       "type": "image",
@@ -17,14 +17,14 @@
         "speed": 0.8
       },
       "phoneOrder": 1,
-      "phoneCrop": [0.0, 0.698, 100.0, 98.677],
+      "phoneCrop": [0, 0.698, 100, 98.677],
       "phoneFrame": [-33, 682, 386, 270],
       "phoneLayer": 6,
       "phoneMotion": {
         "scale": 75,
         "speed": 0.8
       },
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "copy",
@@ -87,10 +87,18 @@
       "phoneOrder": 3,
       "phoneFrame": [1, 1671, 322, 574],
       "phoneLayer": 7
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/firstofmany/images/firstofmany-streetfashion.webp",
+      "alt": "",
+      "frame": [-4.5, 3051, 1033, 581],
+      "layer": 8,
+      "phoneFrame": [16, 2269, 288, 162]
     }
   ],
   "phoneLayout": {
-    "height": 2347,
+    "height": 2471,
     "heading": {
       "frame": [-89, 268, 502, 120],
       "ink": [77, 447],
