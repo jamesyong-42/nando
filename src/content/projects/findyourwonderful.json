@@ -25,17 +25,17 @@
     },
     {
       "type": "clip",
-      "src": "/media/projects/findyourwonderful/videos/clips/social-cut.mp4",
+      "src": "/media/projects/findyourwonderful/videos/clips/jacobs-infeed-kitchen-9x16-sa-instant.mp4",
       "label": "Find Your Wonderful — motion study",
       "loop": true,
       "autoplay": true,
       "muted": true,
-      "poster": "/media/projects/findyourwonderful/posters/social-cut.webp",
       "frame": [94, 1149, 288, 360],
       "layer": 13,
       "phoneOrder": 6,
       "phoneFrame": [0, 3362, 320, 482],
-      "phoneLayer": 13
+      "phoneLayer": 13,
+      "poster": "/media/projects/findyourwonderful/posters/jacobs-infeed-kitchen-9x16-sa-instant.webp"
     },
     {
       "type": "copy",
@@ -61,7 +61,7 @@
       "type": "image",
       "src": "/media/projects/findyourwonderful/images/coffee-in-sunlight.webp",
       "alt": "Two people share a coffee in a warm, sunlit room.",
-      "crop": [0.0, 6.471, 100.0, 87.057],
+      "crop": [0, 6.471, 100, 87.057],
       "frame": [-5, 1561.18, 1034, 534],
       "layer": 16,
       "phoneOrder": 3,
@@ -103,7 +103,7 @@
       "type": "image",
       "src": "/media/projects/findyourwonderful/images/coffee-on-the-sofa.webp",
       "alt": "A family sitting on the couch with coffee in the Jacobs campaign film.",
-      "crop": [0.0, 11.31, 100.0, 77.441],
+      "crop": [0, 11.31, 100, 77.441],
       "frame": [-5, 3002, 1034, 534],
       "layer": 14,
       "phoneOrder": 5,

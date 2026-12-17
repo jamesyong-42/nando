@@ -509,10 +509,6 @@
     "small": "/media/projects/findyourwonderful/posters/film-find-your-wonderful-720w.webp",
     "smallWidth": 720
   },
-  "/media/projects/findyourwonderful/posters/social-cut.webp": {
-    "width": 360,
-    "height": 450
-  },
   "/media/projects/findyourwonderful/images/coffee-in-sunlight.webp": {
     "width": 2200,
     "height": 1305,
@@ -910,5 +906,9 @@
     "height": 1440,
     "small": "/media/projects/firstofmany/images/firstofmany-streetfashion-720w.webp",
     "smallWidth": 720
+  },
+  "/media/projects/findyourwonderful/posters/jacobs-infeed-kitchen-9x16-sa-instant.webp": {
+    "width": 1080,
+    "height": 1920
   }
 }
