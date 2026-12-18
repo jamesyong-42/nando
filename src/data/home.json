@@ -23,7 +23,7 @@
       "title": "Visit California",
       "src": "/media/projects/visitcalifornia/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/visitcalifornia/posters/portfolio-preview.webp",
-      "frame": [706, 553, 300, 514],
+      "frame": [706.5, 392, 300, 514],
       "radius": 5,
       "hoverTitle": true,
       "motion": {
@@ -154,8 +154,8 @@
     {
       "project": "microuniverse",
       "title": "Micro Universe",
-      "src": "/media/projects/cleopatrajeans/videos/previews/portfolio-preview.mp4",
-      "poster": "/media/projects/cleopatrajeans/posters/portfolio-preview.webp",
+      "src": "/media/projects/microuniverse/videos/previews/microuniverse-card-opt.mp4",
+      "poster": "/media/projects/microuniverse/posters/microuniverse-card-opt.webp",
       "frame": [26.5, 4293, 300, 514],
       "radius": 5,
       "motion": {
@@ -243,7 +243,7 @@
       "poster": "/media/projects/extraordinaryeveryday/posters/extraordinaryed-card-opt.webp",
       "frame": [715, 4925, 300, 533],
       "phoneFrame": [40, 9524, 240, 426],
-      "radius": 5,
+      "radius": 200,
       "hoverTitle": true,
       "phoneCaption": "Extraordinary Everyday"
     },
@@ -265,6 +265,15 @@
       "frame": [26.5, 3593.5, 300, 533],
       "phoneFrame": [40, 10436, 240, 426],
       "radius": 5
+    },
+    {
+      "project": "moreofless",
+      "title": "More of Less",
+      "src": "/media/projects/moreofless/videos/previews/airbnb-card-opt.mp4",
+      "poster": "/media/projects/moreofless/posters/airbnb-card-opt.webp",
+      "frame": [706.5, 5647, 300, 533],
+      "phoneFrame": [40, 10892, 240, 426],
+      "radius": 0
     }
   ],
   "archive": [
@@ -305,9 +314,9 @@
     }
   ],
   "statementFrame": [355, 1255.92, 488.75, 135],
-  "height": 6675,
-  "archiveTop": 6100,
+  "height": 6900,
+  "archiveTop": 6300,
   "rules": [1422.13, 1542.56, 1662.56, 1783.56, 1904.56],
-  "phoneHeight": 10902,
+  "phoneHeight": 11358,
   "statementPhoneFrame": [20, 2785, 280, 180]
 }
