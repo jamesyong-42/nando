@@ -123,7 +123,7 @@
       "src": "/media/projects/bmwf06/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/bmwf06/posters/portfolio-preview.webp",
       "frame": [31, 4880, 300, 514],
-      "radius": 3,
+      "radius": 5,
       "motion": {
         "y": -336,
         "speed": 0.3
@@ -157,7 +157,7 @@
       "src": "/media/projects/cleopatrajeans/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/cleopatrajeans/posters/portfolio-preview.webp",
       "frame": [26.5, 4293, 300, 514],
-      "radius": 3,
+      "radius": 5,
       "motion": {
         "y": -300,
         "speed": 0.3
@@ -174,7 +174,7 @@
       "src": "/media/projects/moonments/videos/previews/moonments-card-opt.mp4",
       "poster": "/media/projects/moonments/posters/moonments-card-opt.webp",
       "frame": [698.5, 3603, 300, 514],
-      "radius": 3,
+      "radius": 5,
       "motion": {
         "y": -390,
         "speed": 0.3
@@ -191,7 +191,7 @@
       "src": "/media/projects/bmwmseries/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/bmwmseries/posters/portfolio-preview.webp",
       "frame": [363.5, 3883, 300, 514],
-      "radius": 3,
+      "radius": 5,
       "motion": {
         "y": -390,
         "speed": 0.3
@@ -243,7 +243,7 @@
       "poster": "/media/projects/extraordinaryeveryday/posters/extraordinaryed-card-opt.webp",
       "frame": [715, 4925, 300, 533],
       "phoneFrame": [40, 9524, 240, 426],
-      "radius": 3,
+      "radius": 5,
       "hoverTitle": true,
       "phoneCaption": "Extraordinary Everyday"
     },
@@ -254,7 +254,7 @@
       "poster": "/media/projects/extraordinaryfractions/posters/extraordinaryfractions-card.webp",
       "frame": [372, 5394, 300, 533],
       "phoneFrame": [40, 9980, 240, 426],
-      "radius": 3,
+      "radius": 5,
       "hoverTitle": true
     },
     {
@@ -264,7 +264,7 @@
       "poster": "/media/projects/scienceoftough/posters/science-card-opt.webp",
       "frame": [26.5, 3593.5, 300, 533],
       "phoneFrame": [40, 10436, 240, 426],
-      "radius": 3
+      "radius": 5
     }
   ],
   "archive": [
@@ -305,8 +305,8 @@
     }
   ],
   "statementFrame": [355, 1255.92, 488.75, 135],
-  "height": 5995,
-  "archiveTop": 7000,
+  "height": 6675,
+  "archiveTop": 6100,
   "rules": [1422.13, 1542.56, 1662.56, 1783.56, 1904.56],
   "phoneHeight": 10902,
   "statementPhoneFrame": [20, 2785, 280, 180]
