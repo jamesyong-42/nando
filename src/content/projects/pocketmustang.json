@@ -4,7 +4,7 @@
   "client": "Ford Mustang",
   "category": "Campaign",
   "credits": ["agency. Ogilvy Amsterdam x Resn", "my role. Creative Direction & Art Director"],
-  "height": 5940,
+  "height": 5941,
   "awards": ["FWA - SOTD", "AWWWARDS - SOTD", "CSS NECTAR", "LIA AWARDS - Short list"],
   "panels": [
     {
@@ -68,7 +68,7 @@
         "We turned *smartphones into Mustangs*, letting anyone take the legendary muscle car for a spin, anywhere.\n\nTilt, twist, and turn your phone: the browser reads your gyroscopic data and an automated editor matches your exact moves against 1,500+ driving clips, instantly generating a custom stunt video of your Mustang in action."
       ],
       "leading": 1.533,
-      "frame": [522, 1848, 484, 599],
+      "frame": [522, 1779, 484, 599],
       "layer": 5,
       "motion": {
         "y": 66,
@@ -113,7 +113,7 @@
       "type": "image",
       "src": "/media/projects/pocketmustang/images/mustang-donut-animation.gif",
       "alt": "A blue Mustang beside looping tire marks.",
-      "frame": [18, 2712, 484, 271],
+      "frame": [18, 2570, 484, 271],
       "layer": 16,
       "phoneOrder": 7,
       "phoneCrop": [0, 0.365, 100, 98.905],
@@ -127,7 +127,7 @@
         "About 16 easterneggs were added to the experience to surprise users every time they make an impossible manoeuvre."
       ],
       "leading": 1.533,
-      "frame": [522, 2951, 484, 184],
+      "frame": [522, 2791, 484, 184],
       "layer": 8,
       "motion": {
         "y": 66,
@@ -141,7 +141,7 @@
       "type": "image",
       "src": "/media/projects/pocketmustang/images/steering-gesture-animation.gif",
       "alt": "A driver demonstrates a steering motion with both hands.",
-      "frame": [18, 3042, 484, 271],
+      "frame": [18, 2892, 484, 271],
       "layer": 17,
       "phoneOrder": 9,
       "phoneCrop": [0, 0.365, 100, 98.905],
@@ -157,7 +157,7 @@
       "autoplay": true,
       "muted": false,
       "poster": "/media/projects/pocketmustang/posters/driving-easter-egg-01.webp",
-      "frame": [20, 3372, 480, 270],
+      "frame": [20, 3212, 480, 270],
       "layer": 14,
       "phoneOrder": 10,
       "phoneFrame": [0, 4612.65, 320, 179],
@@ -171,7 +171,7 @@
       "autoplay": true,
       "muted": false,
       "poster": "/media/projects/pocketmustang/posters/driving-easter-egg-04.webp",
-      "frame": [20, 3702, 480, 270],
+      "frame": [20, 3542, 480, 270],
       "layer": 15,
       "phoneOrder": 11,
       "phoneFrame": [0, 4926.65, 320, 179],
@@ -181,7 +181,7 @@
       "type": "image",
       "src": "/media/projects/pocketmustang/images/overhead-mustang-poster.webp",
       "alt": "Red and cream overhead Mustang poster with a car at the foot of a vertical stripe.",
-      "frame": [355, 4260, 316, 447],
+      "frame": [355, 4110, 316, 447],
       "layer": 11,
       "motion": {
         "x": -335,
@@ -204,7 +204,7 @@
       "type": "image",
       "src": "/media/projects/pocketmustang/images/v-road-poster.webp",
       "alt": "Mustang poster with a red V-shaped road graphic.",
-      "frame": [355, 4260, 316, 447],
+      "frame": [355, 4110, 316, 447],
       "layer": 10,
       "motion": {
         "x": 335,
@@ -227,7 +227,7 @@
       "type": "image",
       "src": "/media/projects/pocketmustang/images/angular-type-poster.webp",
       "alt": "Mustang poster with angular red lettering and a miniature car.",
-      "frame": [355, 4260, 316, 447],
+      "frame": [355, 4110, 316, 447],
       "layer": 12,
       "phoneOrder": 14,
       "phoneFrame": [19, 6223.25, 283, 400.01],
@@ -245,7 +245,7 @@
       "type": "image",
       "src": "/media/projects/pocketmustang/images/ford-phone-poster.webp",
       "alt": "A phone containing a red Mustang above Ford lettering on blue.",
-      "frame": [0, 5000, 1026, 831],
+      "frame": [0, 4800, 1026, 831],
       "layer": 9,
       "motion": {
         "y": -120,

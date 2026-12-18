@@ -13,7 +13,7 @@
       "vimeo": "394864890",
       "label": "WE MicroUniverse",
       "poster": "/media/projects/microuniverse/posters/film-we-microuniverse.webp",
-      "frame": [152, 420, 706, 395],
+      "frame": [161.5, 420, 701, 395],
       "layer": 8,
       "phoneOrder": 1,
       "autoplay": true,
@@ -28,7 +28,7 @@
       "type": "image",
       "src": "/media/projects/microuniverse/images/phone-interface-grid.webp",
       "alt": "A diagonal array of phone screens showing the dark Micro Universe interface.",
-      "crop": [3.385, 0.0, 93.281, 100.0],
+      "crop": [3.385, 0, 93.281, 100],
       "frame": [-2, 660, 1028, 620],
       "layer": 7,
       "motion": {
@@ -50,7 +50,7 @@
         "To bring the WE Conference theme to life, we built a digital experience designed to spark curiosity."
       ],
       "leading": 1.533,
-      "frame": [522, 1510, 484, 184],
+      "frame": [522, 1528, 484, 184],
       "layer": 3,
       "motion": {
         "y": -50,
@@ -78,7 +78,7 @@
       "type": "copy",
       "paragraphs": ["WE Micro Universe"],
       "leading": 1.533,
-      "frame": [522, 1814, 484, 46],
+      "frame": [522, 1799, 484, 46],
       "layer": 13,
       "motion": {
         "y": -50,
