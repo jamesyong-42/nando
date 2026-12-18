@@ -273,7 +273,8 @@
       "poster": "/media/projects/moreofless/posters/airbnb-card-opt.webp",
       "frame": [706.5, 5647, 300, 533],
       "phoneFrame": [40, 10892, 240, 426],
-      "radius": 0
+      "radius": 0,
+      "hoverTitle": true
     }
   ],
   "archive": [

@@ -20,7 +20,7 @@
     "MUZLI - Pick Honour",
     "COMMART - Webpick"
   ],
-  "rules": [1123.0, 1243.43, 1363.43, 1484.43, 1605.43],
+  "rules": [1123, 1243.43, 1363.43, 1484.43, 1605.43],
   "panels": [
     {
       "type": "image",
@@ -33,20 +33,20 @@
         "speed": 0.8
       },
       "phoneOrder": 1,
-      "phoneCrop": [2.0, 0.119, 95.875, 99.524],
+      "phoneCrop": [2, 0.119, 95.875, 99.524],
       "phoneFrame": [-172, 1026, 1059, 577],
       "phoneLayer": 21,
       "phoneMotion": {
         "x": -200,
         "speed": 0.3
       },
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "image",
       "src": "/media/projects/monolithproject/images/orange-monolith.webp",
       "alt": "The orange monolith in a pale illustrated landscape.",
-      "crop": [0.0, 10.5, 100.0, 70.0],
+      "crop": [0, 10.5, 100, 70],
       "frame": [1140, 420, 1028, 540],
       "layer": 12,
       "motion": {
@@ -68,7 +68,7 @@
         "speed": 0.8
       },
       "phoneOrder": 2,
-      "phoneCrop": [0.0, 1.728, 99.733, 96.544],
+      "phoneCrop": [0, 1.728, 99.733, 96.544],
       "phoneFrame": [7, 1240, 296, 355],
       "phoneLayer": 20,
       "phoneMotion": {
@@ -77,7 +77,7 @@
         "scale": 120,
         "speed": 0.5
       },
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "copy",
@@ -172,7 +172,7 @@
       "vimeo": "1249439303",
       "label": "The Monolith Project",
       "poster": "/media/projects/monolithproject/posters/film-the-monolith-project.webp",
-      "frame": [-3, 3171, 1029, 586],
+      "frame": [-2, 3178, 1028, 578],
       "layer": 8,
       "phoneOrder": 8,
       "autoplay": true,
