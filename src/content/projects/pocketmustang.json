@@ -245,7 +245,7 @@
       "type": "image",
       "src": "/media/projects/pocketmustang/images/ford-phone-poster.webp",
       "alt": "A phone containing a red Mustang above Ford lettering on blue.",
-      "frame": [0, 4800, 1026, 831],
+      "frame": [-1, 4958, 1026, 831],
       "layer": 9,
       "motion": {
         "y": -120,

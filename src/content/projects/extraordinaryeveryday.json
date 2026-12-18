@@ -4,7 +4,7 @@
   "client": "Ford",
   "category": "Campaign",
   "credits": ["agency. Gtb", "my role. Creative concept"],
-  "height": 5585,
+  "height": 5460,
   "panels": [
     {
       "type": "image",
@@ -99,7 +99,7 @@
       "vimeo": "318187233",
       "label": "FORD EVEREST E-BRAKES TVC",
       "poster": "/media/projects/extraordinaryeveryday/posters/film-ford-everest-e-brakes-tvc.webp",
-      "frame": [246, 3605, 600, 343],
+      "frame": [152, 3563, 720, 412],
       "layer": 6,
       "autoplay": true,
       "loop": true,
@@ -130,7 +130,7 @@
       "vimeo": "318187445",
       "label": "FORD EVEREST HFLG TVC",
       "poster": "/media/projects/extraordinaryeveryday/posters/film-ford-everest-hflg-tvc.webp",
-      "frame": [-5, 4861, 1034, 593],
+      "frame": [151, 4886, 720, 413],
       "layer": 8,
       "autoplay": true,
       "loop": true,
