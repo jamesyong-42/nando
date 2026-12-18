@@ -6,7 +6,7 @@
       "title": "The Penguin & the Whale",
       "src": "/media/projects/peguinandwhale/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/peguinandwhale/posters/portfolio-preview.webp",
-      "frame": [17, 170.13, 316, 540],
+      "frame": [26.5, 170, 300, 513],
       "radius": 200,
       "hoverTitle": true,
       "motion": {
@@ -23,8 +23,8 @@
       "title": "Visit California",
       "src": "/media/projects/visitcalifornia/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/visitcalifornia/posters/portfolio-preview.webp",
-      "frame": [522, 532, 315, 540],
-      "radius": 2,
+      "frame": [706, 553, 300, 514],
+      "radius": 5,
       "hoverTitle": true,
       "motion": {
         "y": -300,
@@ -40,8 +40,8 @@
       "title": "Sensorial Awakening",
       "src": "/media/projects/lor_awakeningsenses/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/lor_awakeningsenses/posters/portfolio-preview.webp",
-      "frame": [19, 822.45, 315, 540],
-      "radius": 2,
+      "frame": [25, 849, 300, 515],
+      "radius": 5,
       "hoverTitle": true,
       "motion": {
         "y": -300,
@@ -57,8 +57,8 @@
       "title": "Find Your Wonderful",
       "src": "/media/projects/findyourwonderful/videos/previews/pineapple.mp4",
       "poster": "/media/projects/findyourwonderful/posters/pineapple.webp",
-      "frame": [540, 1510, 316, 540],
-      "radius": 2,
+      "frame": [690.5, 1527, 316, 540],
+      "radius": 5,
       "motion": {
         "y": -300,
         "speed": 0.3
@@ -71,8 +71,8 @@
       "title": "Find Your Wonderful",
       "src": "/media/projects/findyourwonderful/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/findyourwonderful/posters/portfolio-preview.webp",
-      "frame": [18, 1779.99, 316, 540],
-      "radius": 2,
+      "frame": [25, 1780, 300, 523],
+      "radius": 5,
       "hoverTitle": true,
       "motion": {
         "y": -300,
@@ -88,8 +88,8 @@
       "title": "Cleopatra’s Jeans",
       "src": "/media/projects/cleopatrajeans/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/cleopatrajeans/posters/portfolio-preview.webp",
-      "frame": [356, 2280, 315, 540],
-      "radius": 2,
+      "frame": [362, 2220, 300, 514],
+      "radius": 5,
       "hoverTitle": true,
       "motion": {
         "y": -300,
@@ -105,8 +105,8 @@
       "title": "Showroom on Ice",
       "src": "/media/projects/showroomonice/videos/clips/vertical-teaser.mp4",
       "poster": "/media/projects/showroomonice/posters/vertical-teaser.webp",
-      "frame": [18, 2875.34, 316, 540],
-      "radius": 2,
+      "frame": [26.5, 2875, 300, 513],
+      "radius": 5,
       "hoverTitle": true,
       "motion": {
         "y": -300,
@@ -122,8 +122,8 @@
       "title": "F06 Seldom Seen",
       "src": "/media/projects/bmwf06/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/bmwf06/posters/portfolio-preview.webp",
-      "frame": [26.5, 4354.3, 315, 540],
-      "radius": 2,
+      "frame": [31, 4880, 300, 514],
+      "radius": 3,
       "motion": {
         "y": -336,
         "speed": 0.3
@@ -139,7 +139,7 @@
       "title": "Pocket Mustang",
       "src": "/media/projects/pocketmustang/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/pocketmustang/posters/portfolio-preview.webp",
-      "frame": [354.5, 3270, 315, 540],
+      "frame": [372, 3271, 300, 514],
       "radius": 200,
       "hoverTitle": true,
       "motion": {
@@ -156,8 +156,8 @@
       "title": "Micro Universe",
       "src": "/media/projects/cleopatrajeans/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/cleopatrajeans/posters/portfolio-preview.webp",
-      "frame": [18, 3540, 315, 540],
-      "radius": 2,
+      "frame": [26.5, 4293, 300, 514],
+      "radius": 3,
       "motion": {
         "y": -300,
         "speed": 0.3
@@ -173,8 +173,8 @@
       "title": "Moonments",
       "src": "/media/projects/moonments/videos/previews/moonments-card-opt.mp4",
       "poster": "/media/projects/moonments/posters/moonments-card-opt.webp",
-      "frame": [691, 3600, 315, 540],
-      "radius": 2,
+      "frame": [698.5, 3603, 300, 514],
+      "radius": 3,
       "motion": {
         "y": -390,
         "speed": 0.3
@@ -190,8 +190,8 @@
       "title": "BMW M Series",
       "src": "/media/projects/bmwmseries/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/bmwmseries/posters/portfolio-preview.webp",
-      "frame": [354.5, 3905, 315, 540],
-      "radius": 2,
+      "frame": [363.5, 3883, 300, 514],
+      "radius": 3,
       "motion": {
         "y": -390,
         "speed": 0.3
@@ -207,7 +207,7 @@
       "title": "First of Many",
       "src": "/media/projects/firstofmany/videos/clips/focus-card.mp4",
       "poster": "/media/projects/firstofmany/posters/focus-card.webp",
-      "frame": [691, 4260, 315, 540],
+      "frame": [698.5, 4260, 300, 514],
       "radius": 200,
       "motion": {
         "y": -390,
@@ -224,8 +224,8 @@
       "title": "Monolith Project",
       "src": "/media/projects/monolithproject/videos/clips/motion-study-03.mp4",
       "poster": "/media/projects/monolithproject/posters/motion-study-03.webp",
-      "frame": [690.5, 2935.3, 315, 540],
-      "radius": 2,
+      "frame": [698.5, 2934, 300, 514],
+      "radius": 5,
       "motion": {
         "y": -390,
         "speed": 0.3
@@ -241,9 +241,9 @@
       "title": "Extraordinary Everyday",
       "src": "/media/projects/extraordinaryeveryday/videos/previews/extraordinaryed-card-opt.mp4",
       "poster": "/media/projects/extraordinaryeveryday/posters/extraordinaryed-card-opt.webp",
-      "frame": [698, 4921, 300, 533],
+      "frame": [715, 4925, 300, 533],
       "phoneFrame": [40, 9524, 240, 426],
-      "radius": 0,
+      "radius": 3,
       "hoverTitle": true,
       "phoneCaption": "Extraordinary Everyday"
     },
@@ -252,9 +252,19 @@
       "title": "Extraordinary Fractions",
       "src": "/media/projects/extraordinaryfractions/videos/previews/extraordinaryfractions-card.mp4",
       "poster": "/media/projects/extraordinaryfractions/posters/extraordinaryfractions-card.webp",
-      "frame": [363.5, 5045, 300, 533],
+      "frame": [372, 5394, 300, 533],
       "phoneFrame": [40, 9980, 240, 426],
-      "radius": 0
+      "radius": 3,
+      "hoverTitle": true
+    },
+    {
+      "project": "scienceoftough",
+      "title": "The Science of Tough",
+      "src": "/media/projects/scienceoftough/videos/previews/science-card-opt.mp4",
+      "poster": "/media/projects/scienceoftough/posters/science-card-opt.webp",
+      "frame": [26.5, 3593.5, 300, 533],
+      "phoneFrame": [40, 10436, 240, 426],
+      "radius": 3
     }
   ],
   "archive": [
@@ -298,6 +308,6 @@
   "height": 5995,
   "archiveTop": 7000,
   "rules": [1422.13, 1542.56, 1662.56, 1783.56, 1904.56],
-  "phoneHeight": 10514,
+  "phoneHeight": 10902,
   "statementPhoneFrame": [20, 2785, 280, 180]
 }
