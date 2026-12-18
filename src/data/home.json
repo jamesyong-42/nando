@@ -57,7 +57,7 @@
       "title": "Find Your Wonderful",
       "src": "/media/projects/findyourwonderful/videos/previews/pineapple.mp4",
       "poster": "/media/projects/findyourwonderful/posters/pineapple.webp",
-      "frame": [690, 1493, 316, 540],
+      "frame": [540, 1510, 316, 540],
       "radius": 2,
       "motion": {
         "y": -300,
@@ -190,7 +190,7 @@
       "title": "BMW M Series",
       "src": "/media/projects/bmwmseries/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/bmwmseries/posters/portfolio-preview.webp",
-      "frame": [354.01, 3720, 315, 540],
+      "frame": [354.5, 3715, 315, 540],
       "radius": 2,
       "motion": {
         "y": -390,
@@ -235,6 +235,26 @@
       "phoneCaption": "THE MONOLITH PROJECT",
       "captionPosition": [0, 77.292, 88.929],
       "hoverTitle": true
+    },
+    {
+      "project": "extraordinaryeveryday",
+      "title": "Extraordinary Everyday",
+      "src": "/media/projects/extraordinaryeveryday/videos/previews/extraordinaryed-card-opt.mp4",
+      "poster": "/media/projects/extraordinaryeveryday/posters/extraordinaryed-card-opt.webp",
+      "frame": [698, 4921, 300, 533],
+      "phoneFrame": [40, 9524, 240, 426],
+      "radius": 0,
+      "hoverTitle": true,
+      "phoneCaption": "Extraordinary Everyday"
+    },
+    {
+      "project": "extraordinaryfractions",
+      "title": "Extraordinary Fractions",
+      "src": "/media/projects/extraordinaryfractions/videos/previews/extraordinaryfractions-card.mp4",
+      "poster": "/media/projects/extraordinaryfractions/posters/extraordinaryfractions-card.webp",
+      "frame": [184, 5132, 300, 533],
+      "phoneFrame": [40, 9980, 240, 426],
+      "radius": 0
     }
   ],
   "archive": [
@@ -276,7 +296,7 @@
   ],
   "statementFrame": [355, 1255.92, 488.75, 135],
   "height": 5995,
-  "archiveTop": 4975.84,
+  "archiveTop": 7000,
   "rules": [1422.13, 1542.56, 1662.56, 1783.56, 1904.56],
   "phoneHeight": 10514,
   "statementPhoneFrame": [20, 2785, 280, 180]
