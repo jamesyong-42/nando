@@ -131,7 +131,8 @@
       "phoneFrame": [18, 5475, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "BMW F06 SELDOM SEEN",
-      "captionPosition": [1.786, 83.75, 88.929]
+      "captionPosition": [1.786, 83.75, 88.929],
+      "hoverTitle": true
     },
     {
       "project": "pocketmustang",
@@ -164,13 +165,14 @@
       "phoneFrame": [18, 6637, 279, 478],
       "phoneRadius": 2,
       "phoneCaption": "MICRO UNIVERSE",
-      "captionPosition": [0.358, 84.728, 88.889]
+      "captionPosition": [0.358, 84.728, 88.889],
+      "hoverTitle": true
     },
     {
       "project": "moonments",
       "title": "Moonments",
-      "src": "/media/projects/moonments/videos/clips/towers-scene.mp4",
-      "poster": "/media/projects/moonments/posters/towers-scene.webp",
+      "src": "/media/projects/moonments/videos/previews/moonments-card-opt.mp4",
+      "poster": "/media/projects/moonments/posters/moonments-card-opt.webp",
       "frame": [691, 3600, 315, 540],
       "radius": 2,
       "motion": {
@@ -180,7 +182,8 @@
       "phoneFrame": [20, 7222, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "MOONMENTS",
-      "captionPosition": [0, 92.5, 88.929]
+      "captionPosition": [0, 92.5, 88.929],
+      "hoverTitle": true
     },
     {
       "project": "bmwmseries",
@@ -196,7 +199,8 @@
       "phoneFrame": [20, 7801, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "BMW M SERIES",
-      "captionPosition": [0, 84.792, 88.929]
+      "captionPosition": [0, 84.792, 88.929],
+      "hoverTitle": true
     },
     {
       "project": "firstofmany",
@@ -212,7 +216,8 @@
       "phoneFrame": [20, 8405, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "FIRST OF MANY",
-      "captionPosition": [0, 84.792, 88.929]
+      "captionPosition": [0, 84.792, 88.929],
+      "hoverTitle": true
     },
     {
       "project": "monolithproject",
@@ -228,7 +233,8 @@
       "phoneFrame": [20, 9014, 280, 480],
       "phoneRadius": 2,
       "phoneCaption": "THE MONOLITH PROJECT",
-      "captionPosition": [0, 77.292, 88.929]
+      "captionPosition": [0, 77.292, 88.929],
+      "hoverTitle": true
     }
   ],
   "archive": [
