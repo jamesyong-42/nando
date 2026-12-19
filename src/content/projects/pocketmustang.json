@@ -21,7 +21,8 @@
       "duration": 11,
       "sourceUrl": "https://vimeo.com/1246715452",
       "phoneFrame": [20.38, 721.88, 279.62, 156],
-      "phoneLayer": 4
+      "phoneLayer": 4,
+      "radius": 10
     },
     {
       "type": "image",

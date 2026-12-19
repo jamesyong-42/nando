@@ -5,6 +5,14 @@
   "category": "Interact",
   "credits": ["agency. Resn / Anomaly", "my role. Creative Direction / Art Direction/ Design"],
   "height": 3585,
+  "awards": [
+    "WEBBY AWARDS - Nominee (Advertising, Media & PR; Best Art Direction)",
+    "LIA - Bronze (Digital - Art Direction)",
+    "NY FESTIVAL ADVERTISING AWARDS - 2nd Prize (Artistry&Craft Digital/Mobile/Social)",
+    "AWWWARDS - Site of the Day",
+    "AWWWARDS - Dev Award",
+    "FWA - FWA of the Day"
+  ],
   "panels": [
     {
       "type": "film",
@@ -183,6 +191,7 @@
       "client": "Airbnb",
       "category": "Interact",
       "credits": ["agency. Resn / Anomaly", "my role. Creative Direction / Art Direction/ Design"]
-    }
+    },
+    "marquee": [443]
   }
 }
