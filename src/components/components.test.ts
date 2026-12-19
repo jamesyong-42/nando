@@ -1,5 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { imageInfo } from '../lib/images';
 import type { Panel } from '../lib/portfolio';
 import Artwork from './Artwork.astro';
 import RichCopy from './RichCopy.astro';
@@ -24,10 +25,11 @@ describe('Artwork', () => {
   it('adds the small rendition to srcset when one exists', async () => {
     const src = '/media/projects/cleopatrajeans/posters/portfolio-preview.webp';
     const html = await container.renderToString(Artwork, { props: { src, alt: '' } });
-    expect(html).toContain(
-      `srcset="/media/projects/cleopatrajeans/posters/portfolio-preview-720w.webp 720w, ${src} 1280w"`,
-    );
-    expect(html).toContain('width="1280" height="400"');
+    // (The picture's own size is whatever its file has: a poster is made again with its video.)
+    const info = imageInfo(src);
+    expect(info?.small).toBe('/media/projects/cleopatrajeans/posters/portfolio-preview-720w.webp');
+    expect(html).toContain(`srcset="${info?.small} 720w, ${src} ${info?.width}w"`);
+    expect(html).toContain(`width="${info?.width}" height="${info?.height}"`);
     expect(html).toContain('loading="lazy"');
   });
 
