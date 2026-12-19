@@ -2,23 +2,30 @@ import type { Motion } from '../lib/schema';
 import { parsePhoneMotion, phoneProgress, phoneStyle } from './lib/phone-motion';
 import { PHONE, REDUCED_MOTION, media } from './lib/preferences';
 
-/** Canvas units across a phone composition. */
-const UNITS = 320;
+/** Canvas units across a composition, on the desktop and on a phone. */
+const DESKTOP_UNITS = 1024;
+const PHONE_UNITS = 320;
+
+const PROPERTIES = ['--move-x', '--move-y', '--scale', '--rotate', '--fade'];
 
 interface Entry {
-  motion: Motion;
+  /** How the panel travels on the desktop canvas, and on a phone's. */
+  desk: Motion | undefined;
+  phone: Motion | undefined;
   /** The panel's top on the page, in px, without its motion. */
   top: number;
 }
 
 /**
- * Readymag's scroll motion on a phone canvas (`phoneMotion`, `data-phone-motion`): the
- * panel travels as the page scrolls, by the original's sums as measured on a phone
- * (lib/phone-motion.ts). The desktop's motion (src/scripts/motion.ts) leaves phones alone.
+ * Readymag's scroll motion in a case study: a panel travels as the page scrolls, by the
+ * original's sums (lib/phone-motion.ts). The desktop canvas has its own motion
+ * (`motion`, `data-desk-motion`) and a phone canvas its own (`phoneMotion`,
+ * `data-phone-motion`). The gallery's cards are moved by src/scripts/motion.ts.
  *
- * With a reduced-motion preference nothing follows the scroll: every panel stands where
- * its travel ends. That is the page as it was composed; where the travel begins, a
- * picture can still be half outside the window.
+ * With a reduced-motion preference nothing follows the scroll. On a phone every panel
+ * then stands where its travel ends: that is the page as it was composed, and where the
+ * travel begins a picture can be half outside the window. On the desktop every panel
+ * stands where it was set.
  *
  * Every panel is worked out at every frame, from where it stood when it was measured:
  * a panel that waits beside the window is clipped by the page, and no observer would
@@ -28,14 +35,17 @@ export function setupPhoneMotion() {
   const phone = media(PHONE);
   const calm = media(REDUCED_MOTION);
   const entries = new Map<HTMLElement, Entry>();
-  for (const element of document.querySelectorAll<HTMLElement>('[data-phone-motion]')) {
-    const motion = parsePhoneMotion(element.dataset.phoneMotion);
-    if (motion) entries.set(element, { motion, top: 0 });
+  for (const element of document.querySelectorAll<HTMLElement>(
+    '[data-desk-motion], [data-phone-motion]',
+  )) {
+    const desk = parsePhoneMotion(element.dataset.deskMotion);
+    const narrow = parsePhoneMotion(element.dataset.phoneMotion);
+    if (desk || narrow) entries.set(element, { desk, phone: narrow, top: 0 });
   }
-  const stage = document.querySelector<HTMLElement>('.phone-canvas');
+  const stage = document.querySelector<HTMLElement>('.case-composition');
   if (!stage || entries.size === 0) return;
+  const canvas = stage.classList.contains('phone-canvas');
   let scheduled = 0;
-  let moving = false;
 
   function measure() {
     // The motion is on the panel's content, so the panel itself stands where it was set.
@@ -47,28 +57,28 @@ export function setupPhoneMotion() {
   function draw() {
     scheduled = 0;
     if (!stage) return;
-    if (!phone.matches) {
-      if (moving)
-        for (const element of entries.keys())
-          for (const property of ['--move-x', '--move-y', '--scale', '--rotate'])
-            element.style.removeProperty(property);
-      moving = false;
-      return;
-    }
-    moving = true;
-    const scale = stage.clientWidth / UNITS;
-    for (const [element, { motion, top }] of entries) {
+    const narrow = phone.matches;
+    const scale = stage.clientWidth / (narrow ? PHONE_UNITS : DESKTOP_UNITS);
+    for (const [element, entry] of entries) {
+      const motion = narrow ? (canvas ? entry.phone : undefined) : entry.desk;
+      if (!motion || (!narrow && calm.matches)) {
+        for (const property of PROPERTIES) element.style.removeProperty(property);
+        continue;
+      }
       const progress = calm.matches
         ? 1
         : phoneProgress(motion, {
-            elementTop: top,
+            elementTop: entry.top,
             scrollY: window.scrollY,
             viewportHeight: innerHeight,
             scale,
           });
-      const style = phoneStyle(motion, scale, progress, devicePixelRatio);
-      for (const [property, value] of Object.entries(style))
-        element.style.setProperty(property, value);
+      const style: Record<string, string> = phoneStyle(motion, scale, progress, devicePixelRatio);
+      for (const property of PROPERTIES) {
+        const value = style[property];
+        if (value === undefined) element.style.removeProperty(property);
+        else element.style.setProperty(property, value);
+      }
     }
   }
 

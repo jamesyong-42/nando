@@ -113,6 +113,11 @@ Every JSON file is validated against `src/lib/schema.ts` when the site builds, s
 
 Each case study has a URL derived from its filename. `order` sets previous/next navigation, the expanded project index and the numbered Readymag routes, so orders must run from 1 without gaps. Paragraphs accept `*italic highlights*`. Each panel’s `frame` is `[left, top, width, height]` on the 1024-unit desktop canvas. `layer` controls overlaps. Edit the project `height` when extending a desktop composition.
 
+- **Copy is set as the original sets it**, on both canvases: every space and line break of the text is kept (`white-space: pre-wrap`; the original has two spaces in places, and a blank line between paragraphs is an empty line of the text), and the letters stand a fifth of a canvas unit closer whatever their size. With anything else the lines break elsewhere. A block marked `note` is set in grey.
+- **The heading's details** (client, credits, category) stand about one line, 268 units down the canvas, however many lines the client takes. The category begins where its column does; `categoryRight` sets it against the right edge, as four of the original's pages have it.
+- **`blocks`** are plain blocks of colour behind the panels of the desktop canvas (`frame`, `color`, `layer`), as `phoneLayout.blocks` are on a phone's.
+- **`motion`** moves a panel as the page scrolls, as `phoneMotion` does on a phone canvas and by the same sums (below). With reduced motion a panel stands where it was set.
+
 **On phones** every case study has a layout of its own on a 320-unit canvas (`phoneLayout`), panel for panel the original's phone version: a rotated heading, pictures from edge to edge or wider than the window, a film on its side.
 
 - `phoneLayout.height` sets the scroll length, and `heading` the rotated title with its client, credits and category.
@@ -122,7 +127,12 @@ Each case study has a URL derived from its filename. `order` sets previous/next 
 - `phonePan` sends a panel sideways by `x` and back, for ever, `seconds` each way: it shows a picture wider than the window from end to end. It is a CSS animation, and stops with reduced motion.
 - `phoneLayout.marquee` lists the tops of the lines the awards run past on, `rules` the ruled lines (`[left, top, width]` each), and `blocks` plain blocks of colour behind the panels.
 - The copy keeps the line breaks it is written with, and is set as the original's phone copy is: 30 units on a line height of 31. A panel can name its own `phoneSize` (in units) and `phoneLeading` (a share of the size), and `phoneSerif` sets it in Georgia throughout, as two of the original's pages do.
-- The timing of `phoneMotion` was measured on the original (`src/scripts/lib/phone-motion.ts` has the sums, its tests the measurements): it starts as the panel's top meets the bottom of the window, `offset` units later; a move lasts its length divided by `speed`; a change of size alone lasts 300 units divided by `speed`; `fromScale` and `fromRotate` say where the size and angle start.
+- The timing of `motion` and `phoneMotion` was measured on the original, on both canvases (`src/scripts/lib/phone-motion.ts` has the sums, its tests the measurements; at steps of 20 units they are within a unit of the original for every travel its case studies have):
+  - it starts as the panel's top meets the bottom of the window (its middle or its top with `at`), `offset` units later;
+  - a move lasts its length divided by `speed`, a change of size, angle or opacity alone 300 units divided by `speed`;
+  - it is eased slow-fast-slow by squares, or fast then slow with `ease: "out"`;
+  - `fromScale` and `fromRotate` say where the size and angle start, and `fade` lets the panel fade in over its travel;
+  - panels that share one animation in the original travel together, from where the highest of them starts: each of the others says so with a negative `offset`, the distance between their tops.
 
 A project without a `phoneLayout` falls back to a vertical flow with optional `phoneOrder` and `phoneAspect`. Both layouts support alternate `phoneSrc` and `phoneCrop` values. A `phoneCrop` changes nothing on the desktop: a picture is cropped there only by its `crop` (the pictures that name the whole picture, `[0, 0, 100, 100]`, are stretched over their frame, as they were while a phone crop still had that effect). Image crops use percentages of the original artwork.
 

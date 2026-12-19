@@ -63,25 +63,30 @@
     }
   }
 
+  /* The client, the credits and the category stand about one line, 268 units down the
+     canvas, however many lines the client takes: the original sets each of them so. */
   .project-meta {
     position: absolute;
     z-index: 3;
-    top: 24.7cqw;
+    top: 26.17cqw;
     left: 1.46%;
     right: 1.76%;
     display: grid;
     grid-template-columns: 15% 1fr 15%;
     align-items: center;
     column-gap: 2%;
+    translate: 0 -50%;
   }
   .project-client,
   .project-category {
     font:
       italic 1.95cqw/1 Georgia,
       serif;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
   }
-  .project-category {
+  /* The category begins where its column does; a few pages set it against the right
+     edge (`categoryRight`), as their originals do. */
+  .project-category.at-right {
     text-align: right;
   }
   .draggable-label {
@@ -109,22 +114,40 @@
   .panel {
     z-index: var(--layer, 1);
   }
-  /* --move-*, --rotate and --scale are written by src/scripts/motion.ts while scrolling. */
+  /* A plain block of colour behind some of the panels (`blocks` in the project file). */
+  .canvas-block {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--width);
+    aspect-ratio: var(--aspect);
+    z-index: var(--layer, 1);
+    pointer-events: none;
+  }
+  /* --move-*, --rotate, --scale and --fade are written by src/scripts/phone-motion.ts
+     while scrolling (`motion` in the project file). */
   .panel-content {
     position: relative;
     width: 100%;
     height: 100%;
     transform: translate(var(--move-x, 0px), var(--move-y, 0px)) rotate(var(--rotate, 0deg))
       scale(var(--scale, 1));
+    opacity: var(--fade, 1);
   }
   .panel-copy {
     aspect-ratio: auto;
   }
+  /* The copy is set as the original sets it, or its lines break elsewhere: the letters a
+     fifth of a canvas unit closer whatever their size, and every space and line break of
+     the text kept (the original has two spaces in places, and they move a line's end). */
   .project-copy {
     font-size: var(--type-size, 2.93cqw);
     line-height: var(--leading, 1.15);
-    letter-spacing: -0.016em;
+    letter-spacing: -0.01953cqw;
     font-weight: 450;
+  }
+  .project-copy p {
+    white-space: pre-wrap;
   }
   .project-copy p + p {
     margin-top: 0.78em;
@@ -132,11 +155,13 @@
   .pullquote .project-copy {
     color: var(--acid);
     text-transform: uppercase;
-    white-space: pre-line;
-    letter-spacing: -0.0025em;
   }
   .pullquote .project-copy p + p {
     margin-top: 0;
+  }
+  /* A note under the work: the original's grey, which is no colour of the site's. */
+  .note .project-copy {
+    color: #9f9f9f;
   }
   .project-copy em {
     color: var(--acid);
@@ -286,8 +311,7 @@
       font-size: var(--phone-type-size, 9.375cqw);
       font-weight: 450;
       line-height: var(--phone-leading, 1.0333);
-      letter-spacing: -0.0067em;
-      white-space: pre-line;
+      letter-spacing: -0.0625cqw;
     }
     /* The awards, a line at a time where the original has them. */
     .phone-canvas .phone-marquee {

@@ -745,7 +745,10 @@ test.describe('the running text', () => {
       await expect(statement(page)).toHaveAttribute('data-webgl-text', '');
       expect(await painted(statement(page))).toBe(false);
       await expect(statement(page)).toBeVisible();
-      await expect(page.getByText('I believe small groups')).toHaveCount(1);
+      // By whatever it says now: the statement is content, and the editor rewrites it.
+      const words = ((await statement(page).textContent()) ?? '').trim().slice(0, 20);
+      expect(words.length).toBeGreaterThan(5);
+      await expect(page.getByText(words)).toHaveCount(1);
       await expect(host(page)).not.toHaveAttribute('data-webgl-active');
 
       await bringIn(statement(page));

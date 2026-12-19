@@ -68,7 +68,79 @@ describe('phoneProgress, against the original', () => {
   });
 });
 
+describe('phoneProgress, against the original on the desktop', () => {
+  /** The window it was measured in there: 1440 px wide (1034 units), 900 px high. */
+  const UNIT = 1440 / 1034;
+  /** A panel far down the page, `since` canvas units of scrolling after its top met the window's bottom. */
+  const after = (since: number) => ({
+    elementTop: 5000 * UNIT,
+    scrollY: 5000 * UNIT - 900 + since * UNIT,
+    viewportHeight: 900,
+    scale: UNIT,
+  });
+
+  it('eases by squares: a picture that only shrinks, a fifth smaller at speed 0.8', () => {
+    // Measured: 0.971 of its size at 100 units, 0.887 at 200, 0.816 at 300, 0.8 from 380.
+    const hero = { scale: 80, speed: 0.8 };
+    const size = (since: number) => 1 - 0.2 * phoneProgress(hero, after(since));
+    expect(size(100)).toBeCloseTo(0.971, 2);
+    expect(size(200)).toBeCloseTo(0.887, 2);
+    expect(size(300)).toBeCloseTo(0.816, 2);
+    expect(size(380)).toBe(0.8);
+  });
+
+  it('is under way for the length of a move that goes two ways at once', () => {
+    // Measured: 335 units sideways and 210 down at speed 1, 118 sideways after 166 units
+    // of scrolling, 212 after 226, 314 after 326: 395 units in all, not 335.
+    const poster = { x: -335, y: 210, speed: 1 };
+    expect(phoneProgress(poster, after(166)) * 335).toBeCloseTo(118, 0);
+    expect(phoneProgress(poster, after(226)) * 335).toBeCloseTo(212, 0);
+    expect(phoneProgress(poster, after(326)) * 335).toBeCloseTo(314, 0);
+    expect(phoneProgress(poster, after(396))).toBe(1);
+  });
+
+  it('starts fast and slows down where the original eases "out"', () => {
+    // Measured: a row of pictures 815 units sideways at speed 0.3, starting 110 units
+    // early: 38 units after 63 of scrolling, 371 after 710, 611 after 1356, 733 after 1854.
+    const row = { x: -815, speed: 0.3, offset: -110, ease: 'out' as const };
+    const moved = (since: number) => phoneProgress(row, after(since - 110)) * 815;
+    expect(Math.abs(moved(63) - 38)).toBeLessThan(1);
+    expect(Math.abs(moved(710) - 371)).toBeLessThan(1);
+    expect(Math.abs(moved(1356) - 611)).toBeLessThan(1);
+    expect(Math.abs(moved(1854) - 733)).toBeLessThan(1);
+  });
+
+  it('starts as the panel reaches the middle of the window, or its top, where it says so', () => {
+    // Measured: copy that rises 45 units at speed 0.3 from the middle: 150 units of travel
+    // that begin 323 units of scrolling after its top met the window's bottom.
+    const copy = { y: -45, speed: 0.3, at: 'center' as const };
+    expect(phoneProgress(copy, after(320))).toBe(0);
+    expect(phoneProgress(copy, after(323 + 75))).toBeCloseTo(0.5, 1);
+    expect(phoneProgress(copy, after(324 + 150))).toBe(1);
+    // Measured: a picture that shrinks from the top of the window: untouched 640 units in.
+    const late = { y: -20, scale: 55, fromScale: 110, speed: 0.2, at: 'top' as const };
+    expect(phoneProgress(late, after(640))).toBe(0);
+    expect(phoneProgress(late, after(647 + 100))).toBe(1);
+  });
+
+  it('lets panels that share one animation travel together, by a negative offset', () => {
+    // Measured: three pictures one under another, 337 units apart, 673 units down at
+    // speed 0.2: the second has moved 49.3 units when the first has, 646 units after
+    // the first one's top met the window's bottom.
+    const first = { y: 673, speed: 0.2 };
+    const second = { y: 673, speed: 0.2, offset: -337 };
+    expect(phoneProgress(first, after(646)) * 673).toBeCloseTo(49.6, 0);
+    expect(phoneProgress(second, after(646 - 337)) * 673).toBeCloseTo(49.6, 0);
+  });
+});
+
 describe('phoneStyle', () => {
+  it('says how far a panel that fades in has come, and nothing for one that does not', () => {
+    expect(phoneStyle({ y: -30, fade: true }, SCALE, 0.25)['--fade']).toBe('0.25');
+    expect(phoneStyle({ y: -30, fade: true }, SCALE, 1)['--fade']).toBe('1');
+    expect('--fade' in phoneStyle({ y: -30 }, SCALE, 0.25)).toBe(false);
+  });
+
   it('moves in whole device pixels, by the canvas units the panel names', () => {
     expect(phoneStyle({ x: -170 }, SCALE, 1, 2)['--move-x']).toBe('-207px');
     expect(phoneStyle({ x: -170 }, SCALE, 0.5, 2)['--move-x']).toBe('-103.5px');
@@ -99,6 +171,19 @@ describe('parsePhoneMotion', () => {
       speed: 1,
       offset: 135,
     });
+  });
+
+  it('reads where a travel starts, how it is eased and whether the panel fades in', () => {
+    expect(parsePhoneMotion('{"y":-30,"speed":0.2,"at":"center","fade":true}')).toEqual({
+      y: -30,
+      speed: 0.2,
+      at: 'center',
+      fade: true,
+    });
+    expect(parsePhoneMotion('{"x":-815,"ease":"out"}')).toEqual({ x: -815, ease: 'out' });
+    expect(parsePhoneMotion('{"x":-815,"ease":"bounce"}')).toBeUndefined();
+    expect(parsePhoneMotion('{"at":"bottom"}')).toBeUndefined();
+    expect(parsePhoneMotion('{"fade":1}')).toBeUndefined();
   });
 
   it('refuses anything that is not motion', () => {

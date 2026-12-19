@@ -16,7 +16,11 @@ export const rectangle = z.tuple([
 /** A file in `public/media/`, referenced by its URL path. */
 export const mediaPath = z.string().startsWith('/media/');
 
-/** Scroll-linked motion, in canvas units and degrees; see src/scripts/motion.ts. */
+/**
+ * Scroll-linked motion, in canvas units and degrees. A case study's panels travel as the
+ * original's do (src/scripts/lib/phone-motion.ts, on both canvases); the gallery's cards
+ * by src/scripts/motion.ts, which reads only the first six.
+ */
 export const motion = z.strictObject({
   x: z.number().optional(),
   y: z.number().optional(),
@@ -24,9 +28,18 @@ export const motion = z.strictObject({
   rotate: z.number().optional(),
   speed: z.number().optional(),
   offset: z.number().optional(),
-  /** Where the size and the angle start from (100 and 0 otherwise). Phone motion only. */
+  /** Where the size and the angle start from (100 and 0 otherwise). */
   fromScale: z.number().optional(),
   fromRotate: z.number().optional(),
+  /**
+   * The travel starts as the panel's top meets the middle or the top of the window
+   * (its bottom otherwise).
+   */
+  at: z.enum(['center', 'top']).optional(),
+  /** The travel is eased fast, then slow (slow, fast, slow otherwise). */
+  ease: z.enum(['out']).optional(),
+  /** The panel fades in over its travel. */
+  fade: z.boolean().optional(),
 });
 
 const position = z.strictObject({
@@ -58,6 +71,8 @@ export const panel = z.discriminatedUnion('type', [
     phoneLeading: z.number().positive().optional(),
     size: z.number().optional(),
     pullquote: z.boolean().optional(),
+    /** Set in grey: a note under the work, not part of its story. */
+    note: z.boolean().optional(),
     leading: z.number().optional(),
     align: z.enum(['left', 'center', 'right']).optional(),
   }),
@@ -120,6 +135,18 @@ export const project = z
     category: z.string(),
     credits: z.array(z.string()),
     draggableCategory: z.boolean().optional(),
+    /** The category is set against the right edge of the canvas, not at the start of its column. */
+    categoryRight: z.boolean().optional(),
+    /** Plain blocks of colour behind the panels of the desktop canvas. */
+    blocks: z
+      .array(
+        z.strictObject({
+          frame: rectangle,
+          color: z.string().regex(/^#[0-9a-f]{6}$/i),
+          layer: z.number(),
+        }),
+      )
+      .optional(),
     phoneLayout: z
       .strictObject({
         height: z.number().positive(),

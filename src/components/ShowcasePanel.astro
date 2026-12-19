@@ -57,11 +57,12 @@ const style = {
       'desktop-only': panel.desktopOnly,
       'phone-only': panel.phoneOnly,
       pullquote: panel.type === 'copy' && panel.pullquote,
+      note: panel.type === 'copy' && panel.note,
       'phone-serif': panel.type === 'copy' && panel.phoneSerif,
     },
   ]}
   style={style}
-  data-motion={panel.motion ? JSON.stringify(panel.motion) : undefined}
+  data-desk-motion={panel.motion ? JSON.stringify(panel.motion) : undefined}
   data-phone-motion={panel.phoneMotion ? JSON.stringify(panel.phoneMotion) : undefined}
   data-phone-pan={panel.phonePan ? '' : undefined}
   data-card={card}

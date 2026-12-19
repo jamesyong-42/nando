@@ -322,6 +322,11 @@ export function createSide(app: App) {
             () => set_('pullquote'),
             (value) => set('pullquote', value || undefined),
           ),
+          check(
+            'A note, in grey',
+            () => set_('note'),
+            (value) => set('note', value || undefined),
+          ),
         ]),
       );
     } else if (first.type === 'image') {
@@ -580,6 +585,11 @@ export function createSide(app: App) {
           'Category',
           () => app.doc?.category ?? '',
           (value) => set('category', value),
+        ),
+        check(
+          'Category against the right edge',
+          () => app.doc?.categoryRight ?? false,
+          (value) => set('categoryRight', value || undefined),
         ),
         area(
           'Credits',

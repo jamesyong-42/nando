@@ -7,6 +7,7 @@ import WebGLScene from '../components/WebGLScene.astro';
 import {
   carriedRules,
   desktopCqw,
+  frameStyle,
   phoneCqw,
   phoneFrameStyle,
   phoneHeadingStyle,
@@ -98,7 +99,7 @@ const preview =
               <p>{line}</p>
             ))}
           </div>
-          <p class="project-category">
+          <p class:list={['project-category', { 'at-right': project.data.categoryRight }]}>
             {project.data.draggableCategory ? (
               <button
                 class="draggable-label"
@@ -165,6 +166,17 @@ const preview =
               left: `${left / 3.2}%`,
               '--phone-y': phoneCqw(top),
               width: `${width / 3.2}%`,
+            }}
+          />
+        ))}
+        {project.data.blocks?.map((block) => (
+          <div
+            aria-hidden="true"
+            class="canvas-block desktop-only"
+            style={{
+              ...frameStyle(block.frame),
+              '--layer': String(block.layer),
+              background: block.color,
             }}
           />
         ))}

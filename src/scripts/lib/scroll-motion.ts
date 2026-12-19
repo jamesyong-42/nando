@@ -46,7 +46,7 @@ export function motionStyle(motion: Motion, scale: number, progress: number, rat
 }
 
 const MOTION_KEYS = ['x', 'y', 'scale', 'rotate', 'speed', 'offset'] as const;
-const isMotionKey = (key: string): key is keyof Motion =>
+const isMotionKey = (key: string): key is (typeof MOTION_KEYS)[number] =>
   (MOTION_KEYS as readonly string[]).includes(key);
 
 /** Parses a `data-motion` attribute. Returns undefined for anything that is not motion. */
