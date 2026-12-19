@@ -486,6 +486,24 @@ export function createSide(app: App) {
       );
     }
 
+    if (first.type !== 'copy') {
+      sections.push(
+        group('Corners', [
+          number(
+            'Rounded by',
+            () => amount('radius'),
+            (value) => set('radius', value),
+            { optional: true, min: 0 },
+          ),
+          h('p', {
+            class: 'hint',
+            textContent:
+              'Empty: a picture has 2, anything else none. Nothing as wide as the page is rounded.',
+          }),
+        ]),
+      );
+    }
+
     if (placeable(doc, app.space)) {
       sections.push(
         group(app.space === 'phone' ? 'Place on phones' : 'Place', [

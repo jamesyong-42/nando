@@ -8,6 +8,11 @@
   .work-index {
     position: relative;
   }
+  /* The gallery can be focused only so that "More Work" leads the keyboard to it: it is
+     no control, and its outline would show beside the footer as two dashes. */
+  .work-index:focus-visible {
+    outline: none;
+  }
   .home-composition::before {
     content: '';
     display: block;

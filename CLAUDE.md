@@ -59,6 +59,7 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 - **Copy is set as the original's**, or its lines break elsewhere: `white-space: pre-wrap` on each paragraph (the text's own spaces and line breaks, two spaces in places), letters a fifth of a canvas unit closer whatever the size (`-0.01953cqw`, `-0.0625cqw` on a phone canvas). The comparison is line by line against the original in a browser; a change to either has to be checked that way.
   - A picture's phone crop marks it `phone-cropped`, its desktop crop `cropped` (`Artwork.astro`, and `Page.show()` in the editor): `cropped` stretches the picture over its frame and is what the cards' scene reads, so a phone-only crop must never set it. The desktop's visual test catches that.
   - Phone ruled lines are `.phone-rule`, never `.ruled-line`: the editor takes every `.ruled-line` in `.case-panels` for one of the desktop's.
+- **Rounded corners** are worked out per panel and canvas (`corners()` in `src/lib/corners.ts`; `radius` in the project file): a picture has the original's two units, nothing as wide as its canvas has any. The rounding is on what holds the picture (`.panel.rounded > .panel-content > *`), so a card's canvas is clipped with it: never round the picture itself.
 
 ## CSS
 

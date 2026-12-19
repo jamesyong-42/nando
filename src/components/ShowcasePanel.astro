@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { publicDir } from 'astro:config/server';
 import { panelCard } from '../lib/cards';
+import { corners } from '../lib/corners';
 import { imageInfo } from '../lib/images';
 import { desktopCqw, frameStyle, phoneCqw, phoneFrameStyle } from '../lib/layout';
 import type { Panel } from '../lib/portfolio';
@@ -25,7 +26,11 @@ const localFilm =
     : undefined;
 const smallPoster = panel.type === 'film' && localFilm ? imageInfo(panel.poster)?.small : undefined;
 // Whole pictures and silent loops answer the scroll and the pointer as the home cards do.
-const card = panelCard(panel, panel.type === 'image' && imageInfo(panel.src)?.cutout);
+const cutout = panel.type === 'image' && imageInfo(panel.src)?.cutout;
+const card = panelCard(panel, cutout);
+// Pictures have the original's rounded corners, and anything else its panel's own.
+const round = corners(panel, cutout || (panel.type === 'image' && /\.svg$/i.test(panel.src)));
+const rounded = round.desktop > 0 || round.phone > 0;
 const sizes = `(max-width: 700px) 100vw, ${Math.min(100, Math.ceil(panel.frame[2] / 10.24))}vw`;
 const style = {
   ...frameStyle(panel.frame),
@@ -38,6 +43,10 @@ const style = {
   ...(panel.phonePan && {
     '--pan-x': phoneCqw(panel.phonePan.x),
     '--pan-time': `${panel.phonePan.seconds}s`,
+  }),
+  ...(rounded && {
+    '--radius': desktopCqw(round.desktop),
+    '--phone-radius': phoneCqw(round.phone),
   }),
   ...(panel.type === 'copy' && {
     '--type-size': desktopCqw(panel.size ?? 30),
@@ -56,6 +65,7 @@ const style = {
     {
       'desktop-only': panel.desktopOnly,
       'phone-only': panel.phoneOnly,
+      rounded,
       pullquote: panel.type === 'copy' && panel.pullquote,
       note: panel.type === 'copy' && panel.note,
       'phone-serif': panel.type === 'copy' && panel.phoneSerif,

@@ -57,6 +57,12 @@ const position = z.strictObject({
   phoneMotion: motion.optional(),
   /** On a phone canvas: goes this far sideways and back, for ever, `seconds` each way. */
   phonePan: z.strictObject({ x: z.number(), seconds: z.number().positive() }).optional(),
+  /**
+   * How far the corners are rounded, in canvas units (the desktop's, and a phone canvas's
+   * in its own). Without it a picture has the original's two and anything else none; see
+   * src/lib/corners.ts, which also leaves alone what is as wide as its canvas.
+   */
+  radius: z.number().nonnegative().optional(),
 });
 
 export const panel = z.discriminatedUnion('type', [

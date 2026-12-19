@@ -42,3 +42,34 @@ test('case studies link to their neighbours in reading order', async ({ page }) 
   await expect(page.locator('.page-footer')).toHaveCount(0);
   await expect(page.locator('a[data-wash-onward]')).toHaveAttribute('href', '/');
 });
+
+test('the gallery shows no outline when "More Work" leads to it', async ({ page }) => {
+  // It takes the focus, for the keyboard to go on from there; outlined, its lower edge
+  // showed as two dashes beside the footer.
+  await page.goto('/home/#work');
+  const gallery = page.locator('#work');
+  await expect(gallery).toBeFocused();
+  await expect(gallery).toHaveCSS('outline-style', 'none');
+});
+
+test('pictures have rounded corners, except those as wide as the page', async ({ page }) => {
+  await page.goto('/pocketmustang/');
+  const radius = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element) => parseFloat(getComputedStyle(element).borderTopLeftRadius));
+  // A canvas unit: the desktop's canvas is 1024 of them wide, a phone's 320.
+  const unit = await page
+    .locator('.case-composition')
+    .evaluate(
+      (element) => element.getBoundingClientRect().width / (innerWidth <= 700 ? 320 : 1024),
+    );
+  // (The film's ten units are in its project file, the pictures' two are the rule.)
+  expect(await radius('.panel-film.rounded .film')).toBeCloseTo(10 * unit, 1);
+  const poster = '.panel-image.rounded:has(img[src*="overhead-mustang-poster"]) .card-frame';
+  expect(await radius(poster)).toBeCloseTo(2 * unit, 1);
+  const whole = page.locator('.panel-image:has(img[src*="ford-phone-poster"])');
+  await expect(whole).toHaveCount(1);
+  await expect(whole).not.toHaveClass(/rounded/);
+});

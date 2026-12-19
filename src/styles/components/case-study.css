@@ -180,6 +180,16 @@
     width: 100%;
     height: 100%;
   }
+  /* Rounded corners (`rounded`, src/lib/corners.ts): on whatever holds the panel's
+     picture, so that a card's canvas is rounded with it. */
+  .panel.rounded > .panel-content > * {
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+  /* (Full screen, a film's picture has the screen's corners.) */
+  .panel.rounded > .panel-content > :fullscreen {
+    border-radius: 0;
+  }
   .panel[data-tilt] :is(.card-frame, .panel-content > .clip) {
     overflow: hidden;
     transform: perspective(var(--tilt-distance)) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
@@ -194,6 +204,9 @@
     }
     .panel-content {
       transform: none;
+    }
+    .panel.rounded > .panel-content > * {
+      border-radius: var(--phone-radius);
     }
     .case-header {
       position: relative;
