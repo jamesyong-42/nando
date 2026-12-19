@@ -14,6 +14,11 @@
       "layer": 5,
       "phoneFrame": [0, 609, 300, 363],
       "phoneLayer": 5,
+      "phoneMotion": {
+        "fromScale": 130,
+        "speed": 0.5,
+        "at": "center"
+      },
       "phoneOrder": 1
     },
     {
@@ -28,6 +33,10 @@
       },
       "phoneFrame": [0, 1017, 320, 614],
       "phoneLayer": 4,
+      "phoneMotion": {
+        "y": -120,
+        "speed": 0.2
+      },
       "phoneOrder": 2
     },
     {
@@ -36,7 +45,7 @@
         "We delivered Castrol’s first responsive global site, carrying the TVC’s dynamic energy straight into digital,  inspiring a string of online and offline spin-off activations."
       ],
       "leading": 1.533,
-      "frame": [522, 1380, 487, 376],
+      "frame": [522, 1430, 487, 276],
       "layer": 3,
       "motion": {
         "y": 60,

@@ -42,7 +42,7 @@
       "size": 80,
       "leading": 1,
       "pullquote": true,
-      "frame": [15, 1147, 487, 240],
+      "frame": [15, 1127, 487, 240],
       "layer": 56,
       "desktopOnly": true
     },
@@ -53,7 +53,7 @@
         "This animation leaves the audience the questions regarding the future we are shaping to our planet and the less fortunate ones"
       ],
       "leading": 1.533,
-      "frame": [522, 1147, 480, 506],
+      "frame": [522, 1127, 480, 506],
       "layer": 9,
       "phoneOrder": 2,
       "phoneParagraphs": [
@@ -77,6 +77,7 @@
     }
   ],
   "draggableCategory": true,
+  "categoryRight": true,
   "phoneLayout": {
     "height": 2653,
     "heading": {

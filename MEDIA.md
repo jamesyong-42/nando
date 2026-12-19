@@ -1,6 +1,6 @@
 # Portfolio media library
 
-24 case studies · 356 site files · 13 of 23 full films on disk
+24 case studies · 387 site files · 15 of 27 full films on disk
 
 Image and poster counts include responsive renditions. Each case study and its homepage previews reference the same library. The source archive preserves the published image files and individual sequence frames for editing.
 
@@ -17,20 +17,20 @@ Image and poster counts include responsive renditions. Each case study and its h
 | [Sensorial Awakening](public/media/projects/lor_awakeningsenses/) | 2 | 5 | 2 | 1 | [Sources](media-sources/projects/lor_awakeningsenses/) |
 | [Monolith Project](public/media/projects/monolithproject/) | 5 | 12 | 5 | 1 | [Sources](media-sources/projects/monolithproject/) |
 | [Pocket Mustang](public/media/projects/pocketmustang/) | 10 | 9 | 5 | 1 | [Sources](media-sources/projects/pocketmustang/) |
-| [Micro Universe](public/media/projects/microuniverse/) | 2 | 5 | 2 | 1 | [Sources](media-sources/projects/microuniverse/) |
-| [Moonments](public/media/projects/moonments/) | 19 | 6 | 2 | 1 | [Sources](media-sources/projects/moonments/) |
+| [Micro Universe](public/media/projects/microuniverse/) | 2 | 6 | 3 | 1 | [Sources](media-sources/projects/microuniverse/) |
+| [Moonments](public/media/projects/moonments/) | 19 | 7 | 3 | 1 | [Sources](media-sources/projects/moonments/) |
 | [BMW M Series](public/media/projects/bmwmseries/) | 11 | 3 | 2 | 0 | [Sources](media-sources/projects/bmwmseries/) |
-| [Find Your Wonderful](public/media/projects/findyourwonderful/) | 4 | 6 | 4 | 1 | [Sources](media-sources/projects/findyourwonderful/) |
-| [The Science of Tough](public/media/projects/scienceoftough/) | 8 | 6 | 0 | 0 | [Sources](media-sources/projects/scienceoftough/) |
+| [Find Your Wonderful](public/media/projects/findyourwonderful/) | 4 | 7 | 4 | 3 | [Sources](media-sources/projects/findyourwonderful/) |
+| [The Science of Tough](public/media/projects/scienceoftough/) | 16 | 11 | 1 | 0 | [Sources](media-sources/projects/scienceoftough/) |
 | [First of Many](public/media/projects/firstofmany/) | 6 | 1 | 1 | 0 | [Sources](media-sources/projects/firstofmany/) |
 | [A380 ‘Follow Me’](public/media/projects/followme/) | 16 | 0 | 0 | 0 | [Sources](media-sources/projects/followme/) |
 | [Incoming Notification](public/media/projects/incomingnotification/) | 20 | 6 | 3 | 0 | [Sources](media-sources/projects/incomingnotification/) |
-| [Kids Happy, Mom Don’t Worry](public/media/projects/haiermien/) | 8 | 0 | 0 | 0 | [Sources](media-sources/projects/haiermien/) |
+| [Kids Happy, Mom Don’t Worry](public/media/projects/haiermien/) | 12 | 0 | 0 | 0 | [Sources](media-sources/projects/haiermien/) |
 | [The Battle of Brain vs Brawn](public/media/projects/brainversusbrawn/) | 4 | 2 | 1 | 0 | [Sources](media-sources/projects/brainversusbrawn/) |
 | [Monsters](public/media/projects/devildetails/) | 8 | 0 | 0 | 0 | [Sources](media-sources/projects/devildetails/) |
-| [More of Less](public/media/projects/moreofless/) | 4 | 2 | 0 | 1 | [Sources](media-sources/projects/moreofless/) |
-| [Extraordinary Everyday](public/media/projects/extraordinaryeveryday/) | 8 | 8 | 0 | 1 | [Sources](media-sources/projects/extraordinaryeveryday/) |
-| [Extraordinary Fractions](public/media/projects/extraordinaryfractions/) | 16 | 6 | 0 | 0 | [Sources](media-sources/projects/extraordinaryfractions/) |
+| [More of Less](public/media/projects/moreofless/) | 4 | 3 | 1 | 1 | [Sources](media-sources/projects/moreofless/) |
+| [Extraordinary Everyday](public/media/projects/extraordinaryeveryday/) | 8 | 9 | 1 | 1 | [Sources](media-sources/projects/extraordinaryeveryday/) |
+| [Extraordinary Fractions](public/media/projects/extraordinaryfractions/) | 16 | 7 | 1 | 0 | [Sources](media-sources/projects/extraordinaryfractions/) |
 | [Wonderful Mixes](public/media/projects/wonderful-mixes/) | 3 | 2 | 0 | 1 | [Sources](media-sources/projects/wonderful-mixes/) |
 | [Intro](public/media/site/intro/) | 1 | 0 | 0 | 0 | Stored with site files |
 | [Portfolio identity](public/media/site/identity/) | 1 | 0 | 0 | 0 | [Sources](media-sources/site/identity/) |
@@ -53,9 +53,13 @@ Each Vimeo link identifies the original portfolio film. The file column opens th
 | Micro Universe | [WE MicroUniverse](https://vimeo.com/394864890) | [MP4](public/media/projects/microuniverse/videos/films/micro-universe.mp4) | 1080 × 608, 1:50 | [Publisher file](https://nandocorrea.com/wp-content/uploads/2020/03/MicroUniverse_VideCase.mp4) |
 | Moonments | [Tencent Moonments](https://vimeo.com/394863744) | [MP4](public/media/projects/moonments/videos/films/tencent-moonments.mp4) | 1920 × 1080, 1:55 | [Publisher file](https://nandocorrea.com/wp-content/uploads/2020/03/Moonments_videocase.mp4) |
 | Find Your Wonderful | [find your wonderful](https://vimeo.com/1247708968) | [MP4](public/media/projects/findyourwonderful/videos/films/find-your-wonderful.mp4) | 1920 × 1080, 0:30 | Vimeo download |
+| Find Your Wonderful | Film | [MP4](public/media/projects/findyourwonderful/videos/films/jacobs-stories-ladybird-9x16-eu-black-opt.mp4) | 1080 × 1080, 0:10 | Local file |
+| Find Your Wonderful | Film | [MP4](public/media/projects/findyourwonderful/videos/films/jacobs-stories-dog-9x16-eu-opt.mp4) | 1080 × 1080, 0:10 | Local file |
 | The Science of Tough | [The Science Of Tough - Intro](https://vimeo.com/480213441) | Vimeo embed | — | — |
 | The Science of Tough | [Science of Tough Episode 1 - Heavy Drop](https://vimeo.com/315407993) | Vimeo embed | — | — |
 | The Science of Tough | [Science of Tough Episode 2 - Tough Towing](https://vimeo.com/315406436) | Vimeo embed | — | — |
+| The Science of Tough | [Science Of Tough Episode 4 - 24h Endurance](https://vimeo.com/480215289) | Vimeo embed | — | — |
+| The Science of Tough | [Science of Tough Episode 3 - Deep Water](https://vimeo.com/480208687) | Vimeo embed | — | — |
 | More of Less | [Airbnb_MoreOfLess](https://vimeo.com/316772981) | [MP4](public/media/projects/moreofless/videos/films/airbnb-more-of-less.mp4) | 1920 × 1080, 0:45 | [Publisher file](https://nandocorrea.com/wp-content/uploads/2020/03/Airbnb_MoreOfLess_Reduced.mp4) |
 | Extraordinary Everyday | [FORD EVEREST MOONROOF TVC](https://vimeo.com/318187493) | Vimeo embed | — | — |
 | Extraordinary Everyday | [FORD EVEREST E-BRAKES TVC](https://vimeo.com/318187233) | Vimeo embed | — | — |
@@ -76,6 +80,8 @@ Save each browser-ready MP4 under its reserved path. Create the folder if needed
 | 480213441 | `public/media/projects/scienceoftough/videos/films/the-science-of-tough-intro.mp4` |
 | 315407993 | `public/media/projects/scienceoftough/videos/films/the-science-of-tough-01-heavy-drop.mp4` |
 | 315406436 | `public/media/projects/scienceoftough/videos/films/the-science-of-tough-02-tough-towing.mp4` |
+| 480215289 | Set src in the project file |
+| 480208687 | Set src in the project file |
 | 318187493 | `public/media/projects/extraordinaryeveryday/videos/films/ford-everest-moonroof.mp4` |
 | 318187233 | `public/media/projects/extraordinaryeveryday/videos/films/ford-everest-emergency-brakes.mp4` |
 | 318187445 | `public/media/projects/extraordinaryeveryday/videos/films/ford-everest-hands-free-liftgate.mp4` |
@@ -88,5 +94,6 @@ Save each browser-ready MP4 under its reserved path. Create the folder if needed
 The [source index](media-sources/index.json) matches each archived image to its web rendition and published source. The [BMW frame sequence](media-sources/projects/bmwf06/frames/) contains 300 individually editable JPEGs in playback order.
 
 - [Sound indicator (the original's animated icon)](media-sources/site/identity/animations/sound-indicator.lottie) · Retired from the published portfolio
+- [Poster of the Find Your Wonderful social cut (the clip was taken off the page in the editor)](media-sources/projects/findyourwonderful/posters/social-cut.jpg) · Retired from the published portfolio
 
 Run `pnpm media:catalog` after changing files or content to refresh this catalog. Run `pnpm media:check` to check references, video files, archived sources and catalog consistency.

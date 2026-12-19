@@ -13,17 +13,18 @@
     "ADCN AWARD – Silver (Culture)",
     "Adage - Featured"
   ],
-  "rules": [1423.0, 1543.43, 1663.43, 1784.43, 1905.43],
+  "rules": [1423, 1543.43, 1663.43, 1784.43, 1905.43],
   "panels": [
     {
       "type": "image",
       "src": "/media/projects/loveyourballs/images/snowball-closeup.webp",
       "alt": "Gloved hands hold a snowball in the campaign film artwork.",
-      "crop": [10.962, 0.0, 78.076, 87.207],
+      "crop": [10.962, 0, 78.076, 87.207],
       "frame": [-5, 480, 1034, 720],
       "layer": 9,
       "motion": {
         "y": -60,
+        "fromScale": 120,
         "speed": 0.2
       },
       "phoneOrder": 1,
@@ -68,6 +69,7 @@
       "layer": 12,
       "motion": {
         "y": -20,
+        "fromScale": 105,
         "speed": 0.1
       },
       "phoneOrder": 3,
@@ -101,6 +103,7 @@
       "layer": 13,
       "motion": {
         "y": -20,
+        "fromScale": 105,
         "speed": 0.1
       },
       "phoneOrder": 5,
@@ -139,6 +142,7 @@
       "layer": 14,
       "motion": {
         "y": -20,
+        "fromScale": 105,
         "speed": 0.1
       },
       "phoneOrder": 7,

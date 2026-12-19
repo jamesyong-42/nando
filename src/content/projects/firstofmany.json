@@ -5,6 +5,13 @@
   "category": "Campaign",
   "credits": ["agency. Gtb", "my role. Creative Direction/ Art Direction/ Design"],
   "height": 3630,
+  "blocks": [
+    {
+      "frame": [-2, 997, 1028, 968],
+      "color": "#e0e4e7",
+      "layer": 3
+    }
+  ],
   "panels": [
     {
       "type": "image",
@@ -41,7 +48,7 @@
       "phoneOrder": 2,
       "phoneFrame": [20, 1126.14, 280, 368],
       "phoneLayer": 4,
-      "phoneLeading": 1.5333
+      "phoneLeading": 1.533
     },
     {
       "type": "image",
@@ -61,7 +68,9 @@
       "motion": {
         "y": -20,
         "scale": 55,
-        "speed": 0.2
+        "fromScale": 110,
+        "speed": 0.2,
+        "at": "top"
       },
       "phoneOrder": 4,
       "phoneFrame": [20, 1775.22, 281, 396.4],
@@ -94,7 +103,15 @@
       "alt": "",
       "frame": [-4.5, 3051, 1033, 581],
       "layer": 8,
-      "phoneFrame": [16, 2269, 288, 162]
+      "motion": {
+        "fromScale": 110,
+        "speed": 0.3
+      },
+      "phoneFrame": [16, 2269, 288, 162],
+      "phoneMotion": {
+        "fromScale": 110,
+        "speed": 0.3
+      }
     }
   ],
   "phoneLayout": {

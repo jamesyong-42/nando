@@ -11,7 +11,7 @@
     "D&AD – Shortlist (Direct/Event)",
     "ADCN – Bronze (Experiential)"
   ],
-  "rules": [1123.0, 1243.43, 1363.43, 1484.43, 1605.43],
+  "rules": [1123, 1243.43, 1363.43, 1484.43, 1605.43],
   "panels": [
     {
       "type": "film",
@@ -39,7 +39,8 @@
       "layer": 8,
       "motion": {
         "y": -45,
-        "speed": 0.3
+        "speed": 0.3,
+        "at": "center"
       },
       "phoneOrder": 2,
       "phoneParagraphs": [
@@ -74,7 +75,7 @@
       "type": "image",
       "src": "/media/projects/showroomonice/images/chair-and-price-tag.webp",
       "alt": "A price tag hangs from a wooden chair on the ice.",
-      "crop": [10.625, 0.0, 78.812, 100.0],
+      "crop": [10.625, 0, 78.812, 100],
       "frame": [354, 1800, 652, 540],
       "layer": 10,
       "motion": {
@@ -82,7 +83,7 @@
         "speed": 0.2
       },
       "phoneOrder": 4,
-      "phoneCrop": [8.938, 23.851, 44.0, 76.054],
+      "phoneCrop": [8.938, 23.851, 44, 76.054],
       "phoneFrame": [0, 2769, 320, 361],
       "phoneLayer": 10,
       "phoneMotion": {
@@ -114,7 +115,7 @@
       "type": "image",
       "src": "/media/projects/showroomonice/images/chair-and-price-tag.webp",
       "alt": "A wooden chair displayed with its retail tag on the ice.",
-      "crop": [6.5, 0.0, 87.0, 100.0],
+      "crop": [6.5, 0, 87, 100],
       "frame": [522, 2363, 480, 360],
       "layer": 12,
       "motion": {
@@ -122,7 +123,7 @@
         "speed": 0.1
       },
       "phoneOrder": 6,
-      "phoneCrop": [6.5, 3.161, 87.0, 93.774],
+      "phoneCrop": [6.5, 3.161, 87, 93.774],
       "phoneFrame": [0, 3519, 320, 225],
       "phoneLayer": 12,
       "phoneMotion": {

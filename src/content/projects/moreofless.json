@@ -48,10 +48,18 @@
       "layer": 7,
       "motion": {
         "y": -30,
-        "speed": 0.2
+        "speed": 0.2,
+        "at": "center",
+        "fade": true
       },
       "phoneFrame": [103, 1984, 114, 444],
       "phoneLayer": 7,
+      "phoneMotion": {
+        "y": -30,
+        "speed": 0.2,
+        "at": "center",
+        "fade": true
+      },
       "phoneOrder": 3
     },
     {
@@ -63,10 +71,18 @@
       "layer": 8,
       "motion": {
         "y": -30,
-        "speed": 0.2
+        "speed": 0.2,
+        "at": "center",
+        "fade": true
       },
       "phoneFrame": [103, 2336, 114, 444],
       "phoneLayer": 8,
+      "phoneMotion": {
+        "y": -30,
+        "speed": 0.2,
+        "at": "center",
+        "fade": true
+      },
       "phoneOrder": 4
     },
     {
@@ -78,10 +94,18 @@
       "layer": 9,
       "motion": {
         "y": -30,
-        "speed": 0.2
+        "speed": 0.2,
+        "at": "center",
+        "fade": true
       },
       "phoneFrame": [103, 2651, 114, 444],
       "phoneLayer": 9,
+      "phoneMotion": {
+        "y": -30,
+        "speed": 0.2,
+        "at": "center",
+        "fade": true
+      },
       "phoneOrder": 5
     },
     {
@@ -93,10 +117,18 @@
       "layer": 10,
       "motion": {
         "y": -30,
-        "speed": 0.2
+        "speed": 0.2,
+        "at": "center",
+        "fade": true
       },
       "phoneFrame": [103, 3199, 114, 444],
       "phoneLayer": 10,
+      "phoneMotion": {
+        "y": -30,
+        "speed": 0.2,
+        "at": "center",
+        "fade": true
+      },
       "phoneOrder": 6
     },
     {

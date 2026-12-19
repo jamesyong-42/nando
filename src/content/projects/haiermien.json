@@ -4,7 +4,7 @@
   "client": "Haiermian",
   "category": "Campaign",
   "credits": ["agency. Interone", "my role. Creative Direction / Art Direction/ Illustration"],
-  "height": 4515,
+  "height": 5703,
   "panels": [
     {
       "type": "image",
@@ -19,7 +19,8 @@
       "phoneMotion": {
         "scale": 68,
         "fromScale": 110,
-        "speed": 0.4
+        "speed": 0.4,
+        "at": "center"
       }
     },
     {
@@ -36,7 +37,10 @@
       },
       "phoneOrder": 2,
       "phoneFrame": [20, 1012, 280, 744],
-      "phoneLayer": 3
+      "phoneLayer": 3,
+      "phoneParagraphs": [
+        "Developed for our winning Haiermian pitch around the idea \"Kids happy, Moms don't worry!\", this work included an unbriefed mascot redesign.\n\n\nSpotting an opportunity during the pitch, I proposed redesigning the brand’s existing mascots, by simplifying them into a cleaner, softer style that instantly communicates comfort and care."
+      ]
     },
     {
       "type": "image",
@@ -56,15 +60,16 @@
       "phoneMotion": {
         "scale": 90,
         "fromScale": 110,
-        "speed": 0.4
+        "speed": 0.4,
+        "at": "center"
       }
     },
     {
       "type": "image",
       "src": "/media/projects/haiermien/images/illustrated-companions.webp",
       "alt": "A child surrounded by soft yellow and brown illustrated characters.",
-      "frame": [184, 3300, 656, 465],
-      "layer": 6,
+      "frame": [184, 3838.4, 656, 465],
+      "layer": 8,
       "phoneOrder": 4,
       "phoneFrame": [0, 2553, 320, 226],
       "phoneLayer": 6,
@@ -74,8 +79,8 @@
       "type": "image",
       "src": "/media/projects/haiermien/images/blue-scene.webp",
       "alt": "The campaign’s illustrated characters surrounding a child in a blue scene.",
-      "frame": [184, 3826, 656, 465],
-      "layer": 7,
+      "frame": [184, 4364.4, 656, 465],
+      "layer": 9,
       "phoneOrder": 5,
       "phoneFrame": [0, 2840, 320, 226],
       "phoneLayer": 7,
@@ -88,13 +93,14 @@
       ],
       "size": 9,
       "leading": 1,
-      "frame": [184, 4302, 656, 18],
-      "layer": 8,
+      "frame": [184, 4840.4, 656, 18],
+      "layer": 10,
       "phoneOrder": 6,
       "phoneFrame": [20, 3081, 280, 27],
       "phoneLayer": 8,
       "phoneSize": 9,
-      "phoneLeading": 1
+      "phoneLeading": 1,
+      "note": true
     },
     {
       "type": "copy",
@@ -108,9 +114,25 @@
         "y": 60,
         "speed": 0.2
       },
-      "phoneOrder": 2,
-      "phoneFrame": [20, 1012, 280, 744],
-      "phoneLayer": 3
+      "desktopOnly": true
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/haiermien/images/plush-mascots-at-home.webp",
+      "alt": "The redesigned mascots as plush toys on a living-room rug, a mother and child playing behind them.",
+      "crop": [12.174, 7.715, 87.826, 87.793],
+      "frame": [-7, 3056.31, 1039, 692],
+      "layer": 5,
+      "desktopOnly": true
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/haiermien/images/plush-mascots-group.webp",
+      "alt": "The redesigned mascots as plush toys, gathered in warm sunlight.",
+      "crop": [3.418, 0, 93.164, 100],
+      "frame": [-2, 4555.25, 1030, 1105],
+      "layer": 4,
+      "desktopOnly": true
     }
   ],
   "phoneLayout": {

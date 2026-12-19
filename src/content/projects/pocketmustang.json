@@ -186,6 +186,7 @@
       "motion": {
         "x": -335,
         "y": 210,
+        "fromRotate": -5,
         "speed": 1
       },
       "phoneOrder": 12,
@@ -209,6 +210,7 @@
       "motion": {
         "x": 335,
         "y": -235,
+        "fromRotate": -5,
         "speed": 1
       },
       "phoneOrder": 13,
@@ -229,6 +231,11 @@
       "alt": "Mustang poster with angular red lettering and a miniature car.",
       "frame": [355, 4110, 316, 447],
       "layer": 12,
+      "motion": {
+        "fromScale": 120,
+        "fromRotate": -3,
+        "speed": 1
+      },
       "phoneOrder": 14,
       "phoneFrame": [19, 6223.25, 283, 400.01],
       "phoneLayer": 12,
@@ -249,6 +256,7 @@
       "layer": 9,
       "motion": {
         "y": -120,
+        "fromScale": 130,
         "speed": 0.1
       },
       "phoneOrder": 15,

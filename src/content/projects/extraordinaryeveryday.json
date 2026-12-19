@@ -59,6 +59,10 @@
       },
       "phoneFrame": [10, 2130, 300, 162],
       "phoneLayer": 11,
+      "phoneMotion": {
+        "y": -100,
+        "speed": 0.2
+      },
       "phoneCrop": [0, 0.377, 99.896, 97.552],
       "phoneOrder": 4
     },
@@ -75,6 +79,10 @@
       },
       "phoneFrame": [10, 2335, 300, 162],
       "phoneLayer": 12,
+      "phoneMotion": {
+        "y": -100,
+        "speed": 0.2
+      },
       "phoneCrop": [9.115, 0.428, 89.375, 99.251],
       "phoneOrder": 5
     },

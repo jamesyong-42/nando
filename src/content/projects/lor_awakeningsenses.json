@@ -3,10 +3,11 @@
   "title": "Sensorial Awakening",
   "client": "L'OR",
   "category": "Campaign",
+  "categoryRight": true,
   "credits": ["agency. Wunderman Thompson", "my role. Creative Direction & Art Director"],
   "height": 2828,
   "titleBreaks": ["SENSORIAL", "AWAKENING"],
-  "rules": [1123.0, 1243.43, 1363.43, 1484.43, 1605.43],
+  "rules": [1123, 1243.43, 1363.43, 1484.43, 1605.43],
   "panels": [
     {
       "type": "film",
@@ -75,10 +76,14 @@
       "alt": "Gold-toned L’OR film poster with a close-up of the performer.",
       "frame": [352, 1944, 318, 492],
       "layer": 15,
+      "motion": {
+        "fromScale": 125,
+        "speed": 0.8
+      },
       "phoneOrder": 5,
       "phoneFrame": [20, 2155, 280, 433],
       "phoneLayer": 15,
-      "phoneCrop": [0.081, 0.0, 99.919, 99.948],
+      "phoneCrop": [0.081, 0, 99.919, 99.948],
       "phoneMotion": {
         "fromScale": 125,
         "speed": 0.8

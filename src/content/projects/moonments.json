@@ -3,8 +3,16 @@
   "title": "Moonments",
   "client": "Tencent Wechat",
   "category": "Interact",
+  "categoryRight": true,
   "credits": ["agency. StinkStudios", "my role. Creative Direction/ Art Direction/ UX/ UI"],
-  "height": 3900,
+  "height": 3729,
+  "blocks": [
+    {
+      "frame": [-2, 997, 1028, 968],
+      "color": "#e0e4e7",
+      "layer": 6
+    }
+  ],
   "awards": [
     "FWA - Site Of The Day",
     "ONE SHOW - Merit on Digital Craft",
@@ -95,18 +103,20 @@
       "motion": {
         "x": -815,
         "speed": 0.3,
-        "offset": -110
+        "offset": -110,
+        "ease": "out"
       },
       "phoneOrder": 11,
-      "phoneCrop": [0.0, 5.272, 100.0, 89.456],
+      "phoneCrop": [0, 5.272, 100, 89.456],
       "phoneFrame": [1407, 3336, 257, 409],
       "phoneLayer": 25,
       "phoneMotion": {
         "x": -815,
         "speed": 0.3,
-        "offset": -110
+        "offset": -110,
+        "ease": "out"
       },
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "image",
@@ -117,18 +127,20 @@
       "motion": {
         "x": -815,
         "speed": 0.3,
-        "offset": -110
+        "offset": -111,
+        "ease": "out"
       },
       "phoneOrder": 6,
-      "phoneCrop": [0.0, 5.078, 100.0, 89.805],
+      "phoneCrop": [0, 5.078, 100, 89.805],
       "phoneFrame": [20, 3336, 256, 409],
       "phoneLayer": 20,
       "phoneMotion": {
         "x": -815,
         "speed": 0.3,
-        "offset": -110
+        "offset": -110,
+        "ease": "out"
       },
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "image",
@@ -139,18 +151,20 @@
       "motion": {
         "x": -815,
         "speed": 0.3,
-        "offset": -110
+        "offset": -111,
+        "ease": "out"
       },
       "phoneOrder": 7,
-      "phoneCrop": [0.0, 5.097, 100.0, 89.806],
+      "phoneCrop": [0, 5.097, 100, 89.806],
       "phoneFrame": [298, 3336, 256, 409],
       "phoneLayer": 21,
       "phoneMotion": {
         "x": -815,
         "speed": 0.3,
-        "offset": -110
+        "offset": -110,
+        "ease": "out"
       },
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "image",
@@ -161,18 +175,20 @@
       "motion": {
         "x": -815,
         "speed": 0.3,
-        "offset": -110
+        "offset": -111,
+        "ease": "out"
       },
       "phoneOrder": 8,
-      "phoneCrop": [0.0, 5.097, 100.0, 89.806],
+      "phoneCrop": [0, 5.097, 100, 89.806],
       "phoneFrame": [575, 3336, 256, 409],
       "phoneLayer": 22,
       "phoneMotion": {
         "x": -815,
         "speed": 0.3,
-        "offset": -110
+        "offset": -110,
+        "ease": "out"
       },
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "image",
@@ -183,18 +199,20 @@
       "motion": {
         "x": -815,
         "speed": 0.3,
-        "offset": -110
+        "offset": -111,
+        "ease": "out"
       },
       "phoneOrder": 9,
-      "phoneCrop": [0.0, 5.097, 100.0, 89.806],
+      "phoneCrop": [0, 5.097, 100, 89.806],
       "phoneFrame": [853, 3336, 256, 409],
       "phoneLayer": 23,
       "phoneMotion": {
         "x": -815,
         "speed": 0.3,
-        "offset": -110
+        "offset": -110,
+        "ease": "out"
       },
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "image",
@@ -205,18 +223,20 @@
       "motion": {
         "x": -815,
         "speed": 0.3,
-        "offset": -110
+        "offset": -111,
+        "ease": "out"
       },
       "phoneOrder": 10,
-      "phoneCrop": [0.0, 5.097, 100.0, 89.806],
+      "phoneCrop": [0, 5.097, 100, 89.806],
       "phoneFrame": [1131, 3336, 256, 409],
       "phoneLayer": 24,
       "phoneMotion": {
         "x": -815,
         "speed": 0.3,
-        "offset": -110
+        "offset": -110,
+        "ease": "out"
       },
-      "crop": [0.0, 0.0, 100.0, 100.0]
+      "crop": [0, 0, 100, 100]
     },
     {
       "type": "clip",
@@ -226,7 +246,7 @@
       "autoplay": true,
       "muted": true,
       "poster": "/media/projects/moonments/posters/towers-scene.webp",
-      "frame": [-2, 2524, 1028, 467],
+      "frame": [185, 2524, 652, 296],
       "layer": 4,
       "phoneOrder": 5,
       "phoneFrame": [0, 2646, 640, 290],
@@ -236,8 +256,8 @@
       "type": "image",
       "src": "/media/projects/moonments/images/moonments-wordmark.webp",
       "alt": "The moon over a mountain ridge, with the Moonments wordmark.",
-      "crop": [0.0, 2.161, 100.0, 95.679],
-      "frame": [0, 3171, 1028, 584],
+      "crop": [0, 2.161, 100, 95.679],
+      "frame": [0, 3000, 1028, 584],
       "layer": 16,
       "motion": {
         "y": -19,
@@ -266,7 +286,7 @@
       ],
       "label": "Moonments — image gallery",
       "interval": 3,
-      "frame": [670, 3240, 194, 351],
+      "frame": [670, 3069, 194, 351],
       "layer": 17,
       "motion": {
         "y": 20,

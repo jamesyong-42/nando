@@ -4,7 +4,7 @@
   "client": "Ford",
   "category": "Campaign",
   "credits": ["agency. Gtb", "my role. Creative Direction/ Art Direction/ Design"],
-  "height": 3079,
+  "height": 5383,
   "awards": [
     "EFFIE - Finalist APAC",
     "MFA - Grand Prix (Best Demonstration of Long-term Results)",
@@ -32,22 +32,30 @@
       "vimeo": "315407993",
       "label": "Science of Tough Episode 1 - Heavy Drop",
       "poster": "/media/projects/scienceoftough/posters/film-science-of-tough-episode-1-heavy-drop.webp",
-      "frame": [18, 1080, 484, 283],
-      "layer": 6,
+      "frame": [102, 1500, 589, 333],
+      "layer": 5,
+      "motion": {
+        "y": -30,
+        "speed": 0.3
+      },
       "phoneOrder": 2,
       "autoplay": true,
       "loop": true,
       "src": "/media/projects/scienceoftough/videos/films/the-science-of-tough-01-heavy-drop.mp4",
       "duration": 206,
       "phoneFrame": [0, 1314, 320, 187],
-      "phoneLayer": 4
+      "phoneLayer": 4,
+      "phoneMotion": {
+        "y": -30,
+        "speed": 0.3
+      }
     },
     {
       "type": "copy",
       "paragraphs": ["Long-form online series, proving the tough truck is done smarter."],
       "leading": 1.533,
-      "frame": [522, 1246, 484, 92],
-      "layer": 5,
+      "frame": [522, 1155, 484, 92],
+      "layer": 4,
       "motion": {
         "y": 66,
         "speed": 0.2
@@ -61,15 +69,23 @@
       "vimeo": "315406436",
       "label": "Science of Tough Episode 2 - Tough Towing",
       "poster": "/media/projects/scienceoftough/posters/film-science-of-tough-episode-2-tough-towing.webp",
-      "frame": [18, 1397, 484, 283],
-      "layer": 7,
+      "frame": [351, 2442, 591, 331],
+      "layer": 6,
+      "motion": {
+        "y": -30,
+        "speed": 0.3
+      },
       "phoneOrder": 4,
       "autoplay": true,
       "loop": true,
       "src": "/media/projects/scienceoftough/videos/films/the-science-of-tough-02-tough-towing.mp4",
       "duration": 206,
       "phoneFrame": [0, 1921, 320, 187],
-      "phoneLayer": 5
+      "phoneLayer": 5,
+      "phoneMotion": {
+        "y": -30,
+        "speed": 0.3
+      }
     },
     {
       "type": "image",
@@ -81,7 +97,8 @@
       "phoneOrder": 5,
       "phoneCrop": [2.621, 3.121, 94.758, 93.759],
       "phoneFrame": [0, 2168, 320, 225],
-      "phoneLayer": 6
+      "phoneLayer": 6,
+      "phoneOnly": true
     },
     {
       "type": "image",
@@ -91,7 +108,8 @@
       "layer": 2,
       "phoneOrder": 6,
       "phoneFrame": [0, 2413, 320, 225],
-      "phoneLayer": 7
+      "phoneLayer": 7,
+      "phoneOnly": true
     },
     {
       "type": "image",
@@ -103,7 +121,8 @@
       "phoneOrder": 7,
       "phoneCrop": [2.419, 3.107, 95.161, 93.785],
       "phoneFrame": [0, 2658, 320, 225],
-      "phoneLayer": 8
+      "phoneLayer": 8,
+      "phoneOnly": true
     },
     {
       "type": "image",
@@ -115,11 +134,85 @@
       "phoneOrder": 8,
       "phoneCrop": [2.823, 3.276, 94.355, 93.305],
       "phoneFrame": [0, 2903, 320, 225],
-      "phoneLayer": 9
+      "phoneLayer": 9,
+      "phoneOnly": true
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/scienceoftough/images/heavy-drop-board-held.webp",
+      "alt": "A worker holds up the Heavy Drop storyboard: the payload, drop height and suspension figures of the first episode.",
+      "frame": [-5, 1573, 1034, 689],
+      "layer": 3,
+      "desktopOnly": true
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/scienceoftough/images/tough-towing-board-on-site.webp",
+      "alt": "The Tough Towing storyboard lies on wet ground beside work gloves and a pen.",
+      "crop": [0, 3.76, 100, 92.725],
+      "frame": [-5, 2495, 1032, 638],
+      "layer": 1,
+      "desktopOnly": true
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/scienceoftough/images/endurance-board-held.webp",
+      "alt": "A worker holds up the 24h Endurance storyboard at night.",
+      "crop": [7.031, 6.396, 85.97, 87.207],
+      "frame": [-5, 3373, 1032, 698],
+      "layer": 2,
+      "motion": {
+        "y": 10,
+        "speed": 1
+      },
+      "desktopOnly": true
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/scienceoftough/images/deep-water-board-on-site.webp",
+      "alt": "The Deep Water storyboard lies on a steel plate at the water’s edge.",
+      "crop": [0, 12.933, 100, 84.397],
+      "frame": [-5, 4251, 1034, 698],
+      "layer": 18,
+      "motion": {
+        "y": 10,
+        "speed": 1
+      },
+      "desktopOnly": true
+    },
+    {
+      "type": "film",
+      "vimeo": "480215289",
+      "label": "Science Of Tough Episode 4 - 24h Endurance",
+      "poster": "/media/projects/scienceoftough/posters/film-science-of-tough-episode-4-24h-endurance.webp",
+      "frame": [48, 3313, 591, 331],
+      "layer": 17,
+      "motion": {
+        "y": -30,
+        "speed": 0.3
+      },
+      "duration": 138,
+      "phoneFrame": [0, 3148, 320, 187],
+      "phoneLayer": 17
+    },
+    {
+      "type": "film",
+      "vimeo": "480208687",
+      "label": "Science of Tough Episode 3 - Deep Water",
+      "poster": "/media/projects/scienceoftough/posters/film-science-of-tough-episode-3-deep-water.webp",
+      "frame": [48, 4687, 591, 331],
+      "layer": 19,
+      "motion": {
+        "y": -30,
+        "speed": 0.3
+      },
+      "duration": 132,
+      "phoneFrame": [0, 3355, 320, 187],
+      "phoneLayer": 19
     }
   ],
   "phoneLayout": {
-    "height": 3190,
+    "height": 3577,
     "heading": {
       "frame": [-89, 268, 502, 120],
       "ink": [77, 467],

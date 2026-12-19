@@ -31,6 +31,10 @@
       },
       "phoneFrame": [20, 2733, 280, 151],
       "phoneLayer": 13,
+      "phoneMotion": {
+        "y": -50,
+        "speed": 0.2
+      },
       "phoneCrop": [0, 2.037, 100, 95.833],
       "phoneOrder": 5
     },
@@ -47,6 +51,10 @@
       },
       "phoneFrame": [20, 2961, 280, 151],
       "phoneLayer": 12,
+      "phoneMotion": {
+        "y": -50,
+        "speed": 0.2
+      },
       "phoneCrop": [0, 2.037, 100, 95.833],
       "phoneOrder": 6
     },
@@ -57,8 +65,17 @@
       "crop": [0, 3.784, 100, 92.431],
       "frame": [-2, 2067, 1028, 533],
       "layer": 5,
+      "motion": {
+        "fromScale": 110,
+        "speed": 0.2,
+        "at": "center"
+      },
       "phoneFrame": [20, 3188, 280, 145],
       "phoneLayer": 7,
+      "phoneMotion": {
+        "y": -50,
+        "speed": 0.2
+      },
       "phoneCrop": [0.104, 3.993, 99.792, 92.108],
       "phoneOrder": 7
     },
@@ -157,7 +174,7 @@
       ],
       "frame": [522, 1365, 480, 130],
       "layer": 14,
-      "phoneFrame": [16, 4439, 288, 24]
+      "desktopOnly": true
     },
     {
       "type": "copy",
@@ -166,12 +183,16 @@
       ],
       "frame": [522, 1196, 480, 97],
       "layer": 15,
-      "phoneFrame": [24, 4447, 288, 24]
+      "phoneFrame": [20, 2198, 280, 465],
+      "phoneParagraphs": [
+        "Long-form series showcasing\nFord Everest's best features happening in a fraction of time.\n\nWe dive into the tech working behind the scenes during an emergency brake, climbing tough terrain, and crossing a river."
+      ],
+      "phoneLayer": 4
     }
   ],
   "draggableCategory": true,
   "phoneLayout": {
-    "height": 4511,
+    "height": 4508,
     "heading": {
       "frame": [-93, 272, 510, 120],
       "ink": [77, 580],

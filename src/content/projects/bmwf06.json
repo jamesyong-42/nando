@@ -82,7 +82,8 @@
       "layer": 12,
       "motion": {
         "y": -145,
-        "speed": 0.2
+        "speed": 0.2,
+        "offset": -292
       },
       "phoneOrder": 5,
       "phoneCrop": [0, 9.121, 100, 81.841],
@@ -102,7 +103,8 @@
       "layer": 14,
       "motion": {
         "y": -179,
-        "speed": 0.2
+        "speed": 0.2,
+        "offset": -292
       },
       "phoneOrder": 6,
       "phoneCrop": [0, 9.623, 99.896, 80.753],
@@ -122,7 +124,8 @@
       "layer": 13,
       "motion": {
         "y": -179,
-        "speed": 0.2
+        "speed": 0.2,
+        "offset": -578
       },
       "phoneOrder": 7,
       "phoneCrop": [0, 9.121, 100, 81.757],
@@ -142,7 +145,8 @@
       "layer": 10,
       "motion": {
         "y": -145,
-        "speed": 0.2
+        "speed": 0.2,
+        "offset": -579
       },
       "phoneOrder": 8,
       "phoneCrop": [0, 9.456, 100, 81.255],

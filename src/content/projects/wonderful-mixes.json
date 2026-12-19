@@ -39,7 +39,7 @@
         "Rolled out across multiple markets, this campaign turned universal generational debates on social media into a relatable cross-border joke, proving that no matter your age or country, everyone agrees on the perfect 3-in-1 mix."
       ],
       "leading": 1.533,
-      "frame": [522, 1140, 487, 468],
+      "frame": [522, 1190, 487, 368],
       "layer": 3,
       "motion": {
         "y": 60,
@@ -53,7 +53,7 @@
       "type": "copy",
       "paragraphs": ["'Some combos divide us.\nJacobs\n3-in-1 unites!'"],
       "size": 80,
-      "leading": 1.0625,
+      "leading": 1.062,
       "pullquote": true,
       "frame": [15, 1140, 487, 510],
       "layer": 11,

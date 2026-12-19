@@ -54,7 +54,9 @@
       "layer": 6,
       "motion": {
         "y": 30,
-        "speed": 0.2
+        "fromScale": 110,
+        "speed": 0.2,
+        "fade": true
       },
       "phoneOrder": 3,
       "phoneFrame": [0, 1690, 320, 188],
@@ -63,7 +65,8 @@
       "phoneMotion": {
         "y": 30,
         "fromScale": 110,
-        "speed": 0.2
+        "speed": 0.2,
+        "fade": true
       }
     },
     {
@@ -75,7 +78,9 @@
       "layer": 7,
       "motion": {
         "y": 30,
-        "speed": 0.2
+        "fromScale": 110,
+        "speed": 0.2,
+        "fade": true
       },
       "phoneOrder": 4,
       "phoneCrop": [0.104, 1.635, 99.792, 96.816],
@@ -84,7 +89,8 @@
       "phoneMotion": {
         "y": 30,
         "fromScale": 110,
-        "speed": 0.2
+        "speed": 0.2,
+        "fade": true
       }
     },
     {
@@ -112,7 +118,9 @@
       "layer": 8,
       "motion": {
         "y": 30,
-        "speed": 0.2
+        "fromScale": 110,
+        "speed": 0.2,
+        "fade": true
       },
       "phoneOrder": 6,
       "phoneCrop": [0.156, 1.966, 99.74, 96.154],
@@ -121,7 +129,8 @@
       "phoneMotion": {
         "y": 30,
         "fromScale": 110,
-        "speed": 0.2
+        "speed": 0.2,
+        "fade": true
       }
     },
     {
@@ -133,7 +142,9 @@
       "layer": 9,
       "motion": {
         "y": 30,
-        "speed": 0.2
+        "fromScale": 110,
+        "speed": 0.2,
+        "fade": true
       },
       "phoneOrder": 7,
       "phoneCrop": [0.156, 1.799, 99.74, 96.401],
@@ -142,7 +153,8 @@
       "phoneMotion": {
         "y": 30,
         "fromScale": 110,
-        "speed": 0.2
+        "speed": 0.2,
+        "fade": true
       }
     },
     {
@@ -154,7 +166,9 @@
       "layer": 10,
       "motion": {
         "y": 30,
-        "speed": 0.2
+        "fromScale": 110,
+        "speed": 0.2,
+        "fade": true
       },
       "phoneOrder": 8,
       "phoneCrop": [0.156, 1.635, 99.74, 96.816],
@@ -163,7 +177,8 @@
       "phoneMotion": {
         "y": 30,
         "fromScale": 110,
-        "speed": 0.2
+        "speed": 0.2,
+        "fade": true
       }
     },
     {
@@ -175,7 +190,9 @@
       "layer": 11,
       "motion": {
         "y": 30,
-        "speed": 0.2
+        "fromScale": 110,
+        "speed": 0.2,
+        "fade": true
       },
       "phoneOrder": 9,
       "phoneCrop": [0.156, 1.468, 99.74, 97.15],
@@ -184,7 +201,8 @@
       "phoneMotion": {
         "y": 30,
         "fromScale": 110,
-        "speed": 0.2
+        "speed": 0.2,
+        "fade": true
       }
     },
     {

@@ -55,7 +55,7 @@
       ],
       "phoneFrame": [20, 1264, 280, 414],
       "phoneLayer": 3,
-      "phoneLeading": 1.5333
+      "phoneLeading": 1.533
     },
     {
       "type": "image",
@@ -97,7 +97,7 @@
       "phoneOrder": 4,
       "phoneFrame": [20, 1736, 280, 690],
       "phoneLayer": 12,
-      "phoneLeading": 1.5333
+      "phoneLeading": 1.533
     },
     {
       "type": "image",
@@ -130,13 +130,13 @@
       "loop": true,
       "frame": [605.5, 3637, 314, 558],
       "layer": 18,
-      "phoneFrame": [24, 4296, 288, 512],
+      "phoneFrame": [16, 4824, 288, 512],
       "src": "/media/projects/findyourwonderful/videos/films/jacobs-stories-dog-9x16-eu-opt.mp4",
       "duration": 10
     }
   ],
   "phoneLayout": {
-    "height": 4848,
+    "height": 5372,
     "heading": {
       "frame": [-89, 268, 502, 120],
       "ink": [77, 454],

@@ -938,5 +938,53 @@
   "/media/projects/moreofless/posters/airbnb-card-opt.webp": {
     "width": 1080,
     "height": 1920
+  },
+  "/media/projects/haiermien/images/plush-mascots-at-home.webp": {
+    "width": 1536,
+    "height": 1024,
+    "small": "/media/projects/haiermien/images/plush-mascots-at-home-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/haiermien/images/plush-mascots-group.webp": {
+    "width": 1024,
+    "height": 1024,
+    "small": "/media/projects/haiermien/images/plush-mascots-group-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/scienceoftough/images/heavy-drop-board-held.webp": {
+    "width": 3072,
+    "height": 2048,
+    "small": "/media/projects/scienceoftough/images/heavy-drop-board-held-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/scienceoftough/images/tough-towing-board-on-site.webp": {
+    "width": 3072,
+    "height": 2048,
+    "small": "/media/projects/scienceoftough/images/tough-towing-board-on-site-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/scienceoftough/images/endurance-board-held.webp": {
+    "width": 3072,
+    "height": 2048,
+    "small": "/media/projects/scienceoftough/images/endurance-board-held-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/scienceoftough/images/deep-water-board-on-site.webp": {
+    "width": 3072,
+    "height": 2457,
+    "small": "/media/projects/scienceoftough/images/deep-water-board-on-site-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/scienceoftough/posters/film-science-of-tough-episode-4-24h-endurance.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/scienceoftough/posters/film-science-of-tough-episode-4-24h-endurance-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/scienceoftough/posters/film-science-of-tough-episode-3-deep-water.webp": {
+    "width": 1280,
+    "height": 720,
+    "small": "/media/projects/scienceoftough/posters/film-science-of-tough-episode-3-deep-water-720w.webp",
+    "smallWidth": 720
   }
 }
