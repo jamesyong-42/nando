@@ -4,14 +4,14 @@
   "client": "Haiermian",
   "category": "Campaign",
   "credits": ["agency. Interone", "my role. Creative Direction / Art Direction/ Illustration"],
-  "height": 5703,
+  "height": 5771,
   "panels": [
     {
       "type": "image",
       "src": "/media/projects/haiermien/images/mushroom-hat-characters.webp",
       "alt": "Three illustrated children in bright mushroom hats against black.",
       "frame": [121, 480, 782, 817],
-      "layer": 4,
+      "layer": 3,
       "phoneOrder": 1,
       "phoneFrame": [-55, 516, 430, 449],
       "phoneLayer": 4,
@@ -30,7 +30,7 @@
       ],
       "leading": 1.533,
       "frame": [522, 1457, 487, 230],
-      "layer": 3,
+      "layer": 2,
       "motion": {
         "y": 60,
         "speed": 0.2
@@ -69,7 +69,7 @@
       "src": "/media/projects/haiermien/images/illustrated-companions.webp",
       "alt": "A child surrounded by soft yellow and brown illustrated characters.",
       "frame": [184, 3838.4, 656, 465],
-      "layer": 8,
+      "layer": 6,
       "phoneOrder": 4,
       "phoneFrame": [0, 2553, 320, 226],
       "phoneLayer": 6,
@@ -80,7 +80,7 @@
       "src": "/media/projects/haiermien/images/blue-scene.webp",
       "alt": "The campaign’s illustrated characters surrounding a child in a blue scene.",
       "frame": [184, 4364.4, 656, 465],
-      "layer": 9,
+      "layer": 7,
       "phoneOrder": 5,
       "phoneFrame": [0, 2840, 320, 226],
       "phoneLayer": 7,
@@ -94,7 +94,7 @@
       "size": 9,
       "leading": 1,
       "frame": [184, 4840.4, 656, 18],
-      "layer": 10,
+      "layer": 9,
       "phoneOrder": 6,
       "phoneFrame": [20, 3081, 280, 27],
       "phoneLayer": 8,
@@ -109,7 +109,7 @@
       ],
       "leading": 1.533,
       "frame": [522, 1773, 487, 276],
-      "layer": 9,
+      "layer": 8,
       "motion": {
         "y": 60,
         "speed": 0.2
@@ -121,16 +121,16 @@
       "src": "/media/projects/haiermien/images/plush-mascots-at-home.webp",
       "alt": "The redesigned mascots as plush toys on a living-room rug, a mother and child playing behind them.",
       "crop": [12.174, 7.715, 87.826, 87.793],
-      "frame": [-7, 3056.31, 1039, 692],
-      "layer": 5,
+      "frame": [-7, 3016.3, 1039, 692],
+      "layer": 1,
       "desktopOnly": true
     },
     {
       "type": "image",
       "src": "/media/projects/haiermien/images/plush-mascots-group.webp",
       "alt": "The redesigned mascots as plush toys, gathered in warm sunlight.",
-      "crop": [3.418, 0, 93.164, 100],
-      "frame": [-2, 4555.25, 1030, 1105],
+      "crop": [3.418, 0.026, 93.164, 99.948],
+      "frame": [-2, 4555.3, 1030, 1105],
       "layer": 4,
       "desktopOnly": true
     }
