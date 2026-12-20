@@ -1,6 +1,6 @@
 # Portfolio media library
 
-25 case studies · 393 site files · 16 of 28 full films on disk
+25 case studies · 395 site files · 18 of 28 full films on disk
 
 Image and poster counts include responsive renditions. Each case study and its homepage previews reference the same library. The source archive preserves the published image files and individual sequence frames for editing.
 
@@ -21,7 +21,7 @@ Image and poster counts include responsive renditions. Each case study and its h
 | [Moonments](public/media/projects/moonments/) | 19 | 7 | 3 | 1 | [Sources](media-sources/projects/moonments/) |
 | [BMW M Series](public/media/projects/bmwmseries/) | 11 | 3 | 2 | 0 | [Sources](media-sources/projects/bmwmseries/) |
 | [Find Your Wonderful](public/media/projects/findyourwonderful/) | 4 | 7 | 4 | 3 | [Sources](media-sources/projects/findyourwonderful/) |
-| [The Science of Tough](public/media/projects/scienceoftough/) | 16 | 11 | 1 | 0 | [Sources](media-sources/projects/scienceoftough/) |
+| [The Science of Tough](public/media/projects/scienceoftough/) | 16 | 11 | 1 | 2 | [Sources](media-sources/projects/scienceoftough/) |
 | [First of Many](public/media/projects/firstofmany/) | 6 | 1 | 1 | 0 | [Sources](media-sources/projects/firstofmany/) |
 | [A380 ‘Follow Me’](public/media/projects/followme/) | 16 | 0 | 0 | 0 | [Sources](media-sources/projects/followme/) |
 | [Incoming Notification](public/media/projects/incomingnotification/) | 20 | 6 | 3 | 0 | [Sources](media-sources/projects/incomingnotification/) |
@@ -57,8 +57,8 @@ Each Vimeo link identifies the original portfolio film. The file column opens th
 | Find Your Wonderful | Film | [MP4](public/media/projects/findyourwonderful/videos/films/jacobs-stories-ladybird-9x16-eu-black-opt.mp4) | 1080 × 1080, 0:10 | Local file |
 | Find Your Wonderful | Film | [MP4](public/media/projects/findyourwonderful/videos/films/jacobs-stories-dog-9x16-eu-opt.mp4) | 1080 × 1080, 0:10 | Local file |
 | The Science of Tough | [The Science Of Tough - Intro](https://vimeo.com/480213441) | Vimeo embed | — | — |
-| The Science of Tough | [Science of Tough Episode 1 - Heavy Drop](https://vimeo.com/315407993) | Vimeo embed | — | — |
-| The Science of Tough | [Science of Tough Episode 2 - Tough Towing](https://vimeo.com/315406436) | Vimeo embed | — | — |
+| The Science of Tough | Science of Tough Episode 1 - Heavy Drop | [MP4](public/media/projects/scienceoftough/videos/films/the-science-of-tough-01-heavy-drop.mp4) | 1280 × 720, 3:19 | Local file |
+| The Science of Tough | Science of Tough Episode 2 - Tough Towing | [MP4](public/media/projects/scienceoftough/videos/films/the-science-of-tough-02-tough-towing.mp4) | 1280 × 720, 3:19 | Local file |
 | The Science of Tough | [Science Of Tough Episode 4 - 24h Endurance](https://vimeo.com/480215289) | Vimeo embed | — | — |
 | The Science of Tough | [Science of Tough Episode 3 - Deep Water](https://vimeo.com/480208687) | Vimeo embed | — | — |
 | More of Less | [Airbnb_MoreOfLess](https://vimeo.com/316772981) | [MP4](public/media/projects/moreofless/videos/films/airbnb-more-of-less.mp4) | 1920 × 1080, 0:45 | [Publisher file](https://nandocorrea.com/wp-content/uploads/2020/03/Airbnb_MoreOfLess_Reduced.mp4) |
@@ -80,8 +80,6 @@ Save each browser-ready MP4 under its reserved path. Create the folder if needed
 | --- | --- |
 | 1246257625 | `public/media/projects/showroomonice/videos/films/showroom-on-ice.mp4` |
 | 480213441 | `public/media/projects/scienceoftough/videos/films/the-science-of-tough-intro.mp4` |
-| 315407993 | `public/media/projects/scienceoftough/videos/films/the-science-of-tough-01-heavy-drop.mp4` |
-| 315406436 | `public/media/projects/scienceoftough/videos/films/the-science-of-tough-02-tough-towing.mp4` |
 | 480215289 | Set src in the project file |
 | 480208687 | Set src in the project file |
 | 318187493 | `public/media/projects/extraordinaryeveryday/videos/films/ford-everest-moonroof.mp4` |

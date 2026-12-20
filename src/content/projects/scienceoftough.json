@@ -4,7 +4,7 @@
   "client": "Ford",
   "category": "Campaign",
   "credits": ["agency. Gtb", "my role. Creative Direction/ Art Direction/ Design"],
-  "height": 5036,
+  "height": 5059,
   "awards": [
     "EFFIE - Finalist APAC",
     "MFA - Grand Prix (Best Demonstration of Long-term Results)",
@@ -29,10 +29,9 @@
     },
     {
       "type": "film",
-      "vimeo": "315407993",
       "label": "Science of Tough Episode 1 - Heavy Drop",
       "poster": "/media/projects/scienceoftough/posters/film-science-of-tough-episode-1-heavy-drop.webp",
-      "frame": [102, 1500, 589, 333],
+      "frame": [102, 1501, 589, 332],
       "layer": 10,
       "motion": {
         "y": -30,
@@ -41,15 +40,15 @@
       "phoneOrder": 2,
       "autoplay": true,
       "loop": true,
-      "src": "/media/projects/scienceoftough/videos/films/the-science-of-tough-01-heavy-drop.mp4",
-      "duration": 206,
       "phoneFrame": [0, 1314, 320, 187],
       "phoneLayer": 4,
       "phoneMotion": {
         "y": -30,
         "speed": 0.3
       },
-      "radius": 5
+      "radius": 5,
+      "src": "/media/projects/scienceoftough/videos/films/the-science-of-tough-01-heavy-drop.mp4",
+      "duration": 199
     },
     {
       "type": "copy",
@@ -67,10 +66,9 @@
     },
     {
       "type": "film",
-      "vimeo": "315406436",
       "label": "Science of Tough Episode 2 - Tough Towing",
       "poster": "/media/projects/scienceoftough/posters/film-science-of-tough-episode-2-tough-towing.webp",
-      "frame": [351, 2442, 591, 331],
+      "frame": [351, 2442, 589, 331],
       "layer": 11,
       "motion": {
         "y": -30,
@@ -79,15 +77,15 @@
       "phoneOrder": 4,
       "autoplay": true,
       "loop": true,
-      "src": "/media/projects/scienceoftough/videos/films/the-science-of-tough-02-tough-towing.mp4",
-      "duration": 206,
       "phoneFrame": [0, 1921, 320, 187],
       "phoneLayer": 5,
       "phoneMotion": {
         "y": -30,
         "speed": 0.3
       },
-      "radius": 5
+      "radius": 5,
+      "src": "/media/projects/scienceoftough/videos/films/the-science-of-tough-02-tough-towing.mp4",
+      "duration": 199
     },
     {
       "type": "image",

@@ -1,6 +1,6 @@
 # Original films for Nando’s portfolio
 
-Nando, could you send the original files for these 12 films? The links identify the exact cuts used on your portfolio.
+Nando, could you send the original files for these 10 films? The links identify the exact cuts used on your portfolio.
 
 ## Showroom on Ice
 
@@ -9,8 +9,6 @@ Nando, could you send the original files for these 12 films? The links identify 
 ## The Science of Tough
 
 - [The Science Of Tough - Intro](https://vimeo.com/480213441) · 0:20
-- [Science of Tough Episode 1 - Heavy Drop](https://vimeo.com/315407993) · 3:26
-- [Science of Tough Episode 2 - Tough Towing](https://vimeo.com/315406436) · 3:26
 - [Science Of Tough Episode 4 - 24h Endurance](https://vimeo.com/480215289) · 2:18
 - [Science of Tough Episode 3 - Deep Water](https://vimeo.com/480208687) · 2:12
 
