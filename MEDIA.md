@@ -1,6 +1,6 @@
 # Portfolio media library
 
-25 case studies · 392 site files · 16 of 28 full films on disk
+25 case studies · 393 site files · 16 of 28 full films on disk
 
 Image and poster counts include responsive renditions. Each case study and its homepage previews reference the same library. The source archive preserves the published image files and individual sequence frames for editing.
 
@@ -32,7 +32,7 @@ Image and poster counts include responsive renditions. Each case study and its h
 | [Extraordinary Everyday](public/media/projects/extraordinaryeveryday/) | 8 | 9 | 1 | 1 | [Sources](media-sources/projects/extraordinaryeveryday/) |
 | [Extraordinary Fractions](public/media/projects/extraordinaryfractions/) | 16 | 7 | 1 | 0 | [Sources](media-sources/projects/extraordinaryfractions/) |
 | [Wonderful Mixes](public/media/projects/wonderful-mixes/) | 3 | 2 | 0 | 1 | [Sources](media-sources/projects/wonderful-mixes/) |
-| [Learning Links](public/media/projects/learning-links/) | 3 | 1 | 0 | 1 | Stored with site files |
+| [LEARNING LINKS](public/media/projects/learning-links/) | 3 | 2 | 0 | 1 | Stored with site files |
 | [Intro](public/media/site/intro/) | 1 | 0 | 0 | 0 | Stored with site files |
 | [Portfolio identity](public/media/site/identity/) | 1 | 0 | 0 | 0 | [Sources](media-sources/site/identity/) |
 | [Contact](public/media/site/contact/) | 2 | 0 | 0 | 0 | [Sources](media-sources/site/contact/) |
@@ -70,7 +70,7 @@ Each Vimeo link identifies the original portfolio film. The file column opens th
 | Extraordinary Fractions | [Extraordinary Fractions - Wading](https://vimeo.com/315409263) | Vimeo embed | — | — |
 | Extraordinary Fractions | [Extraordinary Fractions - Climb](https://vimeo.com/315410237) | Vimeo embed | — | — |
 | Wonderful Mixes | [Jacobs Wonderful Mixes](https://vimeo.com/1249392327) | [MP4](public/media/projects/wonderful-mixes/videos/films/jacobs-wonderful-mixes.mp4) | 3840 × 2160, 0:20 | Vimeo download |
-| Learning Links | Film | [MP4](public/media/projects/learning-links/videos/films/learning-links-games-animation-reel-480p.mp4) | 640 × 432, 1:12 | Local file |
+| LEARNING LINKS | Film | [MP4](public/media/projects/learning-links/videos/films/learning-links-games-animation-reel-480p.mp4) | 640 × 432, 1:12 | Local file |
 
 ## Filing the originals
 

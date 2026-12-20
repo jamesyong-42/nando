@@ -318,6 +318,12 @@
       "poster": "/media/projects/devildetails/images/creature-closeup.webp",
       "crop": [0, 6.985, 100, 86.03],
       "phoneFrame": [20, 10149, 280, 38]
+    },
+    {
+      "project": "learning-links",
+      "title": "LEARNING LINKS",
+      "poster": "/media/projects/learning-links/posters/computer-02.webp",
+      "phoneFrame": [20, 10195, 280, 38]
     }
   ],
   "statementFrame": [355, 1255.92, 488.75, 135],
