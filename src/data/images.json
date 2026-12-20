@@ -986,5 +986,20 @@
     "height": 720,
     "small": "/media/projects/scienceoftough/posters/film-science-of-tough-episode-3-deep-water-720w.webp",
     "smallWidth": 720
+  },
+  "/media/projects/learning-links/images/ll-combo-img.webp": {
+    "width": 2512,
+    "height": 3106,
+    "small": "/media/projects/learning-links/images/ll-combo-img-720w.webp",
+    "smallWidth": 720
+  },
+  "/media/projects/learning-links/images/computer-02.png": {
+    "width": 887,
+    "height": 1075,
+    "cutout": true
+  },
+  "/media/projects/learning-links/posters/learning-links-games-animation-reel-480p.webp": {
+    "width": 640,
+    "height": 432
   }
 }

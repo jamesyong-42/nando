@@ -1,0 +1,37 @@
+{
+  "order": 25,
+  "title": "Learning Links",
+  "height": 1959,
+  "panels": [
+    {
+      "type": "image",
+      "src": "/media/projects/learning-links/images/ll-combo-img.webp",
+      "alt": "",
+      "frame": [192, 758, 640, 791],
+      "layer": 1,
+      "radius": 5
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/learning-links/images/computer-02.png",
+      "alt": "",
+      "frame": [290, 351, 444, 538],
+      "layer": 2
+    },
+    {
+      "type": "film",
+      "label": "Film",
+      "poster": "/media/projects/learning-links/posters/learning-links-games-animation-reel-480p.webp",
+      "src": "/media/projects/learning-links/videos/films/learning-links-games-animation-reel-480p.mp4",
+      "duration": 72,
+      "autoplay": true,
+      "loop": true,
+      "frame": [251.5, 1495, 521, 352],
+      "layer": 3,
+      "radius": 20
+    }
+  ],
+  "client": "Learning Links",
+  "category": "Interactive",
+  "credits": ["agency. MilkDigital", "role. Creative Direction, Illustrator & Animator"]
+}
