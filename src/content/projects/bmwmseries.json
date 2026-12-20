@@ -37,7 +37,8 @@
       "phoneOrder": 2,
       "phoneFrame": [0, 980, 319, 180.6],
       "phoneLayer": 5,
-      "phoneCrop": [0, 0.183, 100, 99.451]
+      "phoneCrop": [0, 0.183, 100, 99.451],
+      "radius": 5
     },
     {
       "type": "image",
@@ -49,7 +50,8 @@
       "phoneOrder": 3,
       "phoneCrop": [0.208, 0.545, 99.583, 98.818],
       "phoneFrame": [0, 1194.9, 320, 182],
-      "phoneLayer": 6
+      "phoneLayer": 6,
+      "radius": 5
     },
     {
       "type": "image",
@@ -61,7 +63,8 @@
       "phoneOrder": 4,
       "phoneCrop": [0.208, 0.545, 99.583, 98.818],
       "phoneFrame": [0, 1410.22, 320, 182],
-      "phoneLayer": 7
+      "phoneLayer": 7,
+      "radius": 5
     },
     {
       "type": "image",
@@ -73,7 +76,8 @@
       "phoneOrder": 5,
       "phoneCrop": [0.208, 0.545, 99.583, 98.818],
       "phoneFrame": [0, 1625.54, 320, 182],
-      "phoneLayer": 8
+      "phoneLayer": 8,
+      "radius": 5
     },
     {
       "type": "image",
@@ -85,7 +89,8 @@
       "phoneOrder": 6,
       "phoneCrop": [0.208, 0.545, 99.583, 98.818],
       "phoneFrame": [0, 1840.86, 320, 182],
-      "phoneLayer": 9
+      "phoneLayer": 9,
+      "radius": 5
     },
     {
       "type": "copy",

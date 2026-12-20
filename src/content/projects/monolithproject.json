@@ -107,7 +107,8 @@
       "layer": 14,
       "phoneOrder": 4,
       "phoneFrame": [0, 2101, 320, 200],
-      "phoneLayer": 15
+      "phoneLayer": 15,
+      "radius": 5
     },
     {
       "type": "clip",
@@ -121,7 +122,8 @@
       "layer": 13,
       "phoneOrder": 5,
       "phoneFrame": [0, 2402, 321, 200],
-      "phoneLayer": 14
+      "phoneLayer": 14,
+      "radius": 5
     },
     {
       "type": "clip",
@@ -153,7 +155,8 @@
       "layer": 17,
       "phoneOrder": 6,
       "phoneFrame": [0, 2681, 320, 200],
-      "phoneLayer": 17
+      "phoneLayer": 17,
+      "radius": 5
     },
     {
       "type": "clip",
@@ -165,7 +168,8 @@
       "poster": "/media/projects/monolithproject/posters/motion-study-05.webp",
       "frame": [519, 2700, 487, 365],
       "layer": 16,
-      "desktopOnly": true
+      "desktopOnly": true,
+      "radius": 5
     },
     {
       "type": "film",

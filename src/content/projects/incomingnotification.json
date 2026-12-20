@@ -24,7 +24,8 @@
       "phoneMotion": {
         "scale": 40,
         "speed": 0.2
-      }
+      },
+      "radius": 5
     },
     {
       "type": "copy",
@@ -60,7 +61,8 @@
         "scale": 78,
         "fromScale": 110,
         "speed": 0.4
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -77,7 +79,8 @@
         "scale": 78,
         "fromScale": 110,
         "speed": 0.4
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -98,7 +101,8 @@
       "phonePan": {
         "x": -492,
         "seconds": 6
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -118,7 +122,8 @@
       "phoneMotion": {
         "speed": 0.8,
         "fade": true
-      }
+      },
+      "radius": 5
     },
     {
       "type": "clip",
@@ -140,7 +145,8 @@
       "phoneMotion": {
         "speed": 0.8,
         "fade": true
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -156,7 +162,8 @@
         "speed": 0.8,
         "fade": true
       },
-      "crop": [0, 0, 100, 100]
+      "crop": [0, 0, 100, 100],
+      "radius": 5
     },
     {
       "type": "image",
@@ -177,7 +184,8 @@
       "phoneMotion": {
         "speed": 0.8,
         "fade": true
-      }
+      },
+      "radius": 5
     },
     {
       "type": "clip",
@@ -195,7 +203,8 @@
       "phoneMotion": {
         "speed": 0.8,
         "fade": true
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -215,7 +224,8 @@
         "speed": 0.8,
         "fade": true
       },
-      "phoneCrop": [0, 0.146, 99.951, 99.658]
+      "phoneCrop": [0, 0.146, 99.951, 99.658],
+      "radius": 5
     },
     {
       "type": "clip",
@@ -238,7 +248,8 @@
       "phoneMotion": {
         "speed": 0.8,
         "fade": true
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -253,7 +264,8 @@
         "speed": 0.8,
         "fade": true
       },
-      "phoneCrop": [0, 0.146, 99.951, 99.658]
+      "phoneCrop": [0, 0.146, 99.951, 99.658],
+      "radius": 5
     },
     {
       "type": "image",
@@ -274,7 +286,8 @@
         "speed": 0.8,
         "fade": true
       },
-      "crop": [0, 0, 100, 100]
+      "crop": [0, 0, 100, 100],
+      "radius": 5
     }
   ],
   "phoneLayout": {

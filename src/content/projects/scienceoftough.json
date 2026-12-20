@@ -48,7 +48,8 @@
       "phoneMotion": {
         "y": -30,
         "speed": 0.3
-      }
+      },
+      "radius": 5
     },
     {
       "type": "copy",
@@ -85,7 +86,8 @@
       "phoneMotion": {
         "y": -30,
         "speed": 0.3
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -193,7 +195,8 @@
       },
       "duration": 138,
       "phoneFrame": [0, 3148, 320, 187],
-      "phoneLayer": 17
+      "phoneLayer": 17,
+      "radius": 5
     },
     {
       "type": "film",
@@ -208,7 +211,8 @@
       },
       "duration": 132,
       "phoneFrame": [0, 3355, 320, 187],
-      "phoneLayer": 19
+      "phoneLayer": 19,
+      "radius": 5
     }
   ],
   "phoneLayout": {

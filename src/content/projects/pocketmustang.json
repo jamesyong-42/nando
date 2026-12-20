@@ -22,7 +22,7 @@
       "sourceUrl": "https://vimeo.com/1246715452",
       "phoneFrame": [20.38, 721.88, 279.62, 156],
       "phoneLayer": 4,
-      "radius": 10
+      "radius": 20
     },
     {
       "type": "image",
@@ -94,7 +94,8 @@
       "layer": 20,
       "phoneOrder": 5,
       "phoneFrame": [20, 2581.65, 223, 400],
-      "phoneLayer": 20
+      "phoneLayer": 20,
+      "radius": 5
     },
     {
       "type": "clip",
@@ -108,7 +109,8 @@
       "layer": 21,
       "phoneOrder": 6,
       "phoneFrame": [80, 3001.65, 220, 401],
-      "phoneLayer": 21
+      "phoneLayer": 21,
+      "radius": 5
     },
     {
       "type": "image",
@@ -120,7 +122,8 @@
       "phoneCrop": [0, 0.365, 100, 98.905],
       "phoneFrame": [0, 3531.65, 320, 178],
       "phoneLayer": 16,
-      "crop": [0, 0, 100, 100]
+      "crop": [0, 0, 100, 100],
+      "radius": 5
     },
     {
       "type": "copy",
@@ -148,7 +151,8 @@
       "phoneCrop": [0, 0.365, 100, 98.905],
       "phoneFrame": [0, 4300.65, 320, 178],
       "phoneLayer": 17,
-      "crop": [0, 0, 100, 100]
+      "crop": [0, 0, 100, 100],
+      "radius": 5
     },
     {
       "type": "clip",
@@ -162,7 +166,8 @@
       "layer": 14,
       "phoneOrder": 10,
       "phoneFrame": [0, 4612.65, 320, 179],
-      "phoneLayer": 14
+      "phoneLayer": 14,
+      "radius": 5
     },
     {
       "type": "clip",
@@ -176,7 +181,8 @@
       "layer": 15,
       "phoneOrder": 11,
       "phoneFrame": [0, 4926.65, 320, 179],
-      "phoneLayer": 15
+      "phoneLayer": 15,
+      "radius": 5
     },
     {
       "type": "image",

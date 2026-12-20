@@ -64,7 +64,9 @@
         "speed": 0.3
       },
       "desktopOnly": true,
-      "phoneFrame": [692, 3033.01, 280, 478]
+      "phoneFrame": [692, 3033.01, 280, 478],
+      "hoverTitle": true,
+      "phoneCaption": "Find Your Wonderful"
     },
     {
       "project": "findyourwonderful",
@@ -255,7 +257,8 @@
       "frame": [372, 5394, 300, 533],
       "phoneFrame": [40, 9980, 240, 426],
       "radius": 5,
-      "hoverTitle": true
+      "hoverTitle": true,
+      "phoneCaption": "Extraordinary Fractions"
     },
     {
       "project": "scienceoftough",
@@ -264,7 +267,9 @@
       "poster": "/media/projects/scienceoftough/posters/science-card-opt.webp",
       "frame": [26.5, 3593.5, 300, 533],
       "phoneFrame": [40, 10436, 240, 426],
-      "radius": 5
+      "radius": 5,
+      "hoverTitle": true,
+      "phoneCaption": "The Science of Tough"
     },
     {
       "project": "moreofless",
@@ -274,7 +279,8 @@
       "frame": [706.5, 5647, 300, 533],
       "phoneFrame": [40, 10892, 240, 426],
       "radius": 0,
-      "hoverTitle": true
+      "hoverTitle": true,
+      "phoneCaption": "More of Less"
     }
   ],
   "archive": [

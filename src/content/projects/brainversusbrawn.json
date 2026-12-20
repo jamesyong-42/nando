@@ -37,7 +37,8 @@
         "y": -120,
         "speed": 0.2
       },
-      "phoneOrder": 2
+      "phoneOrder": 2,
+      "radius": 5
     },
     {
       "type": "copy",

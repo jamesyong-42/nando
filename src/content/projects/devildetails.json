@@ -18,7 +18,8 @@
         "y": -30,
         "speed": 0.2
       },
-      "phoneOrder": 3
+      "phoneOrder": 3,
+      "radius": 5
     },
     {
       "type": "image",
@@ -34,7 +35,8 @@
       },
       "phoneCrop": [18.724, 0.185, 41.748, 99.63],
       "phoneOrder": 1,
-      "crop": [0, 0, 100, 100]
+      "crop": [0, 0, 100, 100],
+      "radius": 5
     },
     {
       "type": "copy",
@@ -72,7 +74,8 @@
       "phoneLayer": 8,
       "phoneCrop": [12.816, 0.081, 74.313, 99.839],
       "phoneOrder": 6,
-      "crop": [0, 0, 100, 100]
+      "crop": [0, 0, 100, 100],
+      "radius": 5
     },
     {
       "type": "image",

@@ -87,7 +87,8 @@
       "phoneMotion": {
         "fromScale": 125,
         "speed": 0.8
-      }
+      },
+      "radius": 5
     }
   ],
   "phoneLayout": {

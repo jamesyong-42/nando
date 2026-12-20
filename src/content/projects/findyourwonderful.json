@@ -4,7 +4,7 @@
   "client": "Jacobs",
   "category": "Campaign",
   "credits": ["agency. Interone", "my role. Creative Direction/ Art Direction/ Design"],
-  "height": 4375,
+  "height": 4393,
   "panels": [
     {
       "type": "film",
@@ -35,7 +35,8 @@
       "phoneOrder": 6,
       "phoneFrame": [0, 3362, 320, 482],
       "phoneLayer": 13,
-      "poster": "/media/projects/findyourwonderful/posters/jacobs-infeed-kitchen-9x16-sa-instant.webp"
+      "poster": "/media/projects/findyourwonderful/posters/jacobs-infeed-kitchen-9x16-sa-instant.webp",
+      "radius": 5
     },
     {
       "type": "copy",
@@ -80,7 +81,8 @@
       "layer": 15,
       "phoneOrder": 7,
       "phoneFrame": [0, 3782, 320, 482],
-      "phoneLayer": 15
+      "phoneLayer": 15,
+      "radius": 5
     },
     {
       "type": "copy",
@@ -120,7 +122,8 @@
       "loop": true,
       "frame": [141, 3637, 314, 558],
       "layer": 17,
-      "phoneFrame": [16, 4288, 288, 512]
+      "phoneFrame": [16, 4288, 288, 512],
+      "radius": 5
     },
     {
       "type": "film",
@@ -128,11 +131,12 @@
       "poster": "/media/projects/findyourwonderful/posters/jacobs-stories-ladybird-9x16-eu-black-opt.webp",
       "autoplay": true,
       "loop": true,
-      "frame": [605.5, 3637, 314, 558],
+      "frame": [605.5, 3725, 314, 558],
       "layer": 18,
       "phoneFrame": [16, 4824, 288, 512],
       "src": "/media/projects/findyourwonderful/videos/films/jacobs-stories-dog-9x16-eu-opt.mp4",
-      "duration": 10
+      "duration": 10,
+      "radius": 5
     }
   ],
   "phoneLayout": {

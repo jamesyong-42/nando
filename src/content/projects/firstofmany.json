@@ -80,7 +80,8 @@
         "y": -20,
         "fromScale": 140,
         "speed": 0.1
-      }
+      },
+      "radius": 5
     },
     {
       "type": "clip",

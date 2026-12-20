@@ -24,7 +24,8 @@
       "phoneMotion": {
         "scale": 65,
         "speed": 0.8
-      }
+      },
+      "radius": 5
     },
     {
       "type": "copy",
@@ -67,7 +68,8 @@
         "fromScale": 110,
         "speed": 0.2,
         "fade": true
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -91,7 +93,8 @@
         "fromScale": 110,
         "speed": 0.2,
         "fade": true
-      }
+      },
+      "radius": 5
     },
     {
       "type": "copy",
@@ -131,7 +134,8 @@
         "fromScale": 110,
         "speed": 0.2,
         "fade": true
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -155,7 +159,8 @@
         "fromScale": 110,
         "speed": 0.2,
         "fade": true
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -179,7 +184,8 @@
         "fromScale": 110,
         "speed": 0.2,
         "fade": true
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -203,7 +209,8 @@
         "fromScale": 110,
         "speed": 0.2,
         "fade": true
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -225,7 +232,8 @@
         "scale": 70,
         "speed": 0.2,
         "offset": 100
-      }
+      },
+      "radius": 5
     }
   ],
   "phoneLayout": {

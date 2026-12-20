@@ -64,7 +64,8 @@
         "speed": 0.2
       },
       "phoneCrop": [0, 0.377, 99.896, 97.552],
-      "phoneOrder": 4
+      "phoneOrder": 4,
+      "radius": 5
     },
     {
       "type": "image",
@@ -84,7 +85,8 @@
         "speed": 0.2
       },
       "phoneCrop": [9.115, 0.428, 89.375, 99.251],
-      "phoneOrder": 5
+      "phoneOrder": 5,
+      "radius": 5
     },
     {
       "type": "film",
@@ -115,7 +117,8 @@
       "duration": 15,
       "phoneFrame": [20, 3228, 280, 160],
       "phoneLayer": 7,
-      "phoneOrder": 8
+      "phoneOrder": 8,
+      "radius": 10
     },
     {
       "type": "film",
@@ -147,7 +150,8 @@
       "phoneFrame": [-120.82, 3843.39, 562, 321.23],
       "phoneLayer": 9,
       "phoneAngle": 90,
-      "phoneOrder": 10
+      "phoneOrder": 10,
+      "radius": 10
     },
     {
       "type": "image",

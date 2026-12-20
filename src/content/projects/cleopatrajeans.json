@@ -68,7 +68,8 @@
       "phoneMotion": {
         "y": -35,
         "speed": 0.2
-      }
+      },
+      "radius": 5
     },
     {
       "type": "clip",
@@ -90,7 +91,8 @@
       "phoneMotion": {
         "y": -35,
         "speed": 0.2
-      }
+      },
+      "radius": 5
     },
     {
       "type": "clip",
@@ -112,7 +114,8 @@
       "phoneMotion": {
         "y": -35,
         "speed": 0.2
-      }
+      },
+      "radius": 5
     },
     {
       "type": "clip",
@@ -128,7 +131,8 @@
         "y": -200,
         "speed": 0.2
       },
-      "desktopOnly": true
+      "desktopOnly": true,
+      "radius": 5
     },
     {
       "type": "clip",
@@ -150,7 +154,8 @@
       "phoneMotion": {
         "y": -35,
         "speed": 0.2
-      }
+      },
+      "radius": 5
     },
     {
       "type": "copy",

@@ -73,7 +73,8 @@
       "phoneOrder": 4,
       "phoneFrame": [0, 2553, 320, 226],
       "phoneLayer": 6,
-      "phoneCrop": [0.04, 0.167, 99.921, 99.609]
+      "phoneCrop": [0.04, 0.167, 99.921, 99.609],
+      "radius": 5
     },
     {
       "type": "image",
@@ -84,7 +85,8 @@
       "phoneOrder": 5,
       "phoneFrame": [0, 2840, 320, 226],
       "phoneLayer": 7,
-      "phoneCrop": [0.078, 0.166, 99.844, 99.614]
+      "phoneCrop": [0.078, 0.166, 99.844, 99.614],
+      "radius": 5
     },
     {
       "type": "copy",

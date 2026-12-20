@@ -95,7 +95,8 @@
       "phoneMotion": {
         "x": -170,
         "speed": 0.5
-      }
+      },
+      "radius": 5
     },
     {
       "type": "clip",
@@ -117,7 +118,8 @@
       "phoneMotion": {
         "x": 170,
         "speed": 0.5
-      }
+      },
+      "radius": 5
     },
     {
       "type": "clip",

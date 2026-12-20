@@ -69,7 +69,8 @@
       "phoneMotion": {
         "y": -80,
         "speed": 0.1
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -89,7 +90,8 @@
       "phoneMotion": {
         "y": -80,
         "speed": 0.2
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -109,7 +111,8 @@
       "phoneMotion": {
         "y": -60,
         "speed": 0.1
-      }
+      },
+      "radius": 5
     },
     {
       "type": "image",
@@ -129,7 +132,8 @@
       "phoneMotion": {
         "y": -80,
         "speed": 0.1
-      }
+      },
+      "radius": 5
     }
   ],
   "phoneLayout": {
