@@ -3,10 +3,6 @@
   "title": "Monolith Project",
   "client": "Nose",
   "category": "Interact",
-  "credits": [
-    "no agency.. just a bnuch of great people.",
-    "my role. Creative Direction & Art Director"
-  ],
   "height": 3946,
   "awards": [
     "AWWWARDS - Site Of The Day",
@@ -210,5 +206,9 @@
       [0, 3593.5, 300],
       [0, 3726.5, 300]
     ]
-  }
+  },
+  "credits": [
+    "no agency. just a bunch of great people.",
+    "my role. Creative Direction & Art Director"
+  ]
 }

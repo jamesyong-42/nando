@@ -1,13 +1,13 @@
 {
   "order": 25,
   "title": "LEARNING LINKS",
-  "height": 1959,
+  "height": 2557,
   "panels": [
     {
       "type": "image",
       "src": "/media/projects/learning-links/images/ll-combo-img.webp",
       "alt": "",
-      "frame": [198, 759, 628, 791],
+      "frame": [198, 1359, 628, 791],
       "layer": 1,
       "radius": 5
     },
@@ -15,7 +15,7 @@
       "type": "image",
       "src": "/media/projects/learning-links/images/computer-02.png",
       "alt": "",
-      "frame": [290, 351, 444, 538],
+      "frame": [290, 851, 444, 538],
       "layer": 2
     },
     {
@@ -26,9 +26,25 @@
       "duration": 72,
       "autoplay": true,
       "loop": true,
-      "frame": [251.5, 1495, 521, 352],
+      "frame": [251.5, 2075, 521, 352],
       "layer": 3,
       "radius": 20
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "Reading For Life and Counting For Life are Australian award-nominated educational initiatives of a nonprofit charity that supports children with learning difficulties."
+      ],
+      "frame": [15, 459, 990, 97],
+      "layer": 4
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "The project pioneered educational online games with real-time tutors who impersonate characters to help connect with the kids."
+      ],
+      "frame": [15, 634, 990, 65],
+      "layer": 5
     }
   ],
   "category": "Interactive",
