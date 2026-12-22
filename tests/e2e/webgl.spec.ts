@@ -260,13 +260,17 @@ test('touch screens keep the HTML rules', async ({ page, isMobile }) => {
  * frames, which leaves the scene no movement to measure.
  */
 async function stir(page: Page, from: { x: number; y: number }, canvas: Locator) {
-  await expect(async () => {
-    for (const step of [...Array(21).keys(), ...[...Array(21).keys()].reverse()]) {
-      await page.mouse.move(from.x + step * 14, from.y + step * 4);
-      await page.waitForTimeout(20);
-    }
-    await expect(canvas).toHaveClass(/showing/, { timeout: 1_000 });
-  }).toPass({ timeout: 40_000 });
+  const there = [...Array(21).keys()];
+  const path = [...there, ...there.toReversed()];
+  const until = Date.now() + 40_000;
+  // Looked at after every step: where a frame takes a second, so does a step.
+  for (let taken = 0; Date.now() < until; taken++) {
+    const step = path[taken % path.length] ?? 0;
+    await page.mouse.move(from.x + step * 14, from.y + step * 4);
+    await page.waitForTimeout(20);
+    if (await canvas.evaluate((element) => element.classList.contains('showing'))) return;
+  }
+  throw new Error('The card did not answer the pointer');
 }
 
 test.describe('the featured cards', () => {
