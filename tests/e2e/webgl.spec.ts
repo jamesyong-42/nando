@@ -254,6 +254,21 @@ test('touch screens keep the HTML rules', async ({ page, isMobile }) => {
   );
 });
 
+/**
+ * Moves the pointer to and fro over a card until its canvas answers. More than once if
+ * need be: a machine that draws in software can get through a whole sweep between two
+ * frames, which leaves the scene no movement to measure.
+ */
+async function stir(page: Page, from: { x: number; y: number }, canvas: Locator) {
+  await expect(async () => {
+    for (const step of [...Array(21).keys(), ...[...Array(21).keys()].reverse()]) {
+      await page.mouse.move(from.x + step * 14, from.y + step * 4);
+      await page.waitForTimeout(20);
+    }
+    await expect(canvas).toHaveClass(/showing/, { timeout: 1_000 });
+  }).toPass({ timeout: 40_000 });
+}
+
 test.describe('the featured cards', () => {
   const host = (page: Page) => page.locator(cards);
   const showing = (page: Page) => page.locator('.project-card .webgl-surface.showing');
@@ -349,9 +364,11 @@ test.describe('the featured cards', () => {
         page,
         errors,
       }) => {
-        await sweep(page, `?hover=${effect}`);
+        await open(page, `?hover=${effect}`);
         const card = firstCard(page);
-        await expect(card.locator('.webgl-surface')).toHaveClass(/showing/);
+        const box = await card.boundingBox();
+        if (!box) throw new Error('The first card is not on screen');
+        await stir(page, { x: box.x + 80, y: box.y + 120 }, card.locator('.webgl-surface'));
         // Only the effects that were asked for run.
         await expect(card).not.toHaveAttribute('data-tilt');
 
@@ -372,6 +389,7 @@ test.describe('the featured cards', () => {
     test('?webgl=2 runs the cards on the WebGL 2 backend', async ({ page, errors }) => {
       await sweep(page, '?webgl=2&hover=tilt,ripple');
       await expect(host(page)).toHaveAttribute('data-webgl-backend', 'webgl2');
+      // (The card leans for as long as the pointer is on it: one sweep is enough.)
       await expect(firstCard(page).locator('.webgl-surface')).toHaveClass(/showing/);
       expect(errors).toEqual([]);
     });
@@ -502,11 +520,11 @@ test.describe("a case study's pictures and loops", () => {
       await bring(card);
       await expect(showing(page)).toHaveCount(0, { timeout: 8_000 });
       const box = await boxOf(card);
-      for (let step = 0; step <= 20; step++) {
-        await page.mouse.move(box.x + 200 + step * 14, box.y + box.height / 3 + step * 3);
-        await page.waitForTimeout(10);
-      }
-      await expect(card.locator('.clip > .webgl-surface')).toHaveClass(/showing/);
+      await stir(
+        page,
+        { x: box.x + 200, y: box.y + box.height / 3 },
+        card.locator('.clip > .webgl-surface'),
+      );
       await expect(card).not.toHaveAttribute('data-tilt');
 
       await page.mouse.move(5, 5);
