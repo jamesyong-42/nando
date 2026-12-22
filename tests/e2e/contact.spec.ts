@@ -158,7 +158,7 @@ test.describe('the words and the biography', () => {
     await expect(page.locator('.bio > .webgl-surface.showing')).toHaveCount(1);
     // Then every canvas is put away and the page is its HTML.
     await expect(page.locator('.contact-page .webgl-surface.showing')).toHaveCount(0, {
-      timeout: 15_000,
+      timeout: 40_000,
     });
     for (const selector of ['.bio', '.social-links a span', '.wechat-label']) {
       expect(await painted(page, selector)).toBe(true);

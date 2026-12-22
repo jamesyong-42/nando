@@ -1,5 +1,8 @@
-import { pageRoutes, projectSlugs } from '../routes';
+import { pageRoutes, projectFile, slugsInOrder } from '../routes';
 import { expect, test } from './fixtures';
+
+const [first = '', second = ''] = slugsInOrder;
+const last = slugsInOrder.at(-1) ?? '';
 
 for (const route of pageRoutes) {
   test(`${route} renders without errors`, async ({ page, errors }) => {
@@ -16,10 +19,10 @@ for (const route of pageRoutes) {
 const readymagRoutes = {
   '/1/': '/intro/',
   '/2/': '/home/',
-  '/3/': '/peguinandwhale/',
-  [`/${projectSlugs.length + 2}/`]: '/wonderful-mixes/',
-  [`/${projectSlugs.length + 3}/`]: '/contact/',
-  [`/${projectSlugs.length + 4}/`]: '/home/',
+  '/3/': `/${first}/`,
+  [`/${slugsInOrder.length + 2}/`]: `/${last}/`,
+  [`/${slugsInOrder.length + 3}/`]: '/contact/',
+  [`/${slugsInOrder.length + 4}/`]: '/home/',
 };
 for (const [from, to] of Object.entries(readymagRoutes)) {
   test(`Readymag URL ${from} redirects to ${to}`, async ({ page }) => {
@@ -29,13 +32,10 @@ for (const [from, to] of Object.entries(readymagRoutes)) {
 }
 
 test('case studies link to their neighbours in reading order', async ({ page }) => {
-  await page.goto('/peguinandwhale/');
+  await page.goto(`/${first}/`);
   await expect(page.locator('.neighbors a[rel="prev"]')).toHaveAttribute('href', '/home/');
-  await expect(page.locator('.neighbors a[rel="next"]')).toHaveAttribute(
-    'href',
-    '/visitcalifornia/',
-  );
-  await page.goto('/wonderful-mixes/');
+  await expect(page.locator('.neighbors a[rel="next"]')).toHaveAttribute('href', `/${second}/`);
+  await page.goto(`/${last}/`);
   await expect(page.locator('.neighbors a[rel="next"]')).toHaveAttribute('href', '/contact/');
   // The contact page has no footer: its end leads round to the opening page.
   await page.goto('/contact/');
@@ -65,10 +65,15 @@ test('pictures have rounded corners, except those as wide as the page', async ({
     .evaluate(
       (element) => element.getBoundingClientRect().width / (innerWidth <= 700 ? 320 : 1024),
     );
-  // (The film's ten units are in its project file, the pictures' two are the rule.)
-  expect(await radius('.panel-film.rounded .film')).toBeCloseTo(10 * unit, 1);
+  // What the project file asks for; a picture it says nothing about has two units.
+  const { panels } = projectFile('pocketmustang');
+  const film = panels.find((panel) => panel.type === 'film')?.radius ?? 0;
+  expect(film).toBeGreaterThan(0);
+  expect(await radius('.panel-film.rounded .film')).toBeCloseTo(film * unit, 1);
+  const print = panels.find((panel) => panel.src?.includes('overhead-mustang-poster'));
+  expect(print).toBeDefined();
   const poster = '.panel-image.rounded:has(img[src*="overhead-mustang-poster"]) .card-frame';
-  expect(await radius(poster)).toBeCloseTo(2 * unit, 1);
+  expect(await radius(poster)).toBeCloseTo((print?.radius ?? 2) * unit, 1);
   const whole = page.locator('.panel-image:has(img[src*="ford-phone-poster"])');
   await expect(whole).toHaveCount(1);
   await expect(whole).not.toHaveClass(/rounded/);

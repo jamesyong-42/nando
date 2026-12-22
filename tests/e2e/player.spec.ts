@@ -115,7 +115,8 @@ test.describe('with motion reduced', () => {
 
 test('a silent loop is paused and played by a press on its picture', async ({ page }) => {
   await serveStandInVideos(page);
-  await page.goto('/cleopatrajeans/?wash=none');
+  // (A page whose loops lie within a phone's window: some run off its side, button and all.)
+  await page.goto('/pocketmustang/?wash=none');
   const holder = page
     .locator('.panel:not(.desktop-only, .phone-only) .clip:has(.clip-toggle)')
     .first();

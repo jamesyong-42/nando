@@ -908,6 +908,13 @@ test.describe('the running text', () => {
   });
 });
 
+/**
+ * The window the wash is driven in with a mouse. Its ink covers all of the window, and a
+ * machine without a graphics card (CI) draws that in software: in a large one it gets
+ * through a frame in a second or two, and a page change takes minutes.
+ */
+const WASH_WINDOW = { viewport: { width: 960, height: 600 } };
+
 test.describe('the wash between pages', () => {
   const root = (page: Page) => page.locator('html');
   const host = (page: Page) => page.locator(wash);
@@ -1029,6 +1036,7 @@ test.describe('the wash between pages', () => {
 
   test.describe('with a mouse', () => {
     test.skip(({ isMobile }) => isMobile, 'these drive the wash with a wheel and a pointer');
+    test.use(WASH_WINDOW);
 
     test('scrolling on past the footer opens the next page under it', async ({ page, errors }) => {
       // Each frame of every page: where the wash's copy of the heading stands, where the
@@ -1068,7 +1076,7 @@ test.describe('the wash between pages', () => {
       // Above the runway the canvas is hidden and the page is its HTML.
       await expect(host(page)).not.toHaveAttribute('data-webgl-active');
       const next = await nextPath(page);
-      await page.mouse.move(700, 600);
+      await page.mouse.move(480, 400);
       await page.evaluate((top) => window.scrollTo(0, top - 100), await runwayStart(page));
 
       // Part-way in, the wash is up and the page is still this one. The wash brings the
@@ -1194,7 +1202,7 @@ test.describe('the wash between pages', () => {
       await page.goto('/peguinandwhale/');
       await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
       const next = await nextPath(page);
-      await page.mouse.move(700, 600);
+      await page.mouse.move(480, 400);
       await page.evaluate((top) => window.scrollTo(0, top - 100), await runwayStart(page));
       await wheelOn(page);
       await page.waitForURL((url) => url.pathname === next);
@@ -1239,7 +1247,7 @@ test.describe('the wash between pages', () => {
       await page.goto('/peguinandwhale/');
       await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
       const next = await nextPath(page);
-      await page.mouse.move(700, 600);
+      await page.mouse.move(480, 400);
       await page.evaluate((top) => window.scrollTo(0, top - 100), await runwayStart(page));
       await wheelOn(page);
       await page.waitForURL((url) => url.pathname === next);
@@ -1269,7 +1277,7 @@ test.describe('the wash between pages', () => {
           timeout: 15_000,
         });
         const next = await nextPath(page);
-        await page.mouse.move(700, 600);
+        await page.mouse.move(480, 400);
         await page.evaluate((top) => window.scrollTo(0, top - 100), await runwayStart(page));
         await wheelOn(page);
         // The next page is asked for with the same look.
@@ -1460,6 +1468,7 @@ test.describe('with reduced motion', () => {
 
 test.describe('the wash from the navigation and from the contact page', () => {
   test.skip(({ isMobile }) => isMobile, 'these drive the wash with a wheel and a pointer');
+  test.use(WASH_WINDOW);
 
   const host = (page: Page) => page.locator(wash);
   const link = (page: Page, name: string) => page.locator('.site-nav a', { hasText: name }).last();

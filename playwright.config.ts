@@ -20,10 +20,17 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
+  // CI's machines have no graphics card: WebGL is drawn in software there, a few frames a
+  // second, and what the scenes do takes longer in proportion.
+  timeout: isCI ? 90_000 : 30_000,
+  expect: { timeout: isCI ? 15_000 : 5_000 },
   reporter: isCI ? [['list'], ['github'], ['html', { open: 'never' }]] : [['list']],
   use: {
     baseURL: `http://localhost:${port}`,
     trace: 'retain-on-failure',
+    // Headless Chromium on Linux rounds the letters' widths to whole pixels, and lines
+    // come out longer than anywhere else. This leaves them as they are.
+    launchOptions: { args: ['--font-render-hinting=none'] },
   },
   webServer: {
     // `--ignore-lock` keeps the server in the foreground. Without it, Astro 7 detaches
