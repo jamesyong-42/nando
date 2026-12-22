@@ -1,5 +1,5 @@
 import { setupGate } from './gate';
-import { introMotion, phoneIntroMotion } from './lib/intro-motion';
+import { introMotion, menuShown, phoneIntroMotion } from './lib/intro-motion';
 import { media, PHONE, REDUCED_MOTION, still } from './lib/preferences';
 
 // Entry point for the opening spread (src/components/Intro.astro). As the visitor
@@ -8,7 +8,8 @@ import { media, PHONE, REDUCED_MOTION, still } from './lib/preferences';
 // motion for its texts, stretch for stretch (lib/intro-motion.ts). How far the lettering
 // has gone (`--intro-leave`) is also what wears it, and the signature, back to lines.
 // The holding is the browser's own (`position: sticky`, intro.css), so it cannot lag
-// behind the scroll; this only says for how long, and how far each has gone.
+// behind the scroll; this only says for how long, and how far each has gone. The menu
+// comes in where it stands as they leave (`--shown`, intro.css).
 
 if (!still()) setupGate();
 
@@ -26,6 +27,11 @@ if (hero && canvas && !still()) {
     pin?.style.setProperty('--fade', String(fade));
     pin?.style.setProperty('--hold', `${hold}px`);
   };
+  const menu = document.querySelector<HTMLElement>('.gallery-nav');
+  const setMenu = (shown: number) => {
+    menu?.style.setProperty('--shown', String(shown));
+    menu?.toggleAttribute('data-away', shown < 0.5);
+  };
   let pending = false;
   const draw = () => {
     pending = false;
@@ -34,13 +40,16 @@ if (hero && canvas && !still()) {
     if (phone.matches) {
       // Phones read the spread while it scrolls: nothing is held, and it leaves slowly.
       const motion = phoneIntroMotion(scrolled / bounds.height);
+      setMenu(menuShown(-bounds.top, canvas.clientWidth / 320, 'phone'));
       delete hero.dataset.pinned;
       for (const name of ['type', 'copy']) setPin(name, motion.fade, 0);
       hero.style.setProperty('--intro-lift', `${motion.lift}vw`);
       hero.style.setProperty('--intro-leave', String(1 - motion.fade));
       return;
     }
-    const motion = introMotion(scrolled, canvas.clientWidth / 1024);
+    const unit = canvas.clientWidth / 1024;
+    const motion = introMotion(scrolled, unit);
+    setMenu(menuShown(-bounds.top, unit, reduce.matches ? 'loose' : 'held'));
     if (reduce.matches) delete hero.dataset.pinned;
     else hero.dataset.pinned = '';
     setPin('type', 1 - motion.type, motion.holds.type);

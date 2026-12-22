@@ -107,6 +107,38 @@ test.describe('desktop', () => {
     expect(await Promise.all(stands.map(top))).toEqual(before);
   });
 
+  test('the menu comes in where it stands as the spread’s words leave', async ({ page }) => {
+    await page.goto('/?webgl=off');
+    const menu = page.locator('.gallery-nav');
+    const link = menu.locator('a', { hasText: 'More Work' });
+    const shown = () => menu.evaluate((nav) => Number(getComputedStyle(nav).opacity));
+    const top = () => menu.evaluate((nav) => nav.getBoundingClientRect().top);
+    expect(await shown()).toBe(0);
+    expect(await top()).toBe(0);
+    // Unseen it is not in the way of the pointer; the keyboard finds it, and it shows.
+    await expect(link).toHaveCSS('pointer-events', 'none');
+    await page.keyboard.press('Tab');
+    await link.focus();
+    await expect.poll(shown).toBe(1);
+    await link.blur();
+    await expect.poll(shown).toBe(0);
+
+    // Half-way: it is coming in, and has not moved.
+    const unit = await page
+      .locator('.intro-canvas')
+      .evaluate((spread) => spread.clientWidth / 1024);
+    await page.evaluate((y) => window.scrollTo(0, y), 75 * unit);
+    await expect.poll(shown).toBeCloseTo(0.5, 1);
+    expect(await top()).toBe(0);
+    await page.evaluate((y) => window.scrollTo(0, y), 101 * unit);
+    await expect.poll(shown).toBe(1);
+    expect(await top()).toBe(0);
+    await expect(link).toHaveCSS('pointer-events', 'auto');
+    // And back.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(shown).toBe(0);
+  });
+
   test('with reduced motion the spread scrolls away as it is', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
@@ -539,6 +571,55 @@ test('card media drifts inside its frame as the page scrolls', async ({ page }) 
   const after = await read();
   expect(after.bare).toBeLessThanOrEqual(0);
   expect(after.offset).toBeCloseTo(after.inner, 3);
+});
+
+test('the first card comes in with the first of the scroll, and the spread is as it was', async ({
+  page,
+  isMobile,
+}) => {
+  const sizes = isMobile
+    ? [
+        [390, 844],
+        [320, 568],
+      ]
+    : [
+        [1440, 900],
+        [1440, 780],
+        [1920, 960],
+        [2560, 1100],
+        [1024, 768],
+      ];
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion });
+    for (const [width = 0, height = 0] of sizes) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/?webgl=off');
+      const seen = await page.evaluate(() => {
+        const box = (selector: string) =>
+          document.querySelector(selector)?.getBoundingClientRect() ?? new DOMRect();
+        const words = document.createRange();
+        const statement = document.querySelector('.intro-statement');
+        if (statement) words.selectNodeContents(statement);
+        const rules = [...document.querySelectorAll('.home-composition .ruled-line')]
+          .map((rule) => rule.getBoundingClientRect())
+          .filter((rule) => rule.height > 0);
+        return {
+          card: box('.project-card').top,
+          words: words.getBoundingClientRect().bottom,
+          spread: box('.intro-hero').bottom,
+          rules: Math.min(...rules.map((rule) => rule.top)),
+        };
+      });
+      const where = `${width} by ${height}, ${reducedMotion}`;
+      // Not to be seen before any scroll, nor ever over the words…
+      expect(seen.card, where).toBeGreaterThan(Math.max(height, seen.words));
+      // …but no further off than it has to be.
+      const near = isMobile || reducedMotion === 'reduce' ? seen.words + width * 0.25 : seen.words;
+      expect(seen.card, where).toBeLessThan(Math.max(height, near) + width * 0.08);
+      // The spread's rules and the gallery's are not mixed.
+      expect(seen.rules, where).toBeGreaterThan(seen.spread - 1);
+    }
+  }
 });
 
 test.describe('the strengths of the effects', () => {

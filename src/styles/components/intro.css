@@ -137,6 +137,49 @@
     pointer-events: auto;
     animation: intro-copy-in 1.6s ease-out;
   }
+  /* The gallery lies over the empty foot of the spread, so that its first card stands
+     just below the window as the page opens and comes in with the first of the scroll;
+     every other card is as much earlier. It goes no further up than the spread's words
+     (`--words`: where a card may start, in canvas units). A percentage here is of the
+     page's width: 1034 units. The spread is as tall as it was (660 units, or the window),
+     and what shows before any scroll is the spread alone. */
+  .intro-hero ~ .work-index {
+    --words: 481;
+    margin-top: calc(
+      max(100svh + 0.4%, var(--words) * 100% / 1034) - var(--first-card) * 100% / 1034 -
+        max(100svh, 660 * 100% / 1034)
+    );
+    pointer-events: none;
+  }
+  .intro-hero ~ .work-index .home-composition {
+    pointer-events: none;
+  }
+  .intro-hero ~ .work-index :is(.project-card, .home-statement, .archive, .all-projects) {
+    pointer-events: auto;
+  }
+  /* The spread keeps its own rules: the gallery's start where the spread ends. */
+  .intro-hero ~ .work-index .carried {
+    --over: calc(
+      max(100svh, 64.453cqw) - max(100svh + 0.4cqw, var(--words) * 100cqw / 1024) +
+        var(--first-card) * 100cqw / 1024
+    );
+    height: clamp(0px, (var(--rule-y) - var(--over)) * 99, 1px);
+  }
+  /* The menu stands at the top of the window from the start, unseen, and comes in there as
+     the spread's words leave (`--shown`, src/scripts/intro.ts). The keyboard reaches it
+     all the same, and then it shows. */
+  @media (scripting: enabled) {
+    :root:not([data-still]) .intro-hero ~ .work-index .gallery-nav {
+      position: fixed;
+      opacity: var(--shown, 0);
+    }
+    :root:not([data-still]) .intro-hero ~ .work-index .gallery-nav:has(:focus-visible) {
+      opacity: 1;
+    }
+    :root:not([data-still]) .gallery-nav[data-away] a {
+      pointer-events: none;
+    }
+  }
   @keyframes intro-type-in {
     from {
       opacity: 0;
@@ -159,7 +202,17 @@
     }
   }
 
+  /* Words that are not held scroll by: the gallery starts after them. */
+  @media (prefers-reduced-motion: reduce) {
+    .intro-hero ~ .work-index {
+      --words: 631;
+    }
+  }
   @media (max-width: 700px) {
+    /* Up to where the statement ends: 112 of a phone canvas's 320 units. */
+    .intro-hero ~ .work-index {
+      margin-top: -35%;
+    }
     .intro-canvas::before {
       height: max(100svh, 310cqw);
     }

@@ -45,6 +45,9 @@ const washPhoneOf = (project: string) => phoneHeadings.get(project);
 const firstPhoneCard = Math.min(
   ...home.featured.filter((card) => !card.desktopOnly).map((card) => card.phoneFrame[1]),
 );
+// Under the opening spread the gallery starts so far up that its first card stands at the
+// foot of the window (intro.css): how far down the gallery that card is.
+const firstCard = Math.min(...home.featured.map((card) => card.frame[1]));
 const galleryStyle = {
   '--gallery-height': desktopCqw(home.height),
   '--archive-top': desktopCqw(home.archiveTop),
@@ -70,7 +73,7 @@ const galleryStyle = {
       urgentWhen=".intro-statement"
     />
     {intro && <Intro />}
-    <div id="work" class="work-index" tabindex="-1">
+    <div id="work" class="work-index" tabindex="-1" style={{ '--first-card': firstCard }}>
       <SiteNav inGallery />
       <div class="composition home-composition" style={galleryStyle}>
         {!intro && <h1 class="sr-only">Selected work by Nando Correa</h1>}
@@ -126,7 +129,11 @@ const galleryStyle = {
           ))}
           {/* …and carried on through the gallery's whole height, at their own distance. */}
           {carriedRules(home.rules, home.height).map((y) => (
-            <div aria-hidden="true" class="ruled-line carried" style={{ top: desktopCqw(y) }}></div>
+            <div
+              aria-hidden="true"
+              class="ruled-line carried"
+              style={{ top: desktopCqw(y), '--rule-y': desktopCqw(y) }}
+            ></div>
           ))}
         </section>
         <nav class="archive" aria-label="More selected work">

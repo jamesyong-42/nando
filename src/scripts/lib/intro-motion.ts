@@ -18,6 +18,23 @@ export const LEAVING = {
   copy: { from: 25, over: 50 },
 } as const satisfies Record<string, Stretch>;
 
+/**
+ * How the menu at the top of the window comes in, where it stands, as the spread's words
+ * leave: the next in their line, a half stretch after the statement. Where the words are
+ * not held but scroll away with the page, it waits for the statement's foot to have gone
+ * past it: 433 units down the desktop's canvas, 876 down a phone's (of 320), less what
+ * the statement is lifted there. The site's own; the original's menu scrolled in.
+ */
+export const MENU = {
+  held: { from: 50, over: 50 },
+  loose: { from: 433, over: 50 },
+  phone: { from: 850, over: 50 },
+} as const satisfies Record<string, Stretch>;
+
+/** How far the menu has come in, 0…1. `unit`: CSS pixels per unit of the canvas shown. */
+export const menuShown = (scrolled: number, unit: number, way: keyof typeof MENU): number =>
+  unit > 0 ? easeInOut(along(MENU[way], scrolled / unit)) : 0;
+
 /** Slow, fast, slow: 0…1 for 0…1. */
 export function easeInOut(share: number): number {
   const t = Math.min(1, Math.max(0, share));
