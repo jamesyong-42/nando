@@ -66,7 +66,7 @@ Every push to `main` goes online by itself. [`.github/workflows/deploy.yml`](.gi
 
 - Releases go one at a time, in the order they were pushed.
 - The media's LFS objects are cached between runs, so a release downloads only the files that are new.
-- The full checks (`ci.yml`: lint, types, browser tests) run beside a release, not before it. A failure there does not hold the site back; look at it.
+- The full checks (`ci.yml`: lint, types, browser tests) run beside a release, not before it. A failure there does not hold the site back; look at it. The browser tests are shared out over six machines (`part` in the workflow: add a number to share them out further); each failed part keeps its report.
 - A push of content alone, which is what the editor publishes, goes without the full checks: the release's unit tests and the media audit (`media.yml`) are what check it. **Actions → CI → Run workflow** runs them all the same.
 - **Actions → Deploy → Run workflow** puts `main` online again without a push.
 

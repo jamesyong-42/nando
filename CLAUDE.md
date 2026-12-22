@@ -226,6 +226,11 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 - **Accessibility:** axe checks WCAG 2.2 A/AA on key pages.
   - Acid-on-paper fails contrast by design. It is excluded there and checked under `prefers-contrast: more` instead.
   - Accessible names must contain the visible label (WCAG 2.5.3).
+- **CI draws WebGL in software, a frame or so a second for a scene that fills the window**, and a scene moves at most a tenth of a second a frame (`MAX_DELTA`): there everything takes its time, and a test that passes here can run out of it.
+  - Keep the window of such a test small (`WASH_WINDOW` in `tests/e2e/webgl.spec.ts`), and the pointer inside it: a wheel turned outside the window passes the page's listeners by.
+  - To try a test on a slow machine: `taskpolicy -c background pnpm exec playwright test …` (macOS, its low-power cores; slower still than CI).
+  - To try a change on CI without a release: push a branch, then `gh workflow run ci.yml --ref <branch>`.
+- **The editor changes the content at any time**, and a publish skips these tests: read orders, sizes and words from the project files (`projectFile`, `slugsInOrder` in `tests/routes.ts`), never write them into a test.
 - **Playwright traps:**
   - Wrappers whose children are all absolutely positioned (`.intro-rules`) have zero size and count as hidden. Assert on a child instead.
   - A browser that only pretends to a pixel ratio (Playwright's `deviceScaleFactor`, a device mode) reports the screen's own pixels as a canvas's device-pixel box. The stage takes the observer's count only if it is the layout's to within a pixel (`devicePixelCount` in `stage.ts`); without that a scene is drawn at the wrong scale there.
