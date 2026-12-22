@@ -55,6 +55,11 @@ const TAKE_OVER = 0.02;
 const FLAT = 0.003;
 /** A longer gap between frames (asleep, off screen) is a fresh start, not a speed. */
 const MAX_GAP = 0.25;
+/**
+ * …unless the scene was drawing: then this was a slow frame, up to this long, and all of it
+ * counts. (Or cards would take many times as long to come to rest where frames are slow.)
+ */
+const MAX_FRAME = 1;
 /** The frame time assumed after such a gap, in seconds. */
 const FRESH_FRAME = 1 / 60;
 /** Whether videos say when they show a new frame (three's VideoTexture listens for that). */
@@ -528,6 +533,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
 
   let flexing = false;
   let lastTime = performance.now();
+  /** The last frame asked for another. */
+  let running = false;
   let lastPosition = window.scrollY;
 
   return {
@@ -538,7 +545,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       const now = performance.now();
       const elapsed = (now - lastTime) / 1000;
       const position = window.scrollY;
-      const fresh = elapsed <= 0 || elapsed >= MAX_GAP;
+      const fresh = elapsed <= 0 || elapsed >= (running ? MAX_FRAME : MAX_GAP);
       const seconds = fresh ? FRESH_FRAME : elapsed;
       if (!fresh) speed.step(position - lastPosition, seconds, tuned('bounce'));
       if (elapsed > 0) {
@@ -577,6 +584,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       }
       if (showing) stage.host.dataset.webglActive = '';
       else delete stage.host.dataset.webglActive;
+      running = moving;
       return moving;
     },
     dispose() {
