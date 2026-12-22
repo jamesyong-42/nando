@@ -1,4 +1,5 @@
 /** The editor's requests to the server on this computer (editor/server/api.ts). */
+import type { Comment, Draft } from '../lib/comment-schema.ts';
 import type { ProjectDoc } from '../lib/document.ts';
 import type { DataName } from '../lib/gallery.ts';
 import type { MediaKind } from '../lib/names.ts';
@@ -73,6 +74,30 @@ export const api = {
   },
   async recordImages(entries: Record<string, unknown>) {
     await ask('images', sent('POST', entries));
+  },
+  async comments() {
+    return ((await (await ask('comments')).json()) as { comments: Comment[] }).comments;
+  },
+  async addComment(draft: Draft) {
+    return (await (await ask('comments', sent('POST', draft))).json()) as Comment;
+  },
+  async saveComment(id: number, draft: Draft) {
+    return (await (await ask(`comments/${id}`, sent('PUT', draft))).json()) as Comment;
+  },
+  async setCommentStatus(id: number, status: Comment['status']) {
+    return (await (await ask(`comments/${id}/status`, sent('PUT', { status }))).json()) as Comment;
+  },
+  /** Adds a word to a comment's thread; on a comment that is done, that opens it again. */
+  async sayOnComment(id: number, text: string) {
+    return (await (await ask(`comments/${id}/messages`, sent('POST', { text }))).json()) as Comment;
+  },
+  async removeComment(id: number) {
+    await ask(`comments/${id}`, { method: 'DELETE' });
+  },
+  /** A comment's account in words, for whoever is to act on it; without a number, every open one's. */
+  async commentText(id?: number) {
+    const path = id === undefined ? 'comments/text' : `comments/${id}/text`;
+    return ((await (await ask(path)).json()) as { text: string }).text;
   },
   async status() {
     return (await (await ask('status')).json()) as Status & { publishing: boolean };

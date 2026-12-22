@@ -111,6 +111,11 @@ export function createSide(app: App) {
     textContent: 'Preview',
     on: { click: () => app.preview() },
   });
+  const commentButton = h('button', {
+    class: 'ghost',
+    title: 'Mark what should change, on the running page: C holds a frame',
+    on: { click: () => app.comment() },
+  });
   const effectsButton = h('button', {
     class: 'ghost',
     title: 'How strong the site’s effects are: sliders beside the running page',
@@ -124,7 +129,7 @@ export function createSide(app: App) {
     h('div', { class: 'bar' }, [spaces, saved]),
     add,
     inspector,
-    h('footer', { class: 'foot' }, [effectsButton, previewButton, publishButton]),
+    h('footer', { class: 'foot' }, [effectsButton, previewButton, commentButton, publishButton]),
   ]);
 
   // Fields. Each reads the document when it is shown, and again whenever that changes,
@@ -1006,6 +1011,12 @@ export function createSide(app: App) {
     title.textContent = doc?.title ?? FIXED.find((page) => page.path === app.path)?.title ?? 'Page';
     undo.disabled = !app.canUndo;
     redo.disabled = !app.canRedo;
+    commentButton.replaceChildren(
+      'Comment',
+      ...(app.comments > 0
+        ? [h('span', { class: 'c-count', textContent: String(app.comments) })]
+        : []),
+    );
     renderPages();
 
     spaces.replaceChildren(

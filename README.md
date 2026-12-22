@@ -163,6 +163,7 @@ A project without a `phoneLayout` falls back to a vertical flow with optional `p
 | Arrange the gallery         | Open **Gallery**: drag and size its cards, on desktop and on phones; the sidebar has each card's project, title and video, a new card for a project, and the list under the cards. |
 | Change the opening, contact | Open **Opening** or **Contact**: their words and links are in the sidebar.                                                                                                         |
 | Tune the effects            | **Effects**: sliders beside the running page for how strong the effects are, on the whole site (see below).                                                                        |
+| Say what should change      | **Comment**: the running page, and C to hold a frame of it and mark it (see **Comments** below).                                                                                   |
 | Put it online               | **Publish…**                                                                                                                                                                       |
 
 Every change is saved as it is made, to the same JSON files a developer edits, formatted the same way, and refused if the site's schema would refuse it. There is no other copy of the content: what the editor shows is what is in the working tree.
@@ -217,6 +218,38 @@ tailscale funnel --bg --https=8443 http://127.0.0.1:4400
 - The editor's requests are answered only for that address over https, or this computer's own (`allowed()` in `editor/server/api.ts`).
 - The work is still done on this computer: it has to be on, with the editor running. `tailscale funnel --https=8443 off` takes the address away again.
 
+**Comments.** The **Comment** button shows the page as visitors have it, with the list of comments beside it. Browse it as a visitor would; when something should change, press **C** (it works anywhere in the preview). The page stops exactly as it is — its motion, its videos, its scroll, what the pointer was over — and its edges glow: this frame is the one being talked about.
+
+| To                           | Do                                                                                                                          |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Comment on an element        | **Pick** (V): everything in the frame can be picked. Click it and write. **Wider** means what holds it instead.             |
+| Put a note anywhere          | **Note** (N), and click.                                                                                                    |
+| Draw                         | **Draw** (P) by hand, **Arrow** (A) from something to somewhere, **Box** (B) around a part of the frame.                    |
+| Say something about a mark   | Click its number. Drag the number to move a note, an arrow, a box or a drawing.                                             |
+| Take a mark away             | Its card's **Remove**, or ⌫. ⌘Z steps back.                                                                                 |
+| Reach what the bars cover    | **⇅** moves the bars to the frame's other edge.                                                                             |
+| Finish                       | **Save comment** (⌘↵). **Cancel** (Esc) leaves the frame without keeping it.                                                |
+| See or change a comment      | Click it in the list: its page opens, scrolled to where it was, with its marks. Change them and **Save changes**.           |
+| Add to it later              | Under a comment in the list is its thread: open it and write. A message on a comment that is done opens it again.           |
+| Hand the comments to someone | **Copy the open ones**, or ⧉ on one: the comment as text. An agent on this computer reads them itself with `pnpm comments`. |
+
+- A comment is one frame with its marks, and a thread of what was said of it since. It is kept on this computer in `.editor/comments/`: `<number>.json`, the record, and `<number>.md`, its account in words. They are not part of the site or of the repository, and publishing does not know of them. A removed comment goes to `.editor/trash/comments/`; its number is not given again.
+- **The account in words** is written for whoever is to act on the comment, a person or an agent (`editor/lib/comment-text.ts`). It says the page, the layout, the window and the scroll; for every mark what it lies on; and for every element its selector, what holds it, its box in window pixels and in the page's canvas units, its words, its styles, the content it is drawn from (`panels[4]` of `src/content/projects/….json`, with what that says now) and where its class names are in the source. Then what else was in the window, where the pointer was, what the scenes were doing, and how to see the frame again.
+- **An agent acts on them from the command line**, in this folder:
+
+  ```sh
+  pnpm comments                  # every open comment, as text
+  pnpm comments 4                # comment 4
+  pnpm comments all              # every comment, a line each
+  pnpm comments done 4 "…"       # marks it done, with what was done
+  pnpm comments say 4 "…"        # a question or an answer; it stays open
+  pnpm comments open 4           # opens it again
+  ```
+
+  What it says goes into the comment's thread and shows in the editor's list, under the comment, within a few seconds. A message from the person on a comment that is done opens it again, and so do marks changed on it: `pnpm comments` then lists it once more, with the thread first.
+
+- A comment made in one window is opened again in any other: the marks are laid out by the window's width, as the page is, and a picked element is found again by its selector. One that is no longer on the page is drawn with a broken line.
+
 **How it works.** `editor/` is an Astro integration that exists only in `pnpm editor`'s dev server; the built site contains none of it.
 
 - `editor/start.ts` starts Astro's dev server with the integration. `editor/integration.ts` adds the editor's page (`/__edit/…`), its requests (`/__edit/api/…`, answered only to this computer's own editor: a token, the `Host` and the `Origin` are checked), and one line in every page's head.
@@ -224,7 +257,8 @@ tailscale funnel --bg --https=8443 http://127.0.0.1:4400
 - The gallery's cards are placed as a case study's panels are, so the editor shows them to the same code as panels (`sheet()` in `editor/lib/gallery.ts`) and writes what is done to them back to `src/data/home.json`. The opening and the contact page are forms over `identity.json` and `contact.json`.
 - The editor never draws the page. After a save it asks the dev server for the page again and replaces only the parts whose HTML changed (`refresh` in `editor/client/page.ts`). While something is dragged it writes the same custom properties `ShowcasePanel.astro` does, so the two cannot drift for longer than a save.
 - Astro reloads every open page when content changes. For the editor's own writes the integration turns that reload into a message to the editor (`edit:changed`), which keeps the selection and the steps back.
-- `editor/lib/` holds the pure parts (geometry and snapping, crops, changes to a case study and to the gallery, the steps back, text markup, names), each with tests; `editor/server/` the store, the filing of media and publishing, tested in throwaway folders and a throwaway repository.
+- A frame is held for a comment by stopping the page's clock, not by taking a picture of it: in the editor's frame every page's `requestAnimationFrame` and timers go through a few lines the integration puts in its head (`HOLD` in `editor/integration.ts`), and `hold()` in `editor/client/comment-frame.ts` stops them, pauses animations and videos, keeps the scroll, and keeps the look of what the pointer was over (each `:hover` rule gets a twin for an attribute). The marks are on a sheet of the editor's over the frame, never in the page.
+- `editor/lib/` holds the pure parts (geometry and snapping, crops, changes to a case study and to the gallery, the steps back, text markup, names, a comment's record, measures and text), each with tests; `editor/server/` the store, the filing of media and publishing, tested in throwaway folders and a throwaway repository.
 
 **Not yet.** The opening's and the contact page's artwork (the signature, the WeChat code), a gallery card's scroll motion and caption position, a film's sequence of frames, and a panel's scroll motion are changed in the JSON (the sliders set how strong an effect is everywhere, not for one card or panel). On a page without a phone canvas a picture's phone crop follows its desktop crop unless it has one of its own. A new page appears in the project index and in the previous/next links at once, and in the gallery when it is given a card there.
 

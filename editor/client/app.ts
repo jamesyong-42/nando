@@ -30,6 +30,10 @@ export interface App {
   preview(): void;
   /** The page as visitors have it, with the sliders of the effects' strengths beside it. */
   effects(): void;
+  /** The page as visitors have it, with the comments beside it: C holds a frame to mark. */
+  comment(): void;
+  /** How many comments are still open. */
+  readonly comments: number;
 
   addText(): void;
   addFiles(files: readonly File[]): Promise<void>;

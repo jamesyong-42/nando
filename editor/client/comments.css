@@ -1,0 +1,495 @@
+/* Comments: the sheet over a held frame, its bars, and the list. Pink is the comments'
+   own, as blue is the editing's: a mark is never taken for a part of the page, nor for
+   something the editor would move. Every line has a white casing, to read on any picture. */
+:root {
+  --mark: #ff2e88;
+  --mark-soft: rgb(255 46 136 / 0.16);
+}
+
+/* The sheet lies on the frame, in the same cell and of the same size. */
+.stage {
+  position: relative;
+}
+.stage > .frame,
+.stage > .c-layer {
+  grid-area: 1 / 1;
+}
+.c-layer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  outline: none;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.c-layer[data-tool='select'] {
+  cursor: default;
+}
+.c-layer[data-tool='note'] {
+  cursor: copy;
+}
+body[data-space='phone'] .c-layer {
+  width: 390px;
+  height: min(844px, calc(100vh - 32px));
+  border-radius: 18px;
+}
+
+/* The held frame glows along its edges: this is the frame being talked about. */
+.c-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 2px var(--mark),
+    inset 0 0 26px 4px rgb(255 46 136 / 0.5),
+    inset 0 0 110px 12px rgb(255 46 136 / 0.16);
+  animation: c-held 0.42s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* A shutter's blink as the frame is caught, then the glow closes in from the edges. */
+@keyframes c-held {
+  from {
+    background: rgb(255 255 255 / 0.22);
+    box-shadow:
+      inset 0 0 0 2px var(--mark),
+      inset 0 0 90px 30px rgb(255 46 136 / 0.6),
+      inset 0 0 260px 60px rgb(255 46 136 / 0.3);
+  }
+}
+body[data-comment-arriving] .stage::after {
+  content: 'Bringing the frame back…';
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  translate: -50% 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--mark);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
+}
+
+.c-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.c-case,
+.c-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.c-case {
+  stroke: #fff;
+  stroke-width: 5.5;
+  opacity: 0.92;
+}
+.c-line {
+  stroke: var(--mark);
+  stroke-width: 2.5;
+}
+.c-line.on {
+  stroke-width: 3.5;
+}
+.c-line.c-filled {
+  fill: var(--mark-soft);
+  stroke-width: 1.75;
+}
+.c-line.c-gone {
+  stroke-dasharray: 5 5;
+  fill: none;
+}
+
+/* What the pointer is over, before it is picked. */
+.c-hover {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  outline: 1.5px solid var(--mark);
+  box-shadow:
+    0 0 0 3px rgb(255 255 255 / 0.85),
+    inset 0 0 0 1px rgb(255 255 255 / 0.85);
+  border-radius: 2px;
+}
+.c-hover-name {
+  position: absolute;
+  left: -1.5px;
+  bottom: calc(100% + 4px);
+  max-width: min(420px, 80vw);
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--mark);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.c-hover.low .c-hover-name {
+  bottom: auto;
+  top: 4px;
+  left: 4px;
+}
+
+/* A mark's number, on the mark; what it says, beside it. */
+.c-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.c-pin,
+.c-number {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--mark);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.c-pin {
+  position: absolute;
+  translate: -50% -50%;
+  border: 2px solid #fff;
+  height: 26px;
+  min-width: 26px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.45);
+  pointer-events: auto;
+  cursor: grab;
+}
+.c-pin:hover:not(:disabled),
+.c-pin.on {
+  background: #ff5aa3;
+  border-color: #fff;
+  scale: 1.12;
+}
+.c-said {
+  position: absolute;
+  translate: 18px -50%;
+  max-width: 220px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgb(23 24 27 / 0.92);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.c-card {
+  position: absolute;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 34px rgb(0 0 0 / 0.5);
+  cursor: default;
+  user-select: text;
+}
+.c-card-top,
+.c-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.c-card-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.c-card textarea {
+  min-height: 64px;
+  max-height: 40vh;
+  field-sizing: content;
+}
+.c-card textarea:focus-visible {
+  outline-color: var(--mark);
+}
+.c-spring {
+  flex: 1;
+}
+button.bad {
+  color: #ff9db0;
+}
+
+/* The bars: which comment this is at the stage's one corner, the tools at the other. */
+.c-bar {
+  position: absolute;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgb(32 34 38 / 0.94);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(8px);
+}
+.c-left {
+  left: 12px;
+  padding-left: 8px;
+}
+.c-right {
+  right: 12px;
+}
+body[data-comment-bars='bottom'] .c-bar {
+  top: auto;
+  bottom: 12px;
+}
+.c-naming {
+  max-width: 32vw;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.c-tools,
+.c-steps {
+  display: flex;
+  gap: 2px;
+}
+.c-steps {
+  padding: 0 4px;
+  border-inline: 1px solid var(--line);
+}
+.c-tool {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--dim);
+}
+.c-tool:hover:not(:disabled) {
+  color: var(--text);
+}
+.c-tool[aria-pressed='true'],
+.c-tool[aria-pressed='true']:hover {
+  background: var(--mark);
+  border-color: var(--mark);
+  color: #fff;
+}
+.c-save {
+  background: var(--mark);
+  border-color: var(--mark);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.c-save:hover:not(:disabled) {
+  background: #ff5aa3;
+  border-color: #ff5aa3;
+}
+.c-bar .sure {
+  border-color: var(--red);
+  color: #ffd9d9;
+}
+
+/* The list lies over the page's right edge, so that the page keeps the window's width:
+   a comment is made, and opened again, in the same frame. */
+.side.c-list {
+  position: fixed;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  width: 320px;
+  display: none;
+  box-shadow: -12px 0 40px rgb(0 0 0 / 0.35);
+}
+body[data-mode='preview'][data-comments]:not([data-commenting]) .side.c-list {
+  display: flex;
+}
+body[data-mode='preview'][data-comments] .floaters {
+  right: 334px;
+}
+body[data-commenting] .floaters,
+body[data-commenting] .toasts {
+  display: none;
+}
+.c-list .top {
+  justify-content: space-between;
+}
+.c-list .bar .c-save {
+  flex: 1;
+}
+kbd {
+  min-width: 22px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  color: var(--dim);
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+.c-rows h3 {
+  margin: 14px 0 6px;
+}
+.c-rows h3:first-child {
+  margin-top: 0;
+}
+.c-row {
+  display: flex;
+  align-items: flex-start;
+  border-radius: 8px;
+}
+.c-row:hover,
+.c-row:focus-within {
+  background: var(--raised);
+}
+.c-row .icon {
+  visibility: hidden;
+  margin-top: 5px;
+  min-width: 24px;
+  padding: 3px 5px;
+}
+.c-row:hover .icon,
+.c-row:focus-within .icon {
+  visibility: visible;
+}
+.c-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 6px;
+  border-color: transparent;
+  background: none;
+  text-align: left;
+}
+.c-open:hover:not(:disabled) {
+  border-color: transparent;
+  background: none;
+}
+.c-what {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.c-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.c-item.done .c-number {
+  background: var(--raised);
+  color: var(--dim);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.c-item.done .c-summary {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+/* A comment's thread: its last word under the comment, and all of it when opened. */
+.c-item + .c-item {
+  margin-top: 4px;
+}
+.c-thread-toggle {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: calc(100% - 37px);
+  margin: -4px 0 4px 37px;
+  padding: 2px 6px;
+  border-color: transparent;
+  background: none;
+  color: var(--dim);
+  font-size: 12px;
+  text-align: left;
+}
+.c-thread-toggle.agent {
+  color: var(--green);
+}
+.c-latest {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.c-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 10px 37px;
+  padding: 8px 0 0 10px;
+  border-left: 2px solid var(--line);
+}
+.c-message p {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.c-message.agent {
+  margin-left: -12px;
+  padding-left: 10px;
+  border-left: 2px solid var(--green);
+}
+.c-thread textarea {
+  field-sizing: content;
+  min-height: 44px;
+  max-height: 30vh;
+}
+.c-thread textarea:focus-visible {
+  outline-color: var(--mark);
+}
+.c-thread-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+.c-pill[aria-pressed='true'] {
+  background: var(--mark);
+  border-color: var(--mark);
+}
+
+/* The sidebar's way in, with the number still open. */
+.foot .c-count {
+  margin-left: 5px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--mark);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.foot button {
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-glow {
+    animation: none;
+  }
+}

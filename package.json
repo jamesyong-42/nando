@@ -11,6 +11,7 @@
     "prepare": "lefthook install",
     "dev": "astro dev",
     "editor": "node editor/start.ts",
+    "comments": "node editor/comments.ts",
     "build": "astro build",
     "deploy:aws": "bash scripts/deploy-aws.sh",
     "preview": "astro preview",

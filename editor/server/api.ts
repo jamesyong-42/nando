@@ -3,6 +3,7 @@
  * ever part of the built site.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { Comments } from './comments.ts';
 import { fileMedia, refile } from './media.ts';
 import { publish, status, writeSettings } from './publish.ts';
 import { Refused, Store } from './store.ts';
@@ -69,12 +70,13 @@ export interface ApiOptions {
 
 export function createApi({ root, token, writing, publicHost }: ApiOptions) {
   const store = new Store(root);
+  const comments = new Comments(root);
   let publishing = false;
 
   async function answer(request: IncomingMessage, response: ServerResponse, url: URL) {
     const method = request.method ?? 'GET';
     const parts = url.pathname.slice(API.length).split('/').filter(Boolean).map(decodeURIComponent);
-    const [first = '', second] = parts;
+    const [first = '', second, third] = parts;
     const send = (value: unknown, code = 200) => {
       response.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       response.end(JSON.stringify(value));
@@ -127,6 +129,41 @@ export function createApi({ root, token, writing, publicHost }: ApiOptions) {
       if (typeof entries !== 'object' || entries === null) throw new Refused('No pictures.', 400);
       writing();
       await store.recordImages(entries as Record<string, unknown>);
+      send({});
+    } else if (first === 'comments' && second === undefined && method === 'GET') {
+      send({ comments: await comments.list() });
+    } else if (first === 'comments' && second === undefined && method === 'POST') {
+      send(await comments.create(await json(request)), 201);
+    } else if (first === 'comments' && second === 'text' && method === 'GET') {
+      send({ text: await comments.openText() });
+    } else if (
+      first === 'comments' &&
+      second !== undefined &&
+      third === 'text' &&
+      method === 'GET'
+    ) {
+      send({ text: await comments.text(await comments.read(Number(second))) });
+    } else if (
+      first === 'comments' &&
+      second !== undefined &&
+      third === 'status' &&
+      method === 'PUT'
+    ) {
+      const status = field(await json(request), 'status');
+      if (status !== 'open' && status !== 'done') throw new Refused('Open, or done?', 400);
+      send(await comments.setStatus(Number(second), status));
+    } else if (
+      first === 'comments' &&
+      second !== undefined &&
+      third === 'messages' &&
+      method === 'POST'
+    ) {
+      // What the editor's page sends is the person's word; the agent's comes by `pnpm comments`.
+      send(await comments.say(Number(second), text(field(await json(request), 'text')), 'person'));
+    } else if (first === 'comments' && second !== undefined && method === 'PUT') {
+      send(await comments.update(Number(second), await json(request)));
+    } else if (first === 'comments' && second !== undefined && method === 'DELETE') {
+      await comments.remove(Number(second));
       send({});
     } else if (first === 'status' && method === 'GET') {
       send({ ...(await status(root)), publishing });

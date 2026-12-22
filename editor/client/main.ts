@@ -46,6 +46,7 @@ import { History } from '../lib/history.ts';
 import { slugFrom, slugOk } from '../lib/names.ts';
 import { api, type Listed } from './api.ts';
 import type { App } from './app.ts';
+import { createComments } from './comments.ts';
 import { h, typing } from './dom.ts';
 import { createEffects } from './effects.ts';
 import { place, placePoster, placeVideo, type Placed } from './media.ts';
@@ -125,8 +126,39 @@ const tune = h('button', {
   ariaPressed: 'false',
   on: { click: () => effects.toggle() },
 });
+/** What a page is called, where the editor speaks of it. */
+const PLACES: Record<string, string> = {
+  '/': 'the opening',
+  '/intro/': 'the opening',
+  '/home/': 'the gallery',
+  '/contact/': 'the contact page',
+};
+/** The comments made on the running page: C holds its frame, and the frame is marked. */
+const comments = createComments({
+  frame,
+  page: () => {
+    const doc = frame.contentDocument;
+    const win = frame.contentWindow;
+    if (mode !== 'preview' || !doc || win?.location.origin !== location.origin) return undefined;
+    return win.location.pathname.startsWith(SHELL) ? undefined : { doc, win };
+  },
+  space: () => space,
+  go: (address, layout) => {
+    space = layout;
+    document.body.dataset.space = space;
+    path = address.replace(/\?.*$/, '');
+    scrollTo = undefined;
+    history.pushState(null, '', SHELL + path);
+    frame.src = address;
+  },
+  title: (place) =>
+    projects.find((project) => `/${project.slug}/` === place)?.title ?? PLACES[place] ?? place,
+  toast,
+  told: (error) => told(error),
+  counted: () => side.render(),
+});
 /** What floats over the page while it is previewed. */
-const floaters = h('div', { class: 'floaters' }, [tune, back]);
+const floaters = h('div', { class: 'floaters' }, [tune, comments.pill, back]);
 
 function toast(message: string, bad = false) {
   const note = h('div', { class: bad ? 'toast bad' : 'toast', textContent: message });
@@ -281,7 +313,7 @@ function open(to: string) {
 }
 
 function setMode(next: 'edit' | 'preview') {
-  if (mode === next) return;
+  if (mode === next || !comments.leave()) return;
   page?.finish();
   void Promise.all([flush(), effects.settle()]).then(() => {
     mode = next;
@@ -315,6 +347,7 @@ async function bind() {
   steps = undefined;
   doc.addEventListener('keydown', keys);
   if (scrollTo !== undefined) win.scrollTo(0, scrollTo);
+  comments.bound();
 
   if (mode === 'preview') {
     // A page opened here was drawn from what is saved: the sliders may be ahead of that.
@@ -839,6 +872,9 @@ const app: App = {
   get data() {
     return data && steps ? { name: data, value: steps.present.doc } : undefined;
   },
+  get comments() {
+    return comments.open;
+  },
   addCard,
   replaceCardVideo,
   replaceCardPoster,
@@ -849,7 +885,14 @@ const app: App = {
   redo: () => step(false),
   open,
   setSpace,
-  preview: () => setMode('preview'),
+  preview: () => {
+    comments.toggleList(false);
+    setMode('preview');
+  },
+  comment: () => {
+    comments.toggleList(true);
+    setMode('preview');
+  },
   effects: () => {
     setMode('preview');
     effects.toggle(true);
@@ -886,6 +929,8 @@ const side = createSide(app);
 
 /** The keys, from the editor's own window and from the framed page alike. */
 function keys(event: KeyboardEvent) {
+  // A held frame has the keys to itself; and C holds one.
+  if (comments.keys(event)) return;
   const command = event.metaKey || event.ctrlKey;
   const key = event.key.toLowerCase();
   if (command && key === 'e') {
@@ -939,12 +984,13 @@ for (const type of ['dragover', 'drop'] as const) {
   window.addEventListener(type, (event) => event.preventDefault());
 }
 window.addEventListener('beforeunload', (event) => {
-  if (unsaved || saving || effects.unsaved) event.preventDefault();
+  if (unsaved || saving || effects.unsaved || comments.holding) event.preventDefault();
 });
 
 document.body.dataset.mode = mode;
 document.body.dataset.space = space;
-document.body.append(stage, side.element, effects.element, floaters, toasts);
+stage.append(...comments.parts);
+document.body.append(stage, side.element, effects.element, comments.list, floaters, toasts);
 side.status('saved');
 
 void loadProjects()
