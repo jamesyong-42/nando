@@ -106,8 +106,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   let shown = false;
   let show = 0;
   /**
-   * The wash between pages still carries the title, stretched (src/webgl/scenes/wash): it
-   * cannot be read where it stands, and is left to the page until the wash lets it go.
+   * The wash between pages still carries the title (src/webgl/scenes/wash): it moves, and
+   * is left to the page until the wash lets it go.
    */
   let carried = false;
   const carrier = title.closest<HTMLElement>('.case-header');
@@ -193,7 +193,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     const origin = paintedOrigin(stage.host, ratio);
     const reading = origin && readPlacements(title, font.ascender, origin, ratio);
     const placements = reading?.placements;
-    carried = !placements && carrier !== null && 'washCarried' in carrier.dataset;
+    carried = carrier !== null && 'washCarried' in carrier.dataset;
     quads = placements?.length ? buildQuads(placements, font) : undefined;
     sources =
       quads && reading
@@ -260,7 +260,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   // frame, before the HTML is painted.
   const observer = new MutationObserver(() => {
     measure();
-    if (shown) setActive(true);
+    if (shown && !carried) setActive(true);
     stage.wake();
   });
   observer.observe(title, {
@@ -322,8 +322,14 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     },
     frame(delta) {
       if (stale) measure();
-      // Carried by the wash, the title is the page's: nothing of it arrives or leaves here.
-      if (carried) return false;
+      // Carried by the wash, the title is the page's: nothing of it arrives or leaves here,
+      // and the page has to show it.
+      if (carried) {
+        mesh.visible = false;
+        stage.renderer.render(scene, camera);
+        setActive(false);
+        return false;
+      }
       now += delta;
       look.now.value = now;
       const target = shown && !gateHolds(root.dataset.gate) ? 1 : 0;

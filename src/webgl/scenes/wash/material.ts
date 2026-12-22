@@ -1,11 +1,11 @@
 /**
  * The shaders that draw the wash between two pages: one TSL material for the wash
- * itself and one for the title it carries, on WebGPU and WebGL 2 alike.
+ * itself and one for the title it carries (liquid.ts), on WebGPU and WebGL 2 alike.
  *
  * The wash is three layers with one edge each: two thin films and, behind them, the
  * body. Every point of the window knows how deep it lies behind each edge, so the
  * shader can round the edge off, merge drops into it, light its rim and let it cast a
- * shadow, and the title can thicken as the wash closes over it. The title is the next
+ * shadow, and the title can set from a liquid as the wash closes over it. The title is the next
  * page's heading, in that heading's place: where the wash has gone, the page's own
  * heading shows instead.
  *
@@ -14,11 +14,14 @@
  * to paint behind it.
  */
 import {
+  Fn,
+  If,
   atan,
   clamp,
   exp,
   float,
   floor,
+  fwidth,
   int,
   length,
   max,
@@ -28,13 +31,12 @@ import {
   positionGeometry,
   select,
   smoothstep,
-  texture,
   uniform,
   uniformArray,
-  uv,
   varying,
   vec2,
   vec3,
+  vec4,
 } from 'three/tsl';
 import {
   Color,
@@ -44,11 +46,11 @@ import {
   Vector3,
   Vector4,
   type Node,
-  type Texture,
 } from 'three/webgpu';
-import { fieldRange, type FontData } from '../lettering/font';
 import { createInk, type Coat } from './ink';
-import { soaks, spreads, type WashLook } from './looks';
+import { letteringAt, rimOf } from './liquid';
+import { soaks, spreads, type LetterLook, type WashLook } from './looks';
+import type { Pool } from './pool';
 
 /** The layers, back to front in the order they arrive: two films, then the body. */
 export const LAYERS = 3;
@@ -70,13 +72,8 @@ const SHADOW = 0.26;
 const FILM_SHADOW = 0.12;
 const SHADOW_WIDTH = 9;
 const SHADOW_TONE = 0.6;
-/** The title is a hairline at the edge and has its full weight this deep in, in CSS pixels. */
-const SWELL = 190;
-/** …starting as a line this much thinner than its strokes (1 is no line at all). */
-const HAIRLINE = 0.86;
-/** Under ink it thins less, and surfaces instead: all there this deep in the pigment. */
-const INK_HAIRLINE = 0.4;
-const SURFACE = 80;
+/** Under ink the title surfaces: all there this deep in the pigment, in CSS pixels. */
+const SURFACE = 26;
 
 /** Where a point of the window lies on the wash's way. */
 interface Way {
@@ -88,14 +85,6 @@ interface Way {
   run: Node<'float'>;
 }
 
-/** How deep a point lies in one layer. */
-interface Depth {
-  /** The distance to the layer's edge, in CSS pixels: positive inside the wash. */
-  depth: Node<'float'>;
-  /** How far behind the edge the point is, along the way: what the title thickens by. */
-  soak: Node<'float'>;
-}
-
 /** The larger of two depths, rounded off where they meet: two shapes melt into one. */
 function melt(a: Node<'float'>, b: Node<'float'>, over: number): Node<'float'> {
   const near = max(float(over).sub(a.sub(b).abs()), 0).div(over);
@@ -104,12 +93,15 @@ function melt(a: Node<'float'>, b: Node<'float'>, over: number): Node<'float'> {
 
 /**
  * @param points How many points each layer's edge has (see edge.ts).
+ * @param pool The title, as pictures the shader can treat as a liquid.
+ * @param stem Half the thickness of the title's strokes, in ems.
  */
 export function createWashMaterials(
   look: WashLook,
   points: number,
-  atlas: Texture,
-  font: FontData,
+  letterLook: LetterLook,
+  pool: Pool,
+  stem: number,
 ) {
   /** The window, in CSS pixels, and the device pixels in one of them. */
   const size = uniform(new Vector2(1, 1));
@@ -121,6 +113,8 @@ export function createWashMaterials(
   /** Ink: seconds that have passed, for what moves by itself. */
   const flow = uniform(0);
   const letters = uniform(new Color(0, 0, 1));
+  /** …and the title's where its pigment collects, while it is wet. */
+  const lettersDense = uniform(new Color(0, 0, 0.7));
   /** 1 while the wash comes in (it lies behind its edge), -1 while it leaves (ahead of it). */
   const side = uniform(1);
   /** Where each layer's edge is on the way, in CSS pixels. */
@@ -145,19 +139,19 @@ export function createWashMaterials(
    * (1 or 0), and how far from the point the paper's pattern has its full say.
    */
   const seed = uniform(new Vector2(0, 1));
-  /** The title: device pixels per em, how much it thins towards the edge (0…1)… */
+  /** The title: CSS pixels per em, and how much heavier the browser paints it, in ems a side. */
   const em = uniform(1);
-  const swell = uniform(1);
-  /** …and how much heavier the browser paints text than its outlines, in device pixels a side. */
   const grow = uniform(0);
+  /** It has set this far behind the edge, in CSS pixels… */
+  const setting = uniform(200);
+  /** …coming in (0). As the wash leaves (1) it has set, and stays type. */
+  const leaving = uniform(0);
   /**
-   * Where the title is drawn, against where it was read: stretched this much about the
-   * camera's origin, then moved this far, in CSS pixels (the mesh is scaled and moved
-   * alike).
+   * Where the title is drawn, against where it was read: moved this far, in CSS pixels
+   * (as its mesh is).
    */
-  const stretch = uniform(new Vector2(1, 1));
   const lift = uniform(new Vector2(0, 0));
-  /** …and turned a quarter clockwise about that corner before it is moved (1), or not (0). */
+  /** …and turned a quarter clockwise about the camera's corner before it is moved (1), or not (0). */
   const turn = uniform(0);
 
   function wayOf(place: Node<'vec2'>): Way {
@@ -184,7 +178,8 @@ export function createWashMaterials(
     offsets.element(int(clamp(index, 0, points - 1)).add(layer * points));
   const travelOf = (layer: number) => [travels.x, travels.y, travels.z][layer] ?? travels.z;
 
-  function depthOf(way: Way, layer: number): Depth {
+  /** How deep a point lies in one layer: CSS pixels from its edge, positive inside the wash. */
+  function depthOf(way: Way, layer: number): Node<'float'> {
     if (look === 'ribbons') {
       // One band per point, each ending in a half circle. A point of the window lies in
       // its own band or under a neighbour's round end.
@@ -222,7 +217,7 @@ export function createWashMaterials(
         band(after, aside.sub(width)),
         MELT,
       );
-      return { depth, soak: own };
+      return depth;
     }
     // A smooth curve through the points (Catmull-Rom), and its slope, so that the depth
     // is measured square to the edge and the edge is equally crisp where it is steep.
@@ -244,7 +239,7 @@ export function createWashMaterials(
       .mul(points - 1)
       .div(way.run);
     const behind = side.mul(travelOf(layer).add(offset).sub(way.travel));
-    return { depth: behind.div(slope.mul(slope).add(1).sqrt()), soak: behind };
+    return behind.div(slope.mul(slope).add(1).sqrt());
   }
 
   /** How much of a pixel lies deeper than `pixels` inside: 1 well within, 0 well outside. */
@@ -255,9 +250,9 @@ export function createWashMaterials(
   // The wash: a sheet over the whole window.
   const at = varying(positionGeometry.xy);
   const way = wayOf(at);
-  const first = depthOf(way, 0).depth;
-  const second = depthOf(way, 1).depth;
-  let body = depthOf(way, 2).depth;
+  const first = depthOf(way, 0);
+  const second = depthOf(way, 1);
+  let body = depthOf(way, 2);
   const coats: Coat[] = [];
   if (ink) {
     coats.push(...ink.coats(at, first, second, body, stillAt(at)));
@@ -297,40 +292,63 @@ export function createWashMaterials(
   sheet.colorNode = paint.div(max(alpha, 0.0001));
   sheet.opacityNode = alpha;
 
-  // The title: lettering from the atlas, there only where the body is. As the wash
-  // comes in, it is thinner the nearer the body's edge; as the wash leaves, it keeps
-  // its weight, to meet the page's own heading where the edge has passed.
-  const stretched = positionGeometry.xy.mul(stretch);
+  // The title, there only where the body is. As the wash comes in it is a liquid near
+  // the body's edge and sets into type behind it; as the wash leaves, it meets the
+  // page's own heading where the edge has passed: there it has to be plain letters.
+  const place = varying(positionGeometry.xy);
   // (A turned heading runs down the window: a quarter clockwise, where y runs down.)
-  const titleAt = varying(mix(stretched, vec2(stretched.y.negate(), stretched.x), turn).add(lift));
-  const plain = depthOf(wayOf(titleAt), 2);
-  // Under ink the letters go by the ink's own front, which is not its plain edge, and
-  // surface in it: there only once the pigment has closed over them some way.
-  const soaked = ink?.under(titleAt, plain.depth, stillAt(titleAt));
-  const shown = soaked
-    ? soaked.cover.mul(mix(1, smoothstep(0, SURFACE, soaked.depth), swell))
-    : cover(plain.depth);
-  const field = texture(atlas, uv());
-  const range = fieldRange(font);
-  const sharp = max(min(field.r, field.g), min(max(field.r, field.g), field.b))
-    .sub(0.5)
-    .mul(range);
-  const soft = field.a.sub(0.5).mul(range);
-  const thin = oneMinus(smoothstep(0, SWELL, plain.soak)).mul(swell);
-  const inset = grow
-    .div(em)
-    .negate()
-    .add(thin.mul(font.stem * (ink ? INK_HAIRLINE : HAIRLINE)));
-  const edge = sharp.add(soft.sub(sharp).mul(smoothstep(0, 0.012, inset))).sub(inset);
+  const titleAt = varying(
+    mix(positionGeometry.xy, vec2(positionGeometry.y.negate(), positionGeometry.x), turn).add(lift),
+  );
+  const drawTitle = Fn(() => {
+    const depth = depthOf(wayOf(titleAt), 2).toVar();
+    // How far the letters have set goes by the plain edge, whatever the ink's front does:
+    // the paper's pattern would tear them.
+    const set = max(clamp(depth.div(setting), 0, 1), leaving).toVar();
+    const inside = float(0).toVar();
+    const dry = float(1).toVar();
+    // Most of the picture is no letter, or one that has set: the work is done only where
+    // it shows, for the graphics cards that feel it.
+    If(set.lessThan(1), () => {
+      const lettering = letteringAt(letterLook, pool, stem, {
+        place,
+        at: titleAt,
+        across: (move) => mix(move, vec2(move.y, move.x.negate()), turn),
+        em,
+        set,
+        flow,
+      });
+      inside.assign(lettering.inside);
+      dry.assign(lettering.plain);
+    }).Else(() => {
+      inside.assign(pool.outline(place).sharp);
+    });
+    inside.addAssign(grow);
+    // Set, an edge is one device pixel wide by the size of the type; wet, by how fast the
+    // shape falls off there. (Never over more than a few pixels: where the shape jumps,
+    // that is no edge.)
+    const one = float(1).div(em.mul(ratio));
+    const pixel = mix(clamp(fwidth(inside), 1e-5, one.mul(8)), one, dry);
+    const alpha = clamp(inside.div(pixel).add(0.5), 0, 1).toVar();
+    If(alpha.greaterThan(0), () => {
+      if (!ink) {
+        alpha.mulAssign(cover(depth));
+        return;
+      }
+      // Under ink the letters are there where its own front has passed, and surface in it:
+      // only once the pigment has closed over them some way.
+      const under = ink.under(titleAt, depth, stillAt(titleAt));
+      alpha.mulAssign(under.cover.mul(max(smoothstep(0, SURFACE, under.depth), leaving)));
+    });
+    return vec4(mix(letters, lettersDense, rimOf(inside, dry)), alpha);
+  });
   const title = new MeshBasicNodeMaterial({
     transparent: true,
     depthTest: false,
     depthWrite: false,
     side: DoubleSide,
   });
-  title.colorNode = letters;
-  // Stretched, an edge is as sharp as the lesser stretch makes it.
-  title.opacityNode = clamp(edge.mul(em).mul(min(stretch.x, stretch.y)).add(0.5), 0, 1).mul(shown);
+  title.fragmentNode = drawTitle();
 
   return {
     sheet,
@@ -341,6 +359,7 @@ export function createWashMaterials(
     dense,
     flow,
     ink: letters,
+    inkDense: lettersDense,
     side,
     travels,
     offsets,
@@ -350,9 +369,9 @@ export function createWashMaterials(
     base,
     seed,
     em,
-    swell,
     grow,
-    stretch,
+    setting,
+    leaving,
     lift,
     turn,
   };

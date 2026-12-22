@@ -84,31 +84,6 @@ export function filmSpread(progress: number): number {
   return Math.sin(Math.PI * clamp(progress)) ** 0.6;
 }
 
-/**
- * A heading as the wash carries it: moved by `x` and `y` CSS pixels and stretched `wide`
- * and `tall` times, about the top-left corner of its own box.
- */
-export interface Fill {
-  x: number;
-  y: number;
-  wide: number;
-  tall: number;
-}
-/** The heading in its own place, as the page sets it. */
-export const NO_FILL: Fill = { x: 0, y: 0, wide: 1, tall: 1 };
-
-/**
- * The heading the wash carries fills the window while the wash covers it: its lettering
- * is stretched until it reaches from side to side and from top to bottom, less a margin
- * (a share of the window's width, as the page keeps at its sides).
- *
- * The lettering does not reach the edges of its box: a line's box holds this much of an
- * em above its capitals and below their feet, in the heading's font at its line height
- * (case-study.css). The script that places the copy on a page that opens covered works
- * all of this out the same way (Site.astro): change the two together.
- */
-export const FILL = { margin: 0.023, above: 0.116, below: 0.132 } as const;
-
 /** A heading's box in its own place, in the window: as it lies before any turn. */
 export interface HeadingBox {
   left: number;
@@ -118,98 +93,53 @@ export interface HeadingBox {
 }
 
 /**
- * A phone's heading is turned a quarter clockwise about the middle of its box. Seen
- * from the heading, as it lies unturned, it is the window that is turned the other way:
- * this is that window, in the coordinates the heading is measured in. Its first line is
- * at the window's right, and its lettering runs down the window.
+ * What of the window a heading takes up, in its own place. A phone's heading is turned a
+ * quarter clockwise about the middle of its box: that box's length then runs down the
+ * window.
  */
-export function turnedWindow(box: HeadingBox, width: number, height: number) {
+export function headingPlace(box: HeadingBox, turned = false) {
   const x = box.left + box.width / 2;
   const y = box.top + box.height / 2;
-  return { x: x - y, y: x + y - width, width: height, height: width };
+  const across = (turned ? box.height : box.width) / 2;
+  const down = (turned ? box.width : box.height) / 2;
+  return { left: x - across, right: x + across, top: y - down, foot: y + down };
 }
 
 /**
- * How a heading fills a window of `width` by `height`. It is never made smaller than
- * it is.
+ * The heading the wash carries waits half-way down the window: this far below its own
+ * place on the page, in whole CSS pixels. A heading that already reaches below the
+ * middle stays where it is, as a phone's does. The script that places the copy on a page
+ * that opens covered works this out the same way (Site.astro): change the two together.
  *
- * @param box The heading's box in its own place, in the window.
- * @param from Where its longest line of lettering starts, and…
- * @param to …where it ends, in the window.
- * @param size Its font size, in CSS pixels.
- * @param turned The heading is turned a quarter (a phone's): box and lines are given
- *   as they lie unturned, and the fill is worked out in the window as it sees it.
+ * @param top Where the heading's box starts in the window, and…
+ * @param foot …where it ends.
  */
-export function titleFill(
-  width: number,
-  height: number,
-  box: HeadingBox,
-  from: number,
-  to: number,
-  size: number,
-  turned = false,
-): Fill {
-  const margin = Math.round(FILL.margin * width);
-  const room = turned ? turnedWindow(box, width, height) : { x: 0, y: 0, width, height };
-  const top = box.top + FILL.above * size;
-  const letters = box.height - (FILL.above + FILL.below) * size;
-  if (!(to > from) || !(letters > 0)) return NO_FILL;
-  const wide = Math.max(1, (room.width - 2 * margin) / (to - from));
-  const tall = Math.max(1, (room.height - 2 * margin) / letters);
-  return {
-    x: room.x + margin - box.left - (from - box.left) * wide,
-    y: room.y + margin - box.top - (top - box.top) * tall,
-    wide,
-    tall,
-  };
+export function titleDrop(windowHeight: number, top: number, foot: number): number {
+  return Math.max(0, Math.round(windowHeight / 2 - (top + foot) / 2));
 }
 
 /**
- * From where to where a carried heading's box reaches down the window: what the
- * wash's edge has to pass on its way up.
- */
-export function carriedSpan(box: HeadingBox, fill: Fill, turned = false) {
-  if (!turned) {
-    const top = box.top + fill.y;
-    return { top, foot: top + box.height * fill.tall };
-  }
-  // Turned, the box's length runs down the window.
-  const top = box.top + box.height / 2 - box.width / 2 + fill.x;
-  return { top, foot: top + box.width * fill.wide };
-}
-
-/**
- * Where the canvas puts lettering it read in its own place, for it to lie as the page
- * lays the carried heading out: stretched about the corner of its box and moved, and
- * for a turned heading then turned about the box's middle (wash.css does the same).
- *
- * @param box The heading's box where it was read, unturned, from the canvas's corner.
- */
-export function drawnAt(box: HeadingBox, now: Fill, turned = false) {
-  if (!turned) {
-    return { x: box.left * (1 - now.wide) + now.x, y: box.top * (1 - now.tall) + now.y };
-  }
-  const across = now.x - box.width / 2 - now.wide * box.left;
-  const down = now.y - box.height / 2 - now.tall * box.top;
-  return { x: box.left + box.width / 2 - down, y: box.top + box.height / 2 + across };
-}
-
-/**
- * The heading with this share of its way home still to go: 1 fills the window, 0 is its
- * own place. Moves are in whole device pixels, as the page paints its own heading.
+ * How far below its own place the heading is with this share of its way home still to
+ * go. In whole device pixels, as the page paints its own heading.
  *
  * @param ratio Device pixels per CSS pixel.
  */
-export function filled(fill: Fill, left: number, ratio = 1): Fill {
-  const share = clamp(left);
-  const whole = (pixels: number) => Math.round(pixels * ratio) / ratio;
-  const stretch = (most: number) => Math.round((1 + (most - 1) * share) * 1e5) / 1e5;
-  return {
-    x: whole(fill.x * share) + 0,
-    y: whole(fill.y * share) + 0,
-    wide: stretch(fill.wide),
-    tall: stretch(fill.tall),
-  };
+export function dropLeft(drop: number, left: number, ratio = 1): number {
+  return Math.round(drop * clamp(left) * ratio) / ratio;
+}
+
+/**
+ * Where the canvas puts lettering it read in its own place, for it to lie where the page
+ * lays the carried heading out: moved down, and a turned heading turned about its box's
+ * middle first (wash.css does the same).
+ *
+ * @param box The heading's box where it was read, unturned, from the canvas's corner.
+ */
+export function drawnAt(box: HeadingBox, drop: number, turned = false) {
+  if (!turned) return { x: 0, y: drop };
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  return { x: x + y, y: y - x + drop };
 }
 
 /**
@@ -242,9 +172,9 @@ const CARRY_ROOM = 2;
 const CARRY_EARLY = 1.3;
 
 /**
- * The wash takes the heading with it as it leaves. The heading, which filled the window,
- * starts for its own place as the edge comes up to its foot, and is there once the edge
- * is past where its top belongs: between those two places on the edge's way.
+ * The wash takes the heading with it as it leaves. The heading starts up from the middle
+ * of the window as the edge comes up to its foot, and is home once the edge is past where
+ * its top belongs: between those two places on the edge's way.
  *
  * The edge has to go at least `CARRY_ROOM` times as far as the heading does. Then the
  * heading never goes faster than the edge, and the edge passes through its letters once,
@@ -252,7 +182,7 @@ const CARRY_EARLY = 1.3;
  *
  * @param foot Where the heading's foot is on the wash's way while it waits, and…
  * @param top …where its top is in its own place.
- * @param drop How far the heading's foot has to go.
+ * @param drop How far the heading has to go.
  * @param reach The wash lets the page show this far ahead of its edge…
  * @param tail …and its last is gone this far behind it.
  * @param end The edge goes no further than this: the heading is home by then at the latest.

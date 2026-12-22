@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   amble,
   carriedBy,
-  carriedSpan,
   drawnAt,
-  turnedWindow,
   carryWay,
   Departure,
   edgeTravel,
@@ -15,10 +13,9 @@ import {
   spill,
   spillTime,
   sweep,
-  FILL,
-  filled,
-  NO_FILL,
-  titleFill,
+  dropLeft,
+  headingPlace,
+  titleDrop,
 } from './journey';
 
 describe('runwayProgress', () => {
@@ -142,101 +139,51 @@ describe('Departure', () => {
   });
 });
 
-describe('titleFill', () => {
-  // A heading of two lines at 180 pixels, set from 260 across and 86 down a window of
-  // 1440 by 810; its longest line is 900 pixels long.
-  const box = { left: 260, top: 86, width: 1154, height: 342 };
-  const fill = titleFill(1440, 810, box, 262, 1162, 180);
-  const margin = Math.round(FILL.margin * 1440);
-
-  it('stretches the lettering from side to side and from top to bottom', () => {
-    expect(fill.wide).toBeCloseTo((1440 - 2 * margin) / 900);
-    // Its capitals start a little below the box's top and end a little above its foot.
-    const top = 86 + FILL.above * 180;
-    const foot = 86 + 342 - FILL.below * 180;
-    expect(fill.tall).toBeCloseTo((810 - 2 * margin) / (foot - top));
-    // Stretched about the box's corner and moved, they stand a margin inside the window.
-    const across = (x: number) => box.left + (x - box.left) * fill.wide + fill.x;
-    const down = (y: number) => box.top + (y - box.top) * fill.tall + fill.y;
-    expect(across(262)).toBeCloseTo(margin);
-    expect(across(1162)).toBeCloseTo(1440 - margin);
-    expect(down(top)).toBeCloseTo(margin);
-    expect(down(foot)).toBeCloseTo(810 - margin);
+describe('titleDrop', () => {
+  it('takes a heading half-way down the window, by whole pixels', () => {
+    // Two lines, 342 high, whose place is 86 from the top of a window 900 deep.
+    expect(titleDrop(900, 86, 428)).toBe(193);
+    expect(titleDrop(901, 86.3, 428.3)).toBe(193);
   });
 
-  it('never makes a heading smaller, and leaves one without lettering alone', () => {
-    expect(titleFill(600, 300, box, 262, 1162, 180)).toMatchObject({ wide: 1, tall: 1 });
-    expect(titleFill(1440, 810, box, Infinity, -Infinity, 180)).toBe(NO_FILL);
+  it('leaves a heading that is already that far down where it is', () => {
+    expect(titleDrop(400, 86, 428)).toBe(0);
+    expect(titleDrop(664, 94, 706)).toBe(0);
   });
+});
 
-  it('goes home evenly, in whole pixels', () => {
-    expect(filled(fill, 0)).toEqual(NO_FILL);
-    const half = filled(fill, 0.5, 2);
-    expect(half.wide).toBeCloseTo(1 + (fill.wide - 1) / 2, 4);
-    expect(half.tall).toBeCloseTo(1 + (fill.tall - 1) / 2, 4);
-    expect(Number.isInteger(half.x * 2)).toBe(true);
-    expect(Number.isInteger(half.y * 2)).toBe(true);
-    expect(filled(fill, 3)).toEqual(filled(fill, 1));
+describe('dropLeft', () => {
+  it('goes from all of the drop to none of it, in whole device pixels', () => {
+    expect(dropLeft(193, 1)).toBe(193);
+    expect(dropLeft(193, 0)).toBe(0);
+    expect(dropLeft(193, 0.5)).toBe(97);
+    expect(dropLeft(193, 0.5, 2)).toBe(96.5);
+    expect(dropLeft(193, 1.2)).toBe(193);
   });
 });
 
 describe('a turned heading', () => {
-  // A phone's heading at 79 pixels, in a box 612 long and 146 high whose middle is at
-  // 197, 400 of a window of 390 by 664. Its longest line is 428 pixels long.
+  // A phone's heading in a box 612 long and 146 high whose middle is at 197, 400.
   const box = { left: -109, top: 327, width: 612, height: 146 };
-  const middle = { x: 197, y: 400 };
-  const size = 79;
-  const fill = titleFill(390, 664, box, -109, 319, size, true);
-  const margin = Math.round(FILL.margin * 390);
-  /** Where a point of the unturned heading is in the window: carried, then turned about the box's middle. */
-  const seen = (x: number, y: number, now = fill) => {
-    const carriedX = box.left + (x - box.left) * now.wide + now.x;
-    const carriedY = box.top + (y - box.top) * now.tall + now.y;
-    return { x: middle.x - (carriedY - middle.y), y: middle.y + (carriedX - middle.x) };
-  };
 
-  it('sees the window turned the other way', () => {
-    const room = turnedWindow(box, 390, 664);
-    expect(room).toEqual({ x: -203, y: 207, width: 664, height: 390 });
-  });
-
-  it('fills the window down its length, its first line at the right', () => {
-    const top = box.top + FILL.above * size;
-    const foot = box.top + box.height - FILL.below * size;
-    const start = seen(-109, top);
-    const end = seen(319, foot);
-    expect(start.y).toBeCloseTo(margin);
-    expect(start.x).toBeCloseTo(390 - margin);
-    expect(end.y).toBeCloseTo(664 - margin);
-    expect(end.x).toBeCloseTo(margin);
-  });
-
-  it('reaches down the window as far as its box is long', () => {
-    expect(carriedSpan(box, NO_FILL, true)).toEqual({ top: 94, foot: 706 });
-    const span = carriedSpan(box, fill, true);
-    expect(span.top).toBeCloseTo(seen(box.left, box.top).y);
-    expect(span.foot).toBeCloseTo(seen(box.left + box.width, box.top).y);
-    // Unturned, it is the box's own top and foot, stretched about its corner.
-    expect(carriedSpan(box, NO_FILL)).toEqual({ top: 327, foot: 473 });
+  it('takes up as much of the window as its box is long', () => {
+    expect(headingPlace(box, true)).toEqual({ left: 124, right: 270, top: 94, foot: 706 });
+    expect(headingPlace(box)).toEqual({ left: -109, right: 503, top: 327, foot: 473 });
   });
 
   it('is drawn by the canvas where the page lays it out', () => {
-    // The canvas stretches what it read about the camera's corner, turns it and moves it.
-    const draws = (x: number, y: number) => {
-      const at = drawnAt(box, fill, true);
-      return { x: at.x - y * fill.tall, y: at.y + x * fill.wide };
-    };
+    // The page turns it a quarter clockwise about its box's middle, 30 further down.
+    const seen = (x: number, y: number) => ({ x: 197 - (y - 400), y: 400 + (x - 197) + 30 });
+    // The canvas turns what it read about the camera's corner and moves it.
+    const at = drawnAt(box, 30, true);
     for (const [x, y] of [
       [-109, 327],
       [319, 400],
       [503, 473],
     ] as const) {
-      expect(draws(x, y).x).toBeCloseTo(seen(x, y).x);
-      expect(draws(x, y).y).toBeCloseTo(seen(x, y).y);
+      expect({ x: at.x - y, y: at.y + x }).toEqual(seen(x, y));
     }
-    // Unturned, as before: stretched about the box's corner and moved.
-    const plain = { x: 12, y: -30, wide: 2, tall: 3 };
-    expect(drawnAt(box, plain)).toEqual({ x: -109 * -1 + 12, y: 327 * -2 - 30 });
+    expect(drawnAt(box, 30)).toEqual({ x: 0, y: 30 });
   });
 });
 

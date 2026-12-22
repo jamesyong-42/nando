@@ -8,10 +8,10 @@
  * A link that leads to such a page (`a[data-wash]`) is followed under the wash as well:
  * clicked, the wash spreads from the click until it covers the window by itself.
  *
- * The sheet carries the next page's heading, set as that page sets it, in ink, and
- * stretched to fill the window while the wash comes up and the page changes. As the wash
- * leaves, it takes the heading with it, to the heading's own place and size: the heading
- * goes as the edge does, starting as the edge gets to it and coming to rest behind it. On the page
+ * The sheet carries the next page's heading, set as that page sets it, in ink: half-way
+ * down the window while the wash comes up and the page changes. As the wash leaves, it
+ * takes the heading with it, up to the heading's own place: the heading moves as the
+ * edge does, starting as the edge gets to it and coming to rest behind it. On the page
  * that opens, the canvas draws the heading only where the sheet still lies; where the
  * sheet has gone the page's own heading shows, in its own colour, and that one is moved
  * with the canvas's. So there is one heading throughout, which the edge passes through
@@ -30,12 +30,13 @@ import {
   LinearSRGBColorSpace,
   Mesh,
   OrthographicCamera,
+  PlaneGeometry,
   Scene,
 } from 'three/webgpu';
 import { Spring } from '../../../scripts/lib/spring';
 import type { SceneInstance, Stage } from '../../types';
 import { loadAtlas } from '../lettering/atlas';
-import { buildQuads } from '../lettering/layout';
+import { buildQuads, type Placement } from '../lettering/layout';
 import { paintedOrigin, readPlacements } from '../lettering/read';
 import { paintedGrowth } from '../lettering/weight';
 import { Drops } from './drops';
@@ -44,12 +45,12 @@ import { PageHold } from './hold';
 import {
   amble,
   carriedBy,
-  carriedSpan,
+  headingPlace,
   carryWay,
   Departure,
   drawnAt,
   edgeTravel,
-  filled,
+  dropLeft,
   filmSpread,
   glide,
   LEAVE,
@@ -59,14 +60,14 @@ import {
   spill,
   spillTime,
   sweep,
-  titleFill,
-  NO_FILL,
+  titleDrop,
   type HeadingBox,
   type Leads,
 } from './journey';
 import { INK_AHEAD, INK_BEHIND, INK_COVERS } from './ink';
-import { carriedSearch, soaks, spreads, washLook, type WashLook } from './looks';
+import { carriedSearch, letterLook, soaks, spreads, washLook, type WashLook } from './looks';
 import { createWashMaterials, DROPS, LAYERS } from './material';
+import { Pool } from './pool';
 
 /** The wash smooths its own edges. */
 export const flat = true;
@@ -132,6 +133,12 @@ const THROW_PULL = 2600;
 const THROW_MOST = 1300;
 /** Ink: how much deeper its colour is where the pigment has collected (a power of it). */
 const DENSE = 2.3;
+/** The heading's blue has nothing to lose to a power: it is darkened by this as well. */
+const DEEP = 0.62;
+/** The heading's letters have set into type this many ems behind the edge… */
+const SET = 1.5;
+/** …and at the latest with the edge this many CSS pixels short of where the page changes. */
+const SET_SPARE = 20;
 /**
  * On the page that opens, the wash stays put until the page has loaded: but no longer
  * than this, in seconds.
@@ -152,13 +159,8 @@ const DROP_ROUND = 300;
  * behind: the edge's waves and films, or how far ink runs and lingers in the paper.
  */
 const CARRY = { reach: 60, tail: 110 } as const;
-/** What says how the heading is carried: how far it is moved, and how far stretched (wash.css). */
-const CARRIED = [
-  '--wash-title-shift',
-  '--wash-title-drop',
-  '--wash-title-wide',
-  '--wash-title-tall',
-] as const;
+/** What says how the heading is carried: how far below its own place it is (wash.css). */
+const DROP = '--wash-title-drop';
 const INK_CARRY = { reach: 60, tail: 170 } as const;
 /**
  * A phone's heading: where it is set and how far its lettering reaches, which a link
@@ -235,7 +237,9 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   await document.fonts.ready;
   const { font, texture } = await loadAtlas(Number(getComputedStyle(label).fontWeight));
   stage.renderer.outputColorSpace = LinearSRGBColorSpace;
-  const materials = createWashMaterials(look, points, texture, font);
+  const pool = new Pool(texture, font);
+  const letters = letterLook(window.location.search);
+  const materials = createWashMaterials(look, points, letters, pool, font.stem);
   const scene = new Scene();
   const camera = new OrthographicCamera(0, 1, 0, 1, -1, 1);
   const sheetGeometry = new BufferGeometry();
@@ -243,7 +247,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   sheetGeometry.setAttribute('position', sheetCorners);
   sheetGeometry.setIndex([0, 2, 1, 1, 2, 3]);
   const sheet = new Mesh(sheetGeometry, materials.sheet);
-  const lettering = new Mesh(new BufferGeometry(), materials.title);
+  // The heading's letters are drawn into the pool's pictures; this is where those lie.
+  const lettering = new Mesh(new PlaneGeometry(1, 1), materials.title);
   sheet.frustumCulled = false;
   lettering.frustumCulled = false;
   scene.add(sheet, lettering);
@@ -288,19 +293,17 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   /** The title has to be read from the page again. */
   let stale = true;
   let hasTitle = false;
-  /** How the heading fills the window while the wash covers it (see `titleFill`). */
-  let fill = NO_FILL;
-  /** The heading in its own place, in the window: its middle, its top and its foot. */
-  let home = { x: 0, top: 0, foot: 0 };
-  /** The foot of the heading while it fills the window. */
-  let filledFoot = 0;
-  /** The heading's box where it was read, from the canvas's corner: it is stretched about its corner. */
+  /** How far below its own place the heading waits, in CSS pixels (see `titleDrop`). */
+  let drop = 0;
+  /** What of the window the heading takes up in its own place. */
+  let home = { left: 0, right: 0, top: 0, foot: 0 };
+  /** The heading's box where it was read, from the canvas's corner: it is turned about its middle. */
   let pivot: HeadingBox = { left: 0, top: 0, width: 0, height: 0 };
   /** The heading is set as a phone's: turned a quarter clockwise about its box's middle. */
   let turned = false;
   /** The share of its way home the heading still has to go, and what is laid out. */
   let left = 1;
-  let laid = '';
+  let laid: number | undefined;
   let fetched = false;
   /** What the copy of the heading holds: the lines of the page the wash leads to. */
   let carried: string | undefined;
@@ -325,9 +328,9 @@ export async function create(stage: Stage): Promise<SceneInstance> {
    * canvas draws. Afterwards, and on a page that is left, that copy, set to the heading
    * of the page the wash leads to.
    *
-   * Either is laid out as the heading is carried, moved and stretched by the
-   * `--wash-title-…` properties (wash.css). It is read in its own place, without them
-   * (`plainly`), and the canvas moves and stretches what it read the same way.
+   * Either is laid out as the heading is carried, moved down by `--wash-title-drop`
+   * (wash.css). It is read in its own place, without that (`plainly`), and the canvas
+   * moves what it read the same way.
    */
   turned = isTurned();
   const own = arriving
@@ -354,36 +357,30 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   function letGo() {
     if (!holder) return;
     delete holder.dataset.washCarried;
-    for (const property of CARRIED) holder.style.removeProperty(property);
+    holder.style.removeProperty(DROP);
     holder = null;
   }
   /**
    * Lays the heading out as it is carried now (wash.css): the page's own, and the copy
    * too, which then stands where the canvas left off, should the canvas be lost.
-   * Returns how it is laid out.
+   * Returns how far below its own place that is.
    */
   function lay() {
-    const now = filled(fill, left, window.devicePixelRatio);
-    const values = [`${now.x}px`, `${now.y}px`, String(now.wide), String(now.tall)];
-    const key = values.join(' ');
-    if (key !== laid) {
-      laid = key;
-      for (const [index, property] of CARRIED.entries()) {
-        label.style.setProperty(property, values[index] ?? '');
-        holder?.style.setProperty(property, values[index] ?? '');
-      }
+    const now = dropLeft(drop, left, window.devicePixelRatio);
+    if (now !== laid) {
+      laid = now;
+      label.style.setProperty(DROP, `${now}px`);
+      holder?.style.setProperty(DROP, `${now}px`);
     }
     return now;
   }
   /** Measures with the heading in its own place: as the page sets it, unmoved and unturned. */
   function plainly<T>(measure: () => T): T {
-    for (const property of CARRIED) {
-      label.style.removeProperty(property);
-      holder?.style.removeProperty(property);
-    }
+    label.style.removeProperty(DROP);
+    holder?.style.removeProperty(DROP);
     label.style.setProperty(TURN, '0deg');
     holder?.style.setProperty(TURN, '0deg');
-    laid = '';
+    laid = undefined;
     try {
       return measure();
     } finally {
@@ -446,34 +443,54 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     return { along: x / width, far: height - y, run: width };
   }
   const sideNow = () => (phase === 'leave' ? -1 : 1);
+  const middleOf = ({ left: from, right }: typeof home) => (from + right) / 2;
 
   /**
-   * Where the heading belongs, and how it fills the window while it waits. The script
-   * that places the copy on a page that opens covered works this out the same way
-   * (Site.astro).
+   * Where the heading belongs, and how far below that it waits. The script that places
+   * the copy on a page that opens covered works this out the same way (Site.astro).
    */
   function place() {
     turned = isTurned();
     plainly(() => {
       const box = label.getBoundingClientRect();
-      // Its lines of lettering: the text itself, not the box it is set in.
-      const range = document.createRange();
-      let from = Infinity;
-      let to = -Infinity;
-      for (const node of label.childNodes) {
-        if (!(node instanceof Text)) continue;
-        range.selectNodeContents(node);
-        const line = range.getBoundingClientRect();
-        if (line.width > 0) {
-          from = Math.min(from, line.left);
-          to = Math.max(to, line.right);
-        }
-      }
-      const size = Number.parseFloat(getComputedStyle(label).fontSize);
-      fill = titleFill(root.clientWidth, root.clientHeight, box, from, to, size, turned);
-      home = { x: box.left + box.width / 2, ...carriedSpan(box, NO_FILL, turned) };
-      filledFoot = carriedSpan(box, fill, turned).foot;
+      home = headingPlace(box, turned);
+      drop =
+        label.textContent.trim() === '' ? 0 : titleDrop(root.clientHeight, home.top, home.foot);
     });
+  }
+  let glyphs = new BufferGeometry();
+  /** What the pool holds: the heading is often read again, and seldom another. */
+  let poured = '';
+  /** Draws letters into the pool, and lays the mesh that shows them over it. */
+  function pour(placements: readonly Placement[], size: number, ratio: number): boolean {
+    const key = JSON.stringify([size, ratio, placements]);
+    if (key === poured) return true;
+    const quads = placements.length > 0 ? buildQuads(placements, font) : undefined;
+    if (!quads) return false;
+    poured = key;
+    glyphs.dispose();
+    glyphs = new BufferGeometry();
+    glyphs.setAttribute('position', new BufferAttribute(quads.positions, 3));
+    glyphs.setAttribute('uv', new BufferAttribute(quads.uvs, 2));
+    glyphs.setIndex(new BufferAttribute(quads.indices, 1));
+    const grow = paintedGrowth(navigator.userAgent, size * ratio);
+    pool.pour(stage.renderer, glyphs, quads, size, ratio, grow);
+    const { left: x, top: y, width: wide, height: high } = pool.region;
+    const corners = lettering.geometry.getAttribute('position');
+    for (const [index, [across, down]] of (
+      [
+        [x, y],
+        [x + wide, y],
+        [x, y + high],
+        [x + wide, y + high],
+      ] as const
+    ).entries()) {
+      corners.setXYZ(index, across, down, 0);
+    }
+    corners.needsUpdate = true;
+    materials.em.value = size;
+    materials.grow.value = grow / (size * ratio);
+    return true;
   }
   /** Reads the heading's letters in their own place, and the colours. */
   function read() {
@@ -493,19 +510,10 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       }
       return origin && readPlacements(source, font.ascender, origin, ratio)?.placements;
     });
-    const quads = placements?.length ? buildQuads(placements, font) : undefined;
-    lettering.geometry.dispose();
-    const geometry = new BufferGeometry();
-    if (quads) {
-      geometry.setAttribute('position', new BufferAttribute(quads.positions, 3));
-      geometry.setAttribute('uv', new BufferAttribute(quads.uvs, 2));
-      geometry.setIndex(new BufferAttribute(quads.indices, 1));
-    }
-    lettering.geometry = geometry;
-    hasTitle = quads !== undefined;
-    materials.ink.value.setStyle(style.color, LinearSRGBColorSpace);
-    materials.em.value = Number.parseFloat(style.fontSize) * ratio;
-    materials.grow.value = paintedGrowth(navigator.userAgent, materials.em.value);
+    hasTitle = placements ? pour(placements, Number.parseFloat(style.fontSize), ratio) : false;
+    const { value: ink } = materials.ink;
+    ink.setStyle(style.color, LinearSRGBColorSpace);
+    materials.inkDense.value.setRGB(ink.r ** DENSE, ink.g ** DENSE, ink.b ** DENSE * DEEP);
     tone.setStyle(
       getComputedStyle(root).getPropertyValue('--splash').trim() || '#eaff00',
       LinearSRGBColorSpace,
@@ -696,14 +704,9 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   });
 
   // Build the shaders before the first frame: on a page that opens covered, that frame
-  // has to be the full cover. With one letter, so that the title's shader has its
-  // geometry; the page's own title replaces it at the first frame.
-  const letter = buildQuads([{ code: 0x48, x: 0, baseline: 0, size: 16 }], font);
-  if (letter) {
-    lettering.geometry.setAttribute('position', new BufferAttribute(letter.positions, 3));
-    lettering.geometry.setAttribute('uv', new BufferAttribute(letter.uvs, 2));
-    lettering.geometry.setIndex(new BufferAttribute(letter.indices, 1));
-  }
+  // has to be the full cover. With one letter, which builds the pool's as well; the
+  // page's own heading replaces it at the first frame.
+  pour([{ code: 0x48, x: 0, baseline: 0, size: 16 }], 16, 1);
   await stage.renderer.compileAsync(scene, camera);
 
   /** Throws drops off the body's edge while it moves fast. */
@@ -900,13 +903,13 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         page.release();
         return false;
       }
-      // How far the heading still has to go. Under the wash it fills the window; the
-      // wash takes it along as it leaves: it goes home as the edge goes.
-      if (phase === 'leave' && fill !== NO_FILL && carries) {
+      // How far the heading still has to go. Under the wash it waits half-way down the
+      // window; the wash takes it along as it leaves: it goes up as the edge goes.
+      if (phase === 'leave' && drop > 0 && carries) {
         const way = carryWay(
-          onWay(home.x, filledFoot).far,
-          onWay(home.x, home.top).far,
-          filledFoot - home.foot,
+          onWay(middleOf(home), home.foot + drop).far,
+          onWay(middleOf(home), home.top).far,
+          drop,
           carry.reach,
           carry.tail,
           edgeTravel(1, span, leadsFor(true)),
@@ -941,18 +944,28 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       covered = side === 1 && travel + (body?.least ?? 0) - ends - settled > span + 4;
       materials.flow.value = time;
 
-      // Coming in, the heading thickens as the wash closes over it. Leaving, it keeps its
-      // weight: the page's own heading takes over where the edge has passed.
-      materials.swell.value = phase === 'leave' ? 0 : 1;
+      // Coming in, the heading's letters set behind the edge, and have all set by the time
+      // the window is covered. Leaving, they are type and stay so: all that happens to them
+      // is that the wash goes, and takes them with it off the page's own heading.
+      const leaving = phase === 'leave' || phase === 'hold';
+      materials.leaving.value = leaving ? 1 : 0;
+      const em = materials.em.value;
+      const last = Math.max(
+        ...[home.left, home.right].flatMap((x) =>
+          [home.top, home.foot].map((y) => onWay(x, y + drop).far),
+        ),
+      );
+      materials.setting.value = Math.min(
+        SET * em,
+        Math.max(1, span - last + (inked ? INK_BEHIND : 0) - SET_SPARE),
+      );
       // The heading is drawn as the page lays it out: what was read in its own place,
-      // stretched about its corner and moved.
+      // moved down.
       const at = drawnAt(pivot, now, turned);
-      lettering.scale.set(now.wide, now.tall, 1);
       lettering.rotation.z = turned ? Math.PI / 2 : 0;
       lettering.position.set(at.x, at.y, 0);
       materials.turn.value = turned ? 1 : 0;
-      materials.stretch.value.set(now.wide, now.tall);
-      materials.lift.value.set(lettering.position.x, lettering.position.y);
+      materials.lift.value.set(at.x, at.y);
       sheet.visible = true;
       lettering.visible = hasTitle;
       stage.renderer.render(scene, camera);
@@ -973,6 +986,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       lettering.geometry.dispose();
       materials.sheet.dispose();
       materials.title.dispose();
+      glyphs.dispose();
+      pool.dispose();
       texture.dispose();
     },
   };

@@ -16,28 +16,22 @@
     pointer-events: none;
   }
   /* The heading the wash carries: that of the page it leads to, set exactly as that
-     page sets it (the rule is shared, in case-study.css). Under the wash it fills the
-     window: moved (`--wash-title-shift`, `--wash-title-drop`) and stretched
-     (`--wash-title-wide`, `--wash-title-tall`) about its box's corner, by as much as the
-     scene works out, and on a page that opens covered the script next to it in
-     Site.astro. As the wash leaves, the scene brings those back to nothing, as its edge
-     comes by. In ink, for the wash's colour. The canvas draws it; the page only lays it
-     out, except while it stands in for the canvas. */
+     page sets it (the rule is shared, in case-study.css). Under the wash it waits
+     half-way down the window: that much lower (`--wash-title-drop`), as the scene works
+     out, and on a page that opens covered the script next to it in Site.astro. As the
+     wash leaves, the scene brings that back to nothing, as its edge comes by. In ink,
+     for the wash's colour. The canvas draws it; the page only lays it out, except while
+     it stands in for the canvas. */
   .wash .wash-title {
     color: var(--ink);
     visibility: hidden;
-    /* Stretched, it is wider than its box: its lines stay as they are. */
-    transform-origin: 0 0;
-    transform: translate(var(--wash-title-shift, 0px), var(--wash-title-drop, 0px))
-      scale(var(--wash-title-wide, 1), var(--wash-title-tall, 1));
+    transform: translateY(var(--wash-title-drop, 0px));
   }
   /* The page's own heading goes with it for as long as the scene says so: where the
      wash has gone it is that heading that shows, and the two have to be one. Said on
      the header, which the heading's own scene does not watch (see titles/index.ts). */
   .case-header[data-wash-carried] h1 {
-    transform-origin: 0 0;
-    transform: translate(var(--wash-title-shift, 0px), var(--wash-title-drop, 0px))
-      scale(var(--wash-title-wide, 1), var(--wash-title-tall, 1));
+    transform: translateY(var(--wash-title-drop, 0px));
   }
 
   /* Room to scroll on past the footer: the wash comes up as this comes in. Only while
@@ -59,8 +53,8 @@
     visibility: visible;
   }
   /* …and if the scene cannot take the cover over, it is wiped away upwards by itself.
-     Its heading and the page's own go to the heading's place and size together as the
-     cover's edge comes by, so that the edge passes through one heading. */
+     Its heading and the page's own go up to the heading's place together as the cover's
+     edge comes by, so that the edge passes through one heading. */
   :root[data-wash='out'] .wash {
     animation: wash-away 0.7s cubic-bezier(0.77, 0, 0.175, 1) both;
   }
@@ -69,7 +63,6 @@
   }
   @media (min-width: 701px) {
     :root[data-wash='out'] .case-header h1 {
-      transform-origin: 0 0;
       animation: wash-title-home 0.7s both;
     }
   }
@@ -77,9 +70,8 @@
   /* On a phone the heading the wash carries is the page's phone heading (the rules
      the two share are in case-study.css): in a block of the window's size, as that one
      is, where the page's own says it is set if the copy does not, and turned a quarter
-     about the middle of its box. It is carried as it lies before that turn
-     (`turnedWindow` in the scene's journey.ts): moved and stretched first, then turned.
-     The scene takes the turn off while it reads the letters (`--wash-turn`). */
+     about the middle of its box. The scene takes the turn off while it reads the letters
+     (`--wash-turn`). */
   @media (max-width: 700px) {
     .wash > .composition {
       position: absolute;
@@ -100,37 +92,30 @@
     }
     .wash .wash-title,
     .phone-heading[data-wash-carried] h1 {
-      transform-origin: 0 0;
-      transform: translate(50%, 50%) rotate(var(--wash-turn, 90deg)) translate(-50%, -50%)
-        translate(var(--wash-title-shift, 0px), var(--wash-title-drop, 0px))
-        scale(var(--wash-title-wide, 1), var(--wash-title-tall, 1));
+      transform: translateY(var(--wash-title-drop, 0px)) rotate(var(--wash-turn, 90deg));
     }
     :root[data-wash='out'] .wash-title {
       animation-name: wash-title-home-turned;
     }
     :root[data-wash='out'] .phone-heading h1 {
-      transform-origin: 0 0;
       animation: wash-title-home-turned 0.7s both;
     }
   }
   @keyframes wash-title-home-turned {
     from,
     20% {
-      transform: translate(50%, 50%) rotate(90deg) translate(-50%, -50%)
-        translate(var(--wash-title-shift, 0px), var(--wash-title-drop, 0px))
-        scale(var(--wash-title-wide, 1), var(--wash-title-tall, 1));
+      transform: translateY(var(--wash-title-drop, 0px)) rotate(90deg);
       animation-timing-function: cubic-bezier(0.3, 0.6, 0.2, 1);
     }
     78%,
     to {
-      transform: translate(50%, 50%) rotate(90deg) translate(-50%, -50%);
+      transform: rotate(90deg);
     }
   }
   @keyframes wash-title-home {
     from,
     20% {
-      transform: translate(var(--wash-title-shift, 0px), var(--wash-title-drop, 0px))
-        scale(var(--wash-title-wide, 1), var(--wash-title-tall, 1));
+      transform: translateY(var(--wash-title-drop, 0px));
       animation-timing-function: cubic-bezier(0.3, 0.6, 0.2, 1);
     }
     78%,

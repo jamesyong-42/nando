@@ -209,64 +209,23 @@ const tuneStyle = Object.entries(tune.properties)
           ))}
         </p>
       </div>
-      {/* On a page that opens covered, the heading fills the window from the first paint,
-          as the page before left it (`titleFill` in the wash's journey.ts works this out
-          the same way for the scene, with the same numbers: `FILL`). On a phone the
-          heading is the page's phone heading, turned a quarter about its middle: it is
-          measured as it would lie unturned, and the window as it would lie from there
-          (`turnedWindow`). Only a page with a heading needs it. */}
+      {/* On a page that opens covered, the heading stands half-way down the window from
+          the first paint, as the page before left it (`titleDrop` in the wash's
+          journey.ts works this out the same way for the scene). On a phone the heading is
+          the page's phone heading. Only a page with a heading needs it. */}
       {heading.length > 0 && <script is:inline>
         (() => {
           const root = document.documentElement;
           const title = document.querySelector('.wash-title');
           if (root.dataset.wash !== 'in' || !title) return;
-          const style = getComputedStyle(title);
-          const turned = style.getPropertyValue('--wash-turned').trim() === '1';
+          const turned = getComputedStyle(title).getPropertyValue('--wash-turned').trim() === '1';
           if (turned && title.dataset.phone) title.textContent = title.dataset.phone;
-          const seen = title.getBoundingClientRect();
-          const x = seen.left + seen.width / 2;
-          const y = seen.top + seen.height / 2;
-          const box = turned
-            ? { left: x - seen.height / 2, top: y - seen.width / 2, height: seen.width }
-            : seen;
-          const room = turned
-            ? {
-                x: x - y,
-                y: x + y - root.clientWidth,
-                width: root.clientHeight,
-                height: root.clientWidth,
-              }
-            : { x: 0, y: 0, width: root.clientWidth, height: root.clientHeight };
-          const size = parseFloat(style.fontSize);
-          const range = document.createRange();
-          let from = Infinity;
-          let to = -Infinity;
-          for (const node of title.childNodes) {
-            if (node.nodeType !== 3) continue;
-            range.selectNodeContents(node);
-            const line = range.getBoundingClientRect();
-            if (line.width > 0) {
-              from = Math.min(from, turned ? x + line.top - y : line.left);
-              to = Math.max(to, turned ? x + line.bottom - y : line.right);
-            }
-          }
-          const margin = Math.round(0.023 * root.clientWidth);
-          const letters = box.height - (0.116 + 0.132) * size;
-          if (!(to > from) || !(letters > 0)) return;
-          const wide = Math.max(1, (room.width - 2 * margin) / (to - from));
-          const tall = Math.max(1, (room.height - 2 * margin) / letters);
-          const carried = {
-            shift: `${Math.round(room.x + margin - box.left - (from - box.left) * wide)}px`,
-            drop: `${Math.round(room.y + margin - box.top - 0.116 * size * tall)}px`,
-            wide: wide.toFixed(5),
-            tall: tall.toFixed(5),
-          };
+          const box = title.getBoundingClientRect();
+          const drop = Math.max(0, Math.round(root.clientHeight / 2 - (box.top + box.bottom) / 2));
           // The page's own heading goes with it (wash.css).
           const own = document.querySelector(turned ? '.phone-heading' : '.case-header');
           for (const element of [title, own]) {
-            for (const [name, value] of Object.entries(carried)) {
-              element?.style.setProperty(`--wash-title-${name}`, value);
-            }
+            element?.style.setProperty('--wash-title-drop', `${drop}px`);
           }
         })();
       </script>}

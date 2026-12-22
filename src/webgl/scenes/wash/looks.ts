@@ -18,6 +18,30 @@ export type WashLook = (typeof WASH_LOOKS)[number];
 
 export const DEFAULT_WASH_LOOK: WashLook = 'ink';
 
+/**
+ * What the letters of the heading do in the wash (liquid.ts). `?letters=` picks one, and
+ * is carried on like the wash's look.
+ */
+export const LETTER_LOOKS = [
+  /** Ink stirred into ink, as in marbled paper: swirls that come unstirred into type. */
+  'stir',
+  /** They well up: beads that swell, run together and draw tight into type. */
+  'well',
+  /** They lie under the surface, which rolls as the front goes by. */
+  'ripple',
+  /** A hairline at the front that thickens into the letter. */
+  'plain',
+] as const;
+export type LetterLook = (typeof LETTER_LOOKS)[number];
+
+export const DEFAULT_LETTER_LOOK: LetterLook = 'ripple';
+
+/** The letters an address asks for (`?letters=stir`); any other name is the default. */
+export function letterLook(search: string): LetterLook {
+  const choice = new URLSearchParams(search).get('letters');
+  return LETTER_LOOKS.find((look) => look === choice) ?? DEFAULT_LETTER_LOOK;
+}
+
 /** Looks painted as ink in paper; the others are a flat sheet of colour with a lit rim. */
 export const soaks = (look: WashLook) => look === 'ink' || look === 'blot';
 /** Looks that spread from a point below the window; the others rise level from its bottom. */
@@ -37,13 +61,13 @@ export function washLook(search: string): WashLook | undefined {
 }
 
 /**
- * The parameters of `search` that the next page needs to look the same: the look, and
+ * The parameters of `search` that the next page needs to look the same: the looks, and
  * the WebGL switch (`?webgl=2`). As a query string, or '' if there are none.
  */
 export function carriedSearch(search: string): string {
   const from = new URLSearchParams(search);
   const carried = new URLSearchParams();
-  for (const name of ['wash', 'webgl']) {
+  for (const name of ['wash', 'letters', 'webgl']) {
     const value = from.get(name);
     if (value !== null) carried.set(name, value);
   }
