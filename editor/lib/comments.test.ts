@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { comment as kept, draft, heading } from './comment-fixture.ts';
 import { comment as shape, draft as draftShape, type Mark, type Point } from './comment-schema.ts';
 import {
+  ahead,
+  AHEAD,
   bounds,
   boxBetween,
   counted,
@@ -115,6 +117,25 @@ describe('strokes', () => {
     expect(shapeOf([circle(10), circle(10)])).toBe('2 strokes');
     const scribble = Array.from({ length: 60 }, (_, at): Point => [at % 2 ? 0 : 80, at * 2]);
     expect(shapeOf([scribble])).toBe('a scribble');
+  });
+});
+
+describe('an arrow’s way on', () => {
+  it('goes on from the head the way the arrow points, nearest first', () => {
+    const points = ahead([100, 400], [100, 200]);
+    expect(points[0]).toEqual({ at: [100, 197], by: 3 });
+    expect(points.every(({ at }) => at[0] === 100 && at[1] < 200)).toBe(true);
+    expect(points.at(-1)?.by).toBe(AHEAD);
+    // Aslant, each point is as far from the head as it says.
+    for (const { at, by } of ahead([0, 0], [30, 40])) {
+      expect(Math.hypot(at[0] - 30, at[1] - 40)).toBeCloseTo(by);
+    }
+  });
+
+  it('is followed no further than the arrow is long', () => {
+    expect(ahead([0, 0], [20, 0]).at(-1)).toEqual({ at: [38, 0], by: 18 });
+    expect(ahead([0, 0], [4, 0])).toEqual([]);
+    expect(ahead([5, 5], [5, 5])).toEqual([]);
   });
 });
 

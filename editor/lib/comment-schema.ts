@@ -41,6 +41,8 @@ const described = z.strictObject({
   attributes: z.record(short, z.string().max(600)).optional(),
   styles: z.record(short, short).optional(),
   source: source.optional(),
+  /** Said of a point where nothing shows: the element is only what the point is inside. */
+  ground: z.boolean().optional(),
 });
 
 /** What every mark has: a name of its own in the comment, and what was said. */
@@ -63,6 +65,8 @@ const mark = z.discriminatedUnion('kind', [
     to: point,
     fromOver: described.optional(),
     toOver: described.optional(),
+    /** Its head lies on the page's bare ground: what it reaches if it goes on, and how many px on. */
+    aims: z.strictObject({ by: z.number(), over: described }).optional(),
   }),
   /** A box that was drawn: the parts of the page that lie in it, and what its corners and middle lie on. */
   z.strictObject({

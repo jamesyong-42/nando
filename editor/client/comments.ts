@@ -36,6 +36,7 @@ import type { Space } from '../lib/document.ts';
 import { History } from '../lib/history.ts';
 import { api } from './api.ts';
 import {
+  aimedAt,
   describe,
   elementAt,
   find,
@@ -44,6 +45,7 @@ import {
   holderOf,
   partsIn,
   passedOver,
+  shownAt,
   type Framed,
   type Where,
 } from './comment-frame.ts';
@@ -330,7 +332,10 @@ export function createComments(options: {
     const { where } = session;
     const on = (point: Point) => {
       const element = elementAt(where, point);
-      return element ? describe(element, where) : undefined;
+      if (!element) return undefined;
+      const said = describe(element, where);
+      // On bare ground the element is only what the point is inside: its words say nothing.
+      return shownAt(where, point) ? said : { ...without(said, 'text'), ground: true };
     };
     if (mark.kind === 'note') {
       const over = on(mark.at);
@@ -340,8 +345,16 @@ export function createComments(options: {
     if (mark.kind === 'arrow') {
       const fromOver = on(mark.from);
       const toOver = on(mark.to);
-      const rest = without(mark, 'fromOver', 'toOver');
-      return { ...rest, ...(fromOver ? { fromOver } : {}), ...(toOver ? { toOver } : {}) };
+      // An arrow is stopped short of what it means, so as not to cover it.
+      const aimed = aimedAt(where, mark.from, mark.to);
+      const aims = aimed ? { by: aimed.by, over: describe(aimed.element, where) } : undefined;
+      const rest = without(mark, 'fromOver', 'toOver', 'aims');
+      return {
+        ...rest,
+        ...(fromOver ? { fromOver } : {}),
+        ...(toOver ? { toOver } : {}),
+        ...(aims ? { aims } : {}),
+      };
     }
     if (mark.kind === 'box') {
       const [x, y, width, height] = mark.box;
@@ -614,7 +627,10 @@ export function createComments(options: {
   function cardTitle(mark: Mark): string {
     if (mark.kind === 'element') return capital(mark.element.name);
     if (mark.kind === 'note') return mark.over ? `Note on ${mark.over.name}` : 'Note';
-    if (mark.kind === 'arrow') return mark.toOver ? `Arrow to ${mark.toOver.name}` : 'Arrow';
+    if (mark.kind === 'arrow') {
+      const meant = mark.aims?.over ?? mark.toOver;
+      return meant ? `Arrow to ${meant.name}` : 'Arrow';
+    }
     if (mark.kind === 'box') {
       const [first] = mark.holds;
       return first ? `Box around ${first.name}${mark.holds.length > 1 ? ' and more' : ''}` : 'Box';

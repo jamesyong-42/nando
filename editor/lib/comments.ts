@@ -35,6 +35,26 @@ export function boxBetween(a: Point, b: Point): Rect {
   return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])];
 }
 
+/** How far past its head an arrow is followed, in px, and in what steps. */
+export const AHEAD = 60;
+const AHEAD_STEP = 3;
+
+/**
+ * The points an arrow would pass if it went on, nearest first, each with how far past
+ * its head it is. People stop an arrow short of what they mean, so as not to draw over
+ * it. It is followed no further than it is long: a short stroke says little of its way.
+ */
+export function ahead(from: Point, to: Point, reach = AHEAD): { at: Point; by: number }[] {
+  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+  const long = Math.hypot(dx, dy);
+  if (long < AHEAD_STEP * 2) return [];
+  const points: { at: Point; by: number }[] = [];
+  for (let by = AHEAD_STEP; by <= Math.min(reach, long); by += AHEAD_STEP) {
+    points.push({ at: [to[0] + (dx / long) * by, to[1] + (dy / long) * by], by });
+  }
+  return points;
+}
+
 export function length(points: readonly Point[]): number {
   let sum = 0;
   points.forEach(([x, y], at) => {

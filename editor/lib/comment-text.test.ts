@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import * as schema from '../../src/lib/schema.ts';
-import { comment } from './comment-fixture.ts';
+import { comment, heading } from './comment-fixture.ts';
+import { comment as shape } from './comment-schema.ts';
 import {
   fileOf,
   keysOf,
@@ -146,6 +147,38 @@ describe('a comment as text', () => {
     expect(text).toContain('It goes 100 px left and 300 px up (50 and 150 units).');
     expect(text).toContain('It points at [200, 100] px, on the heading, 30% across, 50% down it:');
     expect(text).toContain('- Content: `src/content/projects/one.json` → `title`, `titleBreaks`');
+  });
+
+  it('says what an arrow means that stops short of it', () => {
+    const short = {
+      ...comment,
+      marks: comment.marks.map((mark) =>
+        mark.kind === 'arrow'
+          ? { ...mark, toOver: mark.fromOver, aims: { by: 8, over: heading } }
+          : mark,
+      ),
+    };
+    const said = commentText(short, known);
+    expect(said).toContain('**It means the heading**: its head stops 8 px short of it');
+    // What it means is said with its place in the content, as any element is.
+    expect(said).toContain('- Content: `src/content/projects/one.json` → `title`, `titleBreaks`');
+    expect(said).not.toContain('Both ends are on the same element');
+    expect(shape.safeParse(short).success).toBe(true);
+  });
+
+  it('says of a point where nothing shows that it is on bare ground', () => {
+    const bare = {
+      ...comment,
+      marks: comment.marks.map((mark) =>
+        mark.kind === 'note' && mark.over
+          ? { ...mark, over: { ...mark.over, ground: true } }
+          : mark,
+      ),
+    };
+    expect(commentText(bare, known)).toContain(
+      'It lies on the bare ground of the picture in panel 1, 50% across, 50% down it:',
+    );
+    expect(shape.safeParse(bare).success).toBe(true);
   });
 
   it('says what a box holds and what a drawing is', () => {

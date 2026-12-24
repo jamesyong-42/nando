@@ -6,7 +6,7 @@
  */
 import type { Described, Frame, Point, Rect, Seen, Source } from '../lib/comment-schema.ts';
 import { pageKind, ruleNamed, saysOf, SOURCES, type SourceRule } from '../lib/comment-source.ts';
-import { shareIn, toUnits, whole } from '../lib/comments.ts';
+import { ahead, shareIn, toUnits, whole } from '../lib/comments.ts';
 import type { Space } from '../lib/document.ts';
 
 export interface Framed {
@@ -189,7 +189,8 @@ export function hold({ doc, win }: Framed): () => void {
 /** What scripts add to the page around its own elements: a comment is on what holds them. */
 const ADDED = '.jelly-letter, .jelly-line, .heart-glyph, .sr-only';
 /** What lies over the page and is not of it, for a point: the scenes' canvases, the cursor. */
-const OVER = 'canvas, .cursor-ring, .cursor-trail, .jelly-rules, .heart-words, [data-edit-overlay]';
+const OVER =
+  'canvas, .webgl-scene, .cursor-ring, .cursor-trail, .jelly-rules, .heart-words, [data-edit-overlay]';
 /** Covers that fill the window and show only while they work. */
 const COVERS = '.wash, .wash-runway, .page-edge, .scroll-cue, .hover-title-layer, .gate-bar';
 /** Class names that say a state, not what an element is. */
@@ -249,9 +250,9 @@ function paints(element: Element, win: Window): boolean {
   return !clear || style.backgroundImage !== 'none' || Number.parseFloat(style.borderTopWidth) > 0;
 }
 
-/** The element to take a comment at a point of the window: the topmost that shows something there. */
-export function elementAt({ doc, win }: Framed, [x, y]: Point): Element | undefined {
-  const under = doc.elementsFromPoint(x, y).filter((element) => {
+/** What of the page lies at a point of the window, the topmost first. */
+function under({ doc }: Framed, [x, y]: Point): Element[] {
+  return doc.elementsFromPoint(x, y).filter((element) => {
     if (element === doc.documentElement || element === doc.body) return false;
     if (element.closest(OVER)) return false;
     // A cover counts while it covers: the wash only as it goes over the page.
@@ -259,16 +260,50 @@ export function elementAt({ doc, win }: Framed, [x, y]: Point): Element | undefi
     if (cover && !('wash' in doc.documentElement.dataset && cover.matches('.wash'))) return false;
     return shown(element);
   });
-  let picked = under.find((element) => paints(element, win)) ?? under[0];
+}
+
+/** A drawing is taken whole; a letter, for its line. */
+function taken(element: Element | undefined): Element | undefined {
+  let picked = element;
   while (
     picked?.parentElement &&
     (picked.matches(ADDED) || INLINE.has(picked.tagName.toUpperCase()) || picked.closest('svg'))
   ) {
-    // A drawing is taken whole; a letter, for its line.
     if (picked.tagName.toLowerCase() === 'svg') break;
     picked = picked.parentElement;
   }
-  return picked === doc.body ? undefined : picked;
+  return picked === element?.ownerDocument.body ? undefined : picked;
+}
+
+/**
+ * The element to take a comment at a point of the window: the topmost that shows something
+ * there, and on the page's bare ground the part of the page the point is in.
+ */
+export function elementAt(framed: Framed, point: Point): Element | undefined {
+  const all = under(framed, point);
+  return taken(all.find((element) => paints(element, framed.win)) ?? all[0]);
+}
+
+/** What shows something at a point: nothing on the page's bare ground. */
+export function shownAt(framed: Framed, point: Point): Element | undefined {
+  return taken(under(framed, point).find((element) => paints(element, framed.win)));
+}
+
+/**
+ * What an arrow means whose head lies on bare ground: the first thing on its way on that
+ * shows something, and how far on it is (`ahead`, editor/lib/comments.ts).
+ */
+export function aimedAt(
+  framed: Framed,
+  from: Point,
+  to: Point,
+): { element: Element; by: number } | undefined {
+  if (shownAt(framed, to)) return undefined;
+  for (const { at, by } of ahead(from, to)) {
+    const element = shownAt(framed, at);
+    if (element) return { element, by };
+  }
+  return undefined;
 }
 
 /** What holds an element, for a comment that means more than it: never the page as a whole. */

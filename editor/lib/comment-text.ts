@@ -157,6 +157,9 @@ function inLine(element: Described, frame: Frame): string {
   return `${element.name}${said}, \`${element.selector}\`, box ${boxLine(element.box, element.units)}`;
 }
 
+/** What a point lies on: an element, or the bare ground inside one, where nothing shows. */
+const onName = (over: Described) => (over.ground ? `the bare ground of ${over.name}` : over.name);
+
 function markLines(mark: Mark, at: number, frame: Frame, known: Known, told: Told): string[] {
   const text = mark.text.trim();
   const say = text ? ['', quoted(text), ''] : ['', '_Nothing was written with this mark._', ''];
@@ -178,7 +181,7 @@ function markLines(mark: Mark, at: number, frame: Frame, known: Known, told: Tol
       ...say,
       ...(mark.over
         ? [
-            `- It lies on ${mark.over.name}, ${placeIn(mark.at, mark.over.box)} it:`,
+            `- It lies on ${onName(mark.over)}, ${placeIn(mark.at, mark.over.box)} it:`,
             ...lines(mark.over),
           ]
         : ['- It lies on nothing of the page.']),
@@ -188,12 +191,19 @@ function markLines(mark: Mark, at: number, frame: Frame, known: Known, told: Tol
     const end = (label: string, point: Point, over: Described | undefined) =>
       over
         ? [
-            `- ${label} ${px(point)} px, on ${over.name}, ${placeIn(point, over.box)} it:`,
+            `- ${label} ${px(point)} px, on ${onName(over)}, ${placeIn(point, over.box)} it:`,
             ...lines(over, true),
           ]
         : [`- ${label} ${px(point)} px, on nothing of the page.`];
     const same = mark.fromOver !== undefined && mark.fromOver.selector === mark.toOver?.selector;
     const [dx, dy] = [mark.to[0] - mark.from[0], mark.to[1] - mark.from[1]];
+    // Its head is on bare ground, and something lies on its way on: that is what it means.
+    const aimed = mark.aims
+      ? [
+          `- **It means ${mark.aims.over.name}**: its head stops ${Math.round(mark.aims.by)} px short of it, on bare ground.`,
+          ...lines(mark.aims.over, true),
+        ]
+      : [];
     return [
       `### ${at}. An arrow from ${px(mark.from)} to ${px(mark.to)} px`,
       ...say,
@@ -204,7 +214,8 @@ function markLines(mark: Mark, at: number, frame: Frame, known: Known, told: Tol
       }.`,
       ...end('It starts at', mark.from, mark.fromOver),
       ...end('It points at', mark.to, mark.toOver),
-      ...(same
+      ...aimed,
+      ...(same && !mark.aims
         ? ['- Both ends are on the same element: it points from one place in it to another.']
         : []),
     ];
