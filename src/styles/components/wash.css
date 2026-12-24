@@ -27,6 +27,18 @@
     visibility: hidden;
     transform: translateY(var(--wash-title-drop, 0px));
   }
+  /* The words before it, "this is" (src/lib/wash-lead.ts), which only the wash has: over
+     the title's first line, from where that starts. They hang off the title's box and take
+     no room in it, so the title stands where it would without them, and they go where it
+     goes, turned as it is. In a size of their own: at the title's, a title of three lines
+     would push them out of the window. */
+  .wash-lead {
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    font-size: 0.5em;
+    white-space: nowrap;
+  }
   /* The page's own heading goes with it for as long as the scene says so: where the
      wash has gone it is that heading that shows, and the two have to be one. Said on
      the header, which the heading's own scene does not watch (see titles/index.ts). */
@@ -60,6 +72,11 @@
   }
   :root[data-wash='out'] .wash-title {
     animation: wash-title-home 0.7s both;
+  }
+  /* The words before it thin away meanwhile, as the scene has them do: the cover's own
+     colour eats into them from their edges. */
+  :root[data-wash='out'] .wash-lead {
+    animation: wash-lead-gone 0.7s linear both;
   }
   @media (min-width: 701px) {
     :root[data-wash='out'] .case-header h1 {
@@ -121,6 +138,21 @@
     78%,
     to {
       transform: none;
+    }
+  }
+  @keyframes wash-lead-gone {
+    from,
+    20% {
+      -webkit-text-stroke: 0 var(--splash);
+    }
+    66% {
+      -webkit-text-stroke: 0.1em var(--splash);
+      visibility: visible;
+    }
+    67%,
+    to {
+      -webkit-text-stroke: 0.1em var(--splash);
+      visibility: hidden;
     }
   }
   @keyframes wash-away {

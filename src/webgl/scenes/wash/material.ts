@@ -1,6 +1,7 @@
 /**
  * The shaders that draw the wash between two pages: one TSL material for the wash
- * itself and one for the title it carries (liquid.ts), on WebGPU and WebGL 2 alike.
+ * itself and one each for the title it carries and the words before that (liquid.ts), on
+ * WebGPU and WebGL 2 alike.
  *
  * The wash is three layers with one edge each: two thin films and, behind them, the
  * body. Every point of the window knows how deep it lies behind each edge, so the
@@ -48,7 +49,7 @@ import {
   type Node,
 } from 'three/webgpu';
 import { createInk, type Coat } from './ink';
-import { letteringAt, rimOf } from './liquid';
+import { letteringAt, rimOf, thinnedAt } from './liquid';
 import { soaks, spreads, type LetterLook, type WashLook } from './looks';
 import type { Pool } from './pool';
 
@@ -93,14 +94,15 @@ function melt(a: Node<'float'>, b: Node<'float'>, over: number): Node<'float'> {
 
 /**
  * @param points How many points each layer's edge has (see edge.ts).
- * @param pool The title, as pictures the shader can treat as a liquid.
+ * @param pools The title, and the words before it, as pictures the shader can treat as a
+ *   liquid.
  * @param stem Half the thickness of the title's strokes, in ems.
  */
 export function createWashMaterials(
   look: WashLook,
   points: number,
   letterLook: LetterLook,
-  pool: Pool,
+  pools: { title: Pool; lead: Pool },
   stem: number,
 ) {
   /** The window, in CSS pixels, and the device pixels in one of them. */
@@ -139,12 +141,7 @@ export function createWashMaterials(
    * (1 or 0), and how far from the point the paper's pattern has its full say.
    */
   const seed = uniform(new Vector2(0, 1));
-  /** The title: CSS pixels per em, and how much heavier the browser paints it, in ems a side. */
-  const em = uniform(1);
-  const grow = uniform(0);
-  /** It has set this far behind the edge, in CSS pixels… */
-  const setting = uniform(200);
-  /** …coming in (0). As the wash leaves (1) it has set, and stays type. */
+  /** The title sets behind the edge as the wash comes in (0). As it leaves (1), it has set. */
   const leaving = uniform(0);
   /**
    * Where the title is drawn, against where it was read: moved this far, in CSS pixels
@@ -295,64 +292,86 @@ export function createWashMaterials(
   // The title, there only where the body is. As the wash comes in it is a liquid near
   // the body's edge and sets into type behind it; as the wash leaves, it meets the
   // page's own heading where the edge has passed: there it has to be plain letters.
+  // The words before it are drawn the same way, in a size of their own. The page has
+  // none for them to meet: they dissolve.
   const place = varying(positionGeometry.xy);
   // (A turned heading runs down the window: a quarter clockwise, where y runs down.)
   const titleAt = varying(
     mix(positionGeometry.xy, vec2(positionGeometry.y.negate(), positionGeometry.x), turn).add(lift),
   );
-  const drawTitle = Fn(() => {
-    const depth = depthOf(wayOf(titleAt), 2).toVar();
-    // How far the letters have set goes by the plain edge, whatever the ink's front does:
-    // the paper's pattern would tear them.
-    const set = max(clamp(depth.div(setting), 0, 1), leaving).toVar();
-    const inside = float(0).toVar();
-    const dry = float(1).toVar();
-    // Most of the picture is no letter, or one that has set: the work is done only where
-    // it shows, for the graphics cards that feel it.
-    If(set.lessThan(1), () => {
-      const lettering = letteringAt(letterLook, pool, stem, {
-        place,
-        at: titleAt,
-        across: (move) => mix(move, vec2(move.y, move.x.negate()), turn),
-        em,
-        set,
-        flow,
+  function typeOf(pool: Pool) {
+    /** CSS pixels per em, and how much heavier the browser paints the letters, in ems a side. */
+    const em = uniform(1);
+    const grow = uniform(0);
+    /** They have set this far behind the edge, in CSS pixels. */
+    const setting = uniform(200);
+    /** How far they have dissolved since: 0…1. Always 0 for the title. */
+    const gone = uniform(0);
+    const material = new MeshBasicNodeMaterial({
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      side: DoubleSide,
+    });
+    material.fragmentNode = drawTitle(pool, { em, grow, setting, gone });
+    return { material, pool, em, grow, setting, gone };
+  }
+  const drawTitle = (
+    pool: Pool,
+    { em, grow, setting, gone }: Record<'em' | 'grow' | 'setting' | 'gone', Node<'float'>>,
+  ) =>
+    Fn(() => {
+      const depth = depthOf(wayOf(titleAt), 2).toVar();
+      // How far the letters have set goes by the plain edge, whatever the ink's front does:
+      // the paper's pattern would tear them.
+      const set = max(clamp(depth.div(setting), 0, 1), leaving)
+        .mul(oneMinus(gone))
+        .toVar();
+      const inside = float(0).toVar();
+      const dry = float(1).toVar();
+      // Most of the picture is no letter, or one that has set: the work is done only where
+      // it shows, for the graphics cards that feel it.
+      If(set.lessThan(1), () => {
+        const lettering = letteringAt(letterLook, pool, stem, {
+          place,
+          at: titleAt,
+          across: (move) => mix(move, vec2(move.y, move.x.negate()), turn),
+          em,
+          set,
+          flow,
+        });
+        inside.assign(lettering.inside);
+        dry.assign(lettering.plain);
+        If(gone.greaterThan(0), () => {
+          inside.subAssign(thinnedAt(place, em, gone));
+        });
+      }).Else(() => {
+        inside.assign(pool.outline(place).sharp);
       });
-      inside.assign(lettering.inside);
-      dry.assign(lettering.plain);
-    }).Else(() => {
-      inside.assign(pool.outline(place).sharp);
-    });
-    inside.addAssign(grow);
-    // Set, an edge is one device pixel wide by the size of the type; wet, by how fast the
-    // shape falls off there. (Never over more than a few pixels: where the shape jumps,
-    // that is no edge.)
-    const one = float(1).div(em.mul(ratio));
-    const pixel = mix(clamp(fwidth(inside), 1e-5, one.mul(8)), one, dry);
-    const alpha = clamp(inside.div(pixel).add(0.5), 0, 1).toVar();
-    If(alpha.greaterThan(0), () => {
-      if (!ink) {
-        alpha.mulAssign(cover(depth));
-        return;
-      }
-      // Under ink the letters are there where its own front has passed, and surface in it:
-      // only once the pigment has closed over them some way.
-      const under = ink.under(titleAt, depth, stillAt(titleAt));
-      alpha.mulAssign(under.cover.mul(max(smoothstep(0, SURFACE, under.depth), leaving)));
-    });
-    return vec4(mix(letters, lettersDense, rimOf(inside, dry)), alpha);
-  });
-  const title = new MeshBasicNodeMaterial({
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-    side: DoubleSide,
-  });
-  title.fragmentNode = drawTitle();
+      inside.addAssign(grow);
+      // Set, an edge is one device pixel wide by the size of the type; wet, by how fast the
+      // shape falls off there. (Never over more than a few pixels: where the shape jumps,
+      // that is no edge.)
+      const one = float(1).div(em.mul(ratio));
+      const pixel = mix(clamp(fwidth(inside), 1e-5, one.mul(8)), one, dry);
+      const alpha = clamp(inside.div(pixel).add(0.5), 0, 1).toVar();
+      If(alpha.greaterThan(0), () => {
+        if (!ink) {
+          alpha.mulAssign(cover(depth));
+          return;
+        }
+        // Under ink the letters are there where its own front has passed, and surface in it:
+        // only once the pigment has closed over them some way.
+        const under = ink.under(titleAt, depth, stillAt(titleAt));
+        alpha.mulAssign(under.cover.mul(max(smoothstep(0, SURFACE, under.depth), leaving)));
+      });
+      return vec4(mix(letters, lettersDense, rimOf(inside, dry)), alpha);
+    })();
 
   return {
     sheet,
-    title,
+    title: typeOf(pools.title),
+    lead: typeOf(pools.lead),
     size,
     ratio,
     colour,
@@ -368,9 +387,6 @@ export function createWashMaterials(
     origin,
     base,
     seed,
-    em,
-    grow,
-    setting,
     leaving,
     lift,
     turn,
