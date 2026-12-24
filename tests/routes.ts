@@ -11,7 +11,7 @@ export const projectSlugs = readdirSync(projectDirectory)
 /** What browser tests read of a case study's file: the editor changes it at any time. */
 interface ProjectFile {
   order: number;
-  panels: { type: string; src?: string; radius?: number }[];
+  panels: { type: string; src?: string; radius?: number; frame: number[] }[];
 }
 export const projectFile = (slug: string) =>
   JSON.parse(readFileSync(new URL(`${slug}.json`, projectDirectory), 'utf8')) as ProjectFile;

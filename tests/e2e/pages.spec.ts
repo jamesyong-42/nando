@@ -74,7 +74,36 @@ test('pictures have rounded corners, except those as wide as the page', async ({
   expect(print).toBeDefined();
   const poster = '.panel-image.rounded:has(img[src*="overhead-mustang-poster"]) .card-frame';
   expect(await radius(poster)).toBeCloseTo((print?.radius ?? 2) * unit, 1);
+  // One as wide as the page has the window's corners, unless its panel says how far.
+  const wide = panels.find((panel) => panel.src?.includes('ford-phone-poster'));
   const whole = page.locator('.panel-image:has(img[src*="ford-phone-poster"])');
   await expect(whole).toHaveCount(1);
-  await expect(whole).not.toHaveClass(/rounded/);
+  if (wide?.radius === undefined) await expect(whole).not.toHaveClass(/rounded/);
+});
+
+test('a picture as wide as the page is rounded where its panel says how far', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'On a phone nothing as wide as the screen is rounded.');
+  // The first there is: the editor can take the radius off every one of them.
+  const found = slugsInOrder
+    .flatMap((slug) => projectFile(slug).panels.map((panel, index) => ({ slug, panel, index })))
+    .find(({ panel }) => {
+      const [left = 0, , width = 0] = panel.frame;
+      return panel.type !== 'copy' && (panel.radius ?? 0) > 0 && left <= 4 && left + width >= 1020;
+    });
+  test.skip(!found, 'No case study has one.');
+  if (!found) return;
+  await page.goto(`/${found.slug}/`);
+  const unit = await page
+    .locator('.case-composition')
+    .evaluate((element) => element.getBoundingClientRect().width / 1024);
+  const holder = page.locator('.case-panels > .panel').nth(found.index);
+  await expect(holder).toHaveClass(/rounded/);
+  const radius = await holder
+    .locator('.panel-content > *')
+    .first()
+    .evaluate((element) => parseFloat(getComputedStyle(element).borderTopLeftRadius));
+  expect(radius).toBeCloseTo((found.panel.radius ?? 0) * unit, 1);
 });

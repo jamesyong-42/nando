@@ -503,7 +503,7 @@ export function createSide(app: App) {
           h('p', {
             class: 'hint',
             textContent:
-              'Empty: a picture has 2, anything else none. Nothing as wide as the page is rounded.',
+              'Empty: a picture has 2, anything else none, and nothing as wide as the page is rounded. A number rounds it whatever its width; on phones nothing as wide as the screen is rounded.',
           }),
         ]),
       );

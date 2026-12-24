@@ -23,7 +23,11 @@ function spans([left, , width]: Rectangle, canvas: number) {
  * How far a panel's corners are rounded on each canvas, in that canvas's units.
  * - A picture is rounded by `PICTURE_RADIUS` unless its panel says otherwise (`radius`);
  *   anything else only if its panel says so.
- * - Nothing that is as wide as its canvas is rounded: its corners are the window's.
+ * - What is as wide as its canvas is not rounded by itself: its corners are the window's.
+ * - On the desktop's canvas a panel that says how far is rounded all the same. The page
+ *   is wider than the canvas there, so such a picture has paper beside it, and one that
+ *   grows or shrinks with the scroll shows its corners on the way.
+ * - On a phone's canvas, which is the window, nothing as wide as it is rounded.
  * - A drawing or a cut-out has no corners to round.
  *
  * @param drawn The picture is an SVG or has see-through parts (`cutout` in src/data/images.json).
@@ -32,7 +36,7 @@ export function corners(item: Panel, drawn = false): { desktop: number; phone: n
   if (item.type === 'copy') return { desktop: 0, phone: 0 };
   const radius = item.radius ?? (item.type === 'image' && !drawn ? PICTURE_RADIUS : 0);
   return {
-    desktop: spans(item.frame, DESKTOP) ? 0 : radius,
+    desktop: item.radius === undefined && spans(item.frame, DESKTOP) ? 0 : radius,
     // Without a place on a phone canvas a panel is a row of the column, as wide as it.
     phone: !item.phoneFrame || spans(item.phoneFrame, PHONE) ? 0 : radius,
   };

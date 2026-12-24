@@ -52,7 +52,18 @@ describe('corners', () => {
   it('rounds anything else only where its panel says so', () => {
     expect(corners(film())).toEqual({ desktop: 0, phone: 0 });
     expect(corners(film({ radius: 10 }))).toEqual({ desktop: 10, phone: 10 });
-    expect(corners(film({ radius: 10, frame: [-6, 424, 1034, 580] })).desktop).toBe(0);
+  });
+
+  it('rounds what is as wide as the desktop canvas where its panel says how far', () => {
+    expect(corners(picture({ radius: 5, frame: [-2, 420, 1028, 720] })).desktop).toBe(5);
+    expect(corners(film({ radius: 10, frame: [-6, 424, 1034, 580] })).desktop).toBe(10);
+    // Said to have none, it has none.
+    expect(corners(picture({ radius: 0, frame: [-2, 420, 1028, 720] })).desktop).toBe(0);
+  });
+
+  it('never rounds what is as wide as a phone, whatever its panel says', () => {
+    expect(corners(picture({ radius: 5, phoneFrame: [0, 0, 320, 200] })).phone).toBe(0);
+    expect(corners(film({ radius: 10, phoneFrame: [-120, 0, 562, 321] })).phone).toBe(0);
   });
 
   it('lets a panel take the rounding off its picture', () => {
