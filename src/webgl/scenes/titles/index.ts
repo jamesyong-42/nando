@@ -47,8 +47,11 @@ const LENS_FADE = 11;
 const DRAG_SIDE = 3;
 /** How quickly the ghosts of selected letters take up a stir, and lose it (a share a second). */
 const STIR_FOLLOW = 9;
-/** A page that wears its title down goes this far (of 0…1) to wear it to hairlines. */
-const WORN_BY = 0.5;
+/**
+ * A page that wears its title down goes this far (of 0…1) to wear it to hairlines: almost
+ * all the way, as the cards pass over the lettering meanwhile and it has to stay legible.
+ */
+const WORN_BY = 0.9;
 
 /** A number the page gives in a custom property; `otherwise` if it gives none. */
 function given(style: CSSStyleDeclaration, property: string, otherwise: number): number {

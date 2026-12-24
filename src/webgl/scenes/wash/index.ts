@@ -587,7 +587,10 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     if (!place) return false;
     // As following the link would have: the address names the place, and Back leaves it.
     if (target.hash !== window.location.hash) history.pushState(null, '', target.hash);
-    page.hold(Math.min(runwayStart(), place.getBoundingClientRect().top + window.scrollY));
+    // (The place may ask to be stopped short of, or passed: `scroll-margin-top`.)
+    const margin = Number.parseFloat(getComputedStyle(place).scrollMarginTop) || 0;
+    const top = place.getBoundingClientRect().top + window.scrollY - margin;
+    page.hold(Math.min(runwayStart(), top));
     departure.reset();
     ownWay(pointer?.x ?? width / 2);
     travel = -leadsFor(true).in;

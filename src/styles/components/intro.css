@@ -25,6 +25,12 @@
     display: block;
     height: max(100svh, 64.453cqw);
   }
+  /* No rule shows below the spread; what is held may reach further (below). */
+  .intro-rules {
+    position: absolute;
+    inset: 0;
+    overflow-y: clip;
+  }
   .intro-rules i {
     position: absolute;
     top: var(--rule-y);
@@ -55,6 +61,15 @@
     top: 0;
     align-self: start;
     height: calc(100% - var(--hold, 0px));
+  }
+  /* The lettering stays while the gallery's cards pass over it, further than the spread
+     itself reaches. Its box, and so its canvas, keeps the spread's height. */
+  .intro-hero[data-pinned] {
+    overflow-y: visible;
+  }
+  .intro-hero[data-pinned] .intro-type {
+    bottom: auto;
+    height: max(100svh, 64.453cqw);
   }
   /* The lettering's font is set here, on what its scene reads (src/webgl/scenes/titles). */
   .intro-type {
@@ -150,6 +165,9 @@
         max(100svh, 660 * 100% / 1034)
     );
     pointer-events: none;
+    /* A link to the gallery (`#work`) leads to where the lettering has gone and the menu
+       has come in (TYPE in src/scripts/lib/intro-motion.ts): 85 units further down. */
+    scroll-margin-top: -8.2vw;
   }
   .intro-hero ~ .work-index .home-composition {
     pointer-events: none;
@@ -206,12 +224,14 @@
   @media (prefers-reduced-motion: reduce) {
     .intro-hero ~ .work-index {
       --words: 631;
+      scroll-margin-top: 0;
     }
   }
   @media (max-width: 700px) {
     /* Up to where the statement ends: 112 of a phone canvas's 320 units. */
     .intro-hero ~ .work-index {
       margin-top: -35%;
+      scroll-margin-top: 0;
     }
     .intro-canvas::before {
       height: max(100svh, 310cqw);

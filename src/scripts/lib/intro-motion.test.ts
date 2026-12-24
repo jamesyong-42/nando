@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { easeInOut, introMotion, LEAVING, MENU, menuShown, phoneIntroMotion } from './intro-motion';
+import { easeInOut, introMotion, leaving, MENU, menuShown, phoneIntroMotion } from './intro-motion';
 
 describe('easeInOut', () => {
   it('starts and ends slowly and stays within 0…1', () => {
@@ -14,46 +14,64 @@ describe('easeInOut', () => {
 });
 
 describe('introMotion', () => {
-  // A window 1440 pixels wide on the original: 1440 / 1024 pixels to the unit.
   const unit = 1440 / 1024;
+  const height = 900;
+  const at = (units: number) => introMotion(units * unit, unit, height);
+  const { type, copy } = leaving(height / unit);
 
   it('leaves everything as it is at the top of the page', () => {
-    expect(introMotion(0, unit)).toMatchObject({ type: 0, copy: 0, worn: 0 });
-    expect(introMotion(-40, unit)).toMatchObject({ type: 0, copy: 0 });
+    for (const units of [0, -40]) {
+      expect(at(units)).toMatchObject({ type: 0, copy: 0, worn: { type: 0, copy: 0 } });
+    }
   });
 
-  it('follows what the original does in a window 1440 pixels wide', () => {
-    // Lettering: 0.84 visible after 20 px, 0.36 after 40, gone by 70.
-    expect(1 - introMotion(20, unit).type).toBeCloseTo(0.84, 1);
-    expect(1 - introMotion(40, unit).type).toBeCloseTo(0.36, 1);
-    expect(introMotion(71, unit).type).toBe(1);
+  it('takes the statement away first, from the first of the scroll', () => {
+    expect(copy.from).toBe(0);
+    expect(at(5).copy).toBeGreaterThan(0);
+    expect(at(copy.over)).toMatchObject({ copy: 1, type: 0 });
   });
 
-  it('lets the statement follow the lettering', () => {
-    const early = introMotion(30, unit);
-    expect(early.type).toBeGreaterThan(0);
-    expect(early.copy).toBe(0);
-    const later = introMotion(70, unit);
-    expect(later.copy).toBeGreaterThan(0);
-    expect(later.copy).toBeLessThan(1);
-    expect(introMotion(110, unit).copy).toBe(1);
+  it('has the statement gone before the first card reaches it, in any window', () => {
+    // The statement's foot, and where intro.css lets the first card start (canvas units).
+    const foot = 436.4;
+    for (const window of [300, 440, 481, 525, 576, 640, 1024, 2000]) {
+      const card = Math.max(window, 481);
+      const gone = leaving(window).copy.over;
+      // The card's own travel takes it up a little faster than the page: 2 units at most.
+      expect(card - gone - 2).toBeGreaterThan(foot);
+    }
+  });
+
+  it('lets the lettering go only once the first card is over it', () => {
+    for (const window of [440, 525, 576, 640, 1024, 2000]) {
+      const card = Math.max(window, 481);
+      const going = leaving(window);
+      const letteringFoot = 445;
+      expect(card - going.type.from).toBeLessThan(letteringFoot);
+      expect(going.type.from).toBeGreaterThan(copy.over);
+      // It is still there half-way, and gone as the card comes to the top of the window.
+      expect(card - going.type.from - going.type.over).toBeGreaterThan(0);
+      expect(card - going.type.from - going.type.over).toBeLessThan(150);
+    }
+    expect(at(type.from + type.over / 2).type).toBeCloseTo(0.5);
   });
 
   it('holds each text until it is gone, and no longer', () => {
-    const { holds } = introMotion(0, unit);
-    expect(holds.type).toBeCloseTo(LEAVING.type.over * unit);
-    expect(introMotion(holds.type, unit).type).toBe(1);
-    expect(introMotion(holds.copy, unit).copy).toBe(1);
-    expect(introMotion(holds.copy - 10, unit).copy).toBeLessThan(1);
+    const { holds } = at(0);
+    for (const text of ['type', 'copy'] as const) {
+      expect(introMotion(holds[text], unit, height)[text]).toBeCloseTo(1);
+      expect(introMotion(holds[text] - 10, unit, height)[text]).toBeLessThan(1);
+    }
   });
 
-  it('wears the lettering evenly over its stretch', () => {
-    expect(introMotion(35, unit).worn).toBeCloseTo(0.5, 1);
-    expect(introMotion(500, unit).worn).toBe(1);
+  it('wears each text evenly over its stretch', () => {
+    expect(at(copy.over / 4).worn.copy).toBeCloseTo(0.25);
+    expect(at(type.from + type.over / 4).worn.type).toBeCloseTo(0.25);
+    expect(at(2000).worn).toEqual({ type: 1, copy: 1 });
   });
 
   it('does nothing in a window with no width', () => {
-    expect(introMotion(100, 0)).toMatchObject({ type: 0, copy: 0, worn: 0 });
+    expect(introMotion(100, 0, height)).toMatchObject({ type: 0, copy: 0 });
   });
 });
 
@@ -61,17 +79,15 @@ describe('menuShown', () => {
   const unit = 1440 / 1024;
 
   it('brings the menu in as the last of the words leaves', () => {
-    expect(menuShown(0, unit, 'held')).toBe(0);
-    // It starts once the lettering, which lies where the menu stands, has gone…
-    const start = MENU.held.from * unit;
-    expect(introMotion(start, unit).type).toBe(1);
-    expect(menuShown(start, unit, 'held')).toBe(0);
-    // …while the statement is still going, and is there soon after that has gone.
-    const later = introMotion(start + 20, unit).copy;
-    expect(later).toBeGreaterThan(0.5);
-    expect(later).toBeLessThan(1);
-    expect(menuShown(start + 20, unit, 'held')).toBeGreaterThan(0);
-    expect(menuShown(101 * unit, unit, 'held')).toBe(1);
+    // Counted from the end of the lettering's stretch, which lies where the menu stands.
+    const { type } = leaving(640);
+    const lettering = (past: number) =>
+      introMotion((type.from + type.over + past) * unit, unit, 900).type;
+    expect(menuShown(MENU.held.from * unit, unit, 'held')).toBe(0);
+    expect(lettering(MENU.held.from)).toBeGreaterThan(0.9);
+    expect(menuShown(-25 * unit, unit, 'held')).toBeCloseTo(0.5);
+    expect(menuShown(0, unit, 'held')).toBe(1);
+    expect(lettering(0)).toBeCloseTo(1);
   });
 
   it('waits for words that are not held to have gone past it', () => {
@@ -83,7 +99,8 @@ describe('menuShown', () => {
 
   it('is not there in a window with no width, or above the top of the page', () => {
     expect(menuShown(100, 0, 'held')).toBe(0);
-    expect(menuShown(-40, unit, 'held')).toBe(0);
+    expect(menuShown(-400, unit, 'held')).toBe(0);
+    expect(menuShown(-40, unit, 'loose')).toBe(0);
   });
 });
 
