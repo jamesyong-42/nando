@@ -162,6 +162,7 @@ A project without a `phoneLayout` falls back to a vertical flow with optional `p
 | Add, order, delete pages    | The page's name at the top of the sidebar opens the list.                                                                                                                          |
 | Arrange the gallery         | Open **Gallery**: drag and size its cards, on desktop and on phones; the sidebar has each card's project, title and video, a new card for a project, and the list under the cards. |
 | Change the opening, contact | Open **Opening** or **Contact**: their words and links are in the sidebar.                                                                                                         |
+| Change the background       | Click an empty part of any page: **Background of the whole site** is in the sidebar (see below).                                                                                   |
 | Tune the effects            | **Effects**: sliders beside the running page for how strong the effects are, on the whole site (see below).                                                                        |
 | Say what should change      | **Comment**: the running page, and C to hold a frame of it and mark it (see **Comments** below).                                                                                   |
 | Put it online               | **Publish…**                                                                                                                                                                       |
@@ -188,6 +189,13 @@ Every change is saved as it is made, to the same JSON files a developer edits, f
 - The strengths are for the whole site, saved as they are moved to `src/data/effects.json`, and go live with the next publish. ↺ puts one back as designed, **Reset all** every one.
 - How it reaches the page: a page says the strengths that are not 100% on its root (`data-tune`; `--tune-marquee` for what CSS alone makes), and the scripts and scenes read them there as they run (`tuned()` in `src/scripts/tuning.ts`). With every effect as designed a page says nothing, and is byte for byte what it was.
 - To add a slider, give the effect a name in `src/lib/effects.ts` (its words and its limits) and in the schema, and multiply by `tuned('<name>')` where the effect is worked out.
+
+**Background.** The sidebar of every page has **Background of the whole site** while nothing on the page is selected: a colour field, its code, and ↺ for the original.
+
+- It is the colour of the layout in the frame. Phones have one of their own, as the original did; under **Phone**, "A colour of its own on phones" turned off gives them the desktop's.
+- The page takes a colour as it is chosen. It is saved to `src/data/colours.json`, for the whole site, and goes live with the next publish. ⌘Z does not take it back: ↺ does.
+- The sidebar says how well the blue text stands out on it. A colour it could not be read on (less than 4.5 to 1, WCAG 2.2 AA), or that the yellow headings would disappear on, is refused with the reason, and the nearest that works is a click away. In practice: light colours.
+- How it reaches the page: a page says a background that is not the original on its root (`--paper-desktop`, `--paper-phone`), with the scroll cue's colour on it (`--cue-…`), and `--paper` in `base.css` takes it from there (`src/lib/colours.ts`). The browser's own bars and the site's icon follow. With the original's a page says nothing.
 
 **Publishing** keeps the content as a commit and puts it online, in this order, and stops at the first step that fails:
 
