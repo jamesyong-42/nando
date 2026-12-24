@@ -46,6 +46,7 @@ import { History } from '../lib/history.ts';
 import { slugFrom, slugOk } from '../lib/names.ts';
 import { api, type Listed } from './api.ts';
 import type { App } from './app.ts';
+import { createBackground } from './background.ts';
 import { createComments } from './comments.ts';
 import { h, typing } from './dom.ts';
 import { createEffects } from './effects.ts';
@@ -125,6 +126,19 @@ const tune = h('button', {
   title: 'How strong the site’s effects are',
   ariaPressed: 'false',
   on: { click: () => effects.toggle() },
+});
+/** The site's background, in the sidebar of every page. */
+const background = createBackground({
+  page: () => {
+    const win = frame.contentWindow;
+    if (win?.location.origin !== location.origin) return undefined;
+    return win.location.pathname.startsWith(SHELL)
+      ? undefined
+      : (frame.contentDocument ?? undefined);
+  },
+  space: () => space,
+  status: (state) => side.status(state),
+  told: (error) => told(error),
 });
 /** What a page is called, where the editor speaks of it. */
 const PLACES: Record<string, string> = {
@@ -262,8 +276,8 @@ const waiting = new Set<() => void>();
 import.meta.hot?.on('edit:changed', () => {
   for (const done of [...waiting]) done();
   if (mode !== 'preview') refreshSoon();
-  // A strength that a slider saved is already on the page in the frame.
-  else if (!effects.ownChange) frame.contentWindow?.location.reload();
+  // A strength or a background saved from here is already on the page in the frame.
+  else if (!effects.ownChange && !background.own) frame.contentWindow?.location.reload();
 });
 
 // The document and its steps.
@@ -315,7 +329,7 @@ function open(to: string) {
 function setMode(next: 'edit' | 'preview') {
   if (mode === next || !comments.leave()) return;
   page?.finish();
-  void Promise.all([flush(), effects.settle()]).then(() => {
+  void Promise.all([flush(), effects.settle(), background.settle()]).then(() => {
     mode = next;
     scrollTo = frame.contentWindow?.scrollY;
     document.body.dataset.mode = mode;
@@ -348,6 +362,8 @@ async function bind() {
   doc.addEventListener('keydown', keys);
   if (scrollTo !== undefined) win.scrollTo(0, scrollTo);
   comments.bound();
+  // A page drawn from what is saved: the background chosen here may be ahead of that.
+  background.apply();
 
   if (mode === 'preview') {
     // A page opened here was drawn from what is saved: the sliders may be ahead of that.
@@ -872,6 +888,7 @@ const app: App = {
   get data() {
     return data && steps ? { name: data, value: steps.present.doc } : undefined;
   },
+  background,
   get comments() {
     return comments.open;
   },
@@ -922,7 +939,9 @@ const app: App = {
   removePage,
   movePage,
   toast,
-  settle: flush,
+  settle: async () => {
+    await Promise.all([flush(), background.settle()]);
+  },
 };
 
 const side = createSide(app);
@@ -984,7 +1003,8 @@ for (const type of ['dragover', 'drop'] as const) {
   window.addEventListener(type, (event) => event.preventDefault());
 }
 window.addEventListener('beforeunload', (event) => {
-  if (unsaved || saving || effects.unsaved || comments.holding) event.preventDefault();
+  if (unsaved || saving || effects.unsaved || background.unsaved || comments.holding)
+    event.preventDefault();
 });
 
 document.body.dataset.mode = mode;

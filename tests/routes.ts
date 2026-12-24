@@ -34,3 +34,10 @@ export const pageRoutes = [
 export function routeName(route: string) {
   return route.replaceAll('/', '') || 'index';
 }
+
+/** The site's background, by layout: the editor changes it at any time. */
+export function backgrounds(): { desktop: string; phone: string } {
+  const file = new URL('../src/data/colours.json', import.meta.url);
+  const held = JSON.parse(readFileSync(file, 'utf8')) as { paper: string; phonePaper?: string };
+  return { desktop: held.paper, phone: held.phonePaper ?? held.paper };
+}

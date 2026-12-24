@@ -209,6 +209,10 @@ describe('the gallery, the opening and the contact page', () => {
     expect(await store.readData('effects')).toEqual({ tilt: 1.5 });
     await expect(store.writeData('effects', { tilt: 40 })).rejects.toThrow(Refused);
     await expect(store.writeData('effects', { wobble: 1 })).rejects.toThrow(Refused);
+    // The background: only one the text can be read on, and refused in words.
+    expect(await store.writeData('colours', { paper: '#ffffff' })).toBe(true);
+    expect(read('src/data/colours.json')).toEqual({ paper: '#ffffff' });
+    await expect(store.writeData('colours', { paper: '#222222' })).rejects.toThrow(/too dark/);
     await expect(store.readData('../content/projects/one')).rejects.toThrow(Refused);
   });
 

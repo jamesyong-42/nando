@@ -4,7 +4,8 @@ import ScrollCue from '../components/ScrollCue.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SoundToggle from '../components/SoundToggle.astro';
 import WebGLScene from '../components/WebGLScene.astro';
-import { effects } from '../data';
+import { colours, effects } from '../data';
+import { paperProperties, papers } from '../lib/colours';
 import { tuneOf } from '../lib/effects';
 import { phoneHeadingStyle } from '../lib/layout';
 import type { Rectangle } from '../lib/schema';
@@ -48,22 +49,24 @@ const shareImage = image && Astro.site ? new URL(image, Astro.site).href : image
 // How strong the effects are, where that is not as designed (src/lib/effects.ts): the
 // scripts read it from the root, and so the editor can change it on an open page.
 const tune = tuneOf(effects);
-const tuneStyle = Object.entries(tune.properties)
+// And the background, where it is not the original (src/lib/colours.ts).
+const paper = papers(colours);
+const rootStyle = Object.entries({ ...tune.properties, ...paperProperties(colours) })
   .filter(([, value]) => value !== undefined)
   .map(([name, value]) => `${name}:${value}`)
   .join(';');
 ---
 
 <!doctype html>
-<html lang="en" data-tune={tune.attribute} style={tuneStyle || undefined}>
+<html lang="en" data-tune={tune.attribute} style={rootStyle || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" media="(max-width: 700px)" content="#dedede" />
-    <meta name="theme-color" content="#e6ddcd" />
+    <meta name="theme-color" media="(max-width: 700px)" content={paper.phone} />
+    <meta name="theme-color" content={paper.desktop} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Nando Correa" />
     <meta property="og:title" content={pageTitle} />
@@ -172,7 +175,7 @@ const tuneStyle = Object.entries(tune.properties)
     </script>
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23e6ddcd'/%3E%3Cpath d='M7 31V9h4l14 16V9h5v22h-4L12 15v16z' fill='%23001eff'/%3E%3C/svg%3E"
+      href={`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23${paper.desktop.slice(1)}'/%3E%3Cpath d='M7 31V9h4l14 16V9h5v22h-4L12 15v16z' fill='%23001eff'/%3E%3C/svg%3E`}
     />
     {/* Without scripts no scene will bring in the text that waits for one (webgl.css). */}
     <noscript>

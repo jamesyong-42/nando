@@ -1,4 +1,4 @@
-import { pageRoutes, projectFile, slugsInOrder } from '../routes';
+import { backgrounds, pageRoutes, projectFile, slugsInOrder } from '../routes';
 import { expect, test } from './fixtures';
 
 const [first = '', second = ''] = slugsInOrder;
@@ -13,6 +13,28 @@ for (const route of pageRoutes) {
     expect(errors).toEqual([]);
   });
 }
+
+test.describe('the background', () => {
+  // It is there from the first paint: no script has a part in it.
+  test.use({ javaScriptEnabled: false });
+
+  for (const route of ['/', '/home/', `/${first}/`, '/contact/']) {
+    test(`of ${route} is the one the site is set to`, async ({ page }) => {
+      const { desktop, phone } = backgrounds();
+      const paper = (page.viewportSize()?.width ?? 0) <= 700 ? phone : desktop;
+      const channels = [1, 3, 5].map((at) => Number.parseInt(paper.slice(at, at + 2), 16));
+      await page.goto(route);
+      await expect(page.locator('html')).toHaveCSS(
+        'background-color',
+        `rgb(${channels.join(', ')})`,
+      );
+      // What a phone's browser colours its own bars with.
+      const bars = page.locator('meta[name="theme-color"]');
+      await expect(bars.first()).toHaveAttribute('content', phone);
+      await expect(bars.last()).toHaveAttribute('content', desktop);
+    });
+  }
+});
 
 // Readymag addressed each spread by its position: /1 intro, /2 gallery, then the case
 // studies in reading order, then Contact and the Playground, which this site no longer has.

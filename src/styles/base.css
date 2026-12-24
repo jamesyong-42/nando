@@ -1,7 +1,9 @@
 /* Design tokens and document-wide defaults. */
 @layer base {
   :root {
-    --paper: #e6ddcd;
+    /* The background can be changed in the editor: a page whose background is not this one
+       says so on its root (src/lib/colours.ts). */
+    --paper: var(--paper-desktop, #e6ddcd);
     --ink: #001eff;
     --acid: #eaff00;
     /* Selected text: a soft ghost of the letters, as in the Readymag original. The
@@ -40,7 +42,7 @@
 
   @media (max-width: 700px) {
     :root {
-      --paper: #dedede;
+      --paper: var(--paper-phone, #dedede);
     }
   }
   @media (prefers-contrast: more) {

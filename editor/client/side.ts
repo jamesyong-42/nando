@@ -1065,9 +1065,17 @@ export function createSide(app: App) {
             ? panelFields(selected)
             : pageFields()),
       );
+      // The site's background is there on every page while nothing on it is selected.
+      if (selected === undefined) {
+        const { element: background } = app.background;
+        const first = inspector.querySelector('.group');
+        if (first) first.before(background);
+        else inspector.append(background);
+      }
       inspector.scrollTop = 0;
     }
     for (const sync of syncs) sync();
+    app.background.show();
   }
 
   // Publishing.

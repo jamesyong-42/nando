@@ -15,7 +15,7 @@ export type IdentityDoc = z.input<typeof identity>;
 export type ContactDoc = z.input<typeof contact>;
 
 /** The site's data files the editor changes, by name: `src/data/<name>.json`. */
-export type DataName = 'home' | 'identity' | 'contact' | 'effects';
+export type DataName = 'home' | 'identity' | 'contact' | 'effects' | 'colours';
 
 /** The gallery as a canvas of panels: one for each card, in the cards' order. */
 export function sheet(doc: HomeDoc): ProjectDoc {

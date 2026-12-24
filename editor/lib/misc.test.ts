@@ -114,7 +114,8 @@ describe('changed files', () => {
         { path: 'src/data/home.json' },
         { path: 'src/data/images.json' },
         { path: 'src/data/effects.json' },
+        { path: 'src/data/colours.json' },
       ]),
-    ).toEqual(['bmwf06', 'effects', 'home', 'moonments']);
+    ).toEqual(['background', 'bmwf06', 'effects', 'home', 'moonments']);
   });
 });
