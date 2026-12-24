@@ -1,7 +1,14 @@
 ---
 import { home, identity } from '../data';
 import Site from '../layouts/Site.astro';
-import { carriedRules, desktopCqw, frameStyle, phoneCqw, phoneFrameStyle } from '../lib/layout';
+import {
+  captionStyle,
+  carriedRules,
+  desktopCqw,
+  frameStyle,
+  phoneCqw,
+  phoneFrameStyle,
+} from '../lib/layout';
 import {
   headingLines,
   phoneHeadingOf,
@@ -9,6 +16,7 @@ import {
   projectsInOrder,
   unknownProjects,
 } from '../lib/portfolio';
+import { deal, dealCards } from '../scripts/lib/deal';
 import Artwork from './Artwork.astro';
 import Clip from './Clip.astro';
 import Intro from './Intro.astro';
@@ -77,7 +85,12 @@ const galleryStyle = {
       <SiteNav inGallery />
       <div class="composition home-composition" style={galleryStyle}>
         {!intro && <h1 class="sr-only">Selected work by Nando Correa</h1>}
-        <section class="featured-work" aria-label="Featured projects">
+        {/* A card's own style and `data-motion` are its place, and are dealt to another
+            card (src/scripts/lib/deal.ts); everything else on it is its project's. */}
+        <section
+          class:list={['featured-work', { dealt: home.deal }]}
+          aria-label="Featured projects"
+        >
           <WebGLScene scene="media-cards" targets=".project-card .clip" mouseOnly />
           {home.featured.map((card, i) => (
             <a
@@ -88,14 +101,13 @@ const galleryStyle = {
               data-overlay={card.hoverTitle ? card.title : undefined}
               data-motion={card.motion ? JSON.stringify(card.motion) : undefined}
               data-inner-parallax
+              data-featured={i}
               style={{
+                '--place': i,
                 ...frameStyle(card.frame),
                 ...phoneFrameStyle(card.phoneFrame),
                 '--radius': desktopCqw(card.radius),
                 '--phone-radius': phoneCqw(card.phoneRadius ?? 0),
-                '--caption-x': `${card.captionPosition?.[0] ?? 0}%`,
-                '--caption-y': `${card.captionPosition?.[1] ?? 0}%`,
-                '--caption-width': `${card.captionPosition?.[2] ?? 100}%`,
               }}
             >
               <div class="card-surface">
@@ -104,10 +116,14 @@ const galleryStyle = {
                   poster={card.poster}
                   label={card.title}
                   linked
-                  eager={!intro && i < 2}
+                  eager={!intro && !home.deal && i < 2}
                   sizes="(max-width: 700px) 88vw, 31vw"
                 />
-                {card.phoneCaption && <span class="card-title">{card.phoneCaption}</span>}
+                {card.phoneCaption && (
+                  <span class="card-title" style={captionStyle(card)}>
+                    {card.phoneCaption}
+                  </span>
+                )}
               </div>
               {/* The link's name: the visible caption on phones, the title elsewhere. */}
               <span class:list={['sr-only', { 'desktop-only': card.phoneCaption }]}>
@@ -115,6 +131,9 @@ const galleryStyle = {
               </span>
             </a>
           ))}
+          {/* Before the first paint: until this script is there and has run, gallery.css
+              withholds the cards. What follows it in this section says that it has. */}
+          {home.deal && <script is:inline set:html={`(${dealCards})(${deal})`} />}
           <p
             class="home-statement"
             style={{

@@ -206,6 +206,8 @@ export const project = z
 
 /** The home gallery: src/data/home.json. */
 export const home = z.strictObject({
+  /** Deal the featured cards into one another's places anew on every visit (scripts/lib/deal.ts). */
+  deal: z.boolean().default(true),
   statement: z.string(),
   statementFrame: rectangle,
   statementPhoneFrame: rectangle,

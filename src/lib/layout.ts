@@ -56,6 +56,27 @@ export function phoneFrameStyle([x, y, width, height]: Rectangle) {
 }
 
 /**
+ * Where the caption lies on a gallery card on phones: `captionPosition` is `[left, top,
+ * width]` in percent of the card's own phone frame. The gallery deals its cards into one
+ * another's places (src/scripts/lib/deal.ts), and those are not all of one size: a
+ * caption at a card's foot keeps its distance to the foot, and every caption the width
+ * its lines were set in.
+ */
+export function captionStyle({
+  phoneFrame: [, , width, height],
+  captionPosition: [left, top, wide] = [0, 0, 100],
+}: {
+  phoneFrame: Rectangle;
+  captionPosition?: readonly [number, number, number] | undefined;
+}) {
+  return {
+    '--caption-x': `${left}%`,
+    '--caption-y': top > 50 ? `calc(100% - ${phoneCqw((height * (100 - top)) / 100)})` : `${top}%`,
+    '--caption-width': phoneCqw((width * wide) / 100),
+  };
+}
+
+/**
  * From where to where a phone heading's lettering reaches if its page does not say
  * (`phoneLayout.heading.ink`): the longest of the original's.
  */

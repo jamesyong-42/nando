@@ -19,6 +19,8 @@ const short = z.string().max(400);
 const source = z.strictObject({
   rule: short,
   index: z.number().int().nonnegative().optional(),
+  /** Where the gallery's cards were dealt: the card whose place this one stood in, if not its own. */
+  place: z.number().int().nonnegative().optional(),
 });
 
 /** An element of the page, said so that it can be found again, in the page and in the code. */

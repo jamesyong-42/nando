@@ -18,12 +18,14 @@ for (const route of pageRoutes) {
   test(`${route} matches the baseline`, async ({ page }) => {
     await page.route(/\.(mp4|webm)(\?|$)/, (request) => request.abort());
     await page.route(/vimeo\.com/, (request) => request.abort());
-    // The opening page's gate holds it back for a moment (src/scripts/gate.ts).
+    // The opening page's gate holds it back for a moment (src/scripts/gate.ts), and a
+    // visit deals the gallery's cards by chance (src/scripts/lib/deal.ts).
     await page.addInitScript(() => {
       try {
         sessionStorage.setItem('gate', 'off');
+        sessionStorage.setItem('deal', 'off');
       } catch {
-        // A page without storage has no gate either.
+        // A page without storage has neither.
       }
     });
     await page.goto(route, { waitUntil: 'load' });
