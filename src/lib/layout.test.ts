@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  captionStyle,
   carriedRules,
   cropStyle,
   desktopCqw,
@@ -48,6 +49,24 @@ describe('phoneFrameStyle', () => {
       '--phone-y': '20cqw',
       '--phone-width': '50%',
       '--phone-height': '100cqw',
+    });
+  });
+});
+
+describe('a gallery card’s caption', () => {
+  it('keeps its distance to the card’s foot, whatever place the card is dealt to', () => {
+    expect(captionStyle({ phoneFrame: [20, 0, 160, 480], captionPosition: [5, 80, 50] })).toEqual({
+      '--caption-x': '5%',
+      '--caption-y': 'calc(100% - 30cqw)',
+      '--caption-width': '25cqw',
+    });
+  });
+
+  it('starts at the card’s top where the file does not say', () => {
+    expect(captionStyle({ phoneFrame: [40, 0, 240, 426] })).toEqual({
+      '--caption-x': '0%',
+      '--caption-y': '0%',
+      '--caption-width': '75cqw',
     });
   });
 });

@@ -66,6 +66,12 @@ function sourceLine(source: Source, frame: Frame, known: Known): string[] {
     const shown = json.length > QUOTE ? `${json.slice(0, QUOTE)}…` : json;
     lines.push(`  - \`${first}\` now says: \`${shown}\``);
   }
+  if (source.place !== undefined) {
+    const place = keysOf({ rule: source.rule, index: source.place }, frame.space)[0];
+    lines.push(
+      `  - The gallery was dealt: the card stood in the place of \`${place}\`, whose \`frame\`, \`motion\` and \`phoneFrame\` it had. Its corners were dealt apart from both.`,
+    );
+  }
   return lines;
 }
 

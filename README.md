@@ -137,6 +137,16 @@ Each case study has a URL derived from its filename. `order` sets previous/next 
 
 A project without a `phoneLayout` falls back to a vertical flow with optional `phoneOrder` and `phoneAspect`. Both layouts support alternate `phoneSrc` and `phoneCrop` values. A `phoneCrop` changes nothing on the desktop: a picture is cropped there only by its `crop` (the pictures that name the whole picture, `[0, 0, 100, 100]`, are stretched over their frame, as they were while a phone crop still had that effect). Image crops use percentages of the original artwork.
 
+### The gallery's deal
+
+Every visit deals the gallery's featured cards anew, so that whoever comes back finds other projects at the top (`src/scripts/lib/deal.ts`). The _places_ stay as designed: a card's frame, its travel with the scroll and its place on phones. The _projects_ are dealt into them, each once, and so are the desktop's rounded corners: the gallery keeps as many very round cards as `home.json` has.
+
+- A deal is kept for the visit (the tab's session), on `/` and `/home/` alike, so Back finds the gallery as it was left. `?deal=7` asks for a certain one, `?deal=off` for the file's order; both last for the tab's session.
+- A card marked "Desktop only" keeps its place: phones have none for it, and a project dealt there would be missing on them.
+- The keyboard and screen readers follow the cards from the top of the page.
+- Without scripts, without storage and in the editor's page at rest the gallery stands in the file's order. The browser tests run that way too, except the deal's own (`tests/e2e/deal.spec.ts`).
+- "Deal the cards anew on every visit" in the editor's **Gallery** turns it off (`"deal": false` in `home.json`).
+
 ### The editor
 
 `pnpm editor` opens the site in an editor in the browser, on this computer. It is for changing case studies without touching a file: the page stands in a frame exactly as the site draws it, and is changed where it stands.

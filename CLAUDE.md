@@ -77,6 +77,12 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 - Project `order` must run 1…n with no gaps. It drives prev/next links, the project index and the numbered Readymag redirects in `astro.config.ts`.
 - `MEDIA.md` and `FILMS-TO-REQUEST.md` are generated. Change `scripts/media.ts`, then run `pnpm media:catalog`.
 - The README explains the media folders, how to file a newly arrived original film, and deployment.
+- **The gallery's cards are dealt anew on every visit** (`src/scripts/lib/deal.ts`; the README has the full account): a script right after the cards deals them before the first paint.
+  - What is on a card's own `style` and its `data-motion` is its place, and goes to another card; everything else on it is its project's. Put a new property of a card where it belongs: a project's (as the caption's, on `.card-title`) never on the card's `style`.
+  - `deal` and `dealCards` are written into the page as their own text (`set:html`): they may use nothing from outside themselves, and every byte counts against the opening page's eager budget.
+  - Until the script has run `gallery.css` withholds the cards (`.dealt:not(:has(> script ~ *))`): something has to follow it in `.featured-work`.
+  - A card's place among the cards of a running page is not its place in `home.json`: read `data-featured` (whose it is) and `--place` (whose place it has).
+  - Browser and visual tests run in the file's order (`deal` in `tests/e2e/fixtures.ts`, `?deal=off`).
 - Use the `case-study` skill to add or edit projects.
 
 ## WebGL

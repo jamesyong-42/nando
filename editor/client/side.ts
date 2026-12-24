@@ -785,6 +785,16 @@ export function createSide(app: App) {
           (value) => value && set((home) => withGalleryHeight(home, app.space, value), 'height'),
           { min: 100 },
         ),
+        check(
+          'Deal the cards anew on every visit',
+          () => gallery()?.deal ?? true,
+          (on) => set((home) => withKey(home, 'deal', on ? undefined : false), 'deal'),
+        ),
+        h('p', {
+          class: 'hint',
+          textContent:
+            'The places stay as they are set here, and each visit finds other projects in them, and other corners on the desktop. The preview shows one deal. A card for the desktop only keeps its place.',
+        }),
         app.space === 'desktop' &&
           number(
             'The list starts at',

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import * as schema from '../../src/lib/schema.ts';
-import { comment, heading } from './comment-fixture.ts';
+import { comment, heading, picture } from './comment-fixture.ts';
 import { comment as shape } from './comment-schema.ts';
 import {
   fileOf,
@@ -103,6 +103,27 @@ describe('where a page’s parts are said', () => {
         expect(markup, `${rule.name}: .${name}`).toContain(name);
       }
     }
+  });
+});
+
+describe('a comment on a card of the dealt gallery', () => {
+  it('names the card’s own content, and the place it stood in', () => {
+    const card = {
+      ...comment,
+      frame: { ...comment.frame, path: '/home/', query: '?deal=12' },
+      marks: [
+        {
+          kind: 'element' as const,
+          id: 'a',
+          text: 'Larger.',
+          element: { ...picture, source: { rule: 'card', index: 3, place: 0 } },
+        },
+      ],
+    };
+    const text = commentText(card, known);
+    expect(text).toContain('`src/data/home.json` → `featured[3]`');
+    expect(text).toContain('in the place of `featured[0]`');
+    expect(text).toContain('Open `/home/?deal=12`');
   });
 });
 

@@ -386,7 +386,16 @@ function sourceOf(element: Element, path: string): { source: Source; part: Eleme
   const index = rule.among
     ? [...element.ownerDocument.querySelectorAll(rule.among)].indexOf(part)
     : -1;
-  return { source: index >= 0 ? { rule: rule.name, index } : { rule: rule.name }, part };
+  const own = rule.dealt ? Number(part.getAttribute('data-featured') ?? index) : index;
+  const place = rule.dealt ? Number((part as HTMLElement).style.getPropertyValue('--place')) : own;
+  return {
+    source: {
+      rule: rule.name,
+      ...(own >= 0 ? { index: own } : {}),
+      ...(place === own ? {} : { place }),
+    },
+    part,
+  };
 }
 
 function plainName(element: Element): string {
@@ -565,6 +574,17 @@ function canvasOf({ doc, win }: Framed, space: Space): Frame['canvas'] {
   };
 }
 
+/**
+ * The page's query, with the deal its gallery shows (src/scripts/lib/deal.ts): opened
+ * with it, the page has every card where it was.
+ */
+function queryOf({ doc, win }: Framed): string {
+  const query = win.location.search;
+  if (!doc.querySelector('.featured-work.dealt') || /[?&]deal=/.test(query)) return query;
+  const dealt = win.sessionStorage.getItem('deal');
+  return dealt ? `${query ? `${query}&` : '?'}deal=${encodeURIComponent(dealt)}` : query;
+}
+
 /** The frame as it is held: where, at what size, in what state, and what of the page it shows. */
 export function frameOf(framed: Framed, pointer: Point | undefined): Frame {
   const { doc, win } = framed;
@@ -604,7 +624,7 @@ export function frameOf(framed: Framed, pointer: Point | undefined): Frame {
   const over = pointer && elementAt(framed, pointer);
   return {
     path,
-    query: win.location.search,
+    query: queryOf(framed),
     title: doc.title.slice(0, 200),
     space,
     window: [win.innerWidth, win.innerHeight],

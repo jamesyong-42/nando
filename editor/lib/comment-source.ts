@@ -22,6 +22,12 @@ export interface SourceRule {
   closest: string;
   /** All of its kind on the page, in the content's order: its place among them is its index. */
   among?: string;
+  /**
+   * The cards of the gallery are dealt into one another's places on the running page
+   * (src/scripts/lib/deal.ts): each says itself which it is in the content
+   * (`data-featured`), and whose place it stands in (`--place`).
+   */
+  dealt?: true;
   file: SourceFile;
   /** Where in the file it is said, per layout: `panels[4]`, or several keys. */
   keys: (index: number, space: Space) => string[];
@@ -140,6 +146,7 @@ export const SOURCES: readonly SourceRule[] = [
     pages: ['gallery', 'opening'],
     closest: '.featured-work > .project-card',
     among: '.featured-work > .project-card',
+    dealt: true,
     file: 'home',
     keys: (index) => [`featured[${index}]`],
     says: 'gallery card #',
