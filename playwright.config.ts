@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 4322;
+// Another checkout's tests can run beside these on a port of their own: a server that is
+// already up on the port is taken for this build's.
+const port = Number(process.env.E2E_PORT) || 4322;
 const isCI = Boolean(process.env.CI);
 
 const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } };
