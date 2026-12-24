@@ -15,6 +15,14 @@
   initial-value: 1;
 }
 
+/* How much of the lettering stays while a card's title is up (0…1), animated by itself: a
+   transition on the opacity would lag behind the scroll. */
+@property --beside-title {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
 @layer components {
   .intro-hero {
     position: relative;
@@ -55,6 +63,15 @@
     position: relative;
     grid-area: 1 / 1;
     opacity: var(--fade, 1);
+  }
+  /* The title of the card under the pointer has the lettering's colour, and could not be
+     read over it: the lettering steps back for as long, at the title's own pace. */
+  .intro-pin[data-pin='type'] {
+    opacity: calc(var(--fade, 1) * var(--beside-title));
+    transition: --beside-title 0.35s ease;
+  }
+  :root:has(.hover-title.visible) .intro-pin[data-pin='type'] {
+    --beside-title: 0.15;
   }
   .intro-hero[data-pinned] .intro-pin {
     position: sticky;

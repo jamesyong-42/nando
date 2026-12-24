@@ -120,6 +120,16 @@ test.describe('desktop', () => {
           return element.contains(document.elementFromPoint(left + width / 2, top + 40));
         });
       expect(inFront).toBe(true);
+
+      // Its title has the lettering's colour: the lettering steps back while it is up.
+      const over = await page.locator(card).first().boundingBox();
+      if (!over) throw new Error('The card is not on screen');
+      const whole = await fadeOf(page, 'type');
+      await page.mouse.move(over.x + over.width / 2, over.y + 60);
+      await expect(page.locator('.hover-title')).toHaveClass(/visible/);
+      await expect.poll(() => fadeOf(page, 'type')).toBeLessThan(whole * 0.2);
+      await page.mouse.move(width / 2, 10);
+      await expect.poll(() => fadeOf(page, 'type')).toBeCloseTo(whole, 2);
     });
   }
 
