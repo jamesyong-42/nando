@@ -12,11 +12,14 @@ import { STAND_IN_VIDEO } from './stand-in-video';
  *   (src/lib/effects.ts): tests measure them.
  * - The opening page's gate (src/scripts/gate.ts) is turned off too: it holds the page
  *   back for a moment that depends on what loads. Its own tests use `{ gate: true }`.
+ * - A case study's pictures stand where they are set as they come in, without the rise
+ *   (src/scripts/rise.ts): it moves them by the clock. Its own tests use `{ rise: true }`.
  */
-export const test = base.extend<{ errors: string[]; cue: boolean; gate: boolean }>({
+export const test = base.extend<{ errors: string[]; cue: boolean; gate: boolean; rise: boolean }>({
   cue: [false, { option: true }],
   gate: [false, { option: true }],
-  page: async ({ page, cue, gate }, use) => {
+  rise: [false, { option: true }],
+  page: async ({ page, cue, gate, rise }, use) => {
     await page.route(/\.(mp4|webm)(\?|$)/, (route) => route.abort());
     await page.route(/vimeo\.com/, (route) => route.abort());
     // The effects as they were designed, whatever strengths the site is set to
@@ -46,6 +49,15 @@ export const test = base.extend<{ errors: string[]; cue: boolean; gate: boolean 
           sessionStorage.setItem('gate', 'off');
         } catch {
           // A page without storage has no gate either.
+        }
+      });
+    }
+    if (!rise) {
+      await page.addInitScript(() => {
+        try {
+          sessionStorage.setItem('rise', 'off');
+        } catch {
+          // A page without storage has nothing that rises either.
         }
       });
     }

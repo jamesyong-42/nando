@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parsePhoneMotion, phoneProgress, phoneStyle } from './phone-motion';
+import {
+  GENTLE_REACH,
+  gentleShift,
+  parsePhoneMotion,
+  phoneProgress,
+  phoneStyle,
+} from './phone-motion';
 
 /** The window the original was measured in: 390 px wide (320 units), 664 px high. */
 const SCALE = 390 / 320;
@@ -193,5 +199,43 @@ describe('parsePhoneMotion', () => {
     expect(parsePhoneMotion('[1]')).toBeUndefined();
     expect(parsePhoneMotion('{"x":"far"}')).toBeUndefined();
     expect(parsePhoneMotion('{"sideways":3}')).toBeUndefined();
+  });
+});
+
+describe('gentleShift', () => {
+  // A window 1728 × 878, as the owner's: its height is 525 units.
+  const scale = 1711 / 1024;
+  const at = (units: number, reach = GENTLE_REACH.desktop) =>
+    gentleShift(878 / 2 + units * scale, 878, reach, scale, 2) / scale;
+
+  it('is at its set place in the middle of the window', () => {
+    expect(at(0)).toBe(0);
+    expect(Math.abs(at(50))).toBeLessThan(0.5);
+  });
+
+  it('comes in below its place and leaves above it, by no more than its reach', () => {
+    expect(at(300)).toBeGreaterThan(5);
+    expect(at(-300)).toBeCloseTo(-at(300), 5);
+    expect(at(5000)).toBeCloseTo(GENTLE_REACH.desktop, 0);
+    expect(at(-5000)).toBeCloseTo(-GENTLE_REACH.desktop, 0);
+  });
+
+  it('never brings two together, and keeps a grid a grid', () => {
+    // Tiles 316 units high, 20 apart, at every place the window can have them.
+    for (let middle = -900; middle < 900; middle += 7) {
+      const gap = 20 + at(middle + 336) - at(middle);
+      expect(gap).toBeGreaterThanOrEqual(19.4);
+      expect(gap).toBeLessThan(33);
+      // Against something that stands still, on either side.
+      expect(20 - Math.abs(at(middle))).toBeGreaterThan(7);
+    }
+    // With a gap in the middle of the window, it is the one that was set, nearly.
+    expect(20 + at(168) - at(-168)).toBeLessThan(25);
+  });
+
+  it('is made in whole device pixels', () => {
+    for (let middle = 0; middle < 900; middle += 13) {
+      expect((gentleShift(middle, 878, 12, scale, 2) * 2) % 1).toBeCloseTo(0, 9);
+    }
   });
 });

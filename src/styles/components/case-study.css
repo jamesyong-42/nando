@@ -169,12 +169,13 @@
     font-weight: 400;
   }
 
-  /* The pictures and loops that are cards (`data-card`, see src/lib/cards.ts): a still's
-     frame is `.card-frame`, a loop's its `.clip`. Like the home gallery's cards, a card
-     that stands on the page leans away under the pointer (src/scripts/card-tilt.ts),
-     and its media grows a little and shifts against the lean. The script marks a panel
-     only while it is tilted, so all of this is `none` the rest of the time. The frame
-     also holds the canvas that redraws the picture (src/webgl/scenes/media-cards). */
+  /* The pictures and loops that lean (`data-lean`, see src/lib/panel-effects.ts): a
+     still's frame is `.card-frame`, a loop's its `.clip`. Like the home gallery's cards,
+     one leans away under the pointer (src/scripts/card-tilt.ts), and its media grows a
+     little and shifts against the lean. The script marks a panel only while it is tilted,
+     so all of this is `none` the rest of the time. In a card (`data-card`, see
+     src/lib/cards.ts) the frame also holds the canvas that redraws the picture
+     (src/webgl/scenes/media-cards). */
   .card-frame {
     position: relative;
     width: 100%;
@@ -196,6 +197,14 @@
   }
   .panel[data-tilt] :is(.card-frame, .panel-content > .clip) > :is(.artwork, video) {
     transform: translate(var(--tilt-shift-x), var(--tilt-shift-y)) scale(var(--tilt-zoom));
+  }
+  /* A drawing or a cut-out leans as it is: grown inside its frame, it would be cut off
+     along edges that nobody sees. */
+  .panel[data-tilt][data-lean='whole'] .card-frame {
+    overflow: visible;
+  }
+  .panel[data-tilt][data-lean='whole'] .card-frame > .artwork {
+    transform: none;
   }
 
   @media (max-width: 700px) {

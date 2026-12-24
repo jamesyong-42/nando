@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { travelOf } from '../../src/lib/panel-effects.ts';
 import { project } from '../../src/lib/schema.ts';
 import {
   addPanel,
@@ -14,12 +15,15 @@ import {
   newSlides,
   phoneColumn,
   phoneReorder,
+  switched,
   removePanel,
   restack,
   stack,
   vimeoId,
   withField,
   withFrame,
+  withKey,
+  type PanelDoc,
   type ProjectDoc,
 } from './document.ts';
 
@@ -209,5 +213,33 @@ describe('the phone’s column', () => {
   it('holds a slideshow the site accepts', () => {
     const slides = newSlides(['/media/a.webp', '/media/b.webp'], [0, 0, 400, 300]);
     expect(project.safeParse(addPanel(page(), slides).doc).success).toBe(true);
+  });
+});
+
+describe('the effects of a panel', () => {
+  it('a picture or a video added here travels gently; a text does not', () => {
+    const box = [0, 0, 400, 300] as const;
+    for (const item of [
+      newImage('/media/x.webp', [...box]),
+      newClip('/media/c.mp4', undefined, [...box]),
+      newFilm({ vimeo: '123' }, [...box]),
+      newSlides(['/media/x.webp'], [...box]),
+    ]) {
+      expect(travelOf(item, 'desktop')).toBe('gentle');
+      expect(travelOf(item, 'phone')).toBe('gentle');
+      expect(project.safeParse(addPanel(page(), item).doc).success).toBe(true);
+    }
+    expect(travelOf(newCopy(0, 0), 'desktop')).toBeUndefined();
+  });
+
+  it('a switch turned there and back leaves the file as it was', () => {
+    const picture = newImage('/media/x.webp', [0, 0, 400, 300]);
+    const still = withKey(picture, 'parallax', undefined);
+    const moving = withKey(still, 'motion', { y: -100 });
+    const travels = (item: PanelDoc) => travelOf(item, 'desktop') !== undefined;
+    expect(switched(still, 'parallax', true, travels)).toBe(true);
+    expect(switched(picture, 'parallax', false, travels)).toBeUndefined();
+    expect(switched(moving, 'parallax', false, travels)).toBe(false);
+    expect(switched(withKey(moving, 'parallax', false), 'parallax', true, travels)).toBeUndefined();
   });
 });

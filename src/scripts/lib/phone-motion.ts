@@ -72,6 +72,41 @@ export function phoneStyle(motion: Motion, scale: number, progress: number, rati
   };
 }
 
+/** How far the gentle travel goes either way, in units of the desktop's canvas and a phone's. */
+export const GENTLE_REACH = { desktop: 12, phone: 5 } as const;
+/** How far from the middle of the window it is all the way out, in window heights. */
+const GENTLE_OVER = 0.75;
+
+/**
+ * The gentle travel (`parallax: true` on a panel without a travel of its own): this site's,
+ * not the original's. The panel is at its set place as its middle passes the window's, so
+ * the layout made in the editor is the one seen; it comes in a little below that place and
+ * leaves a little above it, and so passes a little faster than the page, as most of the
+ * original's do. Returns how far below its place it is, in CSS pixels.
+ *
+ * It goes by squares, slowest in the middle of the window, where a grid of such panels
+ * keeps its gaps to a few units. Two panels one above the other only ever move apart, and
+ * the furthest either goes is less than the 20 units the pages leave between things, so
+ * one never meets a neighbour that stands still. The sum goes by the window and not by the
+ * panel's height, or two in a row would part.
+ *
+ * @param middle The panel's middle, in px from the top of the window.
+ * @param scale CSS pixels per canvas unit.
+ * @param ratio Device pixels per CSS pixel: the move is made in whole device pixels.
+ */
+export function gentleShift(
+  middle: number,
+  viewportHeight: number,
+  reach: number,
+  scale: number,
+  ratio = 1,
+): number {
+  const far = (middle - viewportHeight / 2) / (viewportHeight * GENTLE_OVER);
+  const away = Math.min(1, Math.max(-1, far));
+  // (`+ 0` turns −0 into 0.)
+  return Math.round(reach * scale * away * Math.abs(away) * ratio) / ratio + 0;
+}
+
 const NUMBERS = ['x', 'y', 'scale', 'rotate', 'speed', 'offset', 'fromScale', 'fromRotate'];
 const WORDS: Record<string, readonly string[]> = {
   at: ['center', 'top'],

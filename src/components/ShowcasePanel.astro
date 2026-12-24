@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { publicDir } from 'astro:config/server';
 import { panelCard } from '../lib/cards';
+import { GENTLE, leanOf, rises, travelOf } from '../lib/panel-effects';
 import { corners } from '../lib/corners';
 import { imageInfo } from '../lib/images';
 import { desktopCqw, frameStyle, phoneCqw, phoneFrameStyle } from '../lib/layout';
@@ -28,6 +29,14 @@ const smallPoster = panel.type === 'film' && localFilm ? imageInfo(panel.poster)
 // Whole pictures and silent loops answer the scroll and the pointer as the home cards do.
 const cutout = panel.type === 'image' && imageInfo(panel.src)?.cutout;
 const card = panelCard(panel, cutout);
+// Whether it leans under the pointer, how it travels with the scroll on either canvas, and
+// on which of them it rises as it appears.
+const lean = leanOf(panel, cutout);
+const travel = (canvas: 'desktop' | 'phone') => {
+  const motion = travelOf(panel, canvas);
+  return motion && (motion === GENTLE ? motion : JSON.stringify(motion));
+};
+const rise = (['desktop', 'phone'] as const).filter((canvas) => rises(panel, canvas)).join(' ');
 // Pictures have the original's rounded corners, and anything else its panel's own.
 const round = corners(panel, cutout || (panel.type === 'image' && /\.svg$/i.test(panel.src)));
 const rounded = round.desktop > 0 || round.phone > 0;
@@ -72,10 +81,12 @@ const style = {
     },
   ]}
   style={style}
-  data-desk-motion={panel.motion ? JSON.stringify(panel.motion) : undefined}
-  data-phone-motion={panel.phoneMotion ? JSON.stringify(panel.phoneMotion) : undefined}
+  data-desk-motion={travel('desktop')}
+  data-phone-motion={travel('phone')}
   data-phone-pan={panel.phonePan ? '' : undefined}
   data-card={card}
+  data-lean={lean}
+  data-rise={rise || undefined}
 >
   <div class="panel-content">
     {panel.type === 'copy' && (
@@ -90,9 +101,11 @@ const style = {
         )}
       </>
     )}
-    {panel.type === 'image' && !card && <Artwork {...panel} sizes={sizes} eager={index === 0} />}
-    {panel.type === 'image' && card && (
-      // The frame that leans under the pointer, and holds the canvas that redraws the picture.
+    {panel.type === 'image' && !card && !lean && (
+      <Artwork {...panel} sizes={sizes} eager={index === 0} />
+    )}
+    {panel.type === 'image' && (card || lean) && (
+      // The frame that leans under the pointer, and holds the canvas that redraws a card.
       <div class="card-frame">
         <Artwork {...panel} sizes={sizes} eager={index === 0} />
       </div>

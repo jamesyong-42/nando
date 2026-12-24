@@ -65,6 +65,22 @@ const position = z.strictObject({
   radius: z.number().nonnegative().optional(),
 });
 
+/**
+ * How a picture or a video answers the scroll and the pointer: a switch each. One that is
+ * left out is as src/lib/panel-effects.ts has it.
+ */
+const lively = position.extend({
+  /**
+   * It travels with the scroll: by its `motion` and `phoneMotion`, or gently where it has
+   * none. Left out, only a panel with such a travel does; false stands it at its frame.
+   */
+  parallax: z.boolean().optional(),
+  /** It leans under the pointer. Left out, it does wherever it can. */
+  tilt: z.boolean().optional(),
+  /** It comes up a little as it appears. Left out, it does unless its travel is an arrival. */
+  rise: z.boolean().optional(),
+});
+
 export const panel = z.discriminatedUnion('type', [
   position.extend({
     type: z.literal('copy'),
@@ -82,7 +98,7 @@ export const panel = z.discriminatedUnion('type', [
     leading: z.number().optional(),
     align: z.enum(['left', 'center', 'right']).optional(),
   }),
-  position.extend({
+  lively.extend({
     type: z.literal('image'),
     src: mediaPath,
     alt: z.string(),
@@ -90,7 +106,7 @@ export const panel = z.discriminatedUnion('type', [
     crop: rectangle.optional(),
     phoneCrop: rectangle.optional(),
   }),
-  position.extend({
+  lively.extend({
     type: z.literal('film'),
     /**
      * A film plays from its own file (`src`) once that is there, and from Vimeo
@@ -105,7 +121,7 @@ export const panel = z.discriminatedUnion('type', [
     autoplay: z.boolean().default(false),
     loop: z.boolean().default(false),
   }),
-  position.extend({
+  lively.extend({
     type: z.literal('clip'),
     src: mediaPath,
     label: z.string(),
@@ -116,13 +132,13 @@ export const panel = z.discriminatedUnion('type', [
     autoplay: z.boolean(),
     muted: z.boolean(),
   }),
-  position.extend({
+  lively.extend({
     type: z.literal('slides'),
     images: z.array(mediaPath).min(1),
     label: z.string(),
     interval: z.number().positive(),
   }),
-  position.extend({
+  lively.extend({
     type: z.literal('sequence'),
     src: mediaPath,
     poster: mediaPath,
