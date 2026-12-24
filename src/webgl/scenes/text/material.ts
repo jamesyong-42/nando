@@ -47,7 +47,7 @@ const CLEAR_BY = 0.45;
 const RISE = 1.1;
 /** …which lies this far below the baseline, just under the descenders. */
 const EDGE = 0.3;
-/** Swell: a letter starts as a line this much thinner than its strokes (1 is no line at all). */
+/** Swell, and text the page wears down: a letter as a line this much thinner than its strokes. */
 const HAIRLINE = 0.88;
 /** Swell: a letter is fully opaque after this share of its arrival… */
 const SOLID_BY = 0.12;
@@ -82,6 +82,8 @@ export function createTextMaterial(
   const now = uniform(0);
   /** How much heavier the browser paints text than its outlines, in device pixels a side. */
   const grow = uniform(0);
+  /** How far the page has worn the text down to hairlines, 0…1, as it wears its titles. */
+  const wear = uniform(0);
   /** Where the pointer's lens is (CSS pixels), and how strong (0…1). */
   const lens = uniform(new Vector3(0, 0, 0));
   /** …and how far it reaches, in CSS pixels. */
@@ -163,6 +165,8 @@ export function createTextMaterial(
     opacity = smoothstep(0, SOLID_BY, arrived);
   }
 
+  inset = inset.add(smoothstep(0, 1, wear).mul(font.stem * HAIRLINE));
+
   let colour: Node<'color'> | Node<'vec3'> = ink;
   if (effects.touches.has('bold') || effects.touches.has('tint')) {
     const near = oneMinus(smoothstep(reach.mul(CORE), reach, distance(at, lens.xy))).mul(lens.z);
@@ -205,5 +209,5 @@ export function createTextMaterial(
   material.positionNode = vec3(place, 0);
   material.colorNode = colour;
   material.opacityNode = cover.mul(opacity).mul(mask);
-  return { material, ink, tint, size, em, now, grow, lens, reach, ghost };
+  return { material, ink, tint, size, em, now, grow, wear, lens, reach, ghost };
 }

@@ -3,10 +3,10 @@ import { introMotion, menuShown, phoneIntroMotion } from './lib/intro-motion';
 import { media, PHONE, REDUCED_MOTION, still } from './lib/preferences';
 
 // Entry point for the opening spread (src/components/Intro.astro). As the visitor
-// scrolls on into the gallery, the lettering, with the signature that lies on it, and
-// the statement are held where they are and fade, one after another: the original's
-// motion for its texts, stretch for stretch (lib/intro-motion.ts). How far the lettering
-// has gone (`--intro-leave`) is also what wears it, and the signature, back to lines.
+// scrolls on into the gallery, the statement and then the lettering, with the signature
+// that lies on it, are held where they are and fade, the lettering while the cards pass
+// over it (lib/intro-motion.ts). How far each has gone (`--intro-leave`) is also what
+// wears it back to lines.
 // The holding is the browser's own (`position: sticky`, intro.css), so it cannot lag
 // behind the scroll; this only says for how long, and how far each has gone. The menu
 // comes in where it stands as they leave (`--shown`, intro.css).
@@ -21,9 +21,13 @@ if (hero && canvas && !still()) {
   const pins = new Map(
     [...hero.querySelectorAll<HTMLElement>('[data-pin]')].map((pin) => [pin.dataset.pin, pin]),
   );
-  /** How visible a held text is (1…0), and how far the page scrolls with it held (px). */
-  const setPin = (name: string, fade: number, hold: number) => {
+  /**
+   * How visible a held text is (1…0), how far the page scrolls with it held (px), and how
+   * far it is worn (0…1).
+   */
+  const setPin = (name: string, fade: number, hold: number, worn: number) => {
     const pin = pins.get(name);
+    pin?.style.setProperty('--intro-leave', String(worn));
     pin?.style.setProperty('--fade', String(fade));
     pin?.style.setProperty('--hold', `${hold}px`);
   };
@@ -42,20 +46,24 @@ if (hero && canvas && !still()) {
       const motion = phoneIntroMotion(scrolled / bounds.height);
       setMenu(menuShown(-bounds.top, canvas.clientWidth / 320, 'phone'));
       delete hero.dataset.pinned;
-      for (const name of ['type', 'copy']) setPin(name, motion.fade, 0);
+      for (const name of ['type', 'copy']) {
+        setPin(name, motion.fade, 0, 1 - motion.fade);
+      }
       hero.style.setProperty('--intro-lift', `${motion.lift}vw`);
-      hero.style.setProperty('--intro-leave', String(1 - motion.fade));
       return;
     }
     const unit = canvas.clientWidth / 1024;
-    const motion = introMotion(scrolled, unit);
-    setMenu(menuShown(-bounds.top, unit, reduce.matches ? 'loose' : 'held'));
+    const motion = introMotion(scrolled, unit, innerHeight);
+    setMenu(
+      reduce.matches
+        ? menuShown(-bounds.top, unit, 'loose')
+        : menuShown(scrolled - motion.holds.type, unit, 'held'),
+    );
     if (reduce.matches) delete hero.dataset.pinned;
     else hero.dataset.pinned = '';
-    setPin('type', 1 - motion.type, motion.holds.type);
-    setPin('copy', 1 - motion.copy, motion.holds.copy);
+    setPin('type', 1 - motion.type, motion.holds.type, motion.worn.type);
+    setPin('copy', 1 - motion.copy, motion.holds.copy, motion.worn.copy);
     hero.style.setProperty('--intro-lift', '0px');
-    hero.style.setProperty('--intro-leave', String(motion.worn));
   };
   const schedule = () => {
     if (!pending) {

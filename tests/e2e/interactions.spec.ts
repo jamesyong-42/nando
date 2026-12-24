@@ -27,6 +27,23 @@ async function drawWithMouse(
   }
 }
 
+/** How visible one of the opening spread's texts is: its lettering, or its statement. */
+const fadeOf = (page: Page, pin: 'type' | 'copy') =>
+  page
+    .locator(`.intro-pin[data-pin="${pin}"]`)
+    .evaluate((element) => Number(getComputedStyle(element).opacity));
+const topOf = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((element) => element.getBoundingClientRect().top);
+/** How far the page scrolls with that text held where it stands, in CSS pixels. */
+const holdOf = (page: Page, pin: 'type' | 'copy') =>
+  page
+    .locator(`.intro-pin[data-pin="${pin}"]`)
+    .evaluate((element) => Number.parseFloat(getComputedStyle(element).getPropertyValue('--hold')));
+const scrollTo = (page: Page, top: number) => page.evaluate((y) => window.scrollTo(0, y), top);
+
 test.describe('desktop', () => {
   test.skip(({ isMobile }) => isMobile, 'mouse and hover interactions');
 
@@ -47,25 +64,81 @@ test.describe('desktop', () => {
   test('scrolling into the gallery fades the opening spread', async ({ page }) => {
     await page.goto('/');
     await page.mouse.wheel(0, 30);
-    await expect
-      .poll(() =>
-        page
-          .locator('.intro-pin[data-pin="type"]')
-          .evaluate((pin) => pin.style.getPropertyValue('--fade')),
-      )
-      .toMatch(/^0\.\d+$/);
+    // The statement is the first to go; the lettering waits for the cards.
+    await expect.poll(() => fadeOf(page, 'copy')).toBeLessThan(1);
+    expect(await fadeOf(page, 'copy')).toBeGreaterThan(0);
+    expect(await fadeOf(page, 'type')).toBe(1);
   });
+
+  for (const [width, height] of [
+    [1728, 878],
+    [1440, 900],
+    [1280, 720],
+    [1200, 1600],
+    [1900, 800],
+  ] as const) {
+    test(`the cards pass over the lettering, never over the statement (${width} × ${height})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/?webgl=off');
+      await settleAnimations(page);
+      const card = '.project-card .card-surface';
+      const foot = (selector: string) =>
+        page.locator(selector).evaluate((element) => element.getBoundingClientRect().bottom);
+      // Nothing lies over the spread before the first scroll…
+      const start = await topOf(page, card);
+      expect(start).toBeGreaterThan(await foot('.intro-statement'));
+      // …and the first card comes in with the first of it.
+      expect(start - Math.max(height, await foot('.creative-second'))).toBeLessThan(height * 0.1);
+
+      // The statement is gone while the card is still below it.
+      await scrollTo(page, Math.ceil(await holdOf(page, 'copy')));
+      await expect.poll(() => fadeOf(page, 'copy')).toBeLessThan(0.01);
+      expect(await topOf(page, card)).toBeGreaterThan(await foot('.intro-statement'));
+      expect(await fadeOf(page, 'type')).toBe(1);
+
+      // The card half over the lettering: it lies in front, and takes the pointer. The
+      // lettering stands where it stood, and can still be read.
+      const box = await page.locator('.creative-second').boundingBox();
+      if (!box) throw new Error('The lettering is not on screen');
+      const middle = box.y + box.height / 2;
+      const stood = await topOf(page, '.creative-second');
+      // (A card travels a little faster than the page: come nearer until it is there.)
+      await expect(async () => {
+        const left = (await topOf(page, card)) - middle;
+        await page.evaluate((by) => window.scrollBy(0, by), Math.round(left));
+        expect(Math.abs(left)).toBeLessThan(10);
+      }).toPass();
+      expect(await fadeOf(page, 'type')).toBeGreaterThan(0.3);
+      expect(Math.abs((await topOf(page, '.creative-second')) - stood)).toBeLessThan(1);
+      const inFront = await page
+        .locator(card)
+        .first()
+        .evaluate((element) => {
+          const { left, top, width } = element.getBoundingClientRect();
+          return element.contains(document.elementFromPoint(left + width / 2, top + 40));
+        });
+      expect(inFront).toBe(true);
+
+      // Its title has the lettering's colour: the lettering steps back while it is up.
+      const over = await page.locator(card).first().boundingBox();
+      if (!over) throw new Error('The card is not on screen');
+      const whole = await fadeOf(page, 'type');
+      await page.mouse.move(over.x + over.width / 2, over.y + 60);
+      await expect(page.locator('.hover-title')).toHaveClass(/visible/);
+      await expect.poll(() => fadeOf(page, 'type')).toBeLessThan(whole * 0.2);
+      await page.mouse.move(width / 2, 10);
+      await expect.poll(() => fadeOf(page, 'type')).toBeCloseTo(whole, 2);
+    });
+  }
 
   test('the spread’s texts and its signature fade where they stand, one after another', async ({
     page,
   }) => {
     await page.goto('/');
-    const top = (selector: string) =>
-      page.locator(selector).evaluate((element) => element.getBoundingClientRect().top);
-    const fade = (pin: string) =>
-      page
-        .locator(`.intro-pin[data-pin="${pin}"]`)
-        .evaluate((element) => Number(getComputedStyle(element).opacity));
+    const top = (selector: string) => topOf(page, selector);
+    const fade = (pin: 'type' | 'copy') => fadeOf(page, pin);
     const inked = () =>
       page
         .locator('.signature path')
@@ -80,12 +153,22 @@ test.describe('desktop', () => {
       .evaluate((element) => element.getBoundingClientRect().width);
     expect(await inked()).toBe(1);
 
-    // A little way on: the lettering is going, and the signature with it, worn back to
-    // its lines; nothing has moved in the window, and nothing has grown.
-    await page.evaluate(() => window.scrollTo(0, 45));
+    // A little way on the statement is going, where it stands; the lettering is whole.
+    const holds = { type: await holdOf(page, 'type'), copy: await holdOf(page, 'copy') };
+    await scrollTo(page, Math.round(holds.copy / 2));
+    await expect.poll(() => fade('copy')).toBeLessThan(0.7);
+    expect(await fade('copy')).toBeGreaterThan(0);
+    expect(await fade('type')).toBe(1);
+    expect(Math.abs((await top('.intro-statement')) - (before[1] ?? 0))).toBeLessThan(1);
+
+    // Further, the statement has gone, and the lettering is going, and the signature with
+    // it, worn back to its lines; neither has moved in the window, and nothing has grown.
+    await scrollTo(page, Math.round(holds.type * 0.75));
     await expect.poll(() => fade('type')).toBeLessThan(0.6);
     expect(await fade('type')).toBeGreaterThan(0);
+    expect(await fade('copy')).toBe(0);
     for (const [index, selector] of stands.entries()) {
+      if (selector === '.intro-statement') continue;
       expect(Math.abs((await top(selector)) - (before[index] ?? 0))).toBeLessThan(1);
     }
     expect(await inked()).toBeLessThan(0.6);
@@ -96,8 +179,8 @@ test.describe('desktop', () => {
     await expect(page.locator('.intro-pin[data-pin="type"] .intro-signature')).toHaveCount(1);
 
     // Further: all are gone and scroll on with the page.
-    await page.evaluate(() => window.scrollTo(0, 400));
-    for (const pin of ['type', 'copy']) await expect.poll(() => fade(pin)).toBe(0);
+    await scrollTo(page, holds.type + 300);
+    for (const pin of ['type', 'copy'] as const) await expect.poll(() => fade(pin)).toBe(0);
     expect(await top('.creative-first')).toBeLessThan((before[0] ?? 0) - 200);
 
     // And back: all as it was.
@@ -112,7 +195,7 @@ test.describe('desktop', () => {
     const menu = page.locator('.gallery-nav');
     const link = menu.locator('a', { hasText: 'More Work' });
     const shown = () => menu.evaluate((nav) => Number(getComputedStyle(nav).opacity));
-    const top = () => menu.evaluate((nav) => nav.getBoundingClientRect().top);
+    const top = () => topOf(page, '.gallery-nav');
     expect(await shown()).toBe(0);
     expect(await top()).toBe(0);
     // Unseen it is not in the way of the pointer; the keyboard finds it, and it shows.
@@ -123,14 +206,16 @@ test.describe('desktop', () => {
     await link.blur();
     await expect.poll(shown).toBe(0);
 
-    // Half-way: it is coming in, and has not moved.
+    // Half-way, over the last of the lettering's stretch: it is coming in, and has not
+    // moved.
+    const gone = await holdOf(page, 'type');
     const unit = await page
       .locator('.intro-canvas')
       .evaluate((spread) => spread.clientWidth / 1024);
-    await page.evaluate((y) => window.scrollTo(0, y), 75 * unit);
+    await page.evaluate((y) => window.scrollTo(0, y), gone - 25 * unit);
     await expect.poll(shown).toBeCloseTo(0.5, 1);
     expect(await top()).toBe(0);
-    await page.evaluate((y) => window.scrollTo(0, y), 101 * unit);
+    await page.evaluate((y) => window.scrollTo(0, y), gone + unit);
     await expect.poll(shown).toBe(1);
     expect(await top()).toBe(0);
     await expect(link).toHaveCSS('pointer-events', 'auto');

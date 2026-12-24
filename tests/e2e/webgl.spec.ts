@@ -196,8 +196,21 @@ test.describe('the opening spread’s lettering', () => {
       await page.goto('/');
       await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
       await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
-      // Part-way through the lettering's fade.
-      await page.evaluate(() => window.scrollTo(0, 30));
+      // The statement goes first, worn thin in the same way.
+      const wornAt = (pin: string, share: number) =>
+        page.evaluate(
+          ([name, part]) => {
+            const holder = document.querySelector<HTMLElement>(`[data-pin="${name}"]`);
+            const hold = Number.parseFloat(holder?.style.getPropertyValue('--hold') ?? '');
+            window.scrollTo(0, Math.round(hold * part));
+          },
+          [pin, share] as const,
+        );
+      await wornAt('copy', 0.5);
+      await expect(statement(page)).toHaveAttribute('data-webgl-text', '');
+      expect(await painted(type(page))).toBe(true);
+      // Part-way through the lettering's own stretch.
+      await wornAt('type', 0.7);
       await expect(host(page)).toHaveAttribute('data-webgl-active', '');
       expect(await painted(type(page))).toBe(false);
       // It stays the canvas's for as long as the page is left there.
@@ -206,6 +219,7 @@ test.describe('the opening spread’s lettering', () => {
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(host(page)).not.toHaveAttribute('data-webgl-active');
       expect(await painted(type(page))).toBe(true);
+      await expect(statement(page)).not.toHaveAttribute('data-webgl-text');
       expect(errors).toEqual([]);
     });
 
@@ -1510,9 +1524,17 @@ test.describe('the wash from the navigation and from the contact page', () => {
 
   const host = (page: Page) => page.locator(wash);
   const link = (page: Page, name: string) => page.locator('.site-nav a', { hasText: name }).last();
-  /** How far the place where the selected work begins is from the top of the window. */
+  /**
+   * How far the window is from where a link to the selected work leads: the gallery's
+   * top, but for the margin it asks for (it passes the opening spread's lettering).
+   */
   const workFromTop = (page: Page) =>
-    page.evaluate(() => document.getElementById('work')?.getBoundingClientRect().top);
+    page.evaluate(() => {
+      const work = document.getElementById('work');
+      if (!work) return undefined;
+      const margin = Number.parseFloat(getComputedStyle(work).scrollMarginTop);
+      return work.getBoundingClientRect().top - margin;
+    });
   /** Waits for the wash to have come and gone. */
   async function washed(page: Page) {
     await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });

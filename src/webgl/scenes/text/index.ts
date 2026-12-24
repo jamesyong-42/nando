@@ -43,6 +43,8 @@ const LENS_FOLLOW = 16;
 const LENS_FADE = 10;
 /** Two sizes of a box that differ by less than this, in CSS pixels, are the same size. */
 const SAME_SIZE = 0.01;
+/** Text the page wears down goes this far (of 0…1) to wear to hairlines, as its titles do. */
+const WORN_BY = 0.5;
 /** How quickly the ghosts of selected letters take up a stir, and lose it (a share a second). */
 const STIR_FOLLOW = 9;
 
@@ -91,6 +93,9 @@ interface Block {
   lensY: Spring;
   lensStrength: Spring;
   lensPlaced: boolean;
+  /** The page wears this text down as it is left (`--webgl-wear`, 0…1), and how far it has. */
+  wears: boolean;
+  wear: number;
   /** The canvas draws the text, and the HTML's own letters are not painted. */
   owned: boolean;
   /** Where each letter drawn is in the page's text, and which of them are selected. */
@@ -170,6 +175,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         lensY: new Spring(LENS_FOLLOW, 1),
         lensStrength: new Spring(LENS_FADE, 1),
         lensPlaced: false,
+        wears: false,
+        wear: 0,
         owned: false,
         sources: [],
         picks: undefined,
@@ -206,6 +213,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   let pointer: { x: number; y: number } | undefined;
   /** It moved since the last frame. */
   let pointerMoved = false;
+  /** The page may have worn a block further: look again for this many frames. */
+  let wearChecks = 0;
   const tintOf = new Color();
 
   /** Whether the HTML's own letters are painted (false while the canvas draws them). */
@@ -280,6 +289,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     const { element, surface, font } = block;
     const style = getComputedStyle(element);
     block.fontSize = Number.parseFloat(style.fontSize);
+    block.wears = style.getPropertyValue('--webgl-wear') !== '';
     const box = surface.canvas.getBoundingClientRect();
     block.width = box.width;
     block.height = box.height;
@@ -413,6 +423,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     look.em.value = block.fontSize;
     look.now.value = now;
     look.grow.value = paintedGrowth(navigator.userAgent, look.size.value);
+    look.wear.value = block.wear;
     look.reach.value = block.fontSize * REACH;
     if (ghost && look.ghost) {
       look.ghost.tone.value.setStyle(ghost.colour, LinearSRGBColorSpace);
@@ -481,7 +492,12 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   }
 
   const wake = () => stage.wake();
-  window.addEventListener('scroll', wake, { passive: true });
+  // The page wears a text down as it scrolls, a frame after the scroll itself.
+  const onScroll = () => {
+    wearChecks = 2;
+    stage.wake();
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
   // Behind a gate nothing moves: the scene sleeps until the gate opens.
   document.addEventListener(GATE_OPENS, wake);
   const reselect = () => {
@@ -606,11 +622,18 @@ export async function create(stage: Stage): Promise<SceneInstance> {
           if (effects.touches.has('loupe')) shiftOthers(block);
         }
 
-        // Something only the canvas can show: letters part-way in, the lens, or
-        // selected letters out of focus.
+        if (block.wears) {
+          const wear = getComputedStyle(block.element).getPropertyValue('--webgl-wear');
+          block.wear = Math.min(1, Math.max(0, (Number.parseFloat(wear) || 0) / WORN_BY));
+          if (wearChecks > 0) moving = true;
+        }
+
+        // Something only the canvas can show: letters part-way in, worn letters, the
+        // lens, or selected letters out of focus.
         const started = block.starts.some((start) => start !== WAITING);
-        own(block, !block.arrived || lensed || ghosted);
-        if ((!block.arrived && started) || lensed || ghosted) {
+        const changed = lensed || ghosted || block.wear > 0;
+        own(block, !block.arrived || changed);
+        if ((!block.arrived && started) || changed) {
           draw(block);
           showing = true;
         } else {
@@ -618,12 +641,13 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         }
       }
       pointerMoved = false;
+      wearChecks = Math.max(0, wearChecks - 1);
       if (showing) stage.host.dataset.webglActive = '';
       else delete stage.host.dataset.webglActive;
       return moving;
     },
     dispose() {
-      window.removeEventListener('scroll', wake);
+      window.removeEventListener('scroll', onScroll);
       document.removeEventListener(GATE_OPENS, wake);
       document.removeEventListener('selectionchange', reselect);
       nearness.disconnect();
