@@ -74,6 +74,35 @@ body[data-mode='preview'][data-effects] .side.effects {
   margin: 2px 0;
   accent-color: var(--blue);
 }
+/* The site's background: its colour, its code, and the way back to the original. */
+.colour {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.colour input[type='color'] {
+  flex: 0 0 44px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  padding: 2px;
+  cursor: pointer;
+}
+.colour input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.colour input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 4px;
+}
+.colour input[type='text']:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.hint.bad {
+  color: var(--red);
+}
 [hidden] {
   display: none !important;
 }

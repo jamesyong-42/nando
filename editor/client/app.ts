@@ -30,6 +30,8 @@ export interface App {
   preview(): void;
   /** The page as visitors have it, with the sliders of the effects' strengths beside it. */
   effects(): void;
+  /** The site's background: a group of fields for the sidebar of any page. */
+  readonly background: { readonly element: HTMLElement; show(): void };
   /** The page as visitors have it, with the comments beside it: C holds a frame to mark. */
   comment(): void;
   /** How many comments are still open. */

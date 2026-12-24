@@ -3,6 +3,7 @@
  * validated against these schemas at build time, and scripts/media.ts reuses them.
  */
 import { z } from 'astro/zod';
+import { isColour, refusal } from './colours.ts';
 import { EFFECTS, type EffectName } from './effects.ts';
 
 /** `[left, top, width, height]` on a layout canvas (1024 units wide on desktop, 320 on phones). */
@@ -303,4 +304,19 @@ export const effects = z.strictObject({
   tilt: strength('tilt'),
   swell: strength('swell'),
   marquee: strength('marquee'),
+});
+
+/** A colour the site can stand on: its text stays readable, its headings visible. */
+const paper = z.string().superRefine((colour, context) => {
+  const message = isColour(colour)
+    ? refusal(colour)
+    : 'A colour is written as # and six digits, in small letters: #e6ddcd';
+  if (message) context.addIssue({ code: 'custom', message });
+});
+
+/** The site's background: src/data/colours.json (see colours.ts). */
+export const colours = z.strictObject({
+  paper,
+  /** Phones have the same background unless this names one of their own. */
+  phonePaper: paper.optional(),
 });

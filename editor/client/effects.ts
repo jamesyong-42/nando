@@ -16,11 +16,14 @@ import {
 import { asDesigned, effectsFrom, fromPercent, percent, range, STEP } from '../lib/effects.ts';
 import { api } from './api.ts';
 import { h } from './dom.ts';
+import { createSaver, type Saving } from './saver.ts';
 
-/** How long a slider waits for more movement before its strength is saved. */
-const SAVE_AFTER_MS = 350;
-/** How long after a save the page reloads the server asks for are taken to be its doing. */
-const OWN_MS = 3000;
+const STATES: Record<Saving, string> = {
+  saved: 'Saved',
+  saving: 'Saving…',
+  unsaved: 'Unsaved',
+  error: 'Not saved',
+};
 
 export interface EffectsPanel {
   readonly element: HTMLElement;
@@ -46,13 +49,15 @@ export function createEffects(options: {
 }): EffectsPanel {
   let values: Effects | undefined;
   let open = false;
-  let timer = 0;
-  let unsaved = false;
-  let saving: Promise<void> | undefined;
-  let savedAt = 0;
   const rows = new Map<EffectName, () => void>();
 
   const status = h('span', { class: 'saved', textContent: 'Saved' });
+  const saver = createSaver({
+    name: 'effects',
+    value: () => values,
+    status: (state) => (status.textContent = STATES[state]),
+    told: options.told,
+  });
   const resetAll = h('button', {
     class: 'ghost',
     textContent: 'Reset all',
@@ -137,9 +142,6 @@ export function createEffects(options: {
     list,
   ]);
 
-  /** Whether a slider has moved since the last save began: asked afresh after each wait. */
-  const pending = () => unsaved;
-
   function show() {
     for (const sync of rows.values()) sync();
     resetAll.disabled = !values || asDesigned(values);
@@ -163,36 +165,7 @@ export function createEffects(options: {
   function changed() {
     show();
     apply();
-    unsaved = true;
-    status.textContent = 'Unsaved';
-    clearTimeout(timer);
-    timer = window.setTimeout(() => void settle(), SAVE_AFTER_MS);
-  }
-
-  async function settle(): Promise<void> {
-    clearTimeout(timer);
-    if (saving) {
-      await saving;
-      return settle();
-    }
-    if (!unsaved || !values) return;
-    unsaved = false;
-    const doc = values;
-    status.textContent = 'Saving…';
-    saving = (async () => {
-      try {
-        savedAt = Date.now();
-        await api.saveData('effects', doc);
-        savedAt = Date.now();
-        if (!pending()) status.textContent = 'Saved';
-      } catch (error) {
-        status.textContent = 'Not saved';
-        options.told(error);
-      }
-    })();
-    await saving;
-    saving = undefined;
-    if (pending()) return settle();
+    saver.save();
   }
 
   function toggle(next = !open) {
@@ -218,11 +191,11 @@ export function createEffects(options: {
     toggle,
     apply,
     get ownChange() {
-      return Date.now() - savedAt < OWN_MS;
+      return saver.own;
     },
     get unsaved() {
-      return unsaved || saving !== undefined;
+      return saver.unsaved;
     },
-    settle,
+    settle: saver.settle,
   };
 }

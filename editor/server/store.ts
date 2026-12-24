@@ -29,6 +29,7 @@ const DATA = {
   identity: schema.identity,
   contact: schema.contact,
   effects: schema.effects,
+  colours: schema.colours,
 };
 
 export interface Listed {

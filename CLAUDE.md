@@ -31,7 +31,7 @@ src/pages/            /, /intro/ (opening spread + gallery), /home/, /[slug]/ (c
 src/layouts/Site.astro  <head>, nav, global script; the only global CSS import
 src/components/       Home, Intro, ShowcasePanel (one case-study panel), Artwork, Clip, PlayerControls, WebGLScene, ScrollCue…
 src/content/projects/ one JSON file per case study; the file name is the slug
-src/data/             site JSON + index.ts (validated exports: import data from here, never the JSON); effects.json: how strong the effects are
+src/data/             site JSON + index.ts (validated exports: import data from here, never the JSON); effects.json: how strong the effects are; colours.json: the background
 src/lib/schema.ts     Zod data model for every JSON file (also used by scripts/media.ts)
 src/lib/layout.ts     canvas units → CSS (frameStyle, phoneFrameStyle, cropStyle, desktopCqw)
 src/scripts/          browser behaviour; site.ts runs on every page; lib/ holds pure, tested helpers
@@ -218,6 +218,10 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
   - No script of the site may import `src/lib/effects.ts` except for its types: its words are the editor's. The eager budget has about 0.2 KB to spare.
   - At 0 an effect must be off cleanly, and at its `max` still sound (a picture that covers its frame, a spring that does not creep: see `innerAt`, `swing`). Try both ends before raising a limit.
   - Browser tests run with every strength as designed (`tests/e2e/fixtures.ts` takes them off the root), so a test never depends on what the site is set to.
+- **The background** (`src/lib/colours.ts`, `src/data/colours.json`; `editor/client/background.ts`, in the sidebar of every page while nothing is selected) is one colour, and one of its own for phones where `phonePaper` names it.
+  - A page says one that is not the original on its root (`paperProperties`), and `--paper` takes it from there. The originals are in `PAPER` and in `base.css`, and the scroll cue's colours on them in `scroll-cue.css`: a test holds them together. With the originals a page says nothing.
+  - The schema refuses a background the ink cannot be read on or the acid would disappear on (`refusal`): a publish skips the checks, so what they would fail on has to be refused there. Text in a new colour on the paper has to be counted in it.
+  - What is drawn on the paper takes it from `--paper`, or, if it is worked out from it, from a property said beside it, as the cue's is. The scenes' canvases are clear and never read it: keep it so, for it changes on a page that runs.
 - **Comments** (`editor/client/comments.ts`, `comment-frame.ts`; the README's "Comments") are made on the running page: C holds a frame of the preview, and it is marked on a sheet of the editor's over the frame.
   - **Acting on them is an agent's work.** `pnpm comments` gives every open one as text: the page, the frame, each mark, and for each element its selector, its box, the content it is drawn from and where its classes are in the code. Read it, look at the frame if it helps (the text says the window and the scroll), make the change, check it, then `pnpm comments done <n> "<what was done, in a sentence or two>"`. Ask with `pnpm comments say <n> "…"` where a comment cannot be acted on as it stands; never mark one done that was not done. A comment that says "opened again" has an answer from the person at the end of its thread: that is what to act on.
   - The records are in `.editor/comments/` (`<n>.json`, and `<n>.md` beside it), outside the repository. Change them only through `Comments` (`editor/server/comments.ts`) or the command: a record is held to `editor/lib/comment-schema.ts`, and its text is written again with every change.
