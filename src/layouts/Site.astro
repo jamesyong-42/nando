@@ -9,6 +9,7 @@ import { paperProperties, papers } from '../lib/colours';
 import { tuneOf } from '../lib/effects';
 import { phoneHeadingStyle } from '../lib/layout';
 import type { Rectangle } from '../lib/schema';
+import { WASH_LEAD } from '../lib/wash-lead';
 import '../styles/index.css';
 
 interface Props {
@@ -197,13 +198,15 @@ const rootStyle = Object.entries({ ...tune.properties, ...paperProperties(colour
     <div class="wash-runway" aria-hidden="true"></div>
     <div class="page-edge" aria-hidden="true"></div>
     <div class="wash" aria-hidden="true">
-      {/* Set as a case study's heading is, in a composition of its own: see wash.css. */}
+      {/* Set as a case study's heading is, in a composition of its own: see wash.css. The
+          words before it (`.wash-lead`) are the wash's own: the page's heading has none. */}
       <div class="composition">
         <p
           class="wash-title"
           data-phone={phoneHeading?.title}
           style={phoneHeading && phoneHeadingStyle(phoneHeading.frame, phoneHeading.ink)}
         >
+          {heading.length > 0 && <span class="wash-lead">{WASH_LEAD}</span>}
           {heading.map((line, i) => (
             <>
               {i > 0 && <br />}
@@ -222,7 +225,9 @@ const rootStyle = Object.entries({ ...tune.properties, ...paperProperties(colour
           const title = document.querySelector('.wash-title');
           if (root.dataset.wash !== 'in' || !title) return;
           const turned = getComputedStyle(title).getPropertyValue('--wash-turned').trim() === '1';
-          if (turned && title.dataset.phone) title.textContent = title.dataset.phone;
+          if (turned && title.dataset.phone) {
+            title.replaceChildren(title.firstElementChild, title.dataset.phone);
+          }
           const box = title.getBoundingClientRect();
           const drop = Math.max(0, Math.round(root.clientHeight / 2 - (box.top + box.bottom) / 2));
           // The page's own heading goes with it (wash.css).

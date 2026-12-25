@@ -4,6 +4,7 @@ import {
   carriedBy,
   drawnAt,
   carryWay,
+  dissolvedBy,
   Departure,
   edgeTravel,
   filmSpread,
@@ -171,6 +172,14 @@ describe('a turned heading', () => {
     expect(headingPlace(box)).toEqual({ left: -109, right: 503, top: 327, foot: 473 });
   });
 
+  it('takes the words over its first line round with it, to its right', () => {
+    const words = { left: -109, top: 291, width: 150, height: 36 };
+    const place = headingPlace(words, true, box);
+    expect(place).toEqual({ left: 270, right: 306, top: 94, foot: 244 });
+    // Unturned they are where they are, whatever they hang off.
+    expect(headingPlace(words, false, box)).toEqual(headingPlace(words));
+  });
+
   it('is drawn by the canvas where the page lays it out', () => {
     // The page turns it a quarter clockwise about its box's middle, 30 further down.
     const seen = (x: number, y: number) => ({ x: 197 - (y - 400), y: 400 + (x - 197) + 30 });
@@ -249,5 +258,32 @@ describe('the heading the wash takes with it', () => {
   it('makes room for a heading with far to go', () => {
     const far = carryWay(300, 500, 600, 100, 110);
     expect(far.to - far.from).toBe(1200);
+  });
+});
+
+describe('the words before the heading', () => {
+  const way = carryWay(570, 86, 193, 60, 170);
+
+  it('are whole until the edge takes the heading up, and gone before it is home', () => {
+    expect(dissolvedBy(way.from - 50, way)).toBe(0);
+    expect(dissolvedBy(way.from, way)).toBe(0);
+    const gone = Array.from({ length: 1000 }, (_, i) => way.from + i).find(
+      (travel) => dissolvedBy(travel, way) === 1,
+    );
+    expect(gone).toBeLessThan(way.to);
+    // Not long before: they dissolve while the blue heading comes to the yellow one.
+    expect(carriedBy(gone ?? 0, way)).toBeGreaterThan(0.95);
+    expect(carriedBy(gone ?? 0, way)).toBeLessThan(1);
+  });
+
+  it('are half gone where the edge stands half-way, and stay so', () => {
+    const half = way.from + (way.to - way.from) * 0.425;
+    expect(dissolvedBy(half, way)).toBeCloseTo(0.5);
+  });
+
+  it('dissolve over a heading that has no way to go, as a phone’s', () => {
+    const still = carryWay(150, 750, 0, 60, 170);
+    expect(dissolvedBy(still.from, still)).toBe(0);
+    expect(dissolvedBy(still.to, still)).toBe(1);
   });
 });

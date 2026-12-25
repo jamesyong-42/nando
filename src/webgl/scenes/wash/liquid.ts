@@ -155,6 +155,30 @@ export function letteringAt(
   }
 }
 
+/**
+ * Dissolving: the letters lose their set, and what is left of them thins away. By this
+ * much all round, in ems, when they have gone: more than the thickest of them has…
+ */
+const THINNED = 0.055;
+/** …in some places before others, by this share of the whole, over patches this many ems wide. */
+const PATCHY = { share: 0.55, wide: 0.34 };
+/**
+ * How much is gone from around a dissolving letter at a place on it, in ems.
+ *
+ * @param gone How far the letters have dissolved: 0 not at all, 1 altogether.
+ */
+export function thinnedAt(place: Node<'vec2'>, em: Node<'float'>, gone: Node<'float'>) {
+  const patch = clamp(
+    noise(place.div(em.mul(PATCHY.wide)))
+      .mul(0.7)
+      .add(0.5),
+    0,
+    1,
+  );
+  const here = clamp(gone.mul(1 + PATCHY.share).sub(patch.mul(PATCHY.share)), 0, 1);
+  return here.mul(THINNED);
+}
+
 /** How dark the pigment collects along a wet letter's edge (0…1), and over how many ems. */
 const RIM = { dark: 0.55, over: 0.02 };
 /** How much of the darker tone a wet letter shows at a depth inside it, in ems. */

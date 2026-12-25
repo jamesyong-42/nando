@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { WASH_LEAD } from '../../src/lib/wash-lead';
 import { expect, serveStandInImages, settleAnimations, test } from './fixtures';
 
 const strings = '[data-webgl-scene="intro-strings"]';
@@ -972,6 +973,26 @@ test.describe('the wash between pages', () => {
       const box = title.getBoundingClientRect();
       return Math.abs(box.top + box.height / 2 - document.documentElement.clientHeight / 2);
     });
+  /**
+   * Where an element's own lettering is: without the words the wash puts before the
+   * heading it carries, and without the canvas a page's heading holds.
+   */
+  const lettering = (page: Page, selector: string) =>
+    page.locator(selector).evaluate((element) => {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const texts: Node[] = [];
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.parentElement?.closest('.wash-lead')) texts.push(node);
+      }
+      const first = texts[0];
+      const last = texts.at(-1);
+      if (!first || !last) throw new Error('no lettering');
+      const range = document.createRange();
+      range.setStart(first, 0);
+      range.setEnd(last, last.nodeValue?.length ?? 0);
+      const { left, top, right, bottom } = range.getBoundingClientRect();
+      return { left, top, right, bottom };
+    });
   /** Scrolls on by wheel, as a hand would, until another page opens. */
   async function wheelOn(page: Page) {
     const from = page.url();
@@ -984,15 +1005,6 @@ test.describe('the wash between pages', () => {
 
   test.describe('on a touch screen', () => {
     test.skip(({ isMobile }) => !isMobile, 'touch screens only');
-
-    /** A rectangle as numbers that can be compared. */
-    const lettering = (page: Page, selector: string) =>
-      page.locator(selector).evaluate((element) => {
-        const range = document.createRange();
-        range.selectNodeContents(element);
-        const box = range.getBoundingClientRect();
-        return { left: box.left, top: box.top, right: box.right, bottom: box.bottom };
-      });
 
     test('it runs, on the WebGL 2 backend, and has its runway', async ({ page, errors }) => {
       await page.goto('/peguinandwhale/');
@@ -1009,7 +1021,7 @@ test.describe('the wash between pages', () => {
     }) => {
       // How each page opens: whether covered, and how the heading the wash carries then lies.
       await page.addInitScript(() => {
-        const opened: { covered: boolean; down: number; turned: boolean }[] = [];
+        const opened: { covered: boolean; down: number; turned: boolean; words: string }[] = [];
         Object.assign(window, { opened });
         document.addEventListener('DOMContentLoaded', () => {
           const root = document.documentElement;
@@ -1019,6 +1031,7 @@ test.describe('the wash between pages', () => {
           range.selectNodeContents(title);
           const box = range.getBoundingClientRect();
           opened.push({
+            words: title.querySelector('.wash-lead')?.textContent ?? '',
             covered: root.dataset.wash === 'in',
             down: box.height / root.clientHeight,
             turned: getComputedStyle(title).getPropertyValue('--wash-turned').trim() === '1',
@@ -1039,9 +1052,13 @@ test.describe('the wash between pages', () => {
       await page.waitForFunction(() => 'opened' in window);
       const opened = await page.evaluate(
         () =>
-          (window as unknown as { opened: { covered: boolean; down: number; turned: boolean }[] })
-            .opened[0],
+          (
+            window as unknown as {
+              opened: { covered: boolean; down: number; turned: boolean; words: string }[];
+            }
+          ).opened[0],
       );
+      expect(opened?.words).toBe(WASH_LEAD);
       expect(opened?.covered).toBe(true);
       expect(opened?.turned).toBe(true);
       expect(opened?.down).toBeGreaterThan(0.5);
@@ -1122,7 +1139,8 @@ test.describe('the wash between pages', () => {
       await page.mouse.wheel(0, 400);
       await expect(host(page)).toHaveAttribute('data-webgl-active', '');
       expect(new URL(page.url()).pathname).toBe('/peguinandwhale/');
-      await expect(page.locator('.wash-title')).toHaveText('Visit California');
+      await expect(page.locator('.wash-title')).toHaveText(`${WASH_LEAD}Visit California`);
+      await expect(page.locator('.wash-lead')).toHaveText(WASH_LEAD);
       await expect(page.locator('.wash-title')).toHaveCSS('font-weight', '312');
       // It carries the heading half-way down the window.
       expect(await titleOffCentre(page)).toBeLessThanOrEqual(1);
@@ -1205,24 +1223,111 @@ test.describe('the wash between pages', () => {
       const heading = page.locator('.case-header h1');
       await expect(heading).toBeVisible();
       await page.evaluate(() => window.scrollTo(0, 0));
-      const place = (selector: string) =>
-        page.locator(selector).evaluate((element) => {
-          // Its lettering only: the heading also holds its scene's canvas.
-          const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-          const texts: Node[] = [];
-          for (let node = walker.nextNode(); node; node = walker.nextNode()) texts.push(node);
-          const first = texts[0];
-          const last = texts.at(-1);
-          if (!first || !last) return [];
-          const range = document.createRange();
-          range.setStart(first, 0);
-          range.setEnd(last, last.nodeValue?.length ?? 0);
-          const box = range.getBoundingClientRect();
-          return [box.left, box.top, box.width, box.height];
+      expect(await lettering(page, '.wash-title')).toEqual(
+        await lettering(page, '.case-header h1'),
+      );
+      // The words before it were the wash's alone: they have gone with it.
+      await expect(page.locator('.wash-lead')).toBeHidden();
+      await expect(heading).toHaveText('Visit California');
+      expect(errors).toEqual([]);
+    });
+
+    test('the page’s own cover and the canvas’s are one picture, with the words before the heading', async ({
+      page,
+      errors,
+    }) => {
+      test.slow(); // each of its frames is waited for
+      // A page that opens covered, with its clock standing still until it is told to go
+      // on: the wash then waits at its first frame, and moves by as much as it is told.
+      await page.addInitScript(() => {
+        sessionStorage.setItem('wash', `${window.location.pathname}|${Date.now()}`);
+        let now = performance.now();
+        performance.now = () => now;
+        const next = window.requestAnimationFrame.bind(window);
+        window.requestAnimationFrame = (draw) => next(() => draw(now));
+        // The cover's own last resort (scripts/wash.ts) would go by the real clock.
+        const later = window.setTimeout.bind(window);
+        const patient = (run: () => void, after?: number) =>
+          later(run, after === 4000 ? 600_000 : after);
+        Object.assign(window, { setTimeout: patient, goOn: (by: number) => (now += by) });
+      });
+      await page.goto('/visitcalifornia/');
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '', { timeout: 45_000 });
+      await expect(root(page)).not.toHaveAttribute('data-wash');
+
+      /** What two pictures of the window have in ink where the words are, and how they differ. */
+      const compare = async (one: Buffer, other: Buffer) => {
+        const lead = await page.locator('.wash-lead').boundingBox();
+        if (!lead) throw new Error('the wash has no words before its heading');
+        return page.evaluate(
+          async ({ sources, box }) => {
+            const [a, b] = await Promise.all(
+              sources.map(async (source) => {
+                const image = new Image();
+                image.src = `data:image/png;base64,${source}`;
+                await image.decode();
+                const canvas = new OffscreenCanvas(image.width, image.height);
+                const context = canvas.getContext('2d');
+                if (!context) throw new Error('no canvas');
+                context.drawImage(image, 0, 0);
+                return context.getImageData(0, 0, image.width, image.height);
+              }),
+            );
+            if (!a || !b) throw new Error('two pictures, please');
+            const seen = { ink: 0, otherInk: 0, apart: 0 };
+            for (let at = 0; at < a.data.length; at += 4) {
+              const by = [0, 1, 2].map((part) =>
+                Math.abs((a.data[at + part] ?? 0) - (b.data[at + part] ?? 0)),
+              );
+              if (Math.max(...by) > 204) seen.apart++;
+              const x = (at / 4) % a.width;
+              const y = Math.floor(at / 4 / a.width);
+              const inBox =
+                x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height;
+              // Ink is the one thing here that is more blue than green.
+              const isInk = ({ data }: ImageData) => (data[at + 2] ?? 0) > (data[at + 1] ?? 0) + 60;
+              if (inBox && isInk(a)) seen.ink++;
+              if (inBox && isInk(b)) seen.otherInk++;
+            }
+            return seen;
+          },
+          { sources: [one.toString('base64'), other.toString('base64')], box: lead },
+        );
+      };
+
+      const canvas = await page.screenshot();
+      // The page's cover, as its styles paint it before the scene has started.
+      const cover = await page.addStyleTag({
+        content: `${wash} { visibility: hidden !important }
+          .wash { background: var(--splash) !important }
+          .wash .wash-title { visibility: visible !important }`,
+      });
+      const css = await page.screenshot();
+      await cover.evaluate((element) => element.parentNode?.removeChild(element));
+      const covers = await compare(css, canvas);
+      expect(covers.ink).toBeGreaterThan(200);
+      expect(covers.otherInk).toBeGreaterThan(200);
+      // Only the letters' smoothed edges differ: by a shade, where the browser paints text
+      // heavier than its outlines and says it is another. A pixel out of place, and more
+      // than a thousand would be the other colour altogether.
+      expect(covers.apart).toBeLessThan(100);
+
+      // The wash leaves, a little at a time. Once its heading is home, on the page's own,
+      // nothing is left of the words. (The navigation lies there too: away with it.)
+      await page.addStyleTag({
+        content: 'body > :not(main, .wash) { visibility: hidden !important }',
+      });
+      const top = () => page.locator('.wash-title').evaluate((title) => title.style.cssText);
+      await expect(async () => {
+        await page.evaluate(() => {
+          (window as unknown as { goOn: (by: number) => void }).goOn(50);
         });
-      const copy = await place('.wash-title');
-      expect(copy).toHaveLength(4);
-      expect(copy).toEqual(await place('.case-header h1'));
+        await page.waitForTimeout(50);
+        expect(await top()).toContain('--wash-title-drop: 0px');
+      }).toPass({ timeout: 60_000, intervals: [50] });
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+      const home = await page.screenshot();
+      expect((await compare(home, home)).ink).toBe(0);
       expect(errors).toEqual([]);
     });
 
@@ -1373,7 +1478,7 @@ test.describe('the wash between pages', () => {
       // The wash came up by itself, with the heading of the page the link leads to,
       // and the page stayed where it was: that is where Back returns to.
       expect(await page.evaluate(() => sessionStorage.getItem('left'))).toBe(
-        JSON.stringify({ top, heading: link.heading, active: true }),
+        JSON.stringify({ top, heading: WASH_LEAD + link.heading, active: true }),
       );
       // The page opens covered, and the wash leaves it as it does after a scroll.
       await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 10_000 });

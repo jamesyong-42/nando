@@ -96,10 +96,16 @@ export interface HeadingBox {
  * What of the window a heading takes up, in its own place. A phone's heading is turned a
  * quarter clockwise about the middle of its box: that box's length then runs down the
  * window.
+ *
+ * @param about The box it is turned about the middle of, if not its own: the words before
+ *   the heading go round with the heading.
  */
-export function headingPlace(box: HeadingBox, turned = false) {
-  const x = box.left + box.width / 2;
-  const y = box.top + box.height / 2;
+export function headingPlace(box: HeadingBox, turned = false, about = box) {
+  const middle = { x: about.left + about.width / 2, y: about.top + about.height / 2 };
+  const right = box.left + box.width / 2 - middle.x;
+  const below = box.top + box.height / 2 - middle.y;
+  const x = middle.x + (turned ? -below : right);
+  const y = middle.y + (turned ? right : below);
   const across = (turned ? box.height : box.width) / 2;
   const down = (turned ? box.width : box.height) / 2;
   return { left: x - across, right: x + across, top: y - down, foot: y + down };
@@ -206,6 +212,18 @@ export function carriedBy(travel: number, way: { from: number; to: number }): nu
   const u = clamp((travel - way.from) / (way.to - way.from));
   const early = 1 - (1 - u) ** CARRY_EARLY;
   return early * early * (3 - 2 * early);
+}
+
+/** The words before the heading are gone with this share of its way home behind it. */
+const DISSOLVED_BY = 0.85;
+/**
+ * How far the words before the heading ("this is") have dissolved (0…1) when the edge has
+ * come `travel` along its way. They start to as the heading is taken up, and are gone
+ * just before it is home: there it lies on the page's own, which does not have them. Evenly
+ * with the edge, which slows by itself.
+ */
+export function dissolvedBy(travel: number, way: { from: number; to: number }): number {
+  return clamp((travel - way.from) / ((way.to - way.from) * DISSOLVED_BY));
 }
 
 /** The runway has to be seen from above this share before it can open the next page. */

@@ -3,6 +3,7 @@ import light from '../../../assets/fonts/msdf/space-grotesk-312.json';
 import regular from '../../../assets/fonts/msdf/space-grotesk-400.json';
 import medium from '../../../assets/fonts/msdf/space-grotesk-450.json';
 import bold from '../../../assets/fonts/msdf/space-grotesk-700.json';
+import { WASH_LEAD } from '../../../lib/wash-lead';
 import { fieldRange, glyphOf, type FontData } from './font';
 
 /** The weights titles are set in, in capitals, and the weights of running text. */
@@ -16,6 +17,12 @@ describe('the baked fonts', () => {
       for (const character of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&,.!?’‘-–') {
         expect(glyphOf(font, character.codePointAt(0) ?? 0), character).toBeDefined();
       }
+    }
+  });
+
+  it('have what the wash puts before the headings it carries', () => {
+    for (const character of WASH_LEAD.toUpperCase().replaceAll(' ', '')) {
+      expect(glyphOf(light, character.codePointAt(0) ?? 0), character).toBeDefined();
     }
   });
 
