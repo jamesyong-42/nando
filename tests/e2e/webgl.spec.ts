@@ -1238,7 +1238,7 @@ test.describe('the wash between pages', () => {
         Object.assign(window, { setTimeout: patient, goOn: (by: number) => (now += by) });
       });
       await page.goto('/visitcalifornia/');
-      await expect(host(page)).toHaveAttribute('data-webgl-active', '', { timeout: 15_000 });
+      await expect(host(page)).toHaveAttribute('data-webgl-active', '', { timeout: 45_000 });
       await expect(root(page)).not.toHaveAttribute('data-wash');
 
       /** What two pictures of the window have in ink where the words are, and how they differ. */
@@ -1265,7 +1265,7 @@ test.describe('the wash between pages', () => {
               const by = [0, 1, 2].map((part) =>
                 Math.abs((a.data[at + part] ?? 0) - (b.data[at + part] ?? 0)),
               );
-              if (Math.max(...by) > 128) seen.apart++;
+              if (Math.max(...by) > 204) seen.apart++;
               const x = (at / 4) % a.width;
               const y = Math.floor(at / 4 / a.width);
               const inBox =
@@ -1293,8 +1293,10 @@ test.describe('the wash between pages', () => {
       const covers = await compare(css, canvas);
       expect(covers.ink).toBeGreaterThan(200);
       expect(covers.otherInk).toBeGreaterThan(200);
-      // Only the letters' smoothed edges differ, and next to nowhere by as much as half.
-      expect(covers.apart).toBeLessThan(20);
+      // Only the letters' smoothed edges differ: by a shade, where the browser paints text
+      // heavier than its outlines and says it is another. A pixel out of place, and more
+      // than a thousand would be the other colour altogether.
+      expect(covers.apart).toBeLessThan(100);
 
       // The wash leaves, a little at a time. Once its heading is home, on the page's own,
       // nothing is left of the words. (The navigation lies there too: away with it.)

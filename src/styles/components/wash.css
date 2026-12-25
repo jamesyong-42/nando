@@ -76,6 +76,7 @@
   /* The words before it thin away meanwhile, as the scene has them do: the cover's own
      colour eats into them from their edges. */
   :root[data-wash='out'] .wash-lead {
+    -webkit-text-stroke: calc(var(--wash-gone) * 0.1em) var(--splash);
     animation: wash-lead-gone 0.7s linear both;
   }
   @media (min-width: 701px) {
@@ -140,18 +141,24 @@
       transform: none;
     }
   }
+  /* (A stroke's width does not animate, a registered number does.) */
+  @property --wash-gone {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
   @keyframes wash-lead-gone {
     from,
     20% {
-      -webkit-text-stroke: 0 var(--splash);
+      --wash-gone: 0;
     }
     66% {
-      -webkit-text-stroke: 0.1em var(--splash);
+      --wash-gone: 1;
       visibility: visible;
     }
     67%,
     to {
-      -webkit-text-stroke: 0.1em var(--splash);
+      --wash-gone: 1;
       visibility: hidden;
     }
   }
