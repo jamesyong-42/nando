@@ -17,9 +17,10 @@
  * with the canvas's. So there is one heading throughout, which the edge passes through
  * on its way, and which changes colour as it does.
  *
- * Before the heading the sheet puts words of its own, "this is" (`WASH_LEAD`), which the
- * page's heading has not: they hang off the heading in wash.css and move with it, and
- * dissolve as the edge takes it home.
+ * Before the heading the sheet puts words of its own, "this is" in the owner's hand
+ * (src/lib/wash-lead.ts), which the page's heading has not: they hang off the heading in
+ * wash.css and move with it, and dissolve as the edge takes it home. On the one page
+ * that has them itself, in that place, they come to lie on the page's own and stay.
  *
  * The page change itself is an ordinary navigation, hidden by two pictures that are the
  * same: the canvas at full cover on the page that is left, and plain CSS on the page
@@ -37,10 +38,13 @@ import {
   PlaneGeometry,
   Scene,
 } from 'three/webgpu';
-import { WASH_LEAD } from '../../../lib/wash-lead';
+import { HAND_CHARACTER } from '../../../lib/wash-lead';
 import { Spring } from '../../../scripts/lib/spring';
+import { snapToPixels } from '../../pixels';
 import type { SceneInstance, Stage } from '../../types';
-import { loadAtlas } from '../lettering/atlas';
+import { loadAtlas, loadHand } from '../lettering/atlas';
+import type { FontData } from '../lettering/font';
+import { handPlacement } from '../lettering/hand';
 import { buildQuads, type Placement } from '../lettering/layout';
 import { paintedOrigin, readPlacements } from '../lettering/read';
 import { paintedGrowth } from '../lettering/weight';
@@ -169,6 +173,12 @@ const CARRY = { reach: 60, tail: 110 } as const;
 const DROP = '--wash-title-drop';
 const INK_CARRY = { reach: 60, tail: 170 } as const;
 /**
+ * The page's own "this is", where it has the words in the place the wash has them
+ * (ShowcasePanel.astro): the two are one if they lie within this many CSS pixels.
+ */
+const OWN_WORDS = '.panel[data-wash-hand]';
+const SAME_PLACE = 1.5;
+/**
  * A phone's heading: where it is set and how far its lettering reaches, which a link
  * names for the page it leads to (`data-wash-phone`), and the quarter turn it lies at,
  * which is taken off while it is measured (case-study.css, wash.css).
@@ -241,11 +251,21 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   const recedes = inked ? amble : glide;
   const carry = inked ? INK_CARRY : CARRY;
   await document.fonts.ready;
-  const { font, texture } = await loadAtlas(Number(getComputedStyle(label).fontWeight));
+  // (Without its words the wash is still a wash: it carries the heading alone.)
+  const [{ font, texture }, hand] = await Promise.all([
+    loadAtlas(Number(getComputedStyle(label).fontWeight)),
+    loadHand().catch(() => undefined),
+  ]);
   stage.renderer.outputColorSpace = LinearSRGBColorSpace;
-  const pools = { title: new Pool(texture, font), lead: new Pool(texture, font) };
+  const pools = {
+    title: new Pool(texture, font),
+    lead: new Pool(hand?.texture ?? texture, hand?.font ?? font),
+  };
   const letters = letterLook(window.location.search);
-  const materials = createWashMaterials(look, points, letters, pools, font.stem);
+  const materials = createWashMaterials(look, points, letters, pools, {
+    title: font.stem,
+    lead: (hand?.font ?? font).stem,
+  });
   const scene = new Scene();
   const camera = new OrthographicCamera(0, 1, 0, 1, -1, 1);
   const sheetGeometry = new BufferGeometry();
@@ -253,11 +273,13 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   sheetGeometry.setAttribute('position', sheetCorners);
   sheetGeometry.setIndex([0, 2, 1, 1, 2, 3]);
   const sheet = new Mesh(sheetGeometry, materials.sheet);
-  /** The heading, and the words before it. */
-  const title = typeset(materials.title);
-  const lead = typeset(materials.lead);
+  /** The heading, and the words before it: two letterings, drawn by one mesh. */
+  const title = typeset(materials.title, font);
+  const lead = typeset(materials.lead, hand?.font ?? font);
+  const lettering = new Mesh(new PlaneGeometry(1, 1), materials.lettering);
   sheet.frustumCulled = false;
-  scene.add(sheet, lead.mesh, title.mesh);
+  lettering.frustumCulled = false;
+  scene.add(sheet, lettering);
 
   const edges = Array.from({ length: LAYERS }, () => new Edge(points, PHYSICS[look]));
   const targets = new Float32Array(points);
@@ -360,12 +382,26 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   let holder =
     source === label ? null : source.closest<HTMLElement>('.case-header, .phone-heading');
   if (holder) holder.dataset.washCarried = '';
+  /**
+   * The page's own "this is", if it has the words where the wash has them: then the wash's
+   * come to lie on them, and both go home with the heading (`place` says whether).
+   */
+  const ownWords =
+    holder && !turned
+      ? ([...document.querySelectorAll<HTMLElement>(OWN_WORDS)].find(shown) ?? null)
+      : null;
+  let wordsStay = false;
+  /** What the wash moves of the page, with the heading it carries. */
+  const moved = () => [holder, wordsStay ? ownWords : null];
   /** Leaves the page's heading to the page again, in its own place. */
   function letGo() {
-    if (!holder) return;
-    delete holder.dataset.washCarried;
-    holder.style.removeProperty(DROP);
+    for (const element of [holder, ownWords]) {
+      if (!element) continue;
+      delete element.dataset.washCarried;
+      element.style.removeProperty(DROP);
+    }
     holder = null;
+    wordsStay = false;
   }
   /**
    * Lays the heading out as it is carried now (wash.css): the page's own, and the copy
@@ -377,14 +413,14 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     if (now !== laid) {
       laid = now;
       label.style.setProperty(DROP, `${now}px`);
-      holder?.style.setProperty(DROP, `${now}px`);
+      for (const element of moved()) element?.style.setProperty(DROP, `${now}px`);
     }
     return now;
   }
   /** Measures with the heading in its own place: as the page sets it, unmoved and unturned. */
   function plainly<T>(measure: () => T): T {
     label.style.removeProperty(DROP);
-    holder?.style.removeProperty(DROP);
+    for (const element of moved()) element?.style.removeProperty(DROP);
     label.style.setProperty(TURN, '0deg');
     holder?.style.setProperty(TURN, '0deg');
     laid = undefined;
@@ -408,11 +444,12 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     carried = key;
     carries = true;
     const lines = linesOf(link);
-    // The words before the heading go with any heading, and with nothing else.
+    // The words before the heading go with any heading, and with nothing else: a box
+    // that wash.css paints them in.
     const words = document.createElement('span');
     words.className = 'wash-lead';
-    words.textContent = WASH_LEAD;
     const opening = lines.length > 0 || phone !== undefined ? [words] : [];
+    let written = lines.join('\n');
     if (phone !== undefined) {
       // Where that page sets its heading, then the heading as it is written there.
       const split = phone.indexOf('|');
@@ -420,18 +457,21 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       for (const [index, property] of PHONE_SET.entries()) {
         label.style.setProperty(property, numbers[index] ?? '');
       }
-      label.replaceChildren(...opening, phone.slice(split + 1));
+      written = phone.slice(split + 1);
+      label.replaceChildren(...opening, written);
     } else {
       for (const property of PHONE_SET) label.style.removeProperty(property);
       label.replaceChildren(
         ...opening,
         ...(turn
-          ? [lines.join('\n')]
+          ? [written]
           : lines.flatMap((line, index) =>
               index > 0 ? [document.createElement('br'), line] : [line],
             )),
       );
     }
+    // Its lines once more, for the rule that cuts the words out of its letters (wash.css).
+    label.dataset.lines = written;
     stale = true;
   }
 
@@ -473,27 +513,42 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       homeOfWords = words && headingPlace(words, turned, box);
       drop =
         label.textContent.trim() === '' ? 0 : titleDrop(root.clientHeight, home.top, home.foot);
+      // The page's own words are the wash's if they lie where the wash's do: while the
+      // wash has that page's own heading to take home, not when it leads on from there.
+      const own = ownWords?.getBoundingClientRect();
+      wordsStay =
+        holder !== null &&
+        carries &&
+        own !== undefined &&
+        words !== undefined &&
+        (['left', 'top', 'right', 'bottom'] as const).every(
+          (side) => Math.abs(own[side] - words[side]) < SAME_PLACE,
+        );
+      if (ownWords) ownWords.toggleAttribute('data-wash-carried', wordsStay);
     });
   }
-  /** Lettering the wash carries: it is drawn into a pool's pictures, and shown by a mesh. */
-  function typeset({ material, pool, em, grow, setting, gone }: typeof materials.title) {
-    const mesh = new Mesh(new PlaneGeometry(1, 1), material);
-    mesh.frustumCulled = false;
+  /** Lettering the wash carries: it is drawn into a pool's pictures, from its own font. */
+  function typeset({ pool, em, grow, setting, gone }: typeof materials.title, from: FontData) {
     let glyphs = new BufferGeometry();
     /** What the pool holds: the heading is often read again, and seldom another. */
     let poured = '';
     return {
-      mesh,
       em,
       setting,
       gone,
+      /** Where its pictures lie. */
+      region: pool.region,
       /** There is something to draw. */
       has: false,
-      /** Draws letters into the pool, and lays the mesh that shows them over it. */
-      pour(placements: readonly Placement[], size: number, ratio: number): boolean {
+      /**
+       * Draws letters into the pool.
+       *
+       * @param heavier How much heavier the browser paints them, in device pixels a side.
+       */
+      pour(placements: readonly Placement[], size: number, ratio: number, heavier: number) {
         const key = JSON.stringify([size, ratio, placements]);
         if (key === poured) return true;
-        const quads = placements.length > 0 ? buildQuads(placements, font) : undefined;
+        const quads = placements.length > 0 ? buildQuads(placements, from) : undefined;
         if (!quads) return false;
         poured = key;
         glyphs.dispose();
@@ -501,32 +556,38 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         glyphs.setAttribute('position', new BufferAttribute(quads.positions, 3));
         glyphs.setAttribute('uv', new BufferAttribute(quads.uvs, 2));
         glyphs.setIndex(new BufferAttribute(quads.indices, 1));
-        const heavier = paintedGrowth(navigator.userAgent, size * ratio);
         pool.pour(stage.renderer, glyphs, quads, size, ratio, heavier);
-        const { left: x, top: y, width: wide, height: high } = pool.region;
-        const corners = mesh.geometry.getAttribute('position');
-        for (const [index, [across, down]] of (
-          [
-            [x, y],
-            [x + wide, y],
-            [x, y + high],
-            [x + wide, y + high],
-          ] as const
-        ).entries()) {
-          corners.setXYZ(index, across, down, 0);
-        }
-        corners.needsUpdate = true;
         em.value = size;
         grow.value = heavier / (size * ratio);
         return true;
       },
       dispose() {
-        mesh.geometry.dispose();
-        material.dispose();
         glyphs.dispose();
         pool.dispose();
       },
     };
+  }
+  /** Lays the mesh over all the pictures there are, and says where the words' are in it. */
+  function spread() {
+    const regions = [title, lead].filter((type) => type.has).map((type) => type.region);
+    const left = Math.min(...regions.map((region) => region.left));
+    const top = Math.min(...regions.map((region) => region.top));
+    const right = Math.max(...regions.map((region) => region.left + region.width));
+    const foot = Math.max(...regions.map((region) => region.top + region.height));
+    const corners = lettering.geometry.getAttribute('position');
+    for (const [index, [across, down]] of (
+      [
+        [left, top],
+        [right, top],
+        [left, foot],
+        [right, foot],
+      ] as const
+    ).entries()) {
+      corners.setXYZ(index, across, down, 0);
+    }
+    corners.needsUpdate = true;
+    const { left: x, top: y, width: wide, height: high } = lead.region;
+    materials.leadWithin.value.set(x, y, x + wide, y + high);
   }
   /** Reads the heading's letters in their own place, and the colours. */
   function read() {
@@ -545,19 +606,30 @@ export async function create(stage: Stage): Promise<SceneInstance> {
           height: box.height,
         };
       }
-      const readIn = (element: HTMLElement | null) =>
-        (origin && element && readPlacements(element, font.ascender, origin, ratio)) ?? undefined;
-      const all = readIn(source);
+      const all = origin ? readPlacements(source, font.ascender, origin, ratio) : undefined;
+      // The words before the heading are a picture, laid out by the page in a box: it
+      // paints them over the whole device pixels that box is snapped to.
+      const laid = words?.getBoundingClientRect();
       return [
-        // The words before the heading are inside the copy, but no part of the heading.
-        all?.placements.filter((_, index) => !words?.contains(all.sources[index]?.node ?? null)),
-        readIn(words)?.placements,
+        all?.placements,
+        origin && laid && hand
+          ? handPlacement(hand.font, {
+              left: snapToPixels(laid.left, laid.width, ratio).start / ratio - origin.x,
+              top: snapToPixels(laid.top, laid.height, ratio).start / ratio - origin.y,
+              width: snapToPixels(laid.left, laid.width, ratio).length / ratio,
+            })
+          : undefined,
       ];
     });
-    title.has = title.pour(heading ?? [], Number.parseFloat(style.fontSize), ratio);
-    lead.has =
-      words !== null &&
-      lead.pour(opening ?? [], Number.parseFloat(getComputedStyle(words).fontSize), ratio);
+    const size = Number.parseFloat(style.fontSize);
+    title.has = title.pour(
+      heading ?? [],
+      size,
+      ratio,
+      paintedGrowth(navigator.userAgent, size * ratio),
+    );
+    lead.has = title.has && opening !== undefined && lead.pour([opening], opening.size, ratio, 0);
+    if (title.has) spread();
     const { value: ink } = materials.ink;
     ink.setStyle(style.color, LinearSRGBColorSpace);
     materials.inkDense.value.setRGB(ink.r ** DENSE, ink.g ** DENSE, ink.b ** DENSE * DEEP);
@@ -756,7 +828,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   // Build the shaders before the first frame: on a page that opens covered, that frame
   // has to be the full cover. With one letter, which builds the pools' as well; the
   // page's own heading replaces it at the first frame.
-  for (const type of [title, lead]) type.pour([{ code: 0x48, x: 0, baseline: 0, size: 16 }], 16, 1);
+  title.pour([{ code: 0x48, x: 0, baseline: 0, size: 16 }], 16, 1, 0);
+  lead.pour([{ code: hand ? HAND_CHARACTER : 0x48, x: 0, baseline: 0, size: 16 }], 16, 1, 0);
   await stage.renderer.compileAsync(scene, camera);
 
   /** Throws drops off the body's edge while it moves fast. */
@@ -946,8 +1019,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         drops.clear();
         for (const edge of edges) edge.rest();
         sheet.visible = false;
-        title.mesh.visible = false;
-        lead.mesh.visible = false;
+        lettering.visible = false;
         stage.renderer.render(scene, camera);
         setActive(false);
         letGo();
@@ -969,7 +1041,8 @@ export async function create(stage: Stage): Promise<SceneInstance> {
           edgeTravel(1, span, leadsFor(true)),
         );
         if (carries) left = drop > 0 ? 1 - carriedBy(travel, way) : 0;
-        lead.gone.value = dissolvedBy(travel, way);
+        // (Not where the page has the words itself: there they are taken home too.)
+        lead.gone.value = wordsStay ? 0 : dissolvedBy(travel, way);
       }
       if (stale) read();
       // The page lays the heading out so (wash.css), and the canvas draws it so.
@@ -1019,15 +1092,13 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       // The heading is drawn as the page lays it out: what was read in its own place,
       // moved down.
       const at = drawnAt(pivot, now, turned);
-      for (const { mesh } of [title, lead]) {
-        mesh.rotation.z = turned ? Math.PI / 2 : 0;
-        mesh.position.set(at.x, at.y, 0);
-      }
+      lettering.rotation.z = turned ? Math.PI / 2 : 0;
+      lettering.position.set(at.x, at.y, 0);
       materials.turn.value = turned ? 1 : 0;
       materials.lift.value.set(at.x, at.y);
       sheet.visible = true;
-      title.mesh.visible = title.has;
-      lead.mesh.visible = lead.has && lead.gone.value < 1;
+      lettering.visible = title.has;
+      materials.leadShown.value = lead.has && lead.gone.value < 1 ? 1 : 0;
       stage.renderer.render(scene, camera);
       setActive(true);
       // Covered and waiting, nothing moves; otherwise the edge is alive.
@@ -1044,9 +1115,12 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       delete root.dataset.washRunway;
       sheetGeometry.dispose();
       materials.sheet.dispose();
+      lettering.geometry.dispose();
+      materials.lettering.dispose();
       title.dispose();
       lead.dispose();
       texture.dispose();
+      hand?.texture.dispose();
     },
   };
 }

@@ -1,6 +1,6 @@
 /**
  * The shaders that draw the wash between two pages: one TSL material for the wash
- * itself and one each for the title it carries and the words before that (liquid.ts), on
+ * itself and one for the title it carries with the words before that (liquid.ts), on
  * WebGPU and WebGL 2 alike.
  *
  * The wash is three layers with one edge each: two thin films and, behind them, the
@@ -96,14 +96,14 @@ function melt(a: Node<'float'>, b: Node<'float'>, over: number): Node<'float'> {
  * @param points How many points each layer's edge has (see edge.ts).
  * @param pools The title, and the words before it, as pictures the shader can treat as a
  *   liquid.
- * @param stem Half the thickness of the title's strokes, in ems.
+ * @param stems Half the thickness of the strokes of each, in its own ems.
  */
 export function createWashMaterials(
   look: WashLook,
   points: number,
   letterLook: LetterLook,
   pools: { title: Pool; lead: Pool },
-  stem: number,
+  stems: { title: number; lead: number },
 ) {
   /** The window, in CSS pixels, and the device pixels in one of them. */
   const size = uniform(new Vector2(1, 1));
@@ -292,43 +292,51 @@ export function createWashMaterials(
   // The title, there only where the body is. As the wash comes in it is a liquid near
   // the body's edge and sets into type behind it; as the wash leaves, it meets the
   // page's own heading where the edge has passed: there it has to be plain letters.
-  // The words before it are drawn the same way, in a size of their own. The page has
-  // none for them to meet: they dissolve.
+  // The words before it, in the owner's hand, are drawn with it, from a picture and in
+  // ems of their own. Where they cross a letter neither is drawn, and the wash shows:
+  // one colour on the other, they would be lost in it. The page has none for them to
+  // meet (but one, see index.ts): they dissolve.
   const place = varying(positionGeometry.xy);
   // (A turned heading runs down the window: a quarter clockwise, where y runs down.)
   const titleAt = varying(
     mix(positionGeometry.xy, vec2(positionGeometry.y.negate(), positionGeometry.x), turn).add(lift),
   );
-  function typeOf(pool: Pool) {
+  /** One lettering, as the shader is told about it. */
+  const typeOf = (pool: Pool, stem: number) => ({
+    pool,
+    stem,
     /** CSS pixels per em, and how much heavier the browser paints the letters, in ems a side. */
-    const em = uniform(1);
-    const grow = uniform(0);
+    em: uniform(1),
+    grow: uniform(0),
     /** They have set this far behind the edge, in CSS pixels. */
-    const setting = uniform(200);
+    setting: uniform(200),
     /** How far they have dissolved since: 0…1. Always 0 for the title. */
-    const gone = uniform(0);
-    const material = new MeshBasicNodeMaterial({
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-      side: DoubleSide,
-    });
-    material.fragmentNode = drawTitle(pool, { em, grow, setting, gone });
-    return { material, pool, em, grow, setting, gone };
-  }
-  const drawTitle = (
-    pool: Pool,
-    { em, grow, setting, gone }: Record<'em' | 'grow' | 'setting' | 'gone', Node<'float'>>,
-  ) =>
-    Fn(() => {
-      const depth = depthOf(wayOf(titleAt), 2).toVar();
+    gone: uniform(0),
+  });
+  const title = typeOf(pools.title, stems.title);
+  const lead = typeOf(pools.lead, stems.lead);
+  /** There are words before the title (1) or not (0), within this much of what is drawn. */
+  const leadShown = uniform(0);
+  const leadWithin = uniform(new Vector4(0, 0, 0, 0));
+
+  /**
+   * How much of a pixel one lettering covers at this place, and how dark its wet edge is
+   * there. For a shader function: the work is done only `where` asked, and the slopes are
+   * taken outside of that, where every pixel takes them.
+   */
+  function coverOf(
+    { pool, stem, em, grow, setting, gone }: ReturnType<typeof typeOf>,
+    depth: Node<'float'>,
+    where?: Node<'bool'>,
+  ) {
+    const inside = float(-1).toVar();
+    const dry = float(1).toVar();
+    const work = () => {
       // How far the letters have set goes by the plain edge, whatever the ink's front does:
       // the paper's pattern would tear them.
       const set = max(clamp(depth.div(setting), 0, 1), leaving)
         .mul(oneMinus(gone))
         .toVar();
-      const inside = float(0).toVar();
-      const dry = float(1).toVar();
       // Most of the picture is no letter, or one that has set: the work is done only where
       // it shows, for the graphics cards that feel it.
       If(set.lessThan(1), () => {
@@ -349,29 +357,61 @@ export function createWashMaterials(
         inside.assign(pool.outline(place).sharp);
       });
       inside.addAssign(grow);
-      // Set, an edge is one device pixel wide by the size of the type; wet, by how fast the
-      // shape falls off there. (Never over more than a few pixels: where the shape jumps,
-      // that is no edge.)
-      const one = float(1).div(em.mul(ratio));
-      const pixel = mix(clamp(fwidth(inside), 1e-5, one.mul(8)), one, dry);
-      const alpha = clamp(inside.div(pixel).add(0.5), 0, 1).toVar();
-      If(alpha.greaterThan(0), () => {
-        if (!ink) {
-          alpha.mulAssign(cover(depth));
-          return;
-        }
-        // Under ink the letters are there where its own front has passed, and surface in it:
-        // only once the pigment has closed over them some way.
-        const under = ink.under(titleAt, depth, stillAt(titleAt));
-        alpha.mulAssign(under.cover.mul(max(smoothstep(0, SURFACE, under.depth), leaving)));
-      });
-      return vec4(mix(letters, lettersDense, rimOf(inside, dry)), alpha);
-    })();
+    };
+    if (where) If(where, work);
+    else work();
+    // Set, an edge is one device pixel wide by the size of the type; wet, by how fast the
+    // shape falls off there. (Never over more than a few pixels: where the shape jumps,
+    // that is no edge.)
+    const one = float(1).div(em.mul(ratio));
+    const pixel = mix(clamp(fwidth(inside), 1e-5, one.mul(8)), one, dry);
+    return { alpha: clamp(inside.div(pixel).add(0.5), 0, 1), rim: rimOf(inside, dry) };
+  }
+
+  const lettering = new MeshBasicNodeMaterial({
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    side: DoubleSide,
+  });
+  lettering.fragmentNode = Fn(() => {
+    const depth = depthOf(wayOf(titleAt), 2).toVar();
+    const letter = coverOf(title, depth);
+    const word = coverOf(
+      lead,
+      depth,
+      leadShown
+        .greaterThan(0.5)
+        .and(place.x.greaterThan(leadWithin.x))
+        .and(place.y.greaterThan(leadWithin.y))
+        .and(place.x.lessThan(leadWithin.z))
+        .and(place.y.lessThan(leadWithin.w)),
+    );
+    // One or the other, never both: where the words cross a letter, each is cut out of
+    // the other.
+    const either = letter.alpha.add(word.alpha);
+    const alpha = either.sub(letter.alpha.mul(word.alpha).mul(2)).toVar();
+    const rim = letter.rim.mul(letter.alpha).add(word.rim.mul(word.alpha)).div(max(either, 1e-4));
+    If(alpha.greaterThan(0), () => {
+      if (!ink) {
+        alpha.mulAssign(cover(depth));
+        return;
+      }
+      // Under ink the letters are there where its own front has passed, and surface in it:
+      // only once the pigment has closed over them some way.
+      const under = ink.under(titleAt, depth, stillAt(titleAt));
+      alpha.mulAssign(under.cover.mul(max(smoothstep(0, SURFACE, under.depth), leaving)));
+    });
+    return vec4(mix(letters, lettersDense, rim), alpha);
+  })();
 
   return {
     sheet,
-    title: typeOf(pools.title),
-    lead: typeOf(pools.lead),
+    lettering,
+    title,
+    lead,
+    leadShown,
+    leadWithin,
     size,
     ratio,
     colour,

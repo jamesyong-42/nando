@@ -29,6 +29,7 @@
     "media:catalog": "node scripts/media.ts --write",
     "media:check": "node scripts/media.ts",
     "font:atlas": "node scripts/font-atlas.ts",
+    "hand:atlas": "node scripts/hand-atlas.ts",
     "verify": "pnpm lint && pnpm format:check && pnpm check && pnpm test && pnpm build && pnpm check:bundle && pnpm test:e2e"
   },
   "dependencies": {

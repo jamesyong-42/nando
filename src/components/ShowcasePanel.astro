@@ -7,6 +7,7 @@ import { corners } from '../lib/corners';
 import { imageInfo } from '../lib/images';
 import { desktopCqw, frameStyle, phoneCqw, phoneFrameStyle } from '../lib/layout';
 import type { Panel } from '../lib/portfolio';
+import { isHandInPlace } from '../lib/wash-lead';
 import Artwork from './Artwork.astro';
 import Clip from './Clip.astro';
 import PlayerControls from './PlayerControls.astro';
@@ -87,6 +88,7 @@ const style = {
   data-card={card}
   data-lean={lean}
   data-rise={rise || undefined}
+  data-wash-hand={isHandInPlace(panel) ? '' : undefined}
 >
   <div class="panel-content">
     {panel.type === 'copy' && (
