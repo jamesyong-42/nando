@@ -14,17 +14,21 @@ import { STAND_IN_VIDEO } from './stand-in-video';
  *   back for a moment that depends on what loads. Its own tests use `{ gate: true }`.
  * - The gallery stands in its file's order (src/scripts/lib/deal.ts): a visit deals its
  *   cards by chance. The deal's own tests use `{ deal: true }`.
+ * - A case study's pictures stand where they are set as they come in, without the rise
+ *   (src/scripts/rise.ts): it moves them by the clock. Its own tests use `{ rise: true }`.
  */
 export const test = base.extend<{
   errors: string[];
   cue: boolean;
   gate: boolean;
   deal: boolean;
+  rise: boolean;
 }>({
   cue: [false, { option: true }],
   gate: [false, { option: true }],
   deal: [false, { option: true }],
-  page: async ({ page, cue, gate, deal }, use) => {
+  rise: [false, { option: true }],
+  page: async ({ page, cue, gate, deal, rise }, use) => {
     await page.route(/\.(mp4|webm)(\?|$)/, (route) => route.abort());
     await page.route(/vimeo\.com/, (route) => route.abort());
     // The effects as they were designed, whatever strengths the site is set to
@@ -63,6 +67,15 @@ export const test = base.extend<{
           sessionStorage.setItem('deal', 'off');
         } catch {
           // A page without storage is not dealt either.
+        }
+      });
+    }
+    if (!rise) {
+      await page.addInitScript(() => {
+        try {
+          sessionStorage.setItem('rise', 'off');
+        } catch {
+          // A page without storage has nothing that rises either.
         }
       });
     }

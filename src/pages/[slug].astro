@@ -13,6 +13,7 @@ import {
   phoneHeadingStyle,
   phoneTop,
 } from '../lib/layout';
+import { GENTLE, travelOf } from '../lib/panel-effects';
 import { headingLines, projectLink, projectsInOrder, type Project } from '../lib/portfolio';
 
 export async function getStaticPaths() {
@@ -35,18 +36,19 @@ const phoneHeading = phoneLayout?.heading;
 // the fold, wherever the original has its first thing (`--phone-shift` in case-study.css).
 const phoneLead = phoneLayout
   ? Math.min(
-      ...panels.flatMap((panel) =>
-        panel.phoneFrame && !panel.desktopOnly
-          ? [
-              // (As it stands before its travel with the scroll starts.)
-              phoneTop(
-                panel.phoneFrame,
-                (panel.phoneAngle ?? 0) + (panel.phoneMotion?.fromRotate ?? 0),
-                (panel.phoneMotion?.fromScale ?? 100) / 100,
-              ),
-            ]
-          : [],
-      ),
+      ...panels.flatMap((panel) => {
+        if (!panel.phoneFrame || panel.desktopOnly) return [];
+        // (As it stands before its travel with the scroll starts.)
+        const travel = travelOf(panel, 'phone');
+        const from = travel === GENTLE ? undefined : travel;
+        return [
+          phoneTop(
+            panel.phoneFrame,
+            (panel.phoneAngle ?? 0) + (from?.fromRotate ?? 0),
+            (from?.fromScale ?? 100) / 100,
+          ),
+        ];
+      }),
       ...(awards ? (phoneLayout.marquee ?? []) : []),
       ...(phoneLayout.rules ?? []).map(([, top]) => top),
       ...(phoneLayout.blocks ?? []).map((block) => block.frame[1]),

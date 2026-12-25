@@ -180,8 +180,18 @@ export function newCopy(x: number, y: number): PanelDoc {
   return { type: 'copy', paragraphs: ['Text'], frame: [x, y, 480, 40], layer: 1 };
 }
 
+/** What a picture or a video added here has: the original's have travels of their own. */
+const ADDED = { parallax: true } as const;
+
 export function newImage(src: string, box: Box): PanelDoc {
-  return { type: 'image', src, alt: '', frame: [box[0], box[1], box[2], box[3]], layer: 1 };
+  return {
+    type: 'image',
+    src,
+    alt: '',
+    frame: [box[0], box[1], box[2], box[3]],
+    layer: 1,
+    ...ADDED,
+  };
 }
 
 export function newClip(src: string, poster: string | undefined, box: Box): PanelDoc {
@@ -195,6 +205,7 @@ export function newClip(src: string, poster: string | undefined, box: Box): Pane
     muted: true,
     frame: [box[0], box[1], box[2], box[3]],
     layer: 1,
+    ...ADDED,
   };
 }
 
@@ -215,7 +226,24 @@ export function newFilm(
     ...(from.src ? { autoplay: true, loop: true } : {}),
     frame: [box[0], box[1], box[2], box[3]],
     layer: 1,
+    ...ADDED,
   };
+}
+
+/**
+ * What an effect's switch (`parallax`, `tilt`, `rise`) has to say for a panel to show it,
+ * or not to: nothing where the panel does so by itself, so that a switch turned there and
+ * back leaves the file as it was.
+ *
+ * @param shows Whether a panel shows the effect (src/lib/panel-effects.ts).
+ */
+export function switched(
+  item: PanelDoc,
+  key: 'parallax' | 'tilt' | 'rise',
+  on: boolean,
+  shows: (item: PanelDoc) => boolean,
+): boolean | undefined {
+  return shows(withKey(item, key, undefined)) === on ? undefined : on;
 }
 
 /** What every kind of panel has: where it is, and on which screens. */
@@ -232,6 +260,9 @@ const PLACE = [
   'motion',
   'phoneMotion',
   'phonePan',
+  'parallax',
+  'tilt',
+  'rise',
 ] as const;
 
 /**
@@ -294,6 +325,7 @@ export function newSlides(images: readonly string[], box: Box): PanelDoc {
     interval: 3,
     frame: [box[0], box[1], box[2], box[3]],
     layer: 1,
+    ...ADDED,
   };
 }
 

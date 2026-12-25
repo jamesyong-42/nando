@@ -397,6 +397,17 @@ textarea {
   align-items: center;
   gap: 8px;
 }
+/* A switch with a line under it that says what it does. */
+.switch {
+  display: grid;
+  gap: 2px;
+}
+.switch .hint {
+  padding-left: 28px;
+}
+.check:has(:disabled) {
+  color: var(--dim);
+}
 
 .floaters {
   position: fixed;

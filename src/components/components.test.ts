@@ -163,14 +163,61 @@ describe('ShowcasePanel cards', () => {
     expect(html).not.toContain('clip-toggle');
   });
 
-  it('leaves a cut-out and a drawing as the page sets them', async () => {
+  it('lets a cut-out and a drawing lean whole, without a canvas', async () => {
     for (const src of [
       '/media/projects/haiermien/images/mushroom-hat-characters.webp',
       '/media/projects/bmwmseries/images/launch-art.svg',
     ]) {
       const html = await render({ ...picture, src });
       expect(html).not.toContain('data-card');
-      expect(html).not.toContain('card-frame');
+      expect(html).toContain('data-lean="whole"');
+      expect(html).toContain('class="card-frame"');
     }
+  });
+
+  it('frames an animation, for it to lean in as its neighbours do', async () => {
+    const html = await render({ ...picture, src: '/media/projects/a/images/turn.gif' });
+    expect(html).not.toContain('data-card');
+    expect(html).toContain('data-lean="frame"');
+    expect(html).toMatch(/<div class="card-frame"[^>]*>\s*<picture/);
+  });
+});
+
+describe('ShowcasePanel effects', () => {
+  const picture = {
+    frame: [18, 1080, 484, 275],
+    layer: 5,
+    type: 'image',
+    src: '/media/projects/bmwmseries/images/orange-1m.webp',
+    alt: 'An orange BMW 1M.',
+  } satisfies Panel;
+  const render = (panel: Panel) =>
+    container.renderToString(ShowcasePanel, { props: { index: 1, panel } });
+
+  it('a panel that says nothing leans and rises, and stands still in the scroll', async () => {
+    const html = await render(picture);
+    expect(html).toContain('data-lean="frame"');
+    expect(html).toContain('data-rise="desktop phone"');
+    expect(html).not.toContain('data-desk-motion');
+  });
+
+  it('each switch takes its effect away', async () => {
+    const html = await render({
+      ...picture,
+      motion: { y: -100 },
+      phoneMotion: { y: -100 },
+      parallax: false,
+      tilt: false,
+      rise: false,
+    });
+    // It is still a card: a canvas flexes it with the scroll.
+    expect(html).toContain('data-card="framed"');
+    expect(html).not.toMatch(/data-(lean|rise|desk-motion|phone-motion)/);
+  });
+
+  it('gives the gentle travel to one that is given the parallax and has none', async () => {
+    const html = await render({ ...picture, phoneMotion: { y: -20 }, parallax: true });
+    expect(html).toContain('data-desk-motion="gentle"');
+    expect(html).toMatch(/data-phone-motion="[^"]*-20/);
   });
 });

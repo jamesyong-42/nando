@@ -3,10 +3,12 @@
  * selected. It keeps nothing of its own: every field reads the document and changes it
  * through the editor (app.ts).
  */
+import { cannotLean, leanOf, rises, travelOf } from '../../src/lib/panel-effects.ts';
 import {
   heightOf,
   phoneCanvas,
   placeable,
+  switched,
   withField,
   withKey,
   withFrame,
@@ -505,6 +507,74 @@ export function createSide(app: App) {
             textContent:
               'Empty: a picture has 2, anything else none, and nothing as wide as the page is rounded. A number rounds it whatever its width; on phones nothing as wide as the screen is rounded.',
           }),
+        ]),
+      );
+    }
+
+    // What the panel really does on the layout that is being edited.
+    if (first.type !== 'copy') {
+      const effect = (
+        label: string,
+        key: 'parallax' | 'tilt' | 'rise',
+        shows: (panel: PanelDoc) => boolean,
+        about: (panel: PanelDoc) => string,
+        possible: (panel: PanelDoc) => boolean = () => true,
+      ) => {
+        const box = check(
+          label,
+          () => {
+            const current = item();
+            return current !== undefined && shows(current);
+          },
+          (on) => {
+            const current = item();
+            if (current) set(key, switched(current, key, on, shows));
+          },
+        );
+        const input = box.querySelector('input');
+        const hint = h('p', { class: 'hint' });
+        syncs.push(() => {
+          const current = item();
+          if (!current) return;
+          hint.textContent = about(current);
+          if (input) input.disabled = !possible(current);
+        });
+        return h('div', { class: 'switch' }, [box, hint]);
+      };
+      const cannot = {
+        copy: '',
+        controls: 'Not here: its controls have to hold still under the pointer.',
+        sides: 'Not here: it runs off the sides of the page, and they would show.',
+        phone: 'Not here: only phones show it, and they have no pointer.',
+      };
+      const canvas = app.space;
+      sections.push(
+        group('How it moves', [
+          effect(
+            'Parallax',
+            'parallax',
+            (panel) => travelOf(panel, canvas) !== undefined,
+            () => 'It travels a little on its own as the page scrolls.',
+          ),
+          effect(
+            '3D plane',
+            'tilt',
+            (panel) => leanOf(panel) !== undefined,
+            (panel) => {
+              const reason = cannotLean(panel);
+              return reason ? cannot[reason] : 'It leans away under the pointer.';
+            },
+            (panel) => cannotLean(panel) === undefined,
+          ),
+          effect(
+            'Rise',
+            'rise',
+            (panel) => rises(panel, canvas),
+            (panel) =>
+              panel.type !== 'copy' && panel.rise === undefined && !rises(panel, canvas)
+                ? 'It comes up 10 px as it appears. Off here, as its parallax already brings it in.'
+                : 'It comes up 10 px as it appears on the screen.',
+          ),
         ]),
       );
     }
