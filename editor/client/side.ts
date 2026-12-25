@@ -539,7 +539,7 @@ export function createSide(app: App) {
           hint.textContent = about(current);
           if (input) input.disabled = !possible(current);
         });
-        return h('div', { class: 'effect' }, [box, hint]);
+        return h('div', { class: 'switch' }, [box, hint]);
       };
       const cannot = {
         copy: '',

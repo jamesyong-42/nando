@@ -369,12 +369,12 @@ textarea {
   gap: 8px;
 }
 /* A switch with a line under it that says what it does. */
-.effect {
+.switch {
   display: grid;
   gap: 2px;
 }
-.effect .hint {
-  padding-left: 21px;
+.switch .hint {
+  padding-left: 28px;
 }
 .check:has(:disabled) {
   color: var(--dim);

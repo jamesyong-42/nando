@@ -177,6 +177,7 @@ describe('films', () => {
       frame: [0, 0, 640, 360],
       layer: 7,
       phoneOrder: 3,
+      parallax: true,
     });
     expect(converted(film, '/media/projects/p/videos/clips/a.mp4')).toEqual(clip);
     expect(project.safeParse(addPanel(newProject('A Page', 1), film).doc).success).toBe(true);

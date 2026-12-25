@@ -118,6 +118,10 @@ Each case study has a URL derived from its filename. `order` sets previous/next 
 - **`blocks`** are plain blocks of colour behind the panels of the desktop canvas (`frame`, `color`, `layer`), as `phoneLayout.blocks` are on a phone's.
 - **Rounded corners:** a picture has the original's, two canvas units on either canvas; a panel's `radius` says otherwise (a film's 10, or 0 to take a picture's off). Nothing as wide as its canvas is rounded, nor a drawing or a cut-out (`corners()` in `src/lib/corners.ts`).
 - **`motion`** moves a panel as the page scrolls, as `phoneMotion` does on a phone canvas and by the same sums (below). With reduced motion a panel stands where it was set.
+- **Three switches** on every picture and video, in the editor under "How it moves" (`src/lib/panel-effects.ts` says what a panel does that has none of them in its file):
+  - `parallax`: `false` stands a panel at its frame, on both canvases, and leaves its `motion` and `phoneMotion` in the file; `true` gives one without a travel a gentle one (`gentleShift`): in its set place in the middle of the window, up to 12 units below it as it comes in and above it as it leaves (5 on phones). Pictures and videos added in the editor have it.
+  - `tilt`: `false` stops the lean under the pointer. Films, clips with sound, slideshows and the sequence never lean, for their controls have to hold still, nor does what runs off the sides of the page.
+  - `rise`: a panel comes up by about 10 pixels as it enters the window (6 units; 8 on phones), once, in the time and with the ease of a letter that rises into its line (`src/scripts/rise.ts`). Panels that come in together follow one another as lines of text do. A panel whose travel is an arrival already (it grows, turns, fades, slides in or hangs back) does not, unless it says `true`. `?rise=off` turns it off for the tab.
 
 **On phones** every case study has a layout of its own on a 320-unit canvas (`phoneLayout`), panel for panel the original's phone version: a rotated heading, pictures from edge to edge or wider than the window, a film on its side.
 
@@ -336,7 +340,7 @@ To change the default, edit `DEFAULT_CARD_EFFECTS` in `src/scripts/lib/card-effe
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | A picture or silent loop that stands on the page (`framed`) | Flexes with the scroll, is dragged by the pointer, and leans under it with light      |
 | One that runs off the sides of the page (`bleed`)           | Flexes and is dragged, but does not lean: its sides would come away from the window's |
-| A cut-out, a drawing (SVG) or an animation (GIF)            | Left to the page: it is not a rectangle of picture that a canvas could redraw         |
+| A cut-out, a drawing (SVG) or an animation (GIF)            | Leans, without light: it is not a rectangle of picture that a canvas could redraw     |
 | A film, a loop with sound, a slideshow or the sequence      | Left to the page: it has controls of its own                                          |
 
 - **No inner parallax here.** It enlarges the media by half to have room to drift, which would crop the work; the case studies keep Readymag's own parallax (`motion` in the project file).
