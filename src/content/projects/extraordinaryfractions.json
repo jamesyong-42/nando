@@ -107,7 +107,7 @@
       "loop": true,
       "src": "/media/projects/extraordinaryfractions/videos/films/extraordinary-fractions-wading.mp4",
       "duration": 82,
-      "phoneFrame": [-121.93, 1590.25, 564, 321.5],
+      "phoneFrame": [-121.9, 1510.3, 564, 321.5],
       "phoneLayer": 9,
       "phoneAngle": 90,
       "phoneOrder": 2,
@@ -186,7 +186,7 @@
       ],
       "frame": [522, 1196, 480, 97],
       "layer": 15,
-      "phoneFrame": [20, 2198, 280, 465],
+      "phoneFrame": [20, 2028, 280, 465],
       "phoneParagraphs": [
         "Long-form series showcasing\nFord Everest's best features happening in a fraction of time.\n\nWe dive into the tech working behind the scenes during an emergency brake, climbing tough terrain, and crossing a river."
       ],

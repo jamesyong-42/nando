@@ -74,7 +74,7 @@
         "speed": 0.1
       },
       "phoneOrder": 3,
-      "phoneFrame": [20, 1405, 280, 350],
+      "phoneFrame": [20, 1405, 280, 420],
       "phoneLayer": 12,
       "phoneMotion": {
         "y": -20,
@@ -109,7 +109,7 @@
         "speed": 0.1
       },
       "phoneOrder": 5,
-      "phoneFrame": [20, 2192, 280, 350],
+      "phoneFrame": [20, 2122, 280, 420],
       "phoneLayer": 13,
       "phoneMotion": {
         "y": -20,
@@ -149,7 +149,7 @@
         "speed": 0.1
       },
       "phoneOrder": 7,
-      "phoneFrame": [20, 3091, 280, 350],
+      "phoneFrame": [20, 3091, 280, 420],
       "phoneLayer": 14,
       "phoneMotion": {
         "y": -20,

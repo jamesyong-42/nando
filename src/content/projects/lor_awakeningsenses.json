@@ -67,8 +67,9 @@
       "frame": [-3, 1860, 1032, 660],
       "layer": 14,
       "phoneOrder": 4,
-      "phoneFrame": [0, 2085, 320, 574],
-      "phoneLayer": 14
+      "phoneFrame": [0, 1985, 320, 693],
+      "phoneLayer": 14,
+      "parallax": true
     },
     {
       "type": "image",
@@ -81,7 +82,7 @@
         "speed": 0.8
       },
       "phoneOrder": 5,
-      "phoneFrame": [20, 2155, 280, 433],
+      "phoneFrame": [20, 2099, 280, 433],
       "phoneLayer": 15,
       "phoneCrop": [0.081, 0, 99.919, 99.948],
       "phoneMotion": {
@@ -92,7 +93,7 @@
     }
   ],
   "phoneLayout": {
-    "height": 2659,
+    "height": 2718,
     "heading": {
       "frame": [-89, 268, 502, 120],
       "ink": [77, 432],

@@ -18,8 +18,8 @@
         "speed": 0.1
       },
       "phoneOrder": 1,
-      "phoneCrop": [0, 22.481, 100, 99.814],
-      "phoneFrame": [0, 599, 300, 328],
+      "phoneCrop": [3.284, -0.001, 93.431, 100.001],
+      "phoneFrame": [-46, 486, 376, 441],
       "phoneLayer": 10,
       "phoneMotion": {
         "y": 80,
@@ -127,7 +127,7 @@
     }
   ],
   "phoneLayout": {
-    "height": 3496,
+    "height": 3533,
     "heading": {
       "frame": [-89, 268, 502, 120],
       "ink": [77, 447],

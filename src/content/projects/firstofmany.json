@@ -108,7 +108,7 @@
         "fromScale": 110,
         "speed": 0.3
       },
-      "phoneFrame": [16, 2269, 288, 162],
+      "phoneFrame": [-134, 2274, 553, 344],
       "phoneMotion": {
         "fromScale": 110,
         "speed": 0.3
@@ -116,7 +116,7 @@
     }
   ],
   "phoneLayout": {
-    "height": 2471,
+    "height": 2658,
     "heading": {
       "frame": [-89, 268, 502, 120],
       "ink": [77, 447],

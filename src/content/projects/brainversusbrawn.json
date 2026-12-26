@@ -31,7 +31,7 @@
         "y": -120,
         "speed": 0.2
       },
-      "phoneFrame": [0, 1017, 320, 614],
+      "phoneFrame": [10, 995, 300, 575],
       "phoneLayer": 4,
       "phoneMotion": {
         "y": -120,
@@ -52,7 +52,7 @@
         "y": 60,
         "speed": 0.2
       },
-      "phoneFrame": [20, 1731, 280, 341],
+      "phoneFrame": [20, 1771, 280, 341],
       "phoneLayer": 3,
       "phoneOrder": 3
     },
@@ -80,13 +80,13 @@
       "poster": "/media/projects/brainversusbrawn/posters/castrol-loop.webp",
       "frame": [-5, 1967, 1035, 243],
       "layer": 6,
-      "phoneFrame": [0, 2278, 320, 150],
+      "phoneFrame": [0, 2173, 320, 215],
       "phoneLayer": 6,
       "phoneOrder": 4
     }
   ],
   "phoneLayout": {
-    "height": 2431,
+    "height": 2468,
     "heading": {
       "frame": [-89, 268, 502, 180],
       "ink": [107, 481],

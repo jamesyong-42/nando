@@ -7,16 +7,6 @@
   "height": 2641,
   "panels": [
     {
-      "type": "image",
-      "src": "/media/projects/wonderful-mixes/images/this-is.svg",
-      "alt": "Handwritten “this is”",
-      "frame": [155, 117, 94, 43],
-      "layer": 10,
-      "phoneFrame": [0, 908, 94, 43],
-      "phoneLayer": 10,
-      "phoneOrder": 1
-    },
-    {
       "type": "film",
       "vimeo": "1249392327",
       "label": "Jacobs Wonderful Mixes",
@@ -28,7 +18,7 @@
       "src": "/media/projects/wonderful-mixes/videos/films/jacobs-wonderful-mixes.mp4",
       "duration": 20,
       "sourceUrl": "https://vimeo.com/1249392327",
-      "phoneFrame": [-122.9, 1814.9, 566, 322.2],
+      "phoneFrame": [-122.9, 1612.9, 566, 322.2],
       "phoneLayer": 5,
       "phoneAngle": 90,
       "phoneOrder": 2
@@ -36,7 +26,7 @@
     {
       "type": "copy",
       "paragraphs": [
-        "Rolled out across multiple markets, this campaign turned universal generational debates on social media into a relatable cross-border joke, proving that no matter your age or country, everyone agrees on the perfect 3-in-1 mix."
+        "Rolled out across multiple markets, this campaign turned universal generational debates on social media into a relatable cross-border joke, proving that no matter your age or country, *everyone agrees on the perfect 3-in-1 mix.*"
       ],
       "leading": 1.533,
       "frame": [522, 1190, 487, 368],
@@ -45,7 +35,7 @@
         "y": 60,
         "speed": 0.2
       },
-      "phoneFrame": [20, 2218, 280, 434],
+      "phoneFrame": [20, 2178, 280, 434],
       "phoneLayer": 3,
       "phoneOrder": 3
     },
@@ -70,14 +60,14 @@
       "crop": [0, 0.6, 100, 98.801],
       "frame": [-9.5, 1843, 1043, 687.6],
       "layer": 6,
-      "phoneFrame": [0, 3210, 300, 197],
+      "phoneFrame": [-72, 2755, 502, 350],
       "phoneLayer": 6,
-      "phoneCrop": [0, 0.75, 100, 98.426],
+      "phoneCrop": [2.191, 0, 95.619, 100],
       "phoneOrder": 4
     }
   ],
   "draggableCategory": true,
   "phoneLayout": {
-    "height": 3487
+    "height": 3175
   }
 }

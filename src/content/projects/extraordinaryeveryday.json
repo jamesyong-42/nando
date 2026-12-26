@@ -99,7 +99,7 @@
       "loop": true,
       "src": "/media/projects/extraordinaryeveryday/videos/films/ford-everest-moonroof.mp4",
       "duration": 15,
-      "phoneFrame": [-122, 2703, 565, 324],
+      "phoneFrame": [-122, 2688, 565, 324],
       "phoneLayer": 6,
       "phoneAngle": 90,
       "phoneOrder": 6
@@ -132,7 +132,7 @@
       "src": "/media/projects/extraordinaryeveryday/videos/films/ford-everest-autopark.mp4",
       "duration": 15,
       "sourceUrl": "https://vimeo.com/318187398",
-      "phoneFrame": [20, 3471, 280, 161],
+      "phoneFrame": [20, 3471, 280, 158],
       "phoneLayer": 8,
       "phoneOrder": 9
     },

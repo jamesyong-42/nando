@@ -9,14 +9,16 @@
       "alt": "",
       "frame": [198, 1359, 628, 791],
       "layer": 1,
-      "radius": 5
+      "radius": 5,
+      "phoneOrder": 1
     },
     {
       "type": "image",
       "src": "/media/projects/learning-links/images/computer-02.png",
       "alt": "",
       "frame": [290, 851, 444, 538],
-      "layer": 2
+      "layer": 2,
+      "phoneOrder": 2
     },
     {
       "type": "film",
@@ -28,7 +30,8 @@
       "loop": true,
       "frame": [251.5, 2075, 520, 351],
       "layer": 3,
-      "radius": 20
+      "radius": 20,
+      "phoneOrder": 3
     },
     {
       "type": "copy",
@@ -36,7 +39,8 @@
         "Reading For Life and Counting For Life are Australian award-nominated educational initiatives of a nonprofit charity that supports children with learning difficulties."
       ],
       "frame": [15, 459, 990, 97],
-      "layer": 4
+      "layer": 4,
+      "phoneOrder": 4
     },
     {
       "type": "copy",
@@ -44,7 +48,8 @@
         "The project pioneered educational online games with real-time tutors who impersonate characters to help connect with the kids."
       ],
       "frame": [15, 634, 990, 65],
-      "layer": 5
+      "layer": 5,
+      "phoneOrder": 5
     }
   ],
   "category": "Interactive",

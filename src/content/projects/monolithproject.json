@@ -88,7 +88,7 @@
         "speed": 0.3
       },
       "phoneOrder": 3,
-      "phoneFrame": [20, 1746, 280, 248],
+      "phoneFrame": [20, 1739, 280, 248],
       "phoneLayer": 10
     },
     {
@@ -117,7 +117,7 @@
       "frame": [519, 1440, 487, 365],
       "layer": 13,
       "phoneOrder": 5,
-      "phoneFrame": [0, 2402, 321, 200],
+      "phoneFrame": [0, 2334, 321, 200],
       "phoneLayer": 14,
       "radius": 5
     },
@@ -132,7 +132,7 @@
       "frame": [-5, 1920, 1034, 659],
       "layer": 15,
       "phoneOrder": 7,
-      "phoneFrame": [-411, 2964, 864, 574],
+      "phoneFrame": [-411, 2810, 864, 696],
       "phoneLayer": 16,
       "phonePan": {
         "x": 111,
@@ -150,7 +150,7 @@
       "frame": [15, 2700, 487, 365],
       "layer": 17,
       "phoneOrder": 6,
-      "phoneFrame": [0, 2681, 320, 200],
+      "phoneFrame": [0, 2570, 320, 200],
       "phoneLayer": 17,
       "radius": 5
     },
@@ -180,13 +180,13 @@
       "src": "/media/projects/monolithproject/videos/films/the-monolith-project.mp4",
       "duration": 142,
       "sourceUrl": "https://vimeo.com/1249439303",
-      "phoneFrame": [-129.68, 3834.68, 574, 324.65],
+      "phoneFrame": [-129.7, 3716.7, 574, 324.7],
       "phoneLayer": 9,
       "phoneAngle": 90
     }
   ],
   "phoneLayout": {
-    "height": 4285,
+    "height": 4194,
     "heading": {
       "frame": [-89, 268, 502, 120],
       "ink": [77, 419],

@@ -33,7 +33,7 @@
       "frame": [94, 1058, 288, 512],
       "layer": 13,
       "phoneOrder": 6,
-      "phoneFrame": [0, 3362, 320, 482],
+      "phoneFrame": [0, 3772, 320, 482],
       "phoneLayer": 13,
       "poster": "/media/projects/findyourwonderful/posters/jacobs-infeed-kitchen-9x16-sa-instant.webp",
       "radius": 5
@@ -66,7 +66,7 @@
       "frame": [-5, 1611.2, 1034, 534],
       "layer": 16,
       "phoneOrder": 3,
-      "phoneFrame": [-357, 1561.18, 1034, 534],
+      "phoneFrame": [-157, 1841.2, 1034, 534],
       "phoneLayer": 16
     },
     {
@@ -80,14 +80,14 @@
       "frame": [593, 2260, 339, 624],
       "layer": 15,
       "phoneOrder": 7,
-      "phoneFrame": [0, 3782, 320, 482],
+      "phoneFrame": [0, 4312, 320, 482],
       "phoneLayer": 15,
       "radius": 5
     },
     {
       "type": "copy",
       "paragraphs": [
-        "Launched first in South Africa, it leans into an upbeat relatable track and feel-good moments. From there, we scaled it globally with creators’ partnerships and organic storytelling around finding magic where you least expect it."
+        "Launched first in South Africa, *it leans into an upbeat relatable track and feel-good moments.*\n\nFrom there, we scaled it globally with creators’ partnerships and organic storytelling around finding magic where you least expect it."
       ],
       "leading": 1.533,
       "frame": [126, 2322.1, 335, 552],
@@ -97,7 +97,7 @@
         "speed": 0.2
       },
       "phoneOrder": 4,
-      "phoneFrame": [20, 1736, 280, 690],
+      "phoneFrame": [20, 2435, 280, 690],
       "phoneLayer": 12,
       "phoneLeading": 1.533
     },
@@ -109,7 +109,7 @@
       "frame": [-5, 3002, 1034, 534],
       "layer": 14,
       "phoneOrder": 5,
-      "phoneFrame": [-357, 3002, 1034, 534],
+      "phoneFrame": [-397, 3182, 1034, 534],
       "phoneLayer": 14
     },
     {
@@ -122,7 +122,7 @@
       "loop": true,
       "frame": [141, 3637, 314, 558],
       "layer": 17,
-      "phoneFrame": [16, 4288, 288, 512],
+      "phoneFrame": [16, 4868, 240, 427],
       "radius": 5
     },
     {
@@ -133,14 +133,14 @@
       "loop": true,
       "frame": [605.5, 3725, 314, 558],
       "layer": 18,
-      "phoneFrame": [16, 4824, 288, 512],
+      "phoneFrame": [55, 5328, 245, 436],
       "src": "/media/projects/findyourwonderful/videos/films/jacobs-stories-dog-9x16-eu-opt.mp4",
       "duration": 10,
       "radius": 5
     }
   ],
   "phoneLayout": {
-    "height": 5372,
+    "height": 5917,
     "heading": {
       "frame": [-89, 268, 502, 120],
       "ink": [77, 454],

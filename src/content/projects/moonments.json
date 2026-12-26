@@ -44,7 +44,7 @@
       "src": "/media/projects/moonments/videos/films/tencent-moonments.mp4",
       "duration": 116,
       "sourceUrl": "https://nandocorrea.com/wp-content/uploads/2020/03/Moonments_videocase.mp4",
-      "phoneFrame": [-125.62, 1014.51, 575, 319.98],
+      "phoneFrame": [-127.6, 1014.5, 575, 320],
       "phoneLayer": 3,
       "phoneAngle": 90
     },
@@ -273,7 +273,7 @@
       },
       "phoneOrder": 13,
       "phoneCrop": [19.531, 0.526, 31.615, 95.439],
-      "phoneFrame": [0, 4387, 320, 574],
+      "phoneFrame": [0, 4210, 320, 574],
       "phoneLayer": 10,
       "phoneMotion": {
         "y": -19,
@@ -300,13 +300,13 @@
         "speed": 0.3
       },
       "phoneOrder": 12,
-      "phoneFrame": [0, 3816, 320, 571],
+      "phoneFrame": [26, 3884, 268, 478],
       "phoneLayer": 11,
       "phoneMotion": {
         "y": 20,
         "speed": 0.3
       },
-      "radius": 5
+      "radius": 10
     },
     {
       "type": "clip",
@@ -325,7 +325,7 @@
     }
   ],
   "phoneLayout": {
-    "height": 4988,
+    "height": 4815,
     "heading": {
       "frame": [-89, 268, 502, 60],
       "ink": [47, 445],

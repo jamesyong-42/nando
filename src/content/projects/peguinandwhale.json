@@ -73,7 +73,8 @@
       "phoneOrder": 3,
       "phoneCrop": [21.51, 0, 31.25, 100],
       "phoneFrame": [0, 2077, 320, 576],
-      "phoneLayer": 52
+      "phoneLayer": 52,
+      "parallax": true
     }
   ],
   "draggableCategory": true,
