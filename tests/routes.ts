@@ -16,7 +16,9 @@ export const projectSlugs = readdirSync(projectDirectory)
 
 /** What browser tests read of a case study's file: the editor changes it at any time. */
 interface ProjectFile {
+  title: string;
   order: number;
+  awards?: string[];
   panels: { type: string; src?: string; radius?: number; frame: number[] }[];
 }
 export const projectFile = (slug: string) =>
@@ -35,6 +37,19 @@ export const pageRoutes = [
   ...projectSlugs.map((slug) => `/${slug}/`),
   '/contact/',
 ];
+
+/** The menu's link beside "Contact": the editor names it, points it and switches it off. */
+export function menuLink(): { label: string; shown: boolean; toWork: boolean } {
+  const file = new URL('../src/data/identity.json', import.meta.url);
+  const { work } = JSON.parse(readFileSync(file, 'utf8')) as {
+    work: { label: string; hidden?: boolean; page?: string };
+  };
+  return {
+    label: work.label,
+    shown: !work.hidden,
+    toWork: work.page === undefined || !projectSlugs.includes(work.page),
+  };
+}
 
 /** A file-system friendly name for a route, e.g. `/home/` → `home`. */
 export function routeName(route: string) {

@@ -1,6 +1,5 @@
 import type { Page } from '@playwright/test';
-import { isHandInPlace } from '../../src/lib/wash-lead';
-import { projectFile, projectSlugs } from '../routes';
+import { menuLink } from '../routes';
 import { expect, serveStandInImages, settleAnimations, test } from './fixtures';
 
 const strings = '[data-webgl-scene="intro-strings"]';
@@ -1016,7 +1015,7 @@ test.describe('the wash between pages', () => {
       expect(errors).toEqual([]);
     });
 
-    test('a tapped link opens its page under the wash, which brings the turned heading home', async ({
+    test('a tapped link opens its page under the wash, which brings its heading home', async ({
       page,
       errors,
     }) => {
@@ -1024,8 +1023,9 @@ test.describe('the wash between pages', () => {
       await page.addInitScript(() => {
         const opened: {
           covered: boolean;
-          down: number;
-          turned: boolean;
+          across: number;
+          top: number;
+          foot: number;
           words: number;
           lines: boolean;
         }[] = [];
@@ -1043,8 +1043,9 @@ test.describe('the wash between pages', () => {
             words: title.querySelector('.wash-lead')?.getBoundingClientRect().width ?? 0,
             lines: title.dataset.lines === title.textContent,
             covered: root.dataset.wash === 'in',
-            down: box.height / root.clientHeight,
-            turned: getComputedStyle(title).getPropertyValue('--wash-turned').trim() === '1',
+            across: box.width / root.clientWidth,
+            top: box.top / root.clientHeight,
+            foot: box.bottom / root.clientHeight,
           });
         });
       });
@@ -1052,13 +1053,14 @@ test.describe('the wash between pages', () => {
       await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
       const next = await nextPath(page);
       const link = page.locator('.neighbors a[rel="next"]');
-      // The link names the phone heading of its page: where it is set, then as written.
-      await expect(link).toHaveAttribute('data-wash-phone', /^-?\d+(,-?\d+){5}\|./);
+      // The link says the heading of its page, and how much room that needs on a phone.
+      await expect(link).toHaveAttribute('data-wash', /./);
+      await expect(link).toHaveAttribute('data-wash-rows', /^\d+$/);
       await link.evaluate((element) => element.scrollIntoView({ block: 'center' }));
       await link.tap();
       await page.waitForURL((url) => url.pathname === next, { timeout: 15_000 });
 
-      // It opened covered, the heading turned and, as on its page, down most of the window.
+      // It opened covered, with the heading across the window as on its page, all of it in it.
       await page.waitForFunction(() => 'opened' in window);
       const opened = await page.evaluate(
         () =>
@@ -1066,8 +1068,9 @@ test.describe('the wash between pages', () => {
             window as unknown as {
               opened: {
                 covered: boolean;
-                down: number;
-                turned: boolean;
+                across: number;
+                top: number;
+                foot: number;
                 words: number;
                 lines: boolean;
               }[];
@@ -1077,19 +1080,20 @@ test.describe('the wash between pages', () => {
       expect(opened?.words).toBeGreaterThan(20);
       expect(opened?.lines).toBe(true);
       expect(opened?.covered).toBe(true);
-      expect(opened?.turned).toBe(true);
-      expect(opened?.down).toBeGreaterThan(0.5);
-      expect(opened?.down).toBeLessThanOrEqual(1);
+      expect(opened?.across).toBeGreaterThan(0.4);
+      expect(opened?.across).toBeLessThanOrEqual(0.94);
+      expect(opened?.top).toBeGreaterThan(0);
+      expect(opened?.foot).toBeLessThanOrEqual(1);
 
       // The wash leaves; the page is its own again, at its top, and scrolls.
       await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
       await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 15_000 });
       await expect(root(page)).not.toHaveAttribute('data-wash');
-      const heading = page.locator('.phone-heading');
+      const heading = page.locator('.case-header');
       await expect(heading).not.toHaveAttribute('data-wash-carried');
       expect(await heading.evaluate((element) => element.style.cssText)).not.toContain('wash');
       // The copy the wash carried lies where the page's own heading does: it was one heading.
-      const own = await lettering(page, '.phone-heading h1');
+      const own = await lettering(page, '.case-header h1');
       const copy = await lettering(page, '.wash-title');
       for (const side of ['left', 'top', 'right', 'bottom'] as const) {
         expect(Math.abs(copy[side] - own[side]), side).toBeLessThan(0.75);
@@ -1358,53 +1362,6 @@ test.describe('the wash between pages', () => {
       const home = await page.screenshot();
       // (The heading's first letter is there, where they crossed it: in its own colour.)
       expect((await compare(page, home, home)).ink).toBe(0);
-      expect(errors).toEqual([]);
-    });
-
-    test('on a page that has the words itself, in that place, the wash’s come to lie on them and stay', async ({
-      page,
-      errors,
-    }) => {
-      // (The editor moves that picture at any time: then no page has them so.)
-      const slug = projectSlugs.find((name) => projectFile(name).panels.some(isHandInPlace));
-      test.skip(!slug, 'no page has the words where the wash has them');
-      test.slow(); // each of its frames is waited for
-      await opensCoveredAndStill(page);
-      await page.goto(`/${slug}/`);
-      await expect(host(page)).toHaveAttribute('data-webgl-active', '', { timeout: 45_000 });
-
-      // Under the wash the page's own words wait with its heading, where the wash's are.
-      const own = page.locator('.panel[data-wash-hand]');
-      await expect(own).toHaveAttribute('data-wash-carried', '');
-      const [words, picture] = [
-        await page.locator('.wash-lead').boundingBox(),
-        await own.boundingBox(),
-      ];
-      if (!words || !picture) throw new Error('the words have no box');
-      for (const side of ['x', 'y', 'width', 'height'] as const) {
-        expect(Math.abs(words[side] - picture[side]), side).toBeLessThan(1.5);
-      }
-      const covered = await page.screenshot();
-      expect((await compare(page, covered, covered)).ink).toBeGreaterThan(200);
-
-      // The wash leaves. With the heading home, the words are there still: nothing dissolved.
-      await page.addStyleTag({
-        content: 'body > :not(main, .wash) { visibility: hidden !important }',
-      });
-      const top = () => page.locator('.wash-title').evaluate((title) => title.style.cssText);
-      await goOnUntil(page, async () => {
-        expect(await top()).toContain('--wash-title-drop: 0px');
-      });
-      const home = await page.screenshot();
-      expect((await compare(page, home, home)).ink).toBeGreaterThan(200);
-
-      // Then they are the page's again, in their own place.
-      await goOnUntil(page, async () => {
-        await expect(host(page)).not.toHaveAttribute('data-webgl-active', { timeout: 100 });
-      });
-      await expect(own).not.toHaveAttribute('data-wash-carried');
-      await expect(own).toHaveCSS('transform', 'none');
-      await expect(own).toBeVisible();
       expect(errors).toEqual([]);
     });
 
@@ -1705,7 +1662,10 @@ test.describe('the wash from the navigation and from the contact page', () => {
   test.use(WASH_WINDOW);
 
   const host = (page: Page) => page.locator(wash);
-  const link = (page: Page, name: string) => page.locator('.site-nav a', { hasText: name }).last();
+  const link = (page: Page, name: string) => page.locator('.nav-links a', { hasText: name }).last();
+  /** The menu's link to the work, as the editor has it named. */
+  const work = menuLink();
+  const withoutIt = !work.shown || !work.toWork;
   /**
    * How far the window is from where a link to the selected work leads: the gallery's
    * top, but for the margin it asks for (it passes the opening spread's lettering).
@@ -1724,14 +1684,15 @@ test.describe('the wash from the navigation and from the contact page', () => {
     await expect(page.locator('html')).not.toHaveAttribute('data-wash', { timeout: 10_000 });
   }
 
-  test('“More Work” leads to where the selected work begins, under the wash', async ({
+  test('the menu’s link leads to where the selected work begins, under the wash', async ({
     page,
     errors,
   }) => {
+    test.skip(withoutIt, 'the menu’s link is off, or leads to a page');
     await page.goto('/peguinandwhale/');
     await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
-    await expect(link(page, 'More Work')).toHaveAttribute('href', '/#work');
-    await link(page, 'More Work').click();
+    await expect(link(page, work.label)).toHaveAttribute('href', '/#work');
+    await link(page, work.label).click();
     // The wash covers this page before the next one opens.
     await expect(host(page)).toHaveAttribute('data-webgl-active', '');
     await page.waitForURL((url) => url.pathname === '/' && url.hash === '#work');
@@ -1741,14 +1702,15 @@ test.describe('the wash from the navigation and from the contact page', () => {
   });
 
   test('on the home page it does the same without leaving the page', async ({ page, errors }) => {
+    test.skip(withoutIt, 'the menu’s link is off, or leads to a page');
     await page.goto('/');
     await spreadAtRest(page);
     await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
     await page.evaluate(() => Object.assign(window, { stayed: true }));
     // From further down the gallery, where its own navigation is in reach.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));
-    await expect(link(page, 'More Work')).toHaveAttribute('href', '#work');
-    await link(page, 'More Work').click();
+    await expect(link(page, work.label)).toHaveAttribute('href', '#work');
+    await link(page, work.label).click();
     await expect(host(page)).toHaveAttribute('data-webgl-active', '');
     await expect.poll(() => new URL(page.url()).hash).toBe('#work');
     await washed(page);

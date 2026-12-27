@@ -65,7 +65,7 @@ test('case studies link to their neighbours in reading order', async ({ page }) 
   await expect(page.locator('a[data-wash-onward]')).toHaveAttribute('href', '/');
 });
 
-test('the gallery shows no outline when "More Work" leads to it', async ({ page }) => {
+test('the gallery shows no outline when a link leads to it', async ({ page }) => {
   // It takes the focus, for the keyboard to go on from there; outlined, its lower edge
   // showed as two dashes beside the footer.
   await page.goto('/home/#work');

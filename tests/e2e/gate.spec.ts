@@ -21,19 +21,17 @@ async function holdSignature(page: Page) {
   return arrive;
 }
 
-/** Where the spread's signature is, and how far it is drawn and inked (0…1). */
+/** Where the spread's signature is, and how far it is written (0…1). */
 const signature = (page: Page) =>
   page.evaluate(() => {
     const drawing = document.querySelector('.signature');
     const box = drawing?.getBoundingClientRect();
-    const first = drawing?.querySelector('path');
-    if (!drawing || !box || !first) throw new Error('no signature');
+    if (!drawing || !box) throw new Error('no signature');
     return {
       left: box.left,
       top: box.top,
       width: box.width,
       drawn: Number(getComputedStyle(drawing).getPropertyValue('--drawn')),
-      inked: Number(getComputedStyle(first).fillOpacity),
     };
   });
 
@@ -41,7 +39,7 @@ test('the opening page waits behind its gate, then opens', async ({ page, errors
   const arrive = await holdSignature(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-  // Waiting: the bar short of full, the signature in its place and drawn in line as far
+  // Waiting: the bar short of full, the signature in its place and written as far
   // as the bar has got, the lettering withheld, and no scrolling.
   expect(await gateOf(page)).toBe('loading');
   const bar = page.getByRole('progressbar', { name: 'Loading' });
@@ -62,25 +60,28 @@ test('the opening page waits behind its gate, then opens', async ({ page, errors
   const waiting = await signature(page);
   expect(waiting.drawn).toBeGreaterThan(0);
   expect(Math.abs(waiting.drawn * 100 - shown)).toBeLessThan(5);
-  expect(waiting.inked).toBe(0);
 
-  // What it waited for arrives: the page opens, the signature is inked where it has
-  // stood all along, and the page scrolls.
+  // What it waited for arrives: the page opens, the signature is written where
+  // it has stood all along, and the page scrolls.
   arrive();
   await expect.poll(() => gateOf(page), { timeout: 10_000 }).toBeUndefined();
   await expect(bar).toBeHidden();
-  await expect.poll(async () => (await signature(page)).inked).toBe(1);
+  await expect.poll(async () => (await signature(page)).drawn).toBe(1);
   const placed = await signature(page);
-  expect(placed.drawn).toBe(1);
   expect([placed.left, placed.top, placed.width]).toEqual([
     waiting.left,
     waiting.top,
     waiting.width,
   ]);
-  // It is not drawn a second time, now that the gate has gone.
+  // It is not written a second time, now that the gate has gone: from here it goes round.
   expect(
-    await page.evaluate(() => document.querySelector('.signature')?.getAnimations().length),
-  ).toBe(0);
+    await page.evaluate(() =>
+      document
+        .querySelector('.signature')
+        ?.getAnimations()
+        .map((animation) => (animation as CSSAnimation).animationName),
+    ),
+  ).toEqual(['signature-goes-round']);
   await page.evaluate(() => window.scrollTo(0, 400));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(400);
   expect(errors).toEqual([]);
@@ -94,7 +95,7 @@ test('nothing is drawn or travels for a visitor who asked for less motion', asyn
   await expect(page.getByRole('progressbar', { name: 'Loading' })).toBeVisible();
   // Nothing is drawn either: the signature waits as it is.
   const waiting = await signature(page);
-  expect([waiting.drawn, waiting.inked]).toEqual([1, 1]);
+  expect(waiting.drawn).toBe(1);
   arrive();
   await expect.poll(() => gateOf(page), { timeout: 10_000 }).toBeUndefined();
   const placed = await signature(page);

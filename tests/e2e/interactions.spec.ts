@@ -1,4 +1,6 @@
 import type { Page } from '@playwright/test';
+import { titleLines } from '../../src/lib/phone-heading';
+import { projectFile, slugsInOrder } from '../routes';
 import { expect, settleAnimations, test } from './fixtures';
 
 /** The schoolbook heart, clockwise from its cleft: `turn` runs from 0 to 1 round it. */
@@ -133,25 +135,28 @@ test.describe('desktop', () => {
     });
   }
 
-  test('the spread’s texts and its signature fade where they stand, one after another', async ({
+  test('the spread’s texts and its signature leave where they stand, one after another', async ({
     page,
   }) => {
     await page.goto('/');
     const top = (selector: string) => topOf(page, selector);
     const fade = (pin: 'type' | 'copy') => fadeOf(page, pin);
-    const inked = () =>
+    // Written by itself, it goes round: held here as written, for what the scroll does.
+    await page.addStyleTag({ content: '.signature { animation: none !important }' });
+    /** How much of the signature's last stroke is there: 0 with none of it, 1 with all. */
+    const written = () =>
       page
         .locator('.signature path')
-        .first()
-        .evaluate((path) => Number(getComputedStyle(path).fillOpacity));
+        .last()
+        .evaluate((path) => 1 - Number.parseFloat(getComputedStyle(path).strokeDashoffset) / 1.02);
     const stands = ['.creative-first', '.intro-statement', '.intro-signature'];
-    // Once the signature has been drawn and inked.
+    // Once the spread has come in.
     await settleAnimations(page);
     const before = await Promise.all(stands.map(top));
     const width = await page
       .locator('.signature')
       .evaluate((element) => element.getBoundingClientRect().width);
-    expect(await inked()).toBe(1);
+    expect(await written()).toBeCloseTo(1, 2);
 
     // A little way on the statement is going, where it stands; the lettering is whole.
     const holds = { type: await holdOf(page, 'type'), copy: await holdOf(page, 'copy') };
@@ -162,7 +167,7 @@ test.describe('desktop', () => {
     expect(Math.abs((await top('.intro-statement')) - (before[1] ?? 0))).toBeLessThan(1);
 
     // Further, the statement has gone, and the lettering is going, and the signature with
-    // it, worn back to its lines; neither has moved in the window, and nothing has grown.
+    // it, taken back stroke by stroke; neither has moved in the window, and nothing has grown.
     await scrollTo(page, Math.round(holds.type * 0.75));
     await expect.poll(() => fade('type')).toBeLessThan(0.6);
     expect(await fade('type')).toBeGreaterThan(0);
@@ -171,7 +176,7 @@ test.describe('desktop', () => {
       if (selector === '.intro-statement') continue;
       expect(Math.abs((await top(selector)) - (before[index] ?? 0))).toBeLessThan(1);
     }
-    expect(await inked()).toBeLessThan(0.6);
+    expect(await written()).toBeCloseTo(0, 2);
     expect(
       await page.locator('.signature').evaluate((element) => element.getBoundingClientRect().width),
     ).toBeCloseTo(width, 1);
@@ -186,14 +191,14 @@ test.describe('desktop', () => {
     // And back: all as it was.
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect.poll(() => fade('type')).toBe(1);
-    await expect.poll(() => inked()).toBe(1);
+    await expect.poll(written).toBeCloseTo(1, 2);
     expect(await Promise.all(stands.map(top))).toEqual(before);
   });
 
   test('the menu comes in where it stands as the spread’s words leave', async ({ page }) => {
     await page.goto('/?webgl=off');
     const menu = page.locator('.gallery-nav');
-    const link = menu.locator('a', { hasText: 'More Work' });
+    const link = menu.locator('a', { hasText: 'Contact' });
     const shown = () => menu.evaluate((nav) => Number(getComputedStyle(nav).opacity));
     const top = () => topOf(page, '.gallery-nav');
     expect(await shown()).toBe(0);
@@ -422,10 +427,11 @@ test.describe('desktop', () => {
 
   test('generative sound can be switched on', async ({ page }) => {
     await page.goto('/');
-    // One button, at the top of the page: the spread has none of its own.
-    const indicator = page.locator('[data-sound]');
-    await expect(indicator).toHaveCount(1);
-    await expect(indicator).toHaveClass(/sound-indicator/);
+    // One button, at the top of the page: the spread has none of its own, and the menu's
+    // is a phone's.
+    const indicator = page.locator('.sound-indicator');
+    await expect(page.locator('[data-sound]:visible')).toHaveCount(1);
+    await expect(indicator).toBeVisible();
     // It says a change in words, for a moment: noted as it happens, since the moment may
     // be over before this test looks.
     await indicator.evaluate((button) => {
@@ -487,7 +493,7 @@ test.describe('desktop', () => {
     page,
   }) => {
     await page.goto('/peguinandwhale/');
-    const link = page.locator('.site-nav a', { hasText: 'More Work' });
+    const link = page.locator('.site-nav a', { hasText: 'Contact' });
     /** Where each letter of the link's text lies, before anything is done to it. */
     const before = await link.evaluate((element) => {
       const text = [...element.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
@@ -503,14 +509,14 @@ test.describe('desktop', () => {
       }
       return boxes;
     });
-    expect(before).toHaveLength('MoreWork'.length);
+    expect(before).toHaveLength('Contact'.length);
     await expect(link.locator('.jelly-letter')).toHaveCount(0);
 
     await link.hover();
     await expect(link).toHaveAttribute('data-hot', '');
     const letters = link.locator('.jelly-letter');
     await expect(letters).toHaveCount(before.length);
-    await expect(link).toHaveAccessibleName('More Work');
+    await expect(link).toHaveAccessibleName('Contact');
     // A rule under it says it is a link, drawn while the pointer is on it.
     const rule = page.locator('.jelly-rules path');
     await expect(rule).toHaveAttribute('data-rule', 'in');
@@ -566,9 +572,6 @@ test.describe('desktop', () => {
     await page.goto('/contact/');
     const link = page.locator('.site-nav a[aria-current]');
     await link.hover();
-    await expect(page.locator('.site-nav a', { hasText: 'More Work' })).not.toHaveAttribute(
-      'data-hot',
-    );
     await expect(link).not.toHaveAttribute('data-hot');
     await expect(link.locator('.jelly-letter')).toHaveCount(0);
     await expect(link).toHaveCSS('text-decoration-line', 'underline');
@@ -577,7 +580,7 @@ test.describe('desktop', () => {
   test('with reduced motion a link keeps its plain underline', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/peguinandwhale/');
-    const link = page.locator('.site-nav a', { hasText: 'More Work' });
+    const link = page.locator('.site-nav a', { hasText: 'Contact' });
     await link.hover();
     await expect(link).toHaveCSS('text-decoration-line', 'underline');
     await expect(link.locator('.jelly-letter')).toHaveCount(0);
@@ -699,7 +702,9 @@ test('the first card comes in with the first of the scroll, and the spread is as
       // Not to be seen before any scroll, nor ever over the words…
       expect(seen.card, where).toBeGreaterThan(Math.max(height, seen.words));
       // …but no further off than it has to be.
-      const near = isMobile || reducedMotion === 'reduce' ? seen.words + width * 0.25 : seen.words;
+      // (A phone's spread has a length of its own, whatever the statement says.)
+      const still = reducedMotion === 'reduce' ? seen.words + width * 0.25 : seen.words;
+      const near = isMobile ? seen.spread - width * 0.25 : still;
       expect(seen.card, where).toBeLessThan(Math.max(height, near) + width * 0.08);
       // The spread's rules and the gallery's are not mixed.
       expect(seen.rules, where).toBeGreaterThan(seen.spread - 1);
@@ -798,110 +803,152 @@ test.describe('phone', () => {
     await expect(page.locator('.cursor-trail')).toHaveCount(0);
   });
 
-  test('phone canvases show their rotated heading instead of the desktop one', async ({ page }) => {
-    await page.goto('/devildetails/');
-    await expect(page.locator('.phone-heading h1')).toBeVisible();
-    await expect(page.locator('.case-header.desktop-only')).toBeHidden();
+  test('a page has one heading, and a phone sets it as the owner drew it', async ({ page }) => {
+    const slug = slugsInOrder.find((name) => projectFile(name).awards);
+    test.skip(!slug, 'no project has awards');
+    await page.goto(`/${slug}/`);
+    const heading = page.locator('.case-header h1');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(heading).toHaveCSS('text-transform', 'uppercase');
+    // The category, the title, the client, the credits and one line of awards, in that order.
+    await expect(page.locator('.marquee')).toHaveCount(1);
+    const parts = ['.project-category', 'h1', '.project-client', '.project-credits', '.marquee'];
+    const tops = await Promise.all(
+      parts.map((part) =>
+        page.locator(`.case-header ${part}`).evaluate((e) => {
+          const { top, bottom } = e.getBoundingClientRect();
+          return { top, bottom };
+        }),
+      ),
+    );
+    for (const [index, { top }] of tops.entries()) {
+      expect(top, parts[index]).toBeGreaterThanOrEqual((tops[index - 1]?.bottom ?? 0) - 1);
+    }
   });
 
   test('a phone heading has the first window to itself, whatever the window', async ({ page }) => {
-    // The page with the longest heading; in the last window it has to be made smaller to fit.
-    for (const size of [
+    test.slow(); // every case study
+    // The longest titles are made smaller to fit in the last window.
+    const sizes = [
       { width: 390, height: 844 },
       { width: 390, height: 664 },
       { width: 360, height: 480 },
-    ]) {
-      await page.setViewportSize(size);
-      await page.goto('/extraordinaryeveryday/');
-      const seen = await page.evaluate(() => {
-        const range = document.createRange();
-        const reach = (selector: string) => {
-          const boxes = [...document.querySelectorAll(selector)].flatMap((element) => {
-            range.selectNodeContents(element);
-            return [...range.getClientRects()].filter((box) => box.width > 0 && box.height > 0);
-          });
-          return {
-            top: Math.min(...boxes.map((box) => box.top)),
-            bottom: Math.max(...boxes.map((box) => box.bottom)),
-            left: Math.min(...boxes.map((box) => box.left)),
-            right: Math.max(...boxes.map((box) => box.right)),
+    ];
+    for (const slug of slugsInOrder) {
+      await page.goto(`/${slug}/?webgl=off`);
+      for (const size of sizes) {
+        await page.setViewportSize(size);
+        const seen = await page.evaluate(() => {
+          const range = document.createRange();
+          const reach = (selector: string) => {
+            // Of its texts alone: the title also holds the layer of its scene.
+            const texts = [...document.querySelectorAll(selector)]
+              .flatMap((element) => [...element.childNodes])
+              .filter((node) => node.nodeType === Node.TEXT_NODE);
+            const boxes = texts.flatMap((text) => {
+              range.selectNodeContents(text);
+              return [...range.getClientRects()].filter((box) => box.width > 0 && box.height > 0);
+            });
+            return {
+              top: Math.min(...boxes.map((box) => box.top)),
+              bottom: Math.max(...boxes.map((box) => box.bottom)),
+              left: Math.min(...boxes.map((box) => box.left)),
+              right: Math.max(...boxes.map((box) => box.right)),
+            };
           };
-        };
-        const below = [
-          ...document.querySelectorAll('.phone-canvas .panel, .phone-marquee, .phone-rule'),
-        ].map((element) => element.getBoundingClientRect().top);
-        return {
-          block: document.querySelector('.phone-heading')?.getBoundingClientRect().height,
-          title: reach('.phone-heading h1'),
-          credits: reach('.phone-credits p'),
-          first: Math.min(...below),
-          window: window.innerHeight,
-          wide: document.documentElement.scrollWidth,
-        };
-      });
-      const where = `${size.width} by ${size.height}`;
-      expect(seen.block, where).toBeCloseTo(size.height, 0);
-      // All of its lettering is in the window, below the navigation…
-      for (const part of [seen.title, seen.credits]) {
-        expect(part.top, where).toBeGreaterThan(20);
-        expect(part.bottom, where).toBeLessThan(size.height);
-        expect(part.left, where).toBeGreaterThanOrEqual(0);
-        expect(part.right, where).toBeLessThanOrEqual(size.width);
+          const heading = document.querySelector('.case-header h1');
+          const below = [...document.querySelectorAll('.phone-canvas .panel, .phone-rule')]
+            .map((element) => element.getBoundingClientRect())
+            .filter((box) => box.width > 0)
+            .map((box) => box.top);
+          return {
+            block: document.querySelector('.case-header')?.getBoundingClientRect().height,
+            title: reach('.case-header h1'),
+            meta: reach('.project-meta p'),
+            awards: document.querySelector('.case-header .marquee')?.getBoundingClientRect().bottom,
+            lines: heading
+              ? Math.round(
+                  heading.getBoundingClientRect().height /
+                    Number.parseFloat(getComputedStyle(heading).lineHeight),
+                )
+              : 0,
+            first: Math.min(...below),
+            wide: document.documentElement.scrollWidth,
+          };
+        });
+        const where = `${slug}, ${size.width} by ${size.height}`;
+        expect(seen.block, where).toBeCloseTo(size.height, 0);
+        // It has as many lines as the page has counted on (src/lib/phone-heading.ts)…
+        expect(seen.lines, where).toBe(titleLines(projectFile(slug).title));
+        // …and all of it is in the window…
+        for (const part of [seen.title, seen.meta]) {
+          expect(part.top, where).toBeGreaterThan(20);
+          expect(part.bottom, where).toBeLessThan(size.height);
+          expect(part.left, where).toBeGreaterThanOrEqual(0);
+          expect(part.right, where).toBeLessThanOrEqual(size.width);
+        }
+        expect(seen.awards ?? 0, where).toBeLessThan(size.height);
+        // …and what follows starts no higher than where the window ends.
+        expect(seen.first - size.height, where).toBeGreaterThan(-1.5);
+        expect(seen.wide, where).toBe(size.width);
       }
-      // …and what follows on the canvas starts where the window ends.
-      expect(Math.abs(seen.first - size.height), where).toBeLessThan(1.5);
-      expect(seen.wide, where).toBe(size.width);
     }
   });
 
-  test('every phone heading says how far its lettering reaches', async ({ page }) => {
-    // Every case study with a phone heading: the gallery's links carry those for the wash.
-    await page.goto('/home/');
-    const paths = await page
-      .locator('a[data-wash-phone]')
-      .evaluateAll((links) => [
-        ...new Set(links.map((link) => new URL((link as HTMLAnchorElement).href).pathname)),
-      ]);
-    expect(paths.length).toBeGreaterThan(20);
-    for (const slug of paths) {
-      await page.goto(slug);
-      // In canvas units down the heading's own composition, as `phoneLayout.heading.ink`
-      // counts them. (The title and the credits: their font comes with the site.)
-      const reach = await page.evaluate(() => {
-        const block = document.querySelector<HTMLElement>('.phone-heading');
-        const title = block?.querySelector('h1');
-        if (!block || !title) return undefined;
-        const set = (name: string) => Number(getComputedStyle(block).getPropertyValue(name));
-        const unit = Number.parseFloat(getComputedStyle(title).fontSize) / 65;
-        // The title is turned about the middle of its box, which stays where it is.
-        const box = title.getBoundingClientRect();
-        const zero = box.top + box.height / 2 - (set('--head-y') + set('--head-h') / 2) * unit;
-        const range = document.createRange();
-        const boxes = [title, ...block.querySelectorAll('.phone-credits p')].flatMap((element) => {
-          range.selectNodeContents(element);
-          return [...range.getClientRects()].filter((part) => part.width > 0 && part.height > 0);
-        });
-        return {
-          from: (Math.min(...boxes.map((part) => part.top)) - zero) / unit,
-          to: (Math.max(...boxes.map((part) => part.bottom)) - zero) / unit,
-          said: [set('--head-from'), set('--head-to')],
-        };
-      });
-      expect(reach, slug).toBeDefined();
-      if (!reach) continue;
-      expect(reach.from, slug).toBeGreaterThan((reach.said[0] ?? Number.NaN) - 2);
-      expect(reach.to, slug).toBeLessThan((reach.said[1] ?? Number.NaN) + 2);
-      // The title starts where the page says the lettering does: nothing reaches higher.
-      expect(reach.from, slug).toBeLessThan((reach.said[0] ?? Number.NaN) + 2);
+  test('the menu fills the window, leads on, and is put away by Escape', async ({ page }) => {
+    await page.goto('/peguinandwhale/?wash=none');
+    const button = page.getByRole('button', { name: 'Menu' });
+    const links = page.locator('.nav-links');
+    await expect(links).toBeHidden();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await button.tap();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(links).toBeVisible();
+    const contact = links.locator('a', { hasText: 'Contact' });
+    await expect(contact).toHaveCSS('opacity', '1');
+    const window = page.viewportSize();
+    const box = await links.boundingBox();
+    expect([box?.x, box?.y, box?.width]).toEqual([0, 0, window?.width]);
+    // The page under it does not scroll; the cross stays where the lines were.
+    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
+    await page.keyboard.press('Escape');
+    await expect(links).toBeHidden();
+    await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+
+    // The sound is in the menu here, and says what a press does.
+    await expect(page.locator('.sound-indicator')).toBeHidden();
+    await button.tap();
+    const sound = links.locator('[data-sound]');
+    await expect(sound).toHaveText(/Sound\s+on/i);
+    await sound.tap();
+    await expect(sound).toHaveText(/Sound\s+off/i);
+    await expect(page.locator('html')).toHaveAttribute('data-audio', /^(on|playing)$/);
+
+    await contact.tap();
+    await page.waitForURL('**/contact/');
+    await expect(page.locator('.nav-links')).toBeHidden();
+  });
+
+  test('the card in the middle of the window has its title up', async ({ page }) => {
+    await page.goto('/home/?webgl=off');
+    const cards = page.locator('.project-card[data-overlay]:visible');
+    const title = page.locator('.hover-title');
+    for (const index of [2, 3]) {
+      const card = cards.nth(index);
+      await card.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      await expect(title).toHaveClass(/visible/);
+      await expect(title).toHaveText((await card.getAttribute('data-overlay')) ?? '');
     }
+    // Between two cards there is none.
+    await cards.nth(2).evaluate((element) => {
+      window.scrollBy(0, element.getBoundingClientRect().bottom - window.innerHeight / 2);
+    });
+    await expect(title).not.toHaveClass(/visible/);
   });
 
   test('a case study stands on its phone canvas, panel for panel', async ({ page }) => {
     await page.goto('/visitcalifornia/');
-    await expect(page.locator('.phone-heading h1')).toBeVisible();
-    // The awards run past on two lines, and only one of them is read out.
-    await expect(page.locator('.phone-marquee')).toHaveCount(2);
-    await expect(page.locator('.phone-marquee[aria-hidden]')).toHaveCount(1);
+    await expect(page.locator('.case-header h1')).toBeVisible();
     await expect(page.locator('.phone-rule').first()).toBeVisible();
     // The first copy: 20 units of the canvas's 320 in from the left, 280 wide.
     const width = await page.evaluate(() => document.documentElement.clientWidth);

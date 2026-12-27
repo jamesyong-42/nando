@@ -1,10 +1,22 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, settleAnimations, test } from './fixtures';
 
 const text = '[data-webgl-scene="text"]';
 const wechat = (page: Page) => page.locator('.wechat-label');
-const code = (page: Page) => page.locator('.wechat-card');
+const code = (page: Page) => page.locator('.wechat-code');
 const viewer = (page: Page) => page.locator('dialog.instagram-viewer');
+/** How far the code's middle is from the window's, in CSS pixels, once it has come up. */
+async function offCentre(page: Page) {
+  await expect(code(page)).toHaveCSS('transform', 'none');
+  await settleAnimations(page);
+  return code(page).evaluate((element) => {
+    const { left, right, top, bottom } = element.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    return (
+      Math.max(Math.abs(left + right - clientWidth), Math.abs(top + bottom - clientHeight)) / 2
+    );
+  });
+}
 /** How much the rest of the page is out of focus: `none` when it is not. */
 const veil = (page: Page) => page.locator('.bio').evaluate((bio) => getComputedStyle(bio).filter);
 /** Whether the HTML's own letters are painted, or withheld for a canvas. */
@@ -38,12 +50,13 @@ test.describe('the WeChat code', () => {
     await page.keyboard.press('Enter');
     await expect(code(page)).toBeVisible();
     await expect(wechat(page)).toHaveAttribute('aria-expanded', 'true');
-    await expect(code(page).locator('img')).toHaveAttribute('alt', /WeChat/);
+    await expect(code(page)).toHaveAttribute('alt', /WeChat/);
+    // It is in the middle of the window, by itself.
+    expect(await offCentre(page)).toBeLessThan(1);
     await expect.poll(() => veil(page)).toMatch(/^blur\(/);
     // The word and its code stay sharp.
-    expect(await page.locator('.wechat').evaluate((el) => getComputedStyle(el).filter)).toBe(
-      'none',
-    );
+    await expect(page.locator('.wechat')).toHaveCSS('filter', 'none');
+    await expect(code(page)).toHaveCSS('filter', 'none');
 
     await page.keyboard.press('Escape');
     await expect(code(page)).toBeHidden();
@@ -57,8 +70,7 @@ test.describe('the WeChat code', () => {
     if (isMobile) await wechat(page).tap();
     else await wechat(page).click();
     await expect(code(page)).toBeVisible();
-    // On a phone the code lies under its word, over what follows; the page's top is clear.
-    if (isMobile) await page.touchscreen.tap(300, 30);
+    if (isMobile) await page.touchscreen.tap(200, 30);
     else await page.mouse.click(900, 700);
     await expect(wechat(page)).toHaveAttribute('aria-expanded', 'false');
   });
@@ -69,12 +81,9 @@ test.describe('the WeChat code', () => {
     await wechat(page).hover();
     await expect(code(page)).toBeVisible();
     await expect.poll(() => veil(page)).toMatch(/^blur\(/);
-    // Across to the code itself: it stays.
-    const box = await code(page).boundingBox();
-    if (!box) throw new Error('the code has no box');
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
-    await page.waitForTimeout(500);
-    await expect(code(page)).toBeVisible();
+    // It may lie under the pointer in some windows: it takes nothing from the word.
+    await expect(code(page)).toHaveCSS('pointer-events', 'none');
+    expect(await offCentre(page)).toBeLessThan(1);
     await page.mouse.move(900, 700, { steps: 6 });
     await expect(code(page)).toBeHidden();
     await expect.poll(() => veil(page)).toBe('none');
