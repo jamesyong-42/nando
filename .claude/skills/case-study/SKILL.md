@@ -16,9 +16,11 @@ A case study is one JSON file, `src/content/projects/<slug>.json`, and the file 
   - A picture's corners are rounded by two units without a word; `radius` on a panel rounds anything else (or, with 0, leaves a picture square), and `phoneRadius` says it for phones alone. Nothing as wide as its canvas is rounded.
   - Copy keeps every space and line break it is written with: write a blank line between paragraphs as an empty line in one string.
 - **Phones:** a 320-unit canvas of its own, as every existing case study has.
-  - `phoneLayout`: `height`, the rotated `heading`, and optionally `marquee` (tops of the awards lines), `rules` (`[left, top, width]`) and `blocks` (colour behind panels).
-  - The heading has the first window to itself and is fitted into it by `heading.ink`, `[from, to]`: where its lettering starts and ends down the canvas (title, client, credits and category together). After changing any of those, measure it in a phone-sized browser (the `Range` boxes of each text, in canvas units from the heading's own zero) and write it down; `tests/e2e/interactions.spec.ts` checks the title and credits against it. The panels need no change for this: the page moves them to start at the fold.
+  - `phoneLayout`: `height`, and optionally `rules` (`[left, top, width]`) and `blocks` (colour behind panels).
+  - The heading (category, title, client, credits, one line of awards) is the project's own texts, set by CSS in the first window: there is nothing to place. How much room it needs is worked out from the texts (`src/lib/phone-heading.ts`), and a browser test holds that to the page for every project.
+  - The panels start at the fold, wherever the first of them is placed: the page moves them.
   - Each panel: `phoneFrame`, `phoneLayer`, `phoneAngle`; `phoneMotion` (moves with the scroll; its timing is the original's, see `src/scripts/lib/phone-motion.ts`) and `phonePan` (sideways and back by itself, for a picture wider than the window).
+  - `phoneFullHeight` makes a panel at least as tall as the window, whatever the phone: for a video that is meant to fill the screen.
   - `desktopOnly` leaves a panel out on phones; `phoneOnly` shows it only there (it still needs a `frame`).
   - Copy is 30 units on 31 there; `phoneSize`, `phoneLeading` and `phoneSerif` change one panel's.
   - Without a `phoneLayout` a project is a vertical flow (`phoneOrder`, `phoneAspect`): only as a stopgap.
@@ -48,6 +50,8 @@ Media is stored in Git LFS. Check that `.gitattributes` covers any new file type
 
 - `order` runs 1…n with no gaps. It drives prev/next links, the project index and the numbered Readymag routes (`/3/`, …). Moving a project renumbers those routes.
 - Gallery cards and archive rows in `src/data/home.json` link by slug. The build fails on an unknown slug.
+- A project named in `off` (`home.json`) has no page: its address leads to the gallery, and the index and the neighbours pass over it. It keeps its `order`. A card or a row taken out is kept in `aside`. The editor writes both (Gallery, under Projects); by hand, change `off`, `featured` and `archive` together: the schema refuses a card or a row of a project that is off.
+- The menu's link beside "Contact" is `work` in `src/data/identity.json`: `label`, `page` (a slug; without one it leads to the gallery) and `hidden`.
 
 ## Verify
 
