@@ -259,6 +259,16 @@
       "phoneFrame": [20, 11964, 280, 480],
       "radius": 5,
       "phoneRadius": 2
+    },
+    {
+      "project": "wonderful-mixes",
+      "title": "Wonderful Mixes",
+      "poster": "/media/projects/wonderful-mixes/posters/film-jacobs-wonderful-mixes.webp",
+      "frame": [26.5, 5454, 300, 514],
+      "phoneFrame": [20, 12554, 280, 480],
+      "radius": 5,
+      "phoneRadius": 2,
+      "hoverTitle": true
     }
   ],
   "archive": [
@@ -267,47 +277,47 @@
       "title": "A380 FOLLOW ME",
       "poster": "/media/projects/followme/images/mini-and-airbus.webp",
       "crop": [0.142, 34.647, 99.645, 30.707],
-      "phoneFrame": [0, 12554, 320, 38]
+      "phoneFrame": [0, 13144, 320, 38]
     },
     {
       "project": "haiermien",
       "title": "KIDS HAPPY, MOMS DON'T WORRY",
       "poster": "/media/projects/haiermien/images/mushroom-hat-characters.webp",
       "crop": [0, 19.16, 100, 61.68],
-      "phoneFrame": [20, 12756, 280, 114]
+      "phoneFrame": [20, 13346, 280, 114]
     },
     {
       "project": "incomingnotification",
       "title": "INCOMING NOTIFICATION",
       "poster": "/media/projects/incomingnotification/posters/motor-3d.webp",
       "src": "/media/projects/incomingnotification/videos/clips/motor-3d.mp4",
-      "phoneFrame": [20, 12650, 280, 76]
+      "phoneFrame": [20, 13240, 280, 76]
     },
     {
       "project": "brainversusbrawn",
       "title": "THE BATTLE OF BRAIN VS. BRAWN",
       "poster": "/media/projects/brainversusbrawn/posters/castrol-loop.webp",
       "src": "/media/projects/brainversusbrawn/videos/clips/castrol-loop.mp4",
-      "phoneFrame": [0, 12900, 320, 76]
+      "phoneFrame": [0, 13490, 320, 76]
     },
     {
       "project": "devildetails",
       "title": "MONSTERS",
       "poster": "/media/projects/devildetails/images/creature-closeup.webp",
       "crop": [0, 6.985, 100, 86.03],
-      "phoneFrame": [20, 13006, 280, 38]
+      "phoneFrame": [20, 13596, 280, 38]
     },
     {
       "project": "learning-links",
       "title": "LEARNING LINKS",
       "poster": "/media/projects/learning-links/posters/computer-02.webp",
-      "phoneFrame": [20, 13052, 280, 38]
+      "phoneFrame": [20, 13642, 280, 38]
     }
   ],
   "statementFrame": [355, 1255.92, 488.75, 135],
   "height": 6900,
   "archiveTop": 6300,
   "rules": [1422.13, 1542.56, 1662.56, 1783.56, 1904.56],
-  "phoneHeight": 13150,
+  "phoneHeight": 13740,
   "statementPhoneFrame": [20, 2785, 280, 180]
 }
