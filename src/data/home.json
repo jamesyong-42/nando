@@ -66,7 +66,7 @@
       "title": "Find Your Wonderful",
       "src": "/media/projects/findyourwonderful/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/findyourwonderful/posters/portfolio-preview.webp",
-      "frame": [25, 1780, 300, 523],
+      "frame": [106.5, 1518.5, 300, 523],
       "radius": 5,
       "hoverTitle": true,
       "motion": {
@@ -81,7 +81,7 @@
       "title": "Cleopatra’s Jeans",
       "src": "/media/projects/cleopatrajeans/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/cleopatrajeans/posters/portfolio-preview.webp",
-      "frame": [362, 2220, 300, 514],
+      "frame": [406.5, 2041.5, 300, 514],
       "radius": 5,
       "hoverTitle": true,
       "motion": {
@@ -96,7 +96,7 @@
       "title": "Showroom on Ice",
       "src": "/media/projects/showroomonice/videos/clips/vertical-teaser.mp4",
       "poster": "/media/projects/showroomonice/posters/vertical-teaser.webp",
-      "frame": [26.5, 2875, 300, 513],
+      "frame": [72, 2678, 300, 513],
       "radius": 5,
       "hoverTitle": true,
       "motion": {
@@ -186,7 +186,7 @@
       "title": "First of Many",
       "src": "/media/projects/firstofmany/videos/clips/focus-card.mp4",
       "poster": "/media/projects/firstofmany/posters/focus-card.webp",
-      "frame": [698.5, 4260, 300, 514],
+      "frame": [1024, 4293, 300, 514],
       "radius": 200,
       "motion": {
         "y": -390,
@@ -255,7 +255,7 @@
       "project": "loveyourballs",
       "title": "Love Your Balls",
       "poster": "/media/projects/loveyourballs/images/snowball-closeup.webp",
-      "frame": [26.5, 5454, 300, 514],
+      "frame": [362, 5656.5, 300, 514],
       "phoneFrame": [20, 11964, 280, 480],
       "radius": 5,
       "phoneRadius": 2
