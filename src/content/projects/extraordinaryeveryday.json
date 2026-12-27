@@ -170,5 +170,6 @@
   "draggableCategory": true,
   "phoneLayout": {
     "height": 4285
-  }
+  },
+  "categoryRight": true
 }

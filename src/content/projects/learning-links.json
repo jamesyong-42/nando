@@ -1,6 +1,6 @@
 {
   "order": 25,
-  "title": "LEARNING LINKS",
+  "title": "Reading & Counting For Life",
   "height": 2557,
   "panels": [
     {
@@ -68,5 +68,6 @@
   "client": "Learning Links",
   "phoneLayout": {
     "height": 2070
-  }
+  },
+  "categoryRight": true
 }

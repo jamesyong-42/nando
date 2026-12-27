@@ -127,5 +127,6 @@
   ],
   "phoneLayout": {
     "height": 3557
-  }
+  },
+  "categoryRight": true
 }

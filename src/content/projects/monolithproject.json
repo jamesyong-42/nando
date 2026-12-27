@@ -1,7 +1,6 @@
 {
   "order": 8,
   "title": "Monolith Project",
-  "client": "Nose",
   "category": "Interact",
   "height": 3946,
   "awards": [
@@ -198,5 +197,7 @@
   "credits": [
     "no agency. just a bunch of great people.",
     "my role. Creative Direction & Art Director"
-  ]
+  ],
+  "categoryRight": true,
+  "client": "RedNose"
 }

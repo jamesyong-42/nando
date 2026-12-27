@@ -97,5 +97,6 @@
   ],
   "phoneLayout": {
     "height": 3429
-  }
+  },
+  "categoryRight": true
 }

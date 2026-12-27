@@ -213,5 +213,6 @@
       [0, 2191.5, 300]
     ]
   },
-  "credits": ["agency. Interone", "my role. Creative & Art Direction & design"]
+  "credits": ["agency. Interone", "my role. Creative & Art Direction & design"],
+  "categoryRight": true
 }
