@@ -2,14 +2,9 @@
    standalone URLs (/intro/ and /home/). How far each part of it has gone with the scroll
    is written to the custom properties below by src/scripts/intro.ts. */
 
-/* How far the signature's lines are drawn, and how far they are inked (0…1): numbers, so
-   that they can be animated. Left alone, it is drawn and inked. */
+/* How far the signature is written (0…1): a number, so that it can be animated. Left
+   alone, it is written. */
 @property --drawn {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 1;
-}
-@property --inked {
   syntax: '<number>';
   inherits: true;
   initial-value: 1;
@@ -127,29 +122,75 @@
     transform: translateY(var(--intro-lift, 0));
     pointer-events: none;
   }
-  /* It is drawn where it stands as the page opens (Signature.astro): each letter's line
-     runs round it, one letter after another (`--drawn`), then the ink comes into the
-     lines (`--inked`). And as the page scrolls on it is worn back to its lines, as the
-     lettering is worn to hairlines (`--intro-leave`, src/scripts/intro.ts). Behind a
-     gate the bar draws it instead (gate.css). */
+  /* It is the owner's animated logo (Signature.astro), and goes round as his does: written
+     in three and a half seconds, held for one, taken back the way it came and written
+     again. Here all of it follows from how far it is written (`--drawn`): behind a gate
+     the bar writes it instead (gate.css), and as the page scrolls on it is taken back
+     (`--intro-leave`, src/scripts/intro.ts). */
   .signature {
     display: block;
     width: 100%;
     height: auto;
     overflow: visible;
-    --inked: calc(1 - var(--intro-leave, 0));
-    animation: signature-draws 1.3s cubic-bezier(0.4, 0, 0.3, 1) 0.15s backwards;
-  }
-  /* A letter's line starts at its turn (`--n` of `--of`) and takes four tenths of the
-     whole way; the last is drawn at nine tenths. Its pen is in the picture's own units,
-     and is lifted as the ink comes: inked, the letter is the picture's and nothing more. */
-  .signature path {
-    --from: calc(var(--n) / var(--of) * 0.6);
-    fill-opacity: var(--inked);
-    stroke-width: calc(0.5px * (1 - var(--inked)));
+    stroke-linecap: round;
     stroke-linejoin: round;
-    stroke-dasharray: 1px;
-    stroke-dashoffset: clamp(0px, calc((1 - (var(--drawn) - var(--from)) / 0.4) * 1px), 1px);
+    --written: min(var(--drawn), 1 - var(--intro-leave, 0));
+    animation:
+      signature-writes 3.52s linear backwards,
+      signature-goes-round 8s linear 3.52s infinite;
+  }
+  /* Written by the gate's bar: it only goes round, once the page has opened. */
+  .signature[data-written] {
+    animation: signature-goes-round 8s linear 2s infinite;
+  }
+  @keyframes signature-writes {
+    from {
+      --drawn: 0;
+    }
+  }
+  @keyframes signature-goes-round {
+    12% {
+      --drawn: 1;
+    }
+    56% {
+      --drawn: 0;
+    }
+  }
+  /* A stroke is drawn from its turn on (`--from`), for as long as it takes; a capital's
+     are quick at first (`sqrt`: his easeOutCirc). The dash is a little longer than the
+     line, or its round end would show before it starts. */
+  .signature path {
+    --here: clamp(0, (var(--written) - var(--from)) / var(--takes), 1);
+    --far: var(--here);
+    --way: -1;
+    opacity: calc(1000 * var(--here));
+    stroke-dasharray: 1.02px;
+    stroke-dashoffset: calc(1.02px * (1 + var(--way) * var(--far)));
+  }
+  .signature .dashes {
+    --far: sqrt(1 - pow(1 - var(--here), 2));
+  }
+  .signature .backwards {
+    --way: 1;
+  }
+  /* A capital springs up as it is drawn: from about half its size to a little over it, a
+     little under it, and there. */
+  .signature .springs {
+    --up: clamp(0, (var(--written) - var(--starts)) / (var(--over) - var(--starts)), 1);
+    --back: clamp(0, (var(--written) - var(--over)) / (var(--under) - var(--over)), 1);
+    --home: clamp(0, (var(--written) - var(--under)) / (var(--there) - var(--under)), 1);
+    transform: scale(
+      calc(
+        0.55 + 0.52 * sqrt(1 - pow(1 - var(--up), 2)) - 0.09 * (1 - pow(1 - var(--back), 3)) +
+          0.02 * var(--home)
+      )
+    );
+  }
+  /* Gone with the scroll, it rests. */
+  @container style(--fade: 0) {
+    .signature {
+      animation-play-state: paused;
+    }
   }
   :root[data-still] .signature {
     animation: none;
@@ -226,19 +267,12 @@
       opacity: 0;
     }
   }
-  @keyframes signature-draws {
-    from {
-      --drawn: 0;
-      --inked: 0;
-    }
-    70% {
-      --drawn: 1;
-      --inked: 0;
-    }
-  }
-
-  /* Words that are not held scroll by: the gallery starts after them. */
   @media (prefers-reduced-motion: reduce) {
+    .signature,
+    .signature[data-written] {
+      animation: none;
+    }
+    /* Words that are not held scroll by: the gallery starts after them. */
     .intro-hero ~ .work-index {
       --words: 631;
       scroll-margin-top: 0;
@@ -274,7 +308,7 @@
     }
     /* Read while it scrolls, the spread leaves slowly here: the signature only fades. */
     .signature {
-      --inked: 1;
+      --written: var(--drawn);
     }
     .intro-statement {
       left: 46.59%;

@@ -14,18 +14,39 @@ const { active, inGallery = false } = Astro.props;
     <span>Nando Correa</span>
     <img src={identity.wordmark} alt="" width="80" height="45" />
   </a>
-  {/* Always to where the selected work begins, below the opening spread; and, like
+  {/* On a phone the links are in a menu over the whole window (src/scripts/menu.ts), which
+      this opens: two lines that cross as it does. */}
+  <button
+    type="button"
+    class="menu-button phone-only"
+    aria-label="Menu"
+    aria-expanded="false"
+    aria-controls="menu"
+  >
+    <i></i>
+    <i></i>
+  </button>
+  <div class="nav-links" id="menu">
+    {/* Always to where the selected work begins, below the opening spread; and, like
       "Contact", under the wash (src/webgl/scenes/wash): `data-wash` with no heading to
       bring. */}
-  <a href={inGallery ? '#work' : '/#work'} data-wash="" data-jelly>
-    More Work
-  </a>
-  <a
-    href="/contact/"
-    aria-current={active === 'contact' ? 'page' : undefined}
-    data-wash={active === 'contact' ? undefined : ''}
-    data-jelly
-  >
-    Contact
-  </a>
+    <a href={inGallery ? '#work' : '/#work'} data-wash="" data-jelly>
+      More Work
+    </a>
+    <a
+      href="/contact/"
+      aria-current={active === 'contact' ? 'page' : undefined}
+      data-wash={active === 'contact' ? undefined : ''}
+      data-jelly
+    >
+      Contact
+    </a>
+    {/* The sound, on a phone (elsewhere: SoundToggle.astro). It says what a press does. */}
+    <button hidden type="button" class="menu-sound phone-only" data-sound>
+      Sound{' '}
+      <span data-sound-state data-sound-turns>
+        On
+      </span>
+    </button>
+  </div>
 </nav>

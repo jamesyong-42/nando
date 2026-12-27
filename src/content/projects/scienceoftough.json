@@ -214,15 +214,6 @@
     }
   ],
   "phoneLayout": {
-    "height": 3577,
-    "heading": {
-      "frame": [-89, 268, 502, 120],
-      "ink": [77, 467],
-      "title": "THE SCIENCE\nOF TOUGH",
-      "client": "Ford",
-      "category": "Campaign",
-      "credits": ["agency. Gtb", "my role. Creative Direction/ Art Direction/ Design"]
-    },
-    "marquee": [539]
+    "height": 3577
   }
 }

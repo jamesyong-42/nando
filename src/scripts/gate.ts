@@ -19,9 +19,9 @@ function pictureArrives(picture: HTMLImageElement): Promise<void> {
  * The gate of the opening page (the bar and the rules that show it: gate.css; whether a
  * page opens with it: the script in Site.astro's head, before the first paint). Until
  * the spread and the window below it have what they need, the page shows a bar that
- * fills along the top, and its signature where it belongs, drawn in line as far as the
+ * fills along the top, and its signature where it belongs, written as far as the
  * bar has got (`--gate-shown`). Then it opens in one motion: the full bar drops to the
- * first rule while the signature is inked, and as the bar lands the strings are struck
+ * first rule, and as the bar lands the strings are struck
  * and the lettering arrives. From then on the page scrolls.
  */
 export function setupGate() {
@@ -49,9 +49,9 @@ export function setupGate() {
   /** Lets the page go, whoever opened it. */
   const finish = () => {
     hold.release();
-    // The signature has been drawn: without the gate's word its own entrance would
-    // start now, and draw it again (intro.css).
-    document.querySelector<SVGElement>('.signature')?.style.setProperty('animation', 'none');
+    // The signature has been written: without the gate's word its own entrance would
+    // start now, and write it again (intro.css).
+    document.querySelector('.signature')?.setAttribute('data-written', '');
     delete root.dataset.gate;
     for (const name of ['shown', 'falls', 'fades', 'rule-top', 'rule-height']) {
       root.style.removeProperty(`--gate-${name}`);

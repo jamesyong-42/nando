@@ -74,6 +74,10 @@
     text-decoration: underline;
     text-underline-offset: 0.3em;
   }
+  /* On the desktop the links stand beside the name, in the navigation's own columns. */
+  .nav-links {
+    display: contents;
+  }
   .nav-name span,
   .nav-name img {
     transition: opacity 0.35s;
@@ -131,22 +135,143 @@
     .ruled-line {
       display: none;
     }
+    /* The owner's design (December 2026), in units of the 320-unit phone canvas (3.125 to
+       a hundredth of the window's width): the name on the left, two lines on the right,
+       38 units down; under the lines a menu that fills the window, with its links in a
+       column in the middle. */
     .site-nav {
-      grid-template-columns: auto auto auto;
+      --u: 0.3125vw;
+      --turn: 0.45s cubic-bezier(0.3, 1.7, 0.4, 1);
+      display: flex;
       justify-content: space-between;
-      gap: 0.6rem;
-      padding: 0 15% 0 4%;
+      padding: 0;
     }
-    .site-nav a {
-      font-size: clamp(9px, 2.55vw, 13px);
-      letter-spacing: 0.15em;
-      min-height: 44px;
+    .site-nav a,
+    .menu-sound {
+      min-height: calc(41 * var(--u));
+      font-size: max(11px, 10 * var(--u));
+      letter-spacing: 0.25em;
+    }
+    .site-nav > .nav-name,
+    .menu-button {
+      z-index: 1;
+      height: 48px;
+      margin-top: calc(38 * var(--u) - 24px);
+    }
+    .nav-name {
+      margin-left: calc(27 * var(--u));
+    }
+    /* Two lines, 40 units long and 10 apart, in a button with room around them. They
+       cross in the middle of it, and swing a little past as they get there. */
+    .menu-button {
+      position: relative;
+      width: calc(40 * var(--u) + 24px);
+      margin-right: calc(23 * var(--u) - 12px);
+      border: 0;
+      padding: 0;
+      background: none;
+      color: inherit;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .menu-button i {
+      position: absolute;
+      inset: calc(50% - 0.5px) 12px auto;
+      height: 1px;
+      background: currentcolor;
+      translate: 0 calc(-5 * var(--u));
+      transition:
+        translate var(--turn),
+        rotate var(--turn);
+    }
+    .menu-button i + i {
+      translate: 0 calc(5 * var(--u));
+    }
+    .menu-button[aria-expanded='true'] i {
+      translate: 0 0;
+      rotate: 45deg;
+    }
+    .menu-button[aria-expanded='true'] i + i {
+      rotate: -45deg;
+    }
+    /* The menu opens out of the crossing lines, and goes back into them. */
+    .nav-links {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: calc(125 * var(--u));
+      background: var(--paper);
+      pointer-events: auto;
+      /* (The page under it does not follow a finger on it.) */
+      touch-action: none;
+      visibility: hidden;
+      clip-path: circle(0 at calc(277 * var(--u)) calc(38 * var(--u)));
+      transition:
+        clip-path 0.38s cubic-bezier(0.5, 0, 0.3, 1),
+        visibility 0s 0.38s;
+    }
+    .menu-button[aria-expanded='true'] + .nav-links {
+      visibility: visible;
+      clip-path: circle(150vmax at calc(277 * var(--u)) calc(38 * var(--u)));
+      transition: clip-path 0.6s cubic-bezier(0.45, 0, 0.7, 0.6);
+    }
+    .menu-sound {
+      border: 0;
+      padding: 0 1em;
+      background: none;
+      color: inherit;
+      font-weight: 300;
+      line-height: 1;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    /* Each comes up as the menu's edge gets to it, and swings home. */
+    .nav-links > * {
+      opacity: 0;
+      translate: 0 1.6em;
+      transition: opacity 0.12s;
+    }
+    .menu-button[aria-expanded='true'] + .nav-links > * {
+      opacity: 1;
+      translate: 0 0;
+      transition:
+        opacity 0.25s var(--after),
+        translate 0.5s cubic-bezier(0.3, 1.7, 0.4, 1) var(--after);
+      --after: 0.12s;
+    }
+    .menu-button[aria-expanded='true'] + .nav-links > :nth-child(2) {
+      --after: 0.17s;
+    }
+    .menu-button[aria-expanded='true'] + .nav-links > :nth-child(3) {
+      --after: 0.22s;
+    }
+    :root:has(.menu-button[aria-expanded='true']) {
+      overflow: hidden;
     }
     .page-edge {
       height: 32px;
     }
     .page-footer {
       margin-inline: 5vw;
+    }
+  }
+  /* Without scripts the menu cannot be opened: its links stand under the name. */
+  @media (max-width: 700px) and (scripting: none) {
+    .menu-button {
+      display: none !important;
+    }
+    .nav-links {
+      position: static;
+      padding: calc(38 * var(--u) - 0.5em) calc(23 * var(--u)) 0 0;
+      background: none;
+      visibility: visible;
+      clip-path: none;
+    }
+    .nav-links > * {
+      opacity: 1;
+      translate: none;
     }
   }
   @media (prefers-contrast: more) {

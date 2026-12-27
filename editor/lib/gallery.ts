@@ -66,6 +66,9 @@ export function withoutCard(doc: HomeDoc, index: number): HomeDoc {
   return { ...doc, featured: doc.featured.filter((_, at) => at !== index) };
 }
 
+/** On phones the cards are all of one size, in one column. */
+const PHONE_CARD = { left: 20, width: 280, height: 480, apart: 110 } as const;
+
 const lowest = (boxes: readonly (Box | undefined)[]) =>
   boxes.reduce((low, box) => (box ? Math.max(low, box[1] + box[3]) : low), 0);
 
@@ -78,12 +81,11 @@ export function addCard(
   card: { project: string; title: string; src: string; poster: string },
   box: Box,
 ): { doc: HomeDoc; index: number } {
-  const width = 240;
   const phoneFrame: [number, number, number, number] = [
-    40,
-    Math.round(lowest(doc.featured.map((other) => other.phoneFrame)) + 30),
-    width,
-    Math.round((width * box[3]) / box[2]),
+    PHONE_CARD.left,
+    Math.round(lowest(doc.featured.map((other) => other.phoneFrame)) + PHONE_CARD.apart),
+    PHONE_CARD.width,
+    PHONE_CARD.height,
   ];
   const added: CardDoc = {
     ...card,

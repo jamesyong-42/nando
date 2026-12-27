@@ -96,14 +96,6 @@
     }
   ],
   "phoneLayout": {
-    "height": 3429,
-    "heading": {
-      "frame": [-89, 268, 502, 60],
-      "ink": [47, 429],
-      "title": "Mosters",
-      "client": "Devil&Detail",
-      "category": "Campaign",
-      "credits": ["agency. JWT HongKong", "my role. Art Direction/ Design"]
-    }
+    "height": 3429
   }
 }

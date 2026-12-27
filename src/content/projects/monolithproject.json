@@ -187,18 +187,6 @@
   ],
   "phoneLayout": {
     "height": 4194,
-    "heading": {
-      "frame": [-89, 268, 502, 120],
-      "ink": [77, 419],
-      "title": "MONOLITH PROJECT",
-      "client": "Nose",
-      "category": "Interact",
-      "credits": [
-        "no agency.. just a bnuch of great people.",
-        "my role. Creative Direction & Art Director"
-      ]
-    },
-    "marquee": [788, 854],
     "rules": [
       [0, 2494.5, 300],
       [0, 2627.5, 300],

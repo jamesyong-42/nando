@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   amble,
   carriedBy,
-  drawnAt,
   carryWay,
-  dissolvedBy,
   Departure,
   edgeTravel,
   filmSpread,
@@ -17,6 +15,8 @@ import {
   dropLeft,
   headingPlace,
   titleDrop,
+  takenBack,
+  writtenBy,
 } from './journey';
 
 describe('runwayProgress', () => {
@@ -163,36 +163,14 @@ describe('dropLeft', () => {
   });
 });
 
-describe('a turned heading', () => {
-  // A phone's heading in a box 612 long and 146 high whose middle is at 197, 400.
-  const box = { left: -109, top: 327, width: 612, height: 146 };
-
-  it('takes up as much of the window as its box is long', () => {
-    expect(headingPlace(box, true)).toEqual({ left: 124, right: 270, top: 94, foot: 706 });
-    expect(headingPlace(box)).toEqual({ left: -109, right: 503, top: 327, foot: 473 });
-  });
-
-  it('takes the words over its first line round with it, to its right', () => {
-    const words = { left: -109, top: 291, width: 150, height: 36 };
-    const place = headingPlace(words, true, box);
-    expect(place).toEqual({ left: 270, right: 306, top: 94, foot: 244 });
-    // Unturned they are where they are, whatever they hang off.
-    expect(headingPlace(words, false, box)).toEqual(headingPlace(words));
-  });
-
-  it('is drawn by the canvas where the page lays it out', () => {
-    // The page turns it a quarter clockwise about its box's middle, 30 further down.
-    const seen = (x: number, y: number) => ({ x: 197 - (y - 400), y: 400 + (x - 197) + 30 });
-    // The canvas turns what it read about the camera's corner and moves it.
-    const at = drawnAt(box, 30, true);
-    for (const [x, y] of [
-      [-109, 327],
-      [319, 400],
-      [503, 473],
-    ] as const) {
-      expect({ x: at.x - y, y: at.y + x }).toEqual(seen(x, y));
-    }
-    expect(drawnAt(box, 30)).toEqual({ x: 0, y: 30 });
+describe('headingPlace', () => {
+  it('is where the heading is in the window', () => {
+    expect(headingPlace({ left: 20, top: 94, width: 280, height: 272 })).toEqual({
+      left: 20,
+      right: 300,
+      top: 94,
+      foot: 366,
+    });
   });
 });
 
@@ -262,28 +240,37 @@ describe('the heading the wash takes with it', () => {
 });
 
 describe('the words before the heading', () => {
+  it('are written as the edge comes by, there and back', () => {
+    expect(writtenBy(100, 200, 500)).toBe(0);
+    expect(writtenBy(350, 200, 500)).toBeCloseTo(0.5);
+    expect(writtenBy(500, 200, 500)).toBe(1);
+    // In a window that has no room for them to set in, they are there at once.
+    expect(writtenBy(200, 200, 150)).toBe(0);
+    expect(writtenBy(201, 200, 150)).toBe(1);
+  });
+
   const way = carryWay(570, 86, 193, 60, 170);
 
   it('are whole until the edge takes the heading up, and gone before it is home', () => {
-    expect(dissolvedBy(way.from - 50, way)).toBe(0);
-    expect(dissolvedBy(way.from, way)).toBe(0);
+    expect(takenBack(way.from - 50, way)).toBe(0);
+    expect(takenBack(way.from, way)).toBe(0);
     const gone = Array.from({ length: 1000 }, (_, i) => way.from + i).find(
-      (travel) => dissolvedBy(travel, way) === 1,
+      (travel) => takenBack(travel, way) === 1,
     );
     expect(gone).toBeLessThan(way.to);
-    // Not long before: they dissolve while the blue heading comes to the yellow one.
+    // Not long before: they go while the blue heading comes to the yellow one.
     expect(carriedBy(gone ?? 0, way)).toBeGreaterThan(0.95);
     expect(carriedBy(gone ?? 0, way)).toBeLessThan(1);
   });
 
   it('are half gone where the edge stands half-way, and stay so', () => {
     const half = way.from + (way.to - way.from) * 0.425;
-    expect(dissolvedBy(half, way)).toBeCloseTo(0.5);
+    expect(takenBack(half, way)).toBeCloseTo(0.5);
   });
 
-  it('dissolve over a heading that has no way to go, as a phone’s', () => {
+  it('are taken back over a heading that has no way to go', () => {
     const still = carryWay(150, 750, 0, 60, 170);
-    expect(dissolvedBy(still.from, still)).toBe(0);
-    expect(dissolvedBy(still.to, still)).toBe(1);
+    expect(takenBack(still.from, still)).toBe(0);
+    expect(takenBack(still.to, still)).toBe(1);
   });
 });

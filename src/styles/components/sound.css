@@ -168,17 +168,6 @@
     }
   }
 
-  @media (max-width: 700px) {
-    .sound-indicator {
-      right: 1%;
-      min-width: 44px;
-      min-height: 44px;
-    }
-    /* No room beside it for words: the bars say it alone. */
-    .sound-indicator[data-said]:not(:focus-visible) .sound-label {
-      opacity: 0;
-    }
-  }
   /* Without motion the bars still say that the sound is on. */
   @media (prefers-reduced-motion: reduce) {
     :root[data-audio] .sound-bars i {

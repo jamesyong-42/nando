@@ -17,8 +17,6 @@ export interface Wetting {
   /** The place on the letters as they were read, and in the window. CSS pixels. */
   place: Node<'vec2'>;
   at: Node<'vec2'>;
-  /** From a move in the window to the same move on the letters as they were read. */
-  across: (move: Node<'vec2'>) => Node<'vec2'>;
   /** The font size, in CSS pixels. */
   em: Node<'float'>;
   /** How far the letters have set here: 0 all liquid, 1 type. */
@@ -85,7 +83,7 @@ const STIRRED = 1.15;
  * Each place is followed back along the currents to where its ink came from: the letters
  * are drawn out into swirls and threads, and nothing of them is lost or added.
  */
-function stir(pool: Pool, { place, at, across, em, set, flow }: Wetting): Lettering {
+function stir(pool: Pool, { place, at, em, set, flow }: Wetting): Lettering {
   const loose = oneMinus(set);
   const far = loose.mul(loose).mul(STIRRED);
   const start = at.div(em);
@@ -105,14 +103,14 @@ function stir(pool: Pool, { place, at, across, em, set, flow }: Wetting): Letter
     }
     here.addAssign(drawn.mul(far.div(STEPS)));
   });
-  const from = place.add(across(here.sub(start).mul(em)));
+  const from = place.add(here.sub(start).mul(em));
   const round = levelled(pool.around(from).x, float(0.36), BLURS.little);
   const tight = smoothstep(0.3, 0.85, set);
   return { inside: mix(round, pool.outline(from).sharp, tight), plain: smoothstep(0.85, 1, set) };
 }
 
 /** Ripple: the letters lie under the surface, which rolls as the front goes by. */
-function ripple(pool: Pool, { place, at, across, em, set, flow }: Wetting): Lettering {
+function ripple(pool: Pool, { place, at, em, set, flow }: Wetting): Lettering {
   const loose = oneMinus(set).mul(oneMinus(set));
   const roll = noise(at.div(em.mul(0.9)).add(vec2(0, flow.mul(0.25))));
   const wave = sin(at.y.div(em.mul(0.055)).add(roll.mul(9)).add(flow.mul(3)));
@@ -120,7 +118,7 @@ function ripple(pool: Pool, { place, at, across, em, set, flow }: Wetting): Lett
   const move = vec2(wave.mul(0.05).add(slow.mul(0.32)), slow.mul(0.12).add(roll.mul(0.18)))
     .mul(loose)
     .mul(em);
-  const from = place.add(across(move));
+  const from = place.add(move);
   const round = levelled(pool.around(from).x, float(0.33), BLURS.little);
   const tight = smoothstep(0.25, 0.9, set);
   return { inside: mix(round, pool.outline(from).sharp, tight), plain: smoothstep(0.75, 1, set) };
@@ -155,29 +153,16 @@ export function letteringAt(
   }
 }
 
+/** How far the pen goes in the whole of the writing, in ems, about: how sharp a line's end is. */
+const PEN = 9;
 /**
- * Dissolving: the letters lose their set, and what is left of them thins away. By this
- * much all round, in ems, when they have gone: more than the thickest of them has…
- */
-const THINNED = 0.055;
-/** …in some places before others, by this share of the whole, over patches this many ems wide. */
-const PATCHY = { share: 0.55, wide: 0.34 };
-/**
- * How much is gone from around a dissolving letter at a place on it, in ems.
+ * How far inside what is written so far a place on the handwritten words is, in ems.
  *
- * @param gone How far the letters have dissolved: 0 not at all, 1 altogether.
+ * @param turn When the pen gets there, as a share of the writing.
+ * @param written How much of it is written: 0 nothing, 1 all.
  */
-export function thinnedAt(place: Node<'vec2'>, em: Node<'float'>, gone: Node<'float'>) {
-  const patch = clamp(
-    noise(place.div(em.mul(PATCHY.wide)))
-      .mul(0.7)
-      .add(0.5),
-    0,
-    1,
-  );
-  const here = clamp(gone.mul(1 + PATCHY.share).sub(patch.mul(PATCHY.share)), 0, 1);
-  return here.mul(THINNED);
-}
+export const writtenAt = (turn: Node<'float'>, written: Node<'float'>) =>
+  written.sub(turn).mul(PEN);
 
 /** How dark the pigment collects along a wet letter's edge (0…1), and over how many ems. */
 const RIM = { dark: 0.55, over: 0.02 };

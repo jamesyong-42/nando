@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import HeadingLines from '../components/HeadingLines.astro';
 import ScrollCue from '../components/ScrollCue.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SoundToggle from '../components/SoundToggle.astro';
@@ -7,8 +8,6 @@ import WebGLScene from '../components/WebGLScene.astro';
 import { colours, effects } from '../data';
 import { paperProperties, papers } from '../lib/colours';
 import { tuneOf } from '../lib/effects';
-import { phoneHeadingStyle } from '../lib/layout';
-import type { Rectangle } from '../lib/schema';
 import '../styles/index.css';
 
 interface Props {
@@ -26,9 +25,8 @@ interface Props {
    * (src/webgl/scenes/wash) carries it, where the page itself sets it.
    */
   heading?: readonly string[] | undefined;
-  /** The same heading as the page sets it on a phone, turned: the wash carries that there. */
-  phoneHeading?:
-    { frame: Rectangle; ink?: readonly [number, number] | undefined; title: string } | undefined;
+  /** How much room that heading needs on a phone (`headingRows`, src/lib/phone-heading.ts). */
+  headingRows?: number | undefined;
 }
 const {
   title,
@@ -38,7 +36,7 @@ const {
   gate = false,
   active,
   heading = [],
-  phoneHeading,
+  headingRows,
 } = Astro.props;
 const pageTitle = title ? `${title} — Nando Correa` : 'Nando Correa | Creative Work';
 
@@ -204,38 +202,26 @@ const rootStyle = Object.entries({ ...tune.properties, ...paperProperties(colour
       <div class="composition">
         <p
           class="wash-title"
-          data-phone={phoneHeading?.title}
           data-lines={heading.length > 0 ? heading.join('\n') : undefined}
-          style={phoneHeading && phoneHeadingStyle(phoneHeading.frame, phoneHeading.ink)}
+          style={{ '--head-rows': headingRows }}
         >
           {heading.length > 0 && <span class="wash-lead" />}
-          {heading.map((line, i) => (
-            <>
-              {i > 0 && <br />}
-              {line}
-            </>
-          ))}
+          <HeadingLines lines={heading} />
         </p>
       </div>
       {/* On a page that opens covered, the heading stands half-way down the window from
           the first paint, as the page before left it (`titleDrop` in the wash's
-          journey.ts works this out the same way for the scene). On a phone the heading is
-          the page's phone heading. Only a page with a heading needs it. */}
+          journey.ts works this out the same way for the scene). Only a page with a heading
+          needs it. */}
       {heading.length > 0 && <script is:inline>
         (() => {
           const root = document.documentElement;
           const title = document.querySelector('.wash-title');
           if (root.dataset.wash !== 'in' || !title) return;
-          const turned = getComputedStyle(title).getPropertyValue('--wash-turned').trim() === '1';
-          if (turned && title.dataset.phone) {
-            title.replaceChildren(title.firstElementChild, title.dataset.phone);
-            title.dataset.lines = title.dataset.phone;
-          }
           const box = title.getBoundingClientRect();
           const drop = Math.max(0, Math.round(root.clientHeight / 2 - (box.top + box.bottom) / 2));
           // The page's own heading goes with it (wash.css).
-          const own = document.querySelector(turned ? '.phone-heading' : '.case-header');
-          for (const element of [title, own]) {
+          for (const element of [title, document.querySelector('.case-header')]) {
             element?.style.setProperty('--wash-title-drop', `${drop}px`);
           }
         })();

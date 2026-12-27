@@ -1,26 +1,44 @@
 ---
 /**
- * The signature of the opening spread, with its lines in the page itself: so that it can
- * be drawn, line by line, before it is inked (intro.css, gate.css), and worn back to its
- * lines as the page scrolls on. Each letter is one path of the picture; `--n` is its turn.
+ * The signature of the opening spread: the owner's animated logo, stroke for stroke, with
+ * its lines in the page itself. How far it is written is one number of the page's
+ * (`--drawn`, intro.css): so the gate's bar can write it (gate.css), it goes round as his
+ * does, and it is taken back as the page scrolls on.
  */
 import { readFile } from 'node:fs/promises';
 import { publicDir } from 'astro:config/server';
 import { identity } from '../data';
+import { drawingOf } from '../lib/drawing';
 
-const picture = await readFile(new URL('.' + identity.wordmark, publicDir), 'utf8');
-const box = /viewBox="([\d.\s-]+)"/.exec(picture)?.[1];
-const paths = [...picture.matchAll(/<path\b[^>]*?\sd="([^"]+)"[^>]*?>/g)].map((path) => ({
-  d: path[1],
-  fill: /\sfill="([^"]+)"/.exec(path[0])?.[1] ?? 'currentColor',
-}));
-if (!box || paths.length === 0) {
-  throw new Error(`${identity.wordmark} has no viewBox or no paths: the signature cannot be drawn`);
-}
+const { viewBox, colour, letters } = drawingOf(
+  await readFile(new URL('.' + identity.signature, publicDir), 'utf8'),
+);
+const share = (value: number) => String(Number(value.toFixed(4)));
 ---
 
-<svg class="signature" viewBox={box} aria-hidden="true" style={{ '--of': paths.length }}>
-  {paths.map(({ d, fill }, n) => (
-    <path d={d} fill={fill} stroke={fill} pathLength="1" style={{ '--n': n }} />
+<svg class="signature" {viewBox} fill="none" stroke={colour} aria-hidden="true">
+  {letters.map(({ spring, strokes }) => (
+    <g
+      class:list={{ springs: spring }}
+      style={
+        spring && {
+          'transform-origin': `${spring.x}px ${spring.y}px`,
+          '--starts': share(spring.times[0]),
+          '--over': share(spring.times[1]),
+          '--under': share(spring.times[2]),
+          '--there': share(spring.times[3]),
+        }
+      }
+    >
+      {strokes.map(({ d, width, from, takes, dashes, backwards }) => (
+        <path
+          class:list={{ dashes, backwards }}
+          d={d}
+          stroke-width={width}
+          pathLength="1"
+          style={{ '--from': share(from), '--takes': share(takes) }}
+        />
+      ))}
+    </g>
   ))}
 </svg>

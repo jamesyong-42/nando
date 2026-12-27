@@ -58,7 +58,7 @@ describe('where a page’s parts are said', () => {
     expect(saysOf({ rule: 'panel', index: 4 })).toBe('panel 5');
     expect(keysOf({ rule: 'panel', index: 4 }, 'desktop')).toEqual(['panels[4]']);
     expect(keysOf({ rule: 'phone rule', index: 1 }, 'phone')).toEqual(['phoneLayout.rules[1]']);
-    expect(keysOf({ rule: 'title' }, 'phone')).toContain('phoneLayout.heading');
+    expect(keysOf({ rule: 'title' }, 'phone')).toEqual(['title']);
     expect(keysOf({ rule: 'nothing' }, 'desktop')).toEqual([]);
   });
 

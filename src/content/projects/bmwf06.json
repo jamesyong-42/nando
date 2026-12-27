@@ -206,14 +206,6 @@
   ],
   "phoneLayout": {
     "height": 4094,
-    "heading": {
-      "frame": [-89, 268, 502, 120],
-      "ink": [77, 465],
-      "title": "F06 SELDOM SEEN",
-      "client": "BMW",
-      "category": "Interact",
-      "credits": ["agency. Interone", "creative & art direction & design. Nando Correa"]
-    },
     "rules": [
       [0, 1659.5, 300],
       [0, 1792.5, 300],

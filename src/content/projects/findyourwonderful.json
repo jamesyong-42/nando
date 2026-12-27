@@ -140,14 +140,6 @@
     }
   ],
   "phoneLayout": {
-    "height": 5917,
-    "heading": {
-      "frame": [-89, 268, 502, 120],
-      "ink": [77, 454],
-      "title": "FIND YOUR WONDERFUL",
-      "client": "Jacobs",
-      "category": "Campaign",
-      "credits": ["agency. Interone", "my role. Creative Direction/ Art Direction/ Design"]
-    }
+    "height": 5917
   }
 }

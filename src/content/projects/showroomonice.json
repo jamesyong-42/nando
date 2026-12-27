@@ -138,15 +138,6 @@
   ],
   "phoneLayout": {
     "height": 3743,
-    "heading": {
-      "frame": [-89, 268, 502, 120],
-      "ink": [77, 443],
-      "title": "SHOWROOM\nON ICE",
-      "client": "LOODS 5",
-      "category": "Campaign",
-      "credits": ["agency. Ogilvy Amsterdam", "my role. Senior Art Director"]
-    },
-    "marquee": [534, 594],
     "rules": [
       [0, 3021.5, 300],
       [0, 3154.5, 300],

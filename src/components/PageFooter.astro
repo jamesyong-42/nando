@@ -2,10 +2,8 @@
 export interface Link {
   href: string;
   title: string;
-  /** The heading of the page it leads to, line by line, if that page has one. */
-  heading?: readonly string[] | undefined;
-  /** The same page's phone heading, as `phoneHeadingCarried` writes it. */
-  phoneHeading?: string | undefined;
+  /** The heading of the page it leads to, for the wash, if that page has one (`washOf`). */
+  wash?: { 'data-wash': string; 'data-wash-rows': number } | undefined;
 }
 interface Props {
   previous?: Link | undefined;
@@ -13,8 +11,7 @@ interface Props {
   /**
    * Scrolling on past this footer leads into the next page under the wash
    * (src/webgl/scenes/wash): the gallery and the case studies, which read as one run.
-   * The link then carries the next page's heading, one line per line, for the wash to
-   * bring with it.
+   * The link then carries the next page's heading for the wash to bring with it.
    */
   wash?: boolean;
 }
@@ -31,13 +28,7 @@ const { previous, next, wash = false } = Astro.props;
         </a>
       )}
       {next && (
-        <a
-          href={next.href}
-          rel="next"
-          data-jelly
-          data-wash={wash ? (next.heading ?? []).join('\n') : undefined}
-          data-wash-phone={wash ? next.phoneHeading : undefined}
-        >
+        <a href={next.href} rel="next" data-jelly {...(wash && (next.wash ?? { 'data-wash': '' }))}>
           <small>Next</small>
           {next.title}
         </a>

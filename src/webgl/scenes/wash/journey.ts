@@ -84,7 +84,7 @@ export function filmSpread(progress: number): number {
   return Math.sin(Math.PI * clamp(progress)) ** 0.6;
 }
 
-/** A heading's box in its own place, in the window: as it lies before any turn. */
+/** A heading's box in its own place, in the window. */
 export interface HeadingBox {
   left: number;
   top: number;
@@ -92,30 +92,16 @@ export interface HeadingBox {
   height: number;
 }
 
-/**
- * What of the window a heading takes up, in its own place. A phone's heading is turned a
- * quarter clockwise about the middle of its box: that box's length then runs down the
- * window.
- *
- * @param about The box it is turned about the middle of, if not its own: the words before
- *   the heading go round with the heading.
- */
-export function headingPlace(box: HeadingBox, turned = false, about = box) {
-  const middle = { x: about.left + about.width / 2, y: about.top + about.height / 2 };
-  const right = box.left + box.width / 2 - middle.x;
-  const below = box.top + box.height / 2 - middle.y;
-  const x = middle.x + (turned ? -below : right);
-  const y = middle.y + (turned ? right : below);
-  const across = (turned ? box.height : box.width) / 2;
-  const down = (turned ? box.width : box.height) / 2;
-  return { left: x - across, right: x + across, top: y - down, foot: y + down };
+/** What of the window a heading takes up, in its own place. */
+export function headingPlace({ left, top, width, height }: HeadingBox) {
+  return { left, right: left + width, top, foot: top + height };
 }
 
 /**
  * The heading the wash carries waits half-way down the window: this far below its own
  * place on the page, in whole CSS pixels. A heading that already reaches below the
- * middle stays where it is, as a phone's does. The script that places the copy on a page
- * that opens covered works this out the same way (Site.astro): change the two together.
+ * middle stays where it is. The script that places the copy on a page that opens covered
+ * works this out the same way (Site.astro): change the two together.
  *
  * @param top Where the heading's box starts in the window, and…
  * @param foot …where it ends.
@@ -132,20 +118,6 @@ export function titleDrop(windowHeight: number, top: number, foot: number): numb
  */
 export function dropLeft(drop: number, left: number, ratio = 1): number {
   return Math.round(drop * clamp(left) * ratio) / ratio;
-}
-
-/**
- * Where the canvas puts lettering it read in its own place, for it to lie where the page
- * lays the carried heading out: moved down, and a turned heading turned about its box's
- * middle first (wash.css does the same).
- *
- * @param box The heading's box where it was read, unturned, from the canvas's corner.
- */
-export function drawnAt(box: HeadingBox, drop: number, turned = false) {
-  if (!turned) return { x: 0, y: drop };
-  const x = box.left + box.width / 2;
-  const y = box.top + box.height / 2;
-  return { x: x + y, y: y - x + drop };
 }
 
 /**
@@ -214,16 +186,26 @@ export function carriedBy(travel: number, way: { from: number; to: number }): nu
   return early * early * (3 - 2 * early);
 }
 
-/** The words before the heading are gone with this share of its way home behind it. */
-const DISSOLVED_BY = 0.85;
 /**
- * How far the words before the heading ("this is") have dissolved (0…1) when the edge has
- * come `travel` along its way. They start to as the heading is taken up, and are gone
- * just before it is home: there it lies on the page's own, which does not have them. Evenly
- * with the edge, which slows by itself.
+ * How much of the words before the heading ("this is") is written (0…1) with the edge at
+ * `travel`: they are begun as it comes to them, and done as the window is covered.
+ *
+ * @param from Where on the edge's way the first of them lies, and…
+ * @param to …where the edge is once it has covered the window.
  */
-export function dissolvedBy(travel: number, way: { from: number; to: number }): number {
-  return clamp((travel - way.from) / ((way.to - way.from) * DISSOLVED_BY));
+export const writtenBy = (travel: number, from: number, to: number): number =>
+  clamp((travel - from) / Math.max(1, to - from));
+
+/** The words before the heading are taken back with this share of its way home behind it. */
+const TAKEN_BY = 0.85;
+/**
+ * How much of those words has been taken back (0…1), the way they were written, when the
+ * leaving edge has come `travel` along its way. That starts as the heading is taken up,
+ * and is over just before it is home: there it lies on the page's own, which does not
+ * have them. Evenly with the edge, which slows by itself.
+ */
+export function takenBack(travel: number, way: { from: number; to: number }): number {
+  return clamp((travel - way.from) / ((way.to - way.from) * TAKEN_BY));
 }
 
 /** The runway has to be seen from above this share before it can open the next page. */

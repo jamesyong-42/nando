@@ -57,9 +57,12 @@ export function setupSound() {
     if (active) root.dataset.audio = playing ? 'playing' : 'on';
     else delete root.dataset.audio;
     for (const button of buttons) {
-      button.setAttribute('aria-pressed', String(active));
       const state = button.querySelector<HTMLElement>('[data-sound-state]');
-      if (state) state.textContent = active ? 'On' : 'Off';
+      if (!state) continue;
+      // One says what a press of it does (the menu's), the other how things are.
+      const turns = 'soundTurns' in state.dataset;
+      if (!turns) button.ariaPressed = String(active);
+      state.textContent = active !== turns ? 'On' : 'Off';
     }
   };
   const set = (on: boolean) => {

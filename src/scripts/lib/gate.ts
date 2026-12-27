@@ -1,11 +1,11 @@
 /**
  * The gate of the opening page (src/scripts/gate.ts): the page shows only a bar along the
- * top of the window, and its signature drawn in line as far as the bar has got, until
- * what its first windows need has arrived; then it opens in one motion. The root's
+ * top of the window, and its signature written as far as the bar has got, until what
+ * its first windows need has arrived; then it opens in one motion. The root's
  * `data-gate` says how far that has got:
  *
- *   loading → falling (the full bar drops to the first rule, the signature is inked) →
- *   open (the rest of the spread arrives; the page scrolls) → no attribute.
+ *   loading → falling (the full bar drops to the first rule) → open (the rest of the
+ *   spread arrives; the page scrolls) → no attribute.
  */
 export const GATE = {
   /** The bar crosses the whole window in no less than this (seconds). */

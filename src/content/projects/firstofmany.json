@@ -117,14 +117,6 @@
   ],
   "phoneLayout": {
     "height": 2658,
-    "heading": {
-      "frame": [-89, 268, 502, 120],
-      "ink": [77, 447],
-      "title": "FIRST\nOF MANY",
-      "client": "Ford",
-      "category": "Campaign",
-      "credits": ["agency. Gtb", "my role. Creative Direction/ Art Direction/ Design"]
-    },
     "blocks": [
       {
         "frame": [0, 749, 320, 971.65],

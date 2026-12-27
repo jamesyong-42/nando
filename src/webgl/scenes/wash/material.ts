@@ -49,7 +49,7 @@ import {
   type Node,
 } from 'three/webgpu';
 import { createInk, type Coat } from './ink';
-import { letteringAt, rimOf, thinnedAt } from './liquid';
+import { letteringAt, rimOf, writtenAt } from './liquid';
 import { soaks, spreads, type LetterLook, type WashLook } from './looks';
 import type { Pool } from './pool';
 
@@ -148,8 +148,6 @@ export function createWashMaterials(
    * (as its mesh is).
    */
   const lift = uniform(new Vector2(0, 0));
-  /** …and turned a quarter clockwise about the camera's corner before it is moved (1), or not (0). */
-  const turn = uniform(0);
 
   function wayOf(place: Node<'vec2'>): Way {
     const up = { travel: size.y.sub(place.y), along: place.x.div(size.x), run: size.x };
@@ -295,12 +293,9 @@ export function createWashMaterials(
   // The words before it, in the owner's hand, are drawn with it, from a picture and in
   // ems of their own. Where they cross a letter neither is drawn, and the wash shows:
   // one colour on the other, they would be lost in it. The page has none for them to
-  // meet (but one, see index.ts): they dissolve.
+  // meet: they are written as the wash comes, and taken back as it leaves.
   const place = varying(positionGeometry.xy);
-  // (A turned heading runs down the window: a quarter clockwise, where y runs down.)
-  const titleAt = varying(
-    mix(positionGeometry.xy, vec2(positionGeometry.y.negate(), positionGeometry.x), turn).add(lift),
-  );
+  const titleAt = varying(positionGeometry.xy.add(lift));
   /** One lettering, as the shader is told about it. */
   const typeOf = (pool: Pool, stem: number) => ({
     pool,
@@ -310,8 +305,8 @@ export function createWashMaterials(
     grow: uniform(0),
     /** They have set this far behind the edge, in CSS pixels. */
     setting: uniform(200),
-    /** How far they have dissolved since: 0…1. Always 0 for the title. */
-    gone: uniform(0),
+    /** How much of them is written: 0…1. Of the words before the title only. */
+    written: uniform(1),
   });
   const title = typeOf(pools.title, stems.title);
   const lead = typeOf(pools.lead, stems.lead);
@@ -325,7 +320,7 @@ export function createWashMaterials(
    * taken outside of that, where every pixel takes them.
    */
   function coverOf(
-    { pool, stem, em, grow, setting, gone }: ReturnType<typeof typeOf>,
+    { pool, stem, em, grow, setting, written }: ReturnType<typeof typeOf>,
     depth: Node<'float'>,
     where?: Node<'bool'>,
   ) {
@@ -334,28 +329,27 @@ export function createWashMaterials(
     const work = () => {
       // How far the letters have set goes by the plain edge, whatever the ink's front does:
       // the paper's pattern would tear them.
-      const set = max(clamp(depth.div(setting), 0, 1), leaving)
-        .mul(oneMinus(gone))
-        .toVar();
+      const set = max(clamp(depth.div(setting), 0, 1), leaving).toVar();
       // Most of the picture is no letter, or one that has set: the work is done only where
       // it shows, for the graphics cards that feel it.
       If(set.lessThan(1), () => {
         const lettering = letteringAt(letterLook, pool, stem, {
           place,
           at: titleAt,
-          across: (move) => mix(move, vec2(move.y, move.x.negate()), turn),
           em,
           set,
           flow,
         });
         inside.assign(lettering.inside);
         dry.assign(lettering.plain);
-        If(gone.greaterThan(0), () => {
-          inside.subAssign(thinnedAt(place, em, gone));
-        });
       }).Else(() => {
         inside.assign(pool.outline(place).sharp);
       });
+      if (pool.written) {
+        If(written.lessThan(1), () => {
+          inside.assign(min(inside, writtenAt(pool.turn(place), written)));
+        });
+      }
       inside.addAssign(grow);
     };
     if (where) If(where, work);
@@ -429,6 +423,5 @@ export function createWashMaterials(
     seed,
     leaving,
     lift,
-    turn,
   };
 }

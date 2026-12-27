@@ -177,15 +177,6 @@
   ],
   "phoneLayout": {
     "height": 3956,
-    "heading": {
-      "frame": [-89, 268, 502, 120],
-      "ink": [77, 534],
-      "title": "LOVE YOUR BALLS",
-      "client": "Testicular Cancer Foundation",
-      "category": "React",
-      "credits": ["agency. Ogilvy Amsterdam", "my role. Senior Art Director"]
-    },
-    "marquee": [624.93],
     "rules": [
       [0, 1986.5, 300],
       [0, 2119.5, 300],

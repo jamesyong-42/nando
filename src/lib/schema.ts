@@ -173,23 +173,6 @@ export const project = z
     phoneLayout: z
       .strictObject({
         height: z.number().positive(),
-        heading: z
-          .strictObject({
-            frame: rectangle,
-            /**
-             * From where to where its lettering reaches down the canvas (the title, the
-             * client, the credits and the category together): the heading is fitted into
-             * the first window by it. Measured in a browser; `tests/e2e` checks it.
-             */
-            ink: z.tuple([z.number(), z.number()]).optional(),
-            title: z.string(),
-            client: z.string(),
-            category: z.string(),
-            credits: z.array(z.string()),
-          })
-          .optional(),
-        /** Where the awards run past, once per line: each line's top. */
-        marquee: z.array(z.number()).optional(),
         /** Ruled lines: `[left, top, width]` each. */
         rules: z.array(z.tuple([z.number(), z.number(), z.number().positive()])).optional(),
         /** Plain blocks of colour behind the panels. */
@@ -245,9 +228,6 @@ export const home = z.strictObject({
         phoneRadius: z.number().nonnegative().optional(),
         hoverTitle: z.boolean().optional(),
         motion: motion.optional(),
-        phoneCaption: z.string().optional(),
-        /** `[left %, top %, width %]` of the phone caption over its card. */
-        captionPosition: z.tuple([z.number(), z.number(), z.number()]).optional(),
         desktopOnly: z.boolean().optional(),
       }),
     )
@@ -266,7 +246,10 @@ export const home = z.strictObject({
 
 /** The site's signature and opening statement: src/data/identity.json. */
 export const identity = z.strictObject({
+  /** The logo at rest, in every page's navigation. */
   wordmark: mediaPath,
+  /** The owner's animated logo, which the opening spread writes (src/lib/drawing.ts). */
+  signature: mediaPath,
   intro: z.strictObject({ cover: mediaPath, statement: z.string() }),
 });
 

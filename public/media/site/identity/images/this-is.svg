@@ -1,18 +1,118 @@
-<svg width="94" height="43" viewBox="0 0 94 43" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_10030_1685)">
-<path d="M10.0755 2.8332C9.30116 7.29111 6.69092 34.3582 16.525 26.5476C17.4548 25.8091 16.4289 24.2571 15.5076 24.9967C10.8589 28.6892 10.7636 16.1064 10.7519 14.371C10.7108 10.5654 11.1204 6.80699 11.7711 3.04908C11.9921 1.78688 10.2965 1.57101 10.0755 2.8332Z" fill="#001EFF"/>
-<path d="M2.99708 18.0309C6.04839 16.9375 9.10096 15.8342 12.1523 14.7408C13.2171 14.3623 12.5708 12.536 11.5144 12.9157C8.46314 14.0091 5.41056 15.1124 2.35926 16.2058C1.30162 16.5953 1.94071 18.4106 2.99708 18.0309Z" fill="#001EFF"/>
-<path d="M18.254 4.71112C18.6789 10.7128 18.8104 16.7175 18.6449 22.755C19.2074 22.7358 19.7783 22.7178 20.3407 22.6987C20.0372 21.158 20.4824 17.999 22.2362 18.2323C23.4304 18.3944 22.8951 18.538 23.5741 19.4309C24.4275 20.5778 24.9055 21.8988 25.983 22.8424C27.5949 24.2573 29.3423 24.5403 31.2842 23.7693C32.3372 23.349 31.6994 21.5238 30.6464 21.9442C26.3787 23.6589 25.7684 18.3695 23.8529 15.8877C23.3653 15.251 22.9407 14.8643 22.174 14.9986C19.6036 15.4274 18.1721 20.6484 18.646 23.0172C18.8397 23.9995 20.3149 24.1873 20.3418 22.9609C20.5119 16.7527 20.3958 10.5584 19.9585 4.38376C19.862 3.11139 18.1673 3.42991 18.254 4.71112Z" fill="#001EFF"/>
-<path d="M31.1695 17.5652C31.1328 19.2742 31.3572 20.8955 31.9079 22.4576C32.3188 23.6289 33.9131 22.8137 33.5022 21.6424C33.0721 20.4183 32.8315 19.1276 32.8651 17.781C32.8886 16.5139 31.1942 16.2881 31.1695 17.5652Z" fill="#001EFF"/>
-<path d="M26.5641 10.2248C26.6397 10.3755 26.7165 10.5164 26.7921 10.6671C27.0273 11.1204 27.6466 11.1287 27.9875 10.8193C28.3869 10.4568 28.4008 9.87392 28.1656 9.42059C28.09 9.26983 28.0132 9.129 27.9376 8.97825C27.7024 8.52491 27.0831 8.51664 26.7422 8.82606C26.3343 9.18744 26.3204 9.77035 26.5641 10.2248Z" fill="#001EFF"/>
-<path d="M39.8337 10.2811C37.6046 10.8037 35.5445 11.6907 33.562 13.0512C32.8834 13.5092 32.8651 14.4645 33.5344 14.8924C35.8224 16.343 38.3029 16.4169 40.8757 16.7142C41.428 16.7744 41.9804 16.8347 42.5264 16.9445C43.6681 17.1806 44.8319 17.107 44.3236 18.3931C43.6372 20.1303 40.3209 19.2444 39.3326 18.4129C38.4516 17.6858 37.378 19.283 38.2578 20.02C40.1428 21.5907 46.6653 22.6025 46.949 18.3442C47.0921 16.2052 45.0001 15.5155 43.5828 15.1435C40.4395 14.3199 37.1304 14.8664 34.236 13.0362C34.2267 13.6499 34.2175 14.2637 34.2083 14.8774C36.0765 13.6032 37.9339 12.7509 40.0478 12.2539C41.1229 11.9976 40.9258 10.027 39.8337 10.2811Z" fill="#001EFF"/>
-<path d="M54.4825 13.1743C54.7761 14.9959 55.2494 16.7598 55.8977 18.4351C56.3463 19.581 57.9393 18.7757 57.492 17.62C56.8939 16.0922 56.4572 14.5144 56.1857 12.8568C55.9824 11.6112 54.2805 11.9187 54.4825 13.1743Z" fill="#001EFF"/>
-<path d="M62.2742 9.15615C60.8865 9.63472 59.1982 10.5791 58.5172 12.2061C58.0067 13.4415 58.4286 14.594 59.5711 14.8907C61.3225 15.3455 63.3631 14.4763 65.1578 14.5233C65.4452 14.4994 65.725 14.535 65.9972 14.6302C65.8242 15.0416 65.6499 15.463 65.4854 15.8755C65.0835 16.2578 64.1727 16.3737 63.6887 16.4532C62.3762 16.6793 61.0972 16.5064 59.8646 16.0369C58.8292 15.643 58.1361 17.5004 59.1715 17.8943C61.1118 18.6252 63.1677 18.7861 65.1868 18.0855C66.5127 17.6192 68.1838 16.4711 67.9753 14.5897C67.784 12.9121 66.3208 12.4939 65.059 12.5248C63.9099 12.5499 62.7491 12.7348 61.5984 12.8403C61.4759 12.855 60.1583 13.1207 60.1098 12.8927C59.9677 12.2496 62.1946 11.2025 62.4751 11.0971C63.5337 10.7681 63.3463 8.7886 62.2742 9.15615Z" fill="#001EFF"/>
-<path d="M53.8432 8.31464C53.7476 8.05045 53.6508 7.79618 53.5636 7.53307C53.6589 7.39399 53.7444 7.26374 53.8396 7.12466C53.8494 7.11582 53.8689 7.09814 53.8786 7.0893C54.0291 7.05805 54.1782 7.03672 54.3202 7.00439C54.4084 7.05594 54.5051 7.10857 54.5933 7.16013C54.6507 7.31864 54.7008 7.46615 54.7582 7.62467C54.7557 7.64451 54.7531 7.66435 54.7591 7.68527C54.8527 7.15283 54.4784 6.64146 54.0375 6.58533C53.5543 6.52381 53.1571 6.93695 53.0634 7.46939C52.8626 8.57286 53.9938 9.43261 54.7888 8.73745C55.4936 8.14169 55.3699 6.74488 54.5363 6.4573C54.0996 6.30089 53.603 6.47961 53.4051 7.01893C53.2342 7.48106 53.4065 8.15823 53.8432 8.31464Z" fill="#001EFF"/>
-</g>
-<defs>
-<clipPath id="clip0_10030_1685">
-<rect width="90.4242" height="31.47" fill="white" transform="translate(3.97443) rotate(7.2554)"/>
-</clipPath>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 100" width="440" height="200">
+  <style>
+    .stroke {
+      fill: none;
+      stroke: #0010ff;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 102;
+      stroke-dashoffset: 102;
+      opacity: 0;
+    }
+
+    .t-stem   { animation: anim-t-stem   6s linear infinite; }
+    .t-bar    { animation: anim-t-bar    6s linear infinite; }
+    .h-stroke { animation: anim-h-stroke 6s linear infinite; }
+    .i1-stem  { animation: anim-i1-stem  6s linear infinite; }
+    .i1-dot   { animation: anim-i1-dot   6s linear infinite; }
+    .s1-stroke{ animation: anim-s1-stroke 6s linear infinite; }
+    .i2-stem  { animation: anim-i2-stem  6s linear infinite; }
+    .i2-dot   { animation: anim-i2-dot   6s linear infinite; }
+    .s2-stroke{ animation: anim-s2-stroke 6s linear infinite; }
+
+    /* 1. 't' stem (0% -> 8% | reverse 92% -> 100%) */
+    @keyframes anim-t-stem {
+      0%, 0.5%     { stroke-dashoffset: 102; opacity: 0; }
+      0.6%         { stroke-dashoffset: 102; opacity: 1; }
+      8%, 92%      { stroke-dashoffset: 0;   opacity: 1; }
+      99.4%        { stroke-dashoffset: 102; opacity: 1; }
+      99.5%, 100%  { stroke-dashoffset: 102; opacity: 0; }
+    }
+
+    /* 2. 't' crossbar (8% -> 12% | reverse 88% -> 92%) */
+    @keyframes anim-t-bar {
+      0%, 7.9%     { stroke-dashoffset: 102; opacity: 0; }
+      8%           { stroke-dashoffset: 102; opacity: 1; }
+      12%, 88%     { stroke-dashoffset: 0;   opacity: 1; }
+      92%          { stroke-dashoffset: 102; opacity: 1; }
+      92.1%, 100%  { stroke-dashoffset: 102; opacity: 0; }
+    }
+
+    /* 3. 'h' stroke (12% -> 22% | reverse 78% -> 88%) */
+    @keyframes anim-h-stroke {
+      0%, 11.9%    { stroke-dashoffset: 102; opacity: 0; }
+      12%          { stroke-dashoffset: 102; opacity: 1; }
+      22%, 78%     { stroke-dashoffset: 0;   opacity: 1; }
+      88%          { stroke-dashoffset: 102; opacity: 1; }
+      88.1%, 100%  { stroke-dashoffset: 102; opacity: 0; }
+    }
+
+    /* 4. first 'i' stem (22% -> 25% | reverse 75% -> 78%) */
+    @keyframes anim-i1-stem {
+      0%, 21.9%    { stroke-dashoffset: 102; opacity: 0; }
+      22%          { stroke-dashoffset: 102; opacity: 1; }
+      25%, 75%     { stroke-dashoffset: 0;   opacity: 1; }
+      78%          { stroke-dashoffset: 102; opacity: 1; }
+      78.1%, 100%  { stroke-dashoffset: 102; opacity: 0; }
+    }
+
+    /* 5. first 'i' dot (25% -> 27% | reverse 73% -> 75%) */
+    @keyframes anim-i1-dot {
+      0%, 24.9%    { stroke-dashoffset: 102; opacity: 0; }
+      25%          { stroke-dashoffset: 102; opacity: 1; }
+      27%, 73%     { stroke-dashoffset: 0;   opacity: 1; }
+      75%          { stroke-dashoffset: 102; opacity: 1; }
+      75.1%, 100%  { stroke-dashoffset: 102; opacity: 0; }
+    }
+
+    /* 6. first 's' (27% -> 34% | reverse 66% -> 73%) */
+    @keyframes anim-s1-stroke {
+      0%, 26.9%    { stroke-dashoffset: 102; opacity: 0; }
+      27%          { stroke-dashoffset: 102; opacity: 1; }
+      34%, 66%     { stroke-dashoffset: 0;   opacity: 1; }
+      73%          { stroke-dashoffset: 102; opacity: 1; }
+      73.1%, 100%  { stroke-dashoffset: 102; opacity: 0; }
+    }
+
+    /* 7. second 'i' stem (34% -> 37% | reverse 63% -> 66%) */
+    @keyframes anim-i2-stem {
+      0%, 33.9%    { stroke-dashoffset: 102; opacity: 0; }
+      34%          { stroke-dashoffset: 102; opacity: 1; }
+      37%, 63%     { stroke-dashoffset: 0;   opacity: 1; }
+      66%          { stroke-dashoffset: 102; opacity: 1; }
+      66.1%, 100%  { stroke-dashoffset: 102; opacity: 0; }
+    }
+
+    /* 8. second 'i' dot (37% -> 39% | reverse 61% -> 63%) */
+    @keyframes anim-i2-dot {
+      0%, 36.9%    { stroke-dashoffset: 102; opacity: 0; }
+      37%          { stroke-dashoffset: 102; opacity: 1; }
+      39%, 61%     { stroke-dashoffset: 0;   opacity: 1; }
+      63%          { stroke-dashoffset: 102; opacity: 1; }
+      63.1%, 100%  { stroke-dashoffset: 102; opacity: 0; }
+    }
+
+    /* 9. second 's' (39% -> 46% | reverse 54% -> 61%) */
+    @keyframes anim-s2-stroke {
+      0%, 38.9%    { stroke-dashoffset: 102; opacity: 0; }
+      39%          { stroke-dashoffset: 102; opacity: 1; }
+      46%, 54%     { stroke-dashoffset: 0;   opacity: 1; }
+      61%          { stroke-dashoffset: 102; opacity: 1; }
+      61.1%, 100%  { stroke-dashoffset: 102; opacity: 0; }
+    }
+  </style>
+
+  <!-- "this" -->
+  <path class="stroke t-stem"    pathLength="100" d="M 26,8 C 24,25 23,44 26,56 C 28,62 32,63 37,59" />
+  <path class="stroke t-bar"     pathLength="100" d="M 7,40 Q 18,35 29,32" />
+  <path class="stroke h-stroke"  pathLength="100" d="M 45,10 L 46,53 C 46,44 49,38 53,38 C 58,38 60,49 66,53 C 70,55 74,53 76,51" />
+  <path class="stroke i1-stem"   pathLength="100" d="M 74,40 Q 75,46 77,52" />
+  <path class="stroke i1-dot"    pathLength="100" d="M 64,23 L 64.5,23.5" />
+  <path class="stroke s1-stroke" pathLength="100" d="M 92,26 C 85,28 79,31 80,33 C 82,36 105,36 106,41 C 107,46 98,48 90,44" />
+
+  <!-- "is" -->
+  <path class="stroke i2-stem"   pathLength="100" d="M 127,30 Q 130,37 133,43" />
+  <path class="stroke i2-dot"    pathLength="100" d="M 126,18 L 126.5,18.5" />
+  <path class="stroke s2-stroke" pathLength="100" d="M 145,24 C 141,26 138,29 139,31 C 141,33 154,29 156,34 C 157,39 147,42 140,40" />
 </svg>

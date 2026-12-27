@@ -326,15 +326,6 @@
   ],
   "phoneLayout": {
     "height": 4815,
-    "heading": {
-      "frame": [-89, 268, 502, 60],
-      "ink": [47, 445],
-      "title": "MOONMENTS",
-      "client": "Tecent Wechat",
-      "category": "Interact",
-      "credits": ["agency. StinkStudios", "my role. Creative Direction/ Art Direction/ UX/ UI"]
-    },
-    "marquee": [660, 696, 732],
     "blocks": [
       {
         "frame": [0, 1945, 320, 753],

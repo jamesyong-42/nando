@@ -36,12 +36,6 @@ describe('case studies', () => {
     }
   });
 
-  it('have awards to run past wherever a phone canvas has lines for them', () => {
-    for (const { slug, data } of projects) {
-      if (data.phoneLayout?.marquee?.length) expect(data.awards?.length, slug).toBeGreaterThan(0);
-    }
-  });
-
   it('keep films inside their own project folder', () => {
     for (const { slug, data } of projects) {
       for (const panel of data.panels) {

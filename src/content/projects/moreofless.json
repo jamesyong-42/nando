@@ -183,15 +183,6 @@
     }
   ],
   "phoneLayout": {
-    "height": 4696,
-    "heading": {
-      "frame": [-89, 268, 502, 120],
-      "ink": [77, 450],
-      "title": "MORE OF\nLESS",
-      "client": "Airbnb",
-      "category": "Interact",
-      "credits": ["agency. Resn / Anomaly", "my role. Creative Direction / Art Direction/ Design"]
-    },
-    "marquee": [443]
+    "height": 4696
   }
 }

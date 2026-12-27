@@ -127,14 +127,6 @@
     }
   ],
   "phoneLayout": {
-    "height": 3533,
-    "heading": {
-      "frame": [-89, 268, 502, 120],
-      "ink": [77, 447],
-      "title": "BMW\nM SERIES",
-      "client": "BMW",
-      "category": "Campaign",
-      "credits": ["agency. Interone", "my role. Creative Direction/ Art Direction/ Design"]
-    }
+    "height": 3533
   }
 }

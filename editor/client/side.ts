@@ -779,14 +779,9 @@ export function createSide(app: App) {
           (title) => set((old) => ({ ...old, title }), 'title'),
         ),
         check(
-          'Its title crosses the window under the pointer',
+          'Its title crosses the window: under the pointer, on phones mid-screen',
           () => card()?.hoverTitle ?? false,
           (on) => set((old) => withKey(old, 'hoverTitle', on || undefined), 'hover'),
-        ),
-        text(
-          'Caption on phones',
-          () => card()?.phoneCaption ?? '',
-          (caption) => set((old) => withKey(old, 'phoneCaption', caption || undefined), 'caption'),
         ),
       ]),
       group(app.space === 'phone' ? 'Place on phones' : 'Place', [

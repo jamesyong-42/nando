@@ -19,8 +19,8 @@
  *
  * Before the heading the sheet puts words of its own, "this is" in the owner's hand
  * (src/lib/wash-lead.ts), which the page's heading has not: they hang off the heading in
- * wash.css and move with it, and dissolve as the edge takes it home. On the one page
- * that has them itself, in that place, they come to lie on the page's own and stay.
+ * wash.css and move with it. They are written stroke by stroke, as he writes them, as the
+ * edge comes by, and taken back the same way as it takes the heading home.
  *
  * The page change itself is an ordinary navigation, hidden by two pictures that are the
  * same: the canvas at full cover on the page that is left, and plain CSS on the page
@@ -57,8 +57,6 @@ import {
   headingPlace,
   carryWay,
   Departure,
-  drawnAt,
-  dissolvedBy,
   edgeTravel,
   dropLeft,
   filmSpread,
@@ -71,8 +69,9 @@ import {
   spillTime,
   sweep,
   titleDrop,
-  type HeadingBox,
   type Leads,
+  takenBack,
+  writtenBy,
 } from './journey';
 import { INK_AHEAD, INK_BEHIND, INK_COVERS } from './ink';
 import { carriedSearch, letterLook, soaks, spreads, washLook, type WashLook } from './looks';
@@ -172,26 +171,8 @@ const CARRY = { reach: 60, tail: 110 } as const;
 /** What says how the heading is carried: how far below its own place it is (wash.css). */
 const DROP = '--wash-title-drop';
 const INK_CARRY = { reach: 60, tail: 170 } as const;
-/**
- * The page's own "this is", where it has the words in the place the wash has them
- * (ShowcasePanel.astro): the two are one if they lie within this many CSS pixels.
- */
-const OWN_WORDS = '.panel[data-wash-hand]';
-const SAME_PLACE = 1.5;
-/**
- * A phone's heading: where it is set and how far its lettering reaches, which a link
- * names for the page it leads to (`data-wash-phone`), and the quarter turn it lies at,
- * which is taken off while it is measured (case-study.css, wash.css).
- */
-const PHONE_SET = [
-  '--head-x',
-  '--head-y',
-  '--head-w',
-  '--head-h',
-  '--head-from',
-  '--head-to',
-] as const;
-const TURN = '--wash-turn';
+/** How much room a heading needs on a phone, which a link says of the page it leads to. */
+const ROWS = '--head-rows';
 /** If the next page has not opened this long after it was asked for, the wash falls back. */
 const GIVE_UP = 5000;
 /** How the page that is left tells the next one to open covered (see Site.astro). */
@@ -259,7 +240,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   stage.renderer.outputColorSpace = LinearSRGBColorSpace;
   const pools = {
     title: new Pool(texture, font),
-    lead: new Pool(hand?.texture ?? texture, hand?.font ?? font),
+    lead: new Pool(hand?.texture ?? texture, hand?.font ?? font, hand !== undefined),
   };
   const letters = letterLook(window.location.search);
   const materials = createWashMaterials(look, points, letters, pools, {
@@ -326,10 +307,6 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   let home = { left: 0, right: 0, top: 0, foot: 0 };
   /** The same for the words before it, if there are any. */
   let homeOfWords: typeof home | undefined;
-  /** The heading's box where it was read, from the canvas's corner: it is turned about its middle. */
-  let pivot: HeadingBox = { left: 0, top: 0, width: 0, height: 0 };
-  /** The heading is set as a phone's: turned a quarter clockwise about its box's middle. */
-  let turned = false;
   /** The share of its way home the heading still has to go, and what is laid out. */
   let left = 1;
   let laid: number | undefined;
@@ -348,8 +325,6 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   /** The heading of the page a link leads to, line by line: what the wash brings with it. */
   const linesOf = (link: HTMLAnchorElement | null) =>
     (link?.dataset.wash ?? '').split('\n').filter((line) => line !== '');
-  /** The copy is set as a phone's heading now, turned (`--wash-turned` in wash.css). */
-  const isTurned = () => getComputedStyle(label).getPropertyValue('--wash-turned').trim() === '1';
   const shown = (element: HTMLElement) => element.getClientRects().length > 0;
   /**
    * Where the heading is read from. On a page that opens covered, its own heading (which
@@ -361,47 +336,23 @@ export async function create(stage: Stage): Promise<SceneInstance> {
    * (wash.css). It is read in its own place, without that (`plainly`), and the canvas
    * moves what it read the same way.
    */
-  turned = isTurned();
   const own = arriving
-    ? [...document.querySelectorAll<HTMLElement>('.case-header h1, .phone-heading h1')].find(shown)
+    ? [...document.querySelectorAll<HTMLElement>('.case-header h1')].find(shown)
     : undefined;
-  /** The page's own heading is set as the copy is: the wash can take the one to the other. */
-  const alike = own?.matches(turned ? '.phone-heading h1' : '.case-header h1') === true;
-  /**
-   * The wash takes the heading home as it leaves. Not to a heading that is set another
-   * way than the copy (a page without a phone's heading, on a phone): there the heading
-   * stays as it is, and leaves with the wash.
-   */
-  let carries = !own || alike;
-  let source = (alike ? own : undefined) ?? label;
+  let source = own ?? label;
   /**
    * What holds the page's own heading, for as long as the wash moves it. The heading is
    * moved through that, not by its own style: its lettering's scene watches that for
    * changes, and takes the heading over at each one.
    */
-  let holder =
-    source === label ? null : source.closest<HTMLElement>('.case-header, .phone-heading');
+  let holder = source === label ? null : source.closest<HTMLElement>('.case-header');
   if (holder) holder.dataset.washCarried = '';
-  /**
-   * The page's own "this is", if it has the words where the wash has them: then the wash's
-   * come to lie on them, and both go home with the heading (`place` says whether).
-   */
-  const ownWords =
-    holder && !turned
-      ? ([...document.querySelectorAll<HTMLElement>(OWN_WORDS)].find(shown) ?? null)
-      : null;
-  let wordsStay = false;
-  /** What the wash moves of the page, with the heading it carries. */
-  const moved = () => [holder, wordsStay ? ownWords : null];
   /** Leaves the page's heading to the page again, in its own place. */
   function letGo() {
-    for (const element of [holder, ownWords]) {
-      if (!element) continue;
-      delete element.dataset.washCarried;
-      element.style.removeProperty(DROP);
-    }
+    if (!holder) return;
+    delete holder.dataset.washCarried;
+    holder.style.removeProperty(DROP);
     holder = null;
-    wordsStay = false;
   }
   /**
    * Lays the heading out as it is carried now (wash.css): the page's own, and the copy
@@ -413,65 +364,46 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     if (now !== laid) {
       laid = now;
       label.style.setProperty(DROP, `${now}px`);
-      for (const element of moved()) element?.style.setProperty(DROP, `${now}px`);
+      holder?.style.setProperty(DROP, `${now}px`);
     }
     return now;
   }
-  /** Measures with the heading in its own place: as the page sets it, unmoved and unturned. */
+  /** Measures with the heading in its own place: as the page sets it, unmoved. */
   function plainly<T>(measure: () => T): T {
     label.style.removeProperty(DROP);
-    for (const element of moved()) element?.style.removeProperty(DROP);
-    label.style.setProperty(TURN, '0deg');
-    holder?.style.setProperty(TURN, '0deg');
+    holder?.style.removeProperty(DROP);
     laid = undefined;
     try {
       return measure();
     } finally {
-      label.style.removeProperty(TURN);
-      holder?.style.removeProperty(TURN);
       lay();
     }
   }
   /** The words before the heading, which hang off the copy whatever is read. */
   const wordsOf = () => label.querySelector<HTMLElement>('.wash-lead');
-  /** Sets the copy to the heading of the page a link leads to, as this window sets headings. */
+  /** Sets the copy to the heading of the page a link leads to (as HeadingLines.astro does). */
   function bring(link: HTMLAnchorElement | null) {
-    const turn = isTurned();
-    const phone = turn ? link?.dataset.washPhone : undefined;
-    const key = `${turn ? 'turned' : 'plain'}\n${phone ?? link?.dataset.wash ?? ''}`;
+    const key = link?.dataset.wash ?? '';
     if (source === label && carried === key) return;
     source = label;
     carried = key;
-    carries = true;
     const lines = linesOf(link);
     // The words before the heading go with any heading, and with nothing else: a box
     // that wash.css paints them in.
     const words = document.createElement('span');
     words.className = 'wash-lead';
-    const opening = lines.length > 0 || phone !== undefined ? [words] : [];
-    let written = lines.join('\n');
-    if (phone !== undefined) {
-      // Where that page sets its heading, then the heading as it is written there.
-      const split = phone.indexOf('|');
-      const numbers = phone.slice(0, split).split(',');
-      for (const [index, property] of PHONE_SET.entries()) {
-        label.style.setProperty(property, numbers[index] ?? '');
-      }
-      written = phone.slice(split + 1);
-      label.replaceChildren(...opening, written);
-    } else {
-      for (const property of PHONE_SET) label.style.removeProperty(property);
-      label.replaceChildren(
-        ...opening,
-        ...(turn
-          ? [written]
-          : lines.flatMap((line, index) =>
-              index > 0 ? [document.createElement('br'), line] : [line],
-            )),
-      );
-    }
+    label.style.setProperty(ROWS, link?.dataset.washRows ?? '');
+    label.replaceChildren(
+      ...(lines.length > 0 ? [words] : []),
+      ...lines.flatMap((line, index) => {
+        if (index === 0) return [line];
+        const broken = document.createElement('br');
+        broken.className = 'desktop-only';
+        return [' ', broken, line];
+      }),
+    );
     // Its lines once more, for the rule that cuts the words out of its letters (wash.css).
-    label.dataset.lines = written;
+    label.dataset.lines = lines.join('\n');
     stale = true;
   }
 
@@ -505,37 +437,23 @@ export async function create(stage: Stage): Promise<SceneInstance> {
    * the copy on a page that opens covered works this out the same way (Site.astro).
    */
   function place() {
-    turned = isTurned();
     plainly(() => {
-      const box = label.getBoundingClientRect();
-      home = headingPlace(box, turned);
+      home = headingPlace(label.getBoundingClientRect());
       const words = wordsOf()?.getBoundingClientRect();
-      homeOfWords = words && headingPlace(words, turned, box);
+      homeOfWords = words && headingPlace(words);
       drop =
         label.textContent.trim() === '' ? 0 : titleDrop(root.clientHeight, home.top, home.foot);
-      // The page's own words are the wash's if they lie where the wash's do: while the
-      // wash has that page's own heading to take home, not when it leads on from there.
-      const own = ownWords?.getBoundingClientRect();
-      wordsStay =
-        holder !== null &&
-        carries &&
-        own !== undefined &&
-        words !== undefined &&
-        (['left', 'top', 'right', 'bottom'] as const).every(
-          (side) => Math.abs(own[side] - words[side]) < SAME_PLACE,
-        );
-      if (ownWords) ownWords.toggleAttribute('data-wash-carried', wordsStay);
     });
   }
   /** Lettering the wash carries: it is drawn into a pool's pictures, from its own font. */
-  function typeset({ pool, em, grow, setting, gone }: typeof materials.title, from: FontData) {
+  function typeset({ pool, em, grow, setting, written }: typeof materials.title, from: FontData) {
     let glyphs = new BufferGeometry();
     /** What the pool holds: the heading is often read again, and seldom another. */
     let poured = '';
     return {
       em,
       setting,
-      gone,
+      written,
       /** Where its pictures lie. */
       region: pool.region,
       /** There is something to draw. */
@@ -597,15 +515,6 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     const words = wordsOf();
     const origin = paintedOrigin(stage.host, ratio);
     const [heading, opening] = plainly(() => {
-      const box = source.getBoundingClientRect();
-      if (origin) {
-        pivot = {
-          left: box.left - origin.x,
-          top: box.top - origin.y,
-          width: box.width,
-          height: box.height,
-        };
-      }
       const all = origin ? readPlacements(source, font.ascender, origin, ratio) : undefined;
       // The words before the heading are a picture, laid out by the page in a box: it
       // paints them over the whole device pixels that box is snapped to.
@@ -1026,23 +935,23 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         page.release();
         return false;
       }
-      // How far the heading still has to go, and how far the words before it have dissolved:
-      // both by where the edge is. Under the wash it waits half-way down the
-      // window; the wash takes it along as it leaves: it goes up as the edge goes.
+      // How far the heading still has to go, and how much of the words before it is written:
+      // both by where the edge is. Under the wash it waits half-way down the window, and
+      // the words are all there; the wash takes it along as it leaves: it goes up as the
+      // edge goes, and they are taken back.
       left = 1;
-      lead.gone.value = 0;
+      lead.written.value = 1;
       if (phase === 'leave') {
         const way = carryWay(
           onWay(middleOf(home), home.foot + drop).far,
-          onWay(middleOf(home), home.top + (carries ? 0 : drop)).far,
-          carries ? drop : 0,
+          onWay(middleOf(home), home.top).far,
+          drop,
           carry.reach,
           carry.tail,
           edgeTravel(1, span, leadsFor(true)),
         );
-        if (carries) left = drop > 0 ? 1 - carriedBy(travel, way) : 0;
-        // (Not where the page has the words itself: there they are taken home too.)
-        lead.gone.value = wordsStay ? 0 : dissolvedBy(travel, way);
+        left = drop > 0 ? 1 - carriedBy(travel, way) : 0;
+        lead.written.value = 1 - takenBack(travel, way);
       }
       if (stale) read();
       // The page lays the heading out so (wash.css), and the canvas draws it so.
@@ -1079,26 +988,28 @@ export async function create(stage: Stage): Promise<SceneInstance> {
         [title, home],
         [lead, homeOfWords ?? home],
       ] as const) {
-        const last = Math.max(
-          ...[box.left, box.right].flatMap((x) =>
-            [box.top, box.foot].map((y) => onWay(x, y + drop).far),
-          ),
+        const corners = [box.left, box.right].flatMap((x) =>
+          [box.top, box.foot].map((y) => onWay(x, y + drop).far),
         );
+        const last = Math.max(...corners);
         type.setting.value = Math.min(
           SET * type.em.value,
           Math.max(1, span - last + (inked ? INK_BEHIND : 0) - SET_SPARE),
         );
+        // The words are written from there on, until the window is covered: following the
+        // scroll, by the scroll. (Of the title the shader does not ask.)
+        if (!leaving) {
+          const over = span + (inked ? INK_BEHIND : 0) - SET_SPARE;
+          type.written.value = writtenBy(travel, Math.min(...corners), over);
+        }
       }
       // The heading is drawn as the page lays it out: what was read in its own place,
       // moved down.
-      const at = drawnAt(pivot, now, turned);
-      lettering.rotation.z = turned ? Math.PI / 2 : 0;
-      lettering.position.set(at.x, at.y, 0);
-      materials.turn.value = turned ? 1 : 0;
-      materials.lift.value.set(at.x, at.y);
+      lettering.position.set(0, now, 0);
+      materials.lift.value.set(0, now);
       sheet.visible = true;
       lettering.visible = title.has;
-      materials.leadShown.value = lead.has && lead.gone.value < 1 ? 1 : 0;
+      materials.leadShown.value = lead.has && lead.written.value > 0 ? 1 : 0;
       stage.renderer.render(scene, camera);
       setActive(true);
       // Covered and waiting, nothing moves; otherwise the edge is alive.

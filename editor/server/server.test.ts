@@ -72,6 +72,7 @@ beforeEach(() => {
   });
   write('src/data/identity.json', {
     wordmark: '/media/site/one.webp',
+    signature: '/media/site/one.webp',
     intro: { cover: '/media/site/one.webp', statement: 'Hello' },
   });
   write('src/data/contact.json', {

@@ -2,6 +2,7 @@
 import Site from '../layouts/Site.astro';
 import ShowcasePanel from '../components/ShowcasePanel.astro';
 import PageFooter from '../components/PageFooter.astro';
+import HeadingLines from '../components/HeadingLines.astro';
 import AwardsMarquee from '../components/AwardsMarquee.astro';
 import WebGLScene from '../components/WebGLScene.astro';
 import {
@@ -10,10 +11,10 @@ import {
   frameStyle,
   phoneCqw,
   phoneFrameStyle,
-  phoneHeadingStyle,
   phoneTop,
 } from '../lib/layout';
 import { GENTLE, travelOf } from '../lib/panel-effects';
+import { headingRows } from '../lib/phone-heading';
 import { headingLines, projectLink, projectsInOrder, type Project } from '../lib/portfolio';
 
 export async function getStaticPaths() {
@@ -31,9 +32,8 @@ interface Props {
 const { project, previous, next } = Astro.props;
 const { title, height, client, category, credits, awards, rules, panels, phoneLayout } =
   project.data;
-const phoneHeading = phoneLayout?.heading;
-// On a phone canvas the heading has the first window to itself: what follows starts at
-// the fold, wherever the original has its first thing (`--phone-shift` in case-study.css).
+// On a phone the heading has the first window to itself: what follows on a phone canvas
+// starts at the fold, wherever its first thing is placed (`--phone-shift` in case-study.css).
 const phoneLead = phoneLayout
   ? Math.min(
       ...panels.flatMap((panel) => {
@@ -49,7 +49,6 @@ const phoneLead = phoneLayout
           ),
         ];
       }),
-      ...(awards ? (phoneLayout.marquee ?? []) : []),
       ...(phoneLayout.rules ?? []).map(([, top]) => top),
       ...(phoneLayout.blocks ?? []).map((block) => block.frame[1]),
     )
@@ -71,7 +70,7 @@ const preview =
   image={preview}
   active="projects"
   heading={headingLines(project)}
-  phoneHeading={phoneHeading}
+  headingRows={headingRows(project.data)}
 >
   <main id="main" class="case-page">
     <article
@@ -83,14 +82,9 @@ const preview =
           phoneLead === undefined || !Number.isFinite(phoneLead) ? undefined : phoneCqw(phoneLead),
       }}
     >
-      <header class:list={['case-header', { 'desktop-only': phoneHeading }]}>
+      <header class="case-header" style={{ '--head-rows': headingRows(project.data) }}>
         <h1>
-          {headingLines(project).map((line, i) => (
-            <>
-              {i > 0 && <br />}
-              {line}
-            </>
-          ))}
+          <HeadingLines lines={headingLines(project)} />
           <WebGLScene scene="titles" mouseOnly />
         </h1>
         {awards && <AwardsMarquee awards={awards} />}
@@ -117,31 +111,6 @@ const preview =
           </p>
         </div>
       </header>
-      {phoneHeading && (
-        <header
-          class="phone-heading phone-only"
-          style={phoneHeadingStyle(phoneHeading.frame, phoneHeading.ink)}
-        >
-          <h1>{phoneHeading.title}</h1>
-          <p class="phone-client">{phoneHeading.client}</p>
-          <div class="phone-credits">
-            {phoneHeading.credits.map((line) => (
-              <p>{line}</p>
-            ))}
-          </div>
-          <p class="phone-category">{phoneHeading.category}</p>
-        </header>
-      )}
-      {/* On a phone canvas the awards run past once per line of the original's. */}
-      {awards &&
-        phoneLayout?.marquee?.map((top, i) => (
-          <AwardsMarquee
-            awards={awards}
-            again={i > 0}
-            class="phone-marquee phone-only"
-            style={{ '--phone-y': phoneCqw(top) }}
-          />
-        ))}
       <div class="case-panels">
         <WebGLScene scene="text" targets=".project-copy:not(.phone-only)" mouseOnly />
         {/* Pictures and loops flex with the scroll and answer the pointer, as the home

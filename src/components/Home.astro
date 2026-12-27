@@ -1,21 +1,8 @@
 ---
 import { home, identity } from '../data';
 import Site from '../layouts/Site.astro';
-import {
-  captionStyle,
-  carriedRules,
-  desktopCqw,
-  frameStyle,
-  phoneCqw,
-  phoneFrameStyle,
-} from '../lib/layout';
-import {
-  headingLines,
-  phoneHeadingOf,
-  projectLink,
-  projectsInOrder,
-  unknownProjects,
-} from '../lib/portfolio';
+import { carriedRules, desktopCqw, frameStyle, phoneCqw, phoneFrameStyle } from '../lib/layout';
+import { projectLink, projectsInOrder, unknownProjects, washOf } from '../lib/portfolio';
 import { deal, dealCards } from '../scripts/lib/deal';
 import Artwork from './Artwork.astro';
 import Clip from './Clip.astro';
@@ -43,11 +30,7 @@ const firstProject = projects[0];
  * Each project's heading, for the wash (src/webgl/scenes/wash): a link that carries it
  * is followed under the wash, which brings the heading with it.
  */
-const headings = new Map(projects.map((project) => [project.id, headingLines(project)]));
-const washOf = (project: string) => (headings.get(project) ?? []).join('\n');
-/** The same heading as a phone sets it, where the project has one. */
-const phoneHeadings = new Map(projects.map((project) => [project.id, phoneHeadingOf(project)]));
-const washPhoneOf = (project: string) => phoneHeadings.get(project);
+const washes = new Map(projects.map((project) => [project.id, washOf(project)]));
 
 // On phones the gallery starts just above the first card that is shown there.
 const firstPhoneCard = Math.min(
@@ -96,8 +79,7 @@ const galleryStyle = {
             <a
               href={`/${card.project}/`}
               class:list={['project-card', { 'desktop-only': card.desktopOnly }]}
-              data-wash={washOf(card.project)}
-              data-wash-phone={washPhoneOf(card.project)}
+              {...washes.get(card.project)}
               data-overlay={card.hoverTitle ? card.title : undefined}
               data-motion={card.motion ? JSON.stringify(card.motion) : undefined}
               data-inner-parallax
@@ -119,16 +101,8 @@ const galleryStyle = {
                   eager={!intro && !home.deal && i < 2}
                   sizes="(max-width: 700px) 88vw, 31vw"
                 />
-                {card.phoneCaption && (
-                  <span class="card-title" style={captionStyle(card)}>
-                    {card.phoneCaption}
-                  </span>
-                )}
               </div>
-              {/* The link's name: the visible caption on phones, the title elsewhere. */}
-              <span class:list={['sr-only', { 'desktop-only': card.phoneCaption }]}>
-                {card.title}
-              </span>
+              <span class="sr-only">{card.title}</span>
             </a>
           ))}
           {/* Before the first paint: until this script is there and has run, gallery.css
@@ -160,8 +134,7 @@ const galleryStyle = {
             <a
               href={`/${row.project}/`}
               class="archive-row"
-              data-wash={washOf(row.project)}
-              data-wash-phone={washPhoneOf(row.project)}
+              {...washes.get(row.project)}
               style={phoneFrameStyle(row.phoneFrame)}
             >
               <span>{row.title}</span>
@@ -178,7 +151,9 @@ const galleryStyle = {
       </div>
       <div class="hover-title-layer">
         <div class="hover-title" aria-hidden="true"></div>
-        <WebGLScene scene="titles" targets=".hover-title" mouseOnly />
+        {/* On a phone it is the title of the card in the middle of the window, and is drawn
+            there too: the wash has three.js on the page already. */}
+        <WebGLScene scene="titles" targets=".hover-title" />
       </div>
       <section class="all-projects" id="project-index" aria-label="Project index">
         <details>
@@ -188,12 +163,7 @@ const galleryStyle = {
           <ul>
             {projects.map((project) => (
               <li>
-                <a
-                  href={`/${project.id}/`}
-                  data-wash={washOf(project.id)}
-                  data-wash-phone={washPhoneOf(project.id)}
-                  data-jelly
-                >
+                <a href={`/${project.id}/`} {...washOf(project)} data-jelly>
                   {project.data.title}
                 </a>
               </li>

@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { phoneHeadingCarried } from './layout';
+import { headingRows } from './phone-heading';
 
 export type Project = CollectionEntry<'projects'>;
 export type Panel = Project['data']['panels'][number];
@@ -20,10 +20,16 @@ export function headingLines(project: Project): string[] {
   return project.data.titleBreaks ?? [project.data.title];
 }
 
-/** A case study's phone heading, as a link to it carries it for the wash, if it has one. */
-export function phoneHeadingOf(project: Project): string | undefined {
-  const heading = project.data.phoneLayout?.heading;
-  return heading && phoneHeadingCarried(heading);
+/**
+ * What a link to a case study carries for the wash between pages (src/webgl/scenes/wash),
+ * which brings that page's heading with it: its lines, and how much room it needs on a
+ * phone (see phone-heading.ts).
+ */
+export function washOf(project: Project) {
+  return {
+    'data-wash': headingLines(project).join('\n'),
+    'data-wash-rows': headingRows(project.data),
+  };
 }
 
 /** The footer link to a case study. */
@@ -31,7 +37,6 @@ export function projectLink(project: Project) {
   return {
     href: `/${project.id}/`,
     title: project.data.title,
-    heading: headingLines(project),
-    phoneHeading: phoneHeadingOf(project),
+    wash: washOf(project),
   };
 }

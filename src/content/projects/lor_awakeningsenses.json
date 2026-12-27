@@ -94,14 +94,6 @@
   ],
   "phoneLayout": {
     "height": 2718,
-    "heading": {
-      "frame": [-89, 268, 502, 120],
-      "ink": [77, 432],
-      "title": "SENSORIAL\nAWAKENING",
-      "client": "L'OR",
-      "category": "Campaign",
-      "credits": ["agency. Wunderman Thompson", "my role. Creative Direction & Art Director"]
-    },
     "rules": [
       [0, 2063.5, 320],
       [0, 2644.5, 320]

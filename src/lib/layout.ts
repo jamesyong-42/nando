@@ -56,65 +56,6 @@ export function phoneFrameStyle([x, y, width, height]: Rectangle) {
 }
 
 /**
- * Where the caption lies on a gallery card on phones: `captionPosition` is `[left, top,
- * width]` in percent of the card's own phone frame. The gallery deals its cards into one
- * another's places (src/scripts/lib/deal.ts), and those are not all of one size: a
- * caption at a card's foot keeps its distance to the foot, and every caption the width
- * its lines were set in.
- */
-export function captionStyle({
-  phoneFrame: [, , width, height],
-  captionPosition: [left, top, wide] = [0, 0, 100],
-}: {
-  phoneFrame: Rectangle;
-  captionPosition?: readonly [number, number, number] | undefined;
-}) {
-  return {
-    '--caption-x': `${left}%`,
-    '--caption-y': top > 50 ? `calc(100% - ${phoneCqw((height * (100 - top)) / 100)})` : `${top}%`,
-    '--caption-width': phoneCqw((width * wide) / 100),
-  };
-}
-
-/**
- * From where to where a phone heading's lettering reaches if its page does not say
- * (`phoneLayout.heading.ink`): the longest of the original's.
- */
-const PHONE_HEADING_INK = [47, 580] as const;
-
-/**
- * A phone heading as a link to its page carries it (`data-wash-phone`), for the wash to
- * bring with it on a phone (src/webgl/scenes/wash): where it is set and how far its
- * lettering reaches, in the order of `phoneHeadingStyle`, then the heading as written.
- */
-export function phoneHeadingCarried(heading: {
-  frame: Rectangle;
-  ink?: readonly [number, number] | undefined;
-  title: string;
-}) {
-  return `${[...heading.frame, ...(heading.ink ?? PHONE_HEADING_INK)].join(',')}|${heading.title}`;
-}
-
-/**
- * A phone heading's frame and the reach of its lettering, as plain numbers of canvas
- * units. Its lengths are worked out from the block it is set in, which is as tall as
- * the window, and the lettering is fitted into that (`--head-unit` in case-study.css).
- */
-export function phoneHeadingStyle(
-  [x, y, width, height]: Rectangle,
-  [from, to]: readonly [number, number] = PHONE_HEADING_INK,
-) {
-  return {
-    '--head-x': String(x),
-    '--head-y': String(y),
-    '--head-w': String(width),
-    '--head-h': String(height),
-    '--head-from': String(from),
-    '--head-to': String(to),
-  };
-}
-
-/**
  * Where a frame on the phone canvas begins once it is turned by `angle` degrees about its
  * middle and shown `scale` times its size (as a panel is before its travel starts).
  */

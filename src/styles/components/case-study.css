@@ -217,44 +217,93 @@
     .panel.rounded > .panel-content > * {
       border-radius: var(--phone-radius);
     }
+    /* On a phone the heading has the first window to itself (`--phone-window`: the
+       window's height, but never under nine eighths of its width, where the heading would
+       be too small to read). The category, the title, the client, the credits and one line
+       of awards, one under the other, the last at the window's foot: the owner's design of
+       December 2026, which he drew for The Penguin & the Whale.
+
+       Its lengths are in a unit of its own, `--head-unit`: a unit of the 320-unit phone
+       canvas, and shorter where the window is too low for the heading. How many units a
+       heading needs (`--head-rows`) is worked out from its texts by `headingRows()` in
+       src/lib/phone-heading.ts, with the lengths set here: change the two together.
+
+       The wash between pages brings a copy of the title with it (`.wash-title`, wash.css),
+       in a block of the window's size of its own: the two are set by the same rules here,
+       and have to be. */
+    :root {
+      --phone-window: max(100vh, 112.5cqw);
+    }
+    @supports (height: 100svh) {
+      :root {
+        --phone-window: max(100svh, 112.5cqw);
+      }
+    }
+    .case-header,
+    .wash-title {
+      --head-unit: min(0.3125cqw, 100cqh / var(--head-rows, 568));
+      --head-edge: 6.25cqw;
+    }
     .case-header {
       position: relative;
-      padding: max(64px, 14vw) 5vw 12vw;
+      display: flex;
+      flex-direction: column;
+      height: var(--phone-window);
+      container-type: size;
+    }
+    :is(.case-header h1, .wash-title) {
+      left: var(--head-edge);
+      width: calc(280 * var(--head-unit));
+      font-size: calc(73 * var(--head-unit));
+      line-height: calc(68 / 73);
+    }
+    /* (As specific as the rule above it, or that one's place for the desktop holds.) */
+    .wash .wash-title {
+      top: calc(94 * var(--head-unit));
     }
     .case-header h1 {
-      position: static;
-      width: 100%;
-      font-size: clamp(2.8rem, 13.5vw, 6.5rem);
-      line-height: 0.93;
+      position: relative;
+      top: 0;
+      order: 2;
+    }
+    .project-meta {
+      display: contents;
+    }
+    .project-meta > * {
+      z-index: 3;
+      margin-inline: var(--head-edge);
+    }
+    .project-client,
+    .project-category,
+    .project-category.at-right {
+      font-size: calc(15 * var(--head-unit));
+      letter-spacing: 0.13em;
+      text-align: left;
+    }
+    .project-category {
+      order: 1;
+      height: calc(31 * var(--head-unit));
+      margin-top: calc(63 * var(--head-unit));
+    }
+    .project-client {
+      order: 3;
+      margin-top: calc(16 * var(--head-unit));
+    }
+    .project-credits {
+      order: 4;
+      display: block;
+      width: calc(280 * var(--head-unit));
+      margin-top: calc(21 * var(--head-unit));
+      font-size: calc(10 * var(--head-unit));
+      line-height: 1.9;
     }
     .marquee {
       position: relative;
       inset: auto;
-      width: calc(100% + 10vw);
-      margin: 6vw -5vw 0;
-      font-size: max(14px, 3.7vw);
-    }
-    .project-meta {
-      position: static;
-      display: grid;
-      align-items: start;
-      grid-template-columns: 1fr auto;
-      gap: 1rem;
-      margin-top: 8vw;
-    }
-    .project-client,
-    .project-category {
-      font-size: 1.15rem;
-      letter-spacing: 0.03em;
-    }
-    .project-category {
-      grid-area: 1/2;
-    }
-    .project-credits {
-      grid-column: 1/-1;
-      gap: 0.3rem;
-      grid-template-columns: 1fr;
-      font-size: 0.91rem;
+      order: 5;
+      width: 100%;
+      margin-block: auto calc(30 * var(--head-unit));
+      font-size: calc(20 * var(--head-unit));
     }
     .case-panels {
       display: flex;
@@ -279,19 +328,9 @@
       line-height: 1.23;
     }
 
-    /* Projects with a `phoneLayout` place panels on a 320-unit phone canvas.
-       A phone heading has the first window to itself (`--phone-window`: the window's
-       height, but never under nine eighths of its width, where the heading would be too
-       small to read). What follows on the canvas starts at the fold: `--phone-lead` is
-       where the original has its first thing, and all of it is moved by the difference. */
-    :root {
-      --phone-window: max(100vh, 112.5cqw);
-    }
-    @supports (height: 100svh) {
-      :root {
-        --phone-window: max(100svh, 112.5cqw);
-      }
-    }
+    /* Projects with a `phoneLayout` place panels on a 320-unit phone canvas. What is on
+       it starts at the fold, under the heading: `--phone-lead` is where its first thing is
+       placed, and all of it is moved by the difference. */
     .phone-canvas {
       --phone-shift: calc(var(--phone-window) - var(--phone-lead, var(--phone-window)));
     }
@@ -335,16 +374,6 @@
       line-height: var(--phone-leading, 1.0333);
       letter-spacing: -0.0625cqw;
     }
-    /* The awards, a line at a time where the original has them. */
-    .phone-canvas .phone-marquee {
-      position: absolute;
-      inset: auto;
-      left: 0;
-      top: calc(var(--phone-y) + var(--phone-shift));
-      width: 100%;
-      margin: 0;
-      font-size: 6.25cqw;
-    }
     /* Not `.ruled-line`: those are the desktop's, and the editor moves them. */
     .phone-rule {
       position: absolute;
@@ -368,82 +397,9 @@
       font-family: Georgia, serif;
       font-weight: 400;
     }
-    .phone-canvas .case-header:not(.desktop-only) {
+    .phone-canvas .case-header {
       position: absolute;
-      top: 0;
-      width: 100%;
-    }
-    /* The phone heading: a block as tall as the window, with the original's heading
-       fitted into it. Its lengths are in a unit of its own, `--head-unit`: a canvas
-       unit as long as the window's width allows, and shorter where the window is not
-       tall enough for the heading's lettering (`--head-from` to `--head-to`, with 40
-       units of room above it for the navigation and 24 below). The lettering stands in
-       the middle of the room it has.
-
-       The wash between pages brings a copy of the heading with it (`.wash-title`,
-       wash.css), in a block of the window's size of its own: the two are set by the
-       same rules here, and have to be. */
-    .phone-heading {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: var(--phone-window);
-      container-type: size;
-    }
-    :is(.phone-heading > *, .wash-title) {
-      --head-rows: calc(var(--head-to) - var(--head-from) + 64);
-      --head-unit: min(0.3125cqw, 100cqh / var(--head-rows));
-      --head-left: calc((100cqw - 320 * var(--head-unit)) / 2);
-      --head-top: calc(
-        (100cqh - var(--head-rows) * var(--head-unit)) / 2 + (40 - var(--head-from)) *
-          var(--head-unit)
-      );
-      position: absolute;
-    }
-    .phone-heading > * {
-      transform: rotate(90deg);
-    }
-    :is(.phone-heading h1, .wash-title) {
-      left: calc(var(--head-left) + var(--head-x) * var(--head-unit));
-      top: calc(var(--head-top) + var(--head-y) * var(--head-unit));
-      width: calc(var(--head-w) * var(--head-unit));
-      height: calc(var(--head-h) * var(--head-unit));
-      color: var(--acid);
-      font-size: calc(65 * var(--head-unit));
-      font-weight: 312;
-      line-height: 0.9231;
-      letter-spacing: 0;
-      text-transform: uppercase;
-      white-space: pre-line;
-      overflow-wrap: normal;
-    }
-    .phone-credits {
-      left: calc(var(--head-left) + 104.5 * var(--head-unit));
-      top: calc(var(--head-top) + 332.5 * var(--head-unit));
-      width: calc(280 * var(--head-unit));
-      height: calc(45 * var(--head-unit));
-      font-size: calc(10 * var(--head-unit));
-      line-height: 1.9;
-      font-weight: 350;
-    }
-    .phone-client,
-    .phone-category {
-      top: calc(var(--head-top) + 364 * var(--head-unit));
-      height: calc(20 * var(--head-unit));
-      font:
-        italic calc(20 * var(--head-unit)) / 1 Georgia,
-        serif;
-      letter-spacing: 0.1em;
-    }
-    .phone-client {
-      left: calc(var(--head-left) + 130 * var(--head-unit));
-      width: calc(330 * var(--head-unit));
-    }
-    .phone-category {
-      left: calc(var(--head-left) - 130 * var(--head-unit));
-      width: calc(320 * var(--head-unit));
-      text-align: center;
+      inset: 0 0 auto;
     }
   }
   @media (prefers-reduced-motion: reduce) {

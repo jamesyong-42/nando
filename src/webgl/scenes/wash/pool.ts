@@ -10,7 +10,7 @@
  *   a level, shapes behave as liquids do: corners round off, narrow gaps fill, thin
  *   strokes bead, and what lies close together runs together.
  *
- * Both are laid out as the heading is read, in its own place and unturned.
+ * Both are laid out as the heading is read, in its own place.
  */
 import { clamp, float, max, min, texture, uniform, uv, vec2, vec4 } from 'three/tsl';
 import {
@@ -90,7 +90,15 @@ export class Pool {
   private readonly blurAcross: MeshBasicNodeMaterial;
   private readonly blurDown: MeshBasicNodeMaterial;
 
-  constructor(atlas: Texture, font: FontData) {
+  /**
+   * @param written The atlas says when a pen gets to each place, where a font's has its
+   * second kind of distance (scripts/hand-atlas.ts).
+   */
+  constructor(
+    atlas: Texture,
+    font: FontData,
+    readonly written = false,
+  ) {
     const field = texture(atlas, uv());
     const range = fieldRange(font);
     const sharp = max(min(field.r, field.g), min(max(field.r, field.g), field.b));
@@ -106,7 +114,7 @@ export class Pool {
       depthWrite: false,
       side: DoubleSide,
     });
-    draw.fragmentNode = vec4(inEms(sharp), inEms(field.a), 0, 1);
+    draw.fragmentNode = vec4(inEms(sharp), written ? field.a : inEms(field.a), 0, 1);
     this.letters = new Mesh(new BufferGeometry(), draw);
     this.letters.frustumCulled = false;
     this.lettersScene.add(this.letters);
@@ -212,7 +220,13 @@ export class Pool {
    */
   outline(place: Node<'vec2'>) {
     const distance = texture(this.crisp.texture, this.at(place)).level(float(0));
-    return { sharp: distance.r.sub(OUTSIDE), soft: distance.g.sub(OUTSIDE) };
+    const sharp = distance.r.sub(OUTSIDE);
+    // (Handwriting has no sharp corners to round.)
+    return { sharp, soft: this.written ? sharp : distance.g.sub(OUTSIDE) };
+  }
+  /** When the pen gets to a place, as a share of the writing: of a `written` pool only. */
+  turn(place: Node<'vec2'>) {
+    return texture(this.crisp.texture, this.at(place)).level(float(0)).g;
   }
   /** How much of what is around a place is letter, 0…1: close around it (x), and wider (y). */
   around(place: Node<'vec2'>): Node<'vec2'> {

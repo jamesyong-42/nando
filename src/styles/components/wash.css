@@ -27,20 +27,18 @@
     visibility: hidden;
     transform: translateY(var(--wash-title-drop, 0px));
   }
-  /* The words before it, "this is", which only the wash has: in the owner's hand, as he
-     wrote them beside the heading of Wonderful Mixes (src/lib/wash-lead.ts), and beside
-     every heading where they lie beside that one. That page has them as a picture, at
-     155, 117 on its canvas and 94 by 43 units large; a heading is set at 18.16% and
-     5.95cqw, in type of 12.695cqw (case-study.css). In the title's ems, so that they go
-     where it goes, turned as it is: they hang off its box and take no room in it. */
+  /* The words before it, "this is", which only the wash has: in the owner's hand, on the
+     top of the title's first letter (src/lib/wash-lead.ts). On a page's desktop canvas
+     they would lie at 155, 46 and be 96.8 by 44 units large; a heading is set at 18.16%
+     and 5.95cqw, in type of 12.695cqw (case-study.css). In the title's ems, so that they
+     go where it goes: they hang off its box and take no room in it. */
   .wash .wash-title {
     --hand-grown: 1;
-    --hand-w: calc(94 / 10.24 / 12.695 * 1em * var(--hand-grown));
-    --hand-h: calc(43 / 10.24 / 12.695 * 1em * var(--hand-grown));
-    /* They grow about the place where they cross into the first letter: the title's
-       edge, at the middle of their height. */
-    --hand-x: calc((155 / 10.24 - 18.16) / 12.695 * 1em * var(--hand-grown));
-    --hand-y: calc(((117 + 43 / 2) / 10.24 - 5.95) / 12.695 * 1em - var(--hand-h) / 2);
+    --hand-w: calc(96.8 / 10.24 / 12.695 * 1em * var(--hand-grown));
+    --hand-h: calc(44 / 10.24 / 12.695 * 1em * var(--hand-grown));
+    --hand-x: calc((155 / 10.24 - 18.16) / 12.695 * 1em);
+    /* Larger, they rest where they rested: their letters' foot is at 65% of the height. */
+    --hand-y: calc(((46 + 44 * 0.65) / 10.24 - 5.95) / 12.695 * 1em - var(--hand-h) * 0.65);
   }
   /* A box in ink, cut to the words (`--wash-hand`: wash-hand.css). */
   .wash-lead {
@@ -71,8 +69,7 @@
   /* The page's own heading goes with it for as long as the scene says so: where the
      wash has gone it is that heading that shows, and the two have to be one. Said on
      the header, which the heading's own scene does not watch (see titles/index.ts). */
-  .case-header[data-wash-carried] h1,
-  .panel[data-wash-carried] {
+  .case-header[data-wash-carried] h1 {
     transform: translateY(var(--wash-title-drop, 0px));
   }
 
@@ -108,26 +105,11 @@
   :root[data-wash='out'] .wash-title::after {
     animation: wash-lead-gone 0.7s linear both;
   }
-  @media (min-width: 701px) {
-    :root[data-wash='out'] .case-header h1 {
-      animation: wash-title-home 0.7s both;
-    }
-    /* Not on the page that has the words itself, in that place (`data-wash-hand`,
-       ShowcasePanel.astro): there they stay, and the page's own go home with them. */
-    :root[data-wash='out']:has(.panel[data-wash-hand]) .wash-lead,
-    :root[data-wash='out']:has(.panel[data-wash-hand]) .wash-title::after {
-      animation: none;
-    }
-    :root[data-wash='out'] .panel[data-wash-hand] {
-      animation: wash-title-home 0.7s both;
-    }
+  :root[data-wash='out'] .case-header h1 {
+    animation: wash-title-home 0.7s both;
   }
-
-  /* On a phone the heading the wash carries is the page's phone heading (the rules
-     the two share are in case-study.css): in a block of the window's size, as that one
-     is, where the page's own says it is set if the copy does not, and turned a quarter
-     about the middle of its box. The scene takes the turn off while it reads the letters
-     (`--wash-turn`). */
+  /* On a phone the heading is set in a block of the window's size, as the page's own is
+     (the rules the two share are in case-study.css). */
   @media (max-width: 700px) {
     .wash > .composition {
       position: absolute;
@@ -137,38 +119,13 @@
       height: var(--phone-window);
       container-type: size;
     }
-    /* Beside a phone's heading the words are twice as large: as large as the picture is on
-       that page's phone canvas (94 of its 320 units, beside type of 65). */
+    /* The title is large for the window there, and the words would be small beside it. */
     .wash .wash-title {
-      --hand-grown: 2;
-      --wash-turned: 1;
-      --head-x: -89;
-      --head-y: 268;
-      --head-w: 502;
-      --head-h: 120;
-      --head-from: 47;
-      --head-to: 580;
+      --hand-grown: 1.45;
     }
-    .wash .wash-title,
-    .phone-heading[data-wash-carried] h1 {
-      transform: translateY(var(--wash-title-drop, 0px)) rotate(var(--wash-turn, 90deg));
-    }
-    :root[data-wash='out'] .wash-title {
-      animation-name: wash-title-home-turned;
-    }
-    :root[data-wash='out'] .phone-heading h1 {
-      animation: wash-title-home-turned 0.7s both;
-    }
-  }
-  @keyframes wash-title-home-turned {
-    from,
-    20% {
-      transform: translateY(var(--wash-title-drop, 0px)) rotate(90deg);
-      animation-timing-function: cubic-bezier(0.3, 0.6, 0.2, 1);
-    }
-    78%,
-    to {
-      transform: rotate(90deg);
+    /* Its lines are not broken where the desktop's are (HeadingLines.astro). */
+    .wash .wash-title::after {
+      white-space: normal;
     }
   }
   @keyframes wash-title-home {

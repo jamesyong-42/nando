@@ -86,14 +86,6 @@
     }
   ],
   "phoneLayout": {
-    "height": 2468,
-    "heading": {
-      "frame": [-89, 268, 502, 180],
-      "ink": [107, 481],
-      "title": "THE BATTLE\nOF BRAIN VS BRAWN",
-      "client": "Castrol",
-      "category": "Campaign",
-      "credits": ["agency. Interone", "my role. Creative Direction / Art Direction"]
-    }
+    "height": 2468
   }
 }

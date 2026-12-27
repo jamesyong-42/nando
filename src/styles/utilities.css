@@ -21,7 +21,7 @@
     .desktop-only {
       display: none !important;
     }
-    .phone-only {
+    .phone-only:not([hidden]) {
       display: block !important;
     }
   }

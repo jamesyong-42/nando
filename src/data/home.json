@@ -13,10 +13,8 @@
         "y": -936,
         "speed": 0.3
       },
-      "phoneFrame": [20, 1673, 280, 478],
-      "phoneRadius": 2,
-      "phoneCaption": "THE PENGUIN & THE WHALE",
-      "captionPosition": [0, 83.682, 88.929]
+      "phoneFrame": [20, 1673, 280, 480],
+      "phoneRadius": 2
     },
     {
       "project": "visitcalifornia",
@@ -31,9 +29,7 @@
         "speed": 0.3
       },
       "phoneFrame": [20, 2259, 280, 480],
-      "phoneRadius": 2,
-      "phoneCaption": "VISIT CALIFORNIA",
-      "captionPosition": [0, 83.75, 88.929]
+      "phoneRadius": 2
     },
     {
       "project": "lor_awakeningsenses",
@@ -48,9 +44,7 @@
         "speed": 0.3
       },
       "phoneFrame": [20, 3097, 280, 480],
-      "phoneRadius": 2,
-      "phoneCaption": "SENSORIAL AWAKENING",
-      "captionPosition": [0, 83.75, 88.929]
+      "phoneRadius": 2
     },
     {
       "project": "findyourwonderful",
@@ -65,8 +59,7 @@
       },
       "desktopOnly": true,
       "phoneFrame": [692, 3033.01, 280, 478],
-      "hoverTitle": true,
-      "phoneCaption": "Find Your Wonderful"
+      "hoverTitle": true
     },
     {
       "project": "findyourwonderful",
@@ -80,10 +73,8 @@
         "y": -300,
         "speed": 0.3
       },
-      "phoneFrame": [20, 3633, 280, 478],
-      "phoneRadius": 2,
-      "phoneCaption": "FIND YOUR WUNDERFUL",
-      "captionPosition": [0, 84.728, 88.929]
+      "phoneFrame": [20, 3633, 280, 480],
+      "phoneRadius": 2
     },
     {
       "project": "cleopatrajeans",
@@ -98,9 +89,7 @@
         "speed": 0.3
       },
       "phoneFrame": [20, 4226, 280, 480],
-      "phoneRadius": 2,
-      "phoneCaption": "CLEOPATRA'S JEANS",
-      "captionPosition": [0, 84.792, 88.929]
+      "phoneRadius": 2
     },
     {
       "project": "showroomonice",
@@ -114,10 +103,8 @@
         "y": -300,
         "speed": 0.3
       },
-      "phoneFrame": [20, 4897, 280, 478],
-      "phoneRadius": 2,
-      "phoneCaption": "SHOWROOM ON ICE",
-      "captionPosition": [-0.714, 83.682, 88.929]
+      "phoneFrame": [20, 4897, 280, 480],
+      "phoneRadius": 2
     },
     {
       "project": "bmwf06",
@@ -130,10 +117,8 @@
         "y": -336,
         "speed": 0.3
       },
-      "phoneFrame": [18, 5475, 280, 480],
+      "phoneFrame": [20, 5475, 280, 480],
       "phoneRadius": 2,
-      "phoneCaption": "BMW F06 SELDOM SEEN",
-      "captionPosition": [1.786, 83.75, 88.929],
       "hoverTitle": true
     },
     {
@@ -148,10 +133,8 @@
         "y": -390,
         "speed": 0.3
       },
-      "phoneFrame": [18, 6057, 280, 480],
-      "phoneRadius": 2,
-      "phoneCaption": "POCKET MUSTANG",
-      "captionPosition": [0, 84.792, 88.929]
+      "phoneFrame": [20, 6057, 280, 480],
+      "phoneRadius": 2
     },
     {
       "project": "microuniverse",
@@ -164,10 +147,8 @@
         "y": -300,
         "speed": 0.3
       },
-      "phoneFrame": [18, 6637, 279, 478],
+      "phoneFrame": [20, 6637, 280, 480],
       "phoneRadius": 2,
-      "phoneCaption": "MICRO UNIVERSE",
-      "captionPosition": [0.358, 84.728, 88.889],
       "hoverTitle": true
     },
     {
@@ -183,8 +164,6 @@
       },
       "phoneFrame": [20, 7222, 280, 480],
       "phoneRadius": 2,
-      "phoneCaption": "MOONMENTS",
-      "captionPosition": [0, 92.5, 88.929],
       "hoverTitle": true
     },
     {
@@ -200,8 +179,6 @@
       },
       "phoneFrame": [20, 7801, 280, 480],
       "phoneRadius": 2,
-      "phoneCaption": "BMW M SERIES",
-      "captionPosition": [0, 84.792, 88.929],
       "hoverTitle": true
     },
     {
@@ -217,8 +194,6 @@
       },
       "phoneFrame": [20, 8405, 280, 480],
       "phoneRadius": 2,
-      "phoneCaption": "FIRST OF MANY",
-      "captionPosition": [0, 84.792, 88.929],
       "hoverTitle": true
     },
     {
@@ -234,8 +209,6 @@
       },
       "phoneFrame": [20, 9014, 280, 480],
       "phoneRadius": 2,
-      "phoneCaption": "THE MONOLITH PROJECT",
-      "captionPosition": [0, 77.292, 88.929],
       "hoverTitle": true
     },
     {
@@ -244,10 +217,9 @@
       "src": "/media/projects/extraordinaryeveryday/videos/previews/extraordinaryed-card-opt.mp4",
       "poster": "/media/projects/extraordinaryeveryday/posters/extraordinaryed-card-opt.webp",
       "frame": [715, 4925, 300, 533],
-      "phoneFrame": [40, 9524, 240, 426],
+      "phoneFrame": [20, 9604, 280, 480],
       "radius": 200,
-      "hoverTitle": true,
-      "phoneCaption": "Extraordinary Everyday"
+      "hoverTitle": true
     },
     {
       "project": "extraordinaryfractions",
@@ -255,10 +227,9 @@
       "src": "/media/projects/extraordinaryfractions/videos/previews/extraordinaryfractions-card.mp4",
       "poster": "/media/projects/extraordinaryfractions/posters/extraordinaryfractions-card.webp",
       "frame": [372, 5394, 300, 533],
-      "phoneFrame": [40, 9980, 240, 426],
+      "phoneFrame": [20, 10194, 280, 480],
       "radius": 5,
-      "hoverTitle": true,
-      "phoneCaption": "Extraordinary Fractions"
+      "hoverTitle": true
     },
     {
       "project": "scienceoftough",
@@ -266,10 +237,9 @@
       "src": "/media/projects/scienceoftough/videos/previews/science-card-opt.mp4",
       "poster": "/media/projects/scienceoftough/posters/science-card-opt.webp",
       "frame": [26.5, 3593.5, 300, 533],
-      "phoneFrame": [40, 10436, 240, 426],
+      "phoneFrame": [20, 10784, 280, 480],
       "radius": 5,
-      "hoverTitle": true,
-      "phoneCaption": "The Science of Tough"
+      "hoverTitle": true
     },
     {
       "project": "moreofless",
@@ -277,10 +247,9 @@
       "src": "/media/projects/moreofless/videos/previews/airbnb-card-opt.mp4",
       "poster": "/media/projects/moreofless/posters/airbnb-card-opt.webp",
       "frame": [706.5, 5647, 300, 533],
-      "phoneFrame": [40, 10892, 240, 426],
+      "phoneFrame": [20, 11374, 280, 480],
       "radius": 0,
-      "hoverTitle": true,
-      "phoneCaption": "More of Less"
+      "hoverTitle": true
     }
   ],
   "archive": [
@@ -289,47 +258,47 @@
       "title": "A380 FOLLOW ME",
       "poster": "/media/projects/followme/images/mini-and-airbus.webp",
       "crop": [0.142, 34.647, 99.645, 30.707],
-      "phoneFrame": [0, 9697, 320, 38]
+      "phoneFrame": [0, 11964, 320, 38]
     },
     {
       "project": "haiermien",
       "title": "KIDS HAPPY, MOMS DON'T WORRY",
       "poster": "/media/projects/haiermien/images/mushroom-hat-characters.webp",
       "crop": [0, 19.16, 100, 61.68],
-      "phoneFrame": [20, 9899, 280, 114]
+      "phoneFrame": [20, 12166, 280, 114]
     },
     {
       "project": "incomingnotification",
       "title": "INCOMING NOTIFICATION",
       "poster": "/media/projects/incomingnotification/posters/motor-3d.webp",
       "src": "/media/projects/incomingnotification/videos/clips/motor-3d.mp4",
-      "phoneFrame": [20, 9793, 280, 76]
+      "phoneFrame": [20, 12060, 280, 76]
     },
     {
       "project": "brainversusbrawn",
       "title": "THE BATTLE OF BRAIN VS. BRAWN",
       "poster": "/media/projects/brainversusbrawn/posters/castrol-loop.webp",
       "src": "/media/projects/brainversusbrawn/videos/clips/castrol-loop.mp4",
-      "phoneFrame": [0, 10043, 320, 76]
+      "phoneFrame": [0, 12310, 320, 76]
     },
     {
       "project": "devildetails",
       "title": "MONSTERS",
       "poster": "/media/projects/devildetails/images/creature-closeup.webp",
       "crop": [0, 6.985, 100, 86.03],
-      "phoneFrame": [20, 10149, 280, 38]
+      "phoneFrame": [20, 12416, 280, 38]
     },
     {
       "project": "learning-links",
       "title": "LEARNING LINKS",
       "poster": "/media/projects/learning-links/posters/computer-02.webp",
-      "phoneFrame": [20, 10195, 280, 38]
+      "phoneFrame": [20, 12462, 280, 38]
     }
   ],
   "statementFrame": [355, 1255.92, 488.75, 135],
   "height": 6900,
   "archiveTop": 6300,
   "rules": [1422.13, 1542.56, 1662.56, 1783.56, 1904.56],
-  "phoneHeight": 11358,
+  "phoneHeight": 12560,
   "statementPhoneFrame": [20, 2785, 280, 180]
 }

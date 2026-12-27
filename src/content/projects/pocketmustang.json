@@ -279,15 +279,6 @@
     }
   ],
   "phoneLayout": {
-    "height": 7134,
-    "heading": {
-      "frame": [-89, 268, 502, 120],
-      "ink": [77, 419],
-      "title": "POCKET MUSTANG",
-      "client": "Ford",
-      "category": "Interact",
-      "credits": ["agency. Ogilvy Amsterdam x Resn", "my role. Creative Direction & Art Director"]
-    },
-    "marquee": [532, 579]
+    "height": 7134
   }
 }

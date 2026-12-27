@@ -81,10 +81,10 @@ describe('the gallery as a canvas', () => {
     expect(home.safeParse(doc).success).toBe(true);
     expect(doc.featured[2]).toMatchObject({
       frame: [100, 1100, 300, 150],
-      phoneFrame: [40, 570, 240, 120],
+      phoneFrame: [20, 650, 280, 480],
     });
     expect(doc.height).toBe(1310);
-    expect(doc.phoneHeight).toBe(800);
+    expect(doc.phoneHeight).toBe(1170);
   });
 
   it('keeps its last card', () => {

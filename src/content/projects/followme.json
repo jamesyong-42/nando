@@ -237,14 +237,6 @@
     }
   ],
   "phoneLayout": {
-    "height": 4038,
-    "heading": {
-      "frame": [-89, 268, 502, 120],
-      "ink": [77, 464],
-      "title": "A380\n'FOLLOW ME'",
-      "client": "Mini",
-      "category": "Campaign",
-      "credits": ["agency. Interone", "my role. Creative Direction/ Art Direction"]
-    }
+    "height": 4038
   }
 }

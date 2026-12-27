@@ -53,40 +53,35 @@ export const SOURCES: readonly SourceRule[] = [
   {
     name: 'title',
     pages: ['case'],
-    closest: '.case-header h1, .phone-heading h1',
+    closest: '.case-header h1',
     file: 'project',
-    keys: (_, space) =>
-      space === 'phone'
-        ? ['title', 'titleBreaks', 'phoneLayout.heading']
-        : ['title', 'titleBreaks'],
+    // (A phone breaks it where a line is full.)
+    keys: (_, space) => (space === 'phone' ? ['title'] : ['title', 'titleBreaks']),
     says: 'the heading',
   },
   {
     name: 'client',
     pages: ['case'],
-    closest: '.project-client, .phone-client',
+    closest: '.project-client',
     file: 'project',
-    keys: (_, space) => (space === 'phone' ? ['client', 'phoneLayout.heading.client'] : ['client']),
+    keys: one('client'),
     says: 'the client’s line',
   },
   {
     name: 'credits',
     pages: ['case'],
-    closest: '.project-credits, .phone-credits',
+    closest: '.project-credits',
     file: 'project',
-    keys: (_, space) =>
-      space === 'phone' ? ['credits', 'phoneLayout.heading.credits'] : ['credits'],
+    keys: one('credits'),
     says: 'the credits',
   },
   {
     name: 'category',
     pages: ['case'],
-    closest: '.project-category, .phone-category',
+    closest: '.project-category',
     file: 'project',
     keys: (_, space) =>
-      space === 'phone'
-        ? ['category', 'phoneLayout.heading.category']
-        : ['category', 'categoryRight', 'draggableCategory'],
+      space === 'phone' ? ['category'] : ['category', 'categoryRight', 'draggableCategory'],
     says: 'the category',
   },
   {
@@ -94,7 +89,7 @@ export const SOURCES: readonly SourceRule[] = [
     pages: ['case'],
     closest: '.case-composition .marquee',
     file: 'project',
-    keys: (_, space) => (space === 'phone' ? ['awards', 'phoneLayout.marquee'] : ['awards']),
+    keys: one('awards'),
     says: 'the awards line',
   },
   {
@@ -184,6 +179,14 @@ export const SOURCES: readonly SourceRule[] = [
     file: 'identity',
     keys: one('intro.statement'),
     says: 'the opening statement',
+  },
+  {
+    name: 'signature',
+    pages: ['opening'],
+    closest: '.intro-signature',
+    file: 'identity',
+    keys: one('signature'),
+    says: 'the animated logo',
   },
   {
     name: 'wordmark',

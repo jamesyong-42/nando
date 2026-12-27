@@ -81,14 +81,6 @@
   "categoryRight": true,
   "phoneLayout": {
     "height": 2653,
-    "heading": {
-      "frame": [-89, 268, 502, 120],
-      "ink": [77, 531],
-      "title": "THE PENGUIN & THE WHALE",
-      "client": "Tencent x United Nations",
-      "category": "Interact",
-      "credits": ["agency. StinkStudios", "role. creative direction / art direction"]
-    },
     "rules": [
       [0, 1580, 300],
       [0, 1615, 300],
