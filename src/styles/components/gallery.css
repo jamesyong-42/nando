@@ -203,6 +203,9 @@
     }
     .project-card {
       height: var(--phone-height);
+      /* The desktop's ratio would let a picture that fails to load widen its card, and the
+         page with it, by its own proportions. */
+      aspect-ratio: auto;
     }
     .card-surface {
       transform: none;

@@ -347,6 +347,8 @@
       top: calc(var(--phone-y) + var(--phone-shift));
       width: var(--phone-width);
       height: var(--phone-height);
+      /* (With a ratio as well, a picture that fails to load widens its panel.) */
+      aspect-ratio: auto;
       padding: 0;
       z-index: var(--phone-layer);
       transform: rotate(var(--phone-angle));
