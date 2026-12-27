@@ -10,7 +10,7 @@ import path from 'node:path';
 import { z } from 'astro/zod';
 import * as prettier from 'prettier';
 import * as schema from '../../src/lib/schema.ts';
-import { mediaIn, newProject } from '../lib/document.ts';
+import { mediaIn, newProject, withKey } from '../lib/document.ts';
 import { slugOk } from '../lib/names.ts';
 
 /** What was asked cannot be done; the message is for the person editing. */
@@ -36,9 +36,19 @@ export interface Listed {
   slug: string;
   title: string;
   order: number;
+  /** Switched off in the gallery (`off` in home.json): it has no page on the site. */
+  off?: true;
 }
 
 type Json = Record<string, unknown>;
+
+/** Whom the gallery's cards and rows lead to, those put aside too, and whom it has switched off. */
+const named = (home: z.infer<typeof schema.home>) => [
+  ...[home, home.aside]
+    .flatMap((part) => [...(part?.featured ?? []), ...(part?.archive ?? [])])
+    .map((link) => link.project),
+  ...(home.off ?? []),
+];
 
 const isObject = (value: unknown): value is Json =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -95,6 +105,8 @@ export class Store {
   /** The case studies, in their reading order. */
   async list(): Promise<Listed[]> {
     const listed: Listed[] = [];
+    const home = await this.json(path.join(this.data, 'home.json'));
+    const off = isObject(home) && Array.isArray(home.off) ? home.off : [];
     for (const slug of await this.slugs()) {
       const doc = await this.json(this.file(slug));
       if (!isObject(doc)) continue;
@@ -102,6 +114,7 @@ export class Store {
         slug,
         title: typeof doc.title === 'string' ? doc.title : slug,
         order: typeof doc.order === 'number' ? doc.order : Number.MAX_SAFE_INTEGER,
+        ...(off.includes(slug) ? { off: true } : {}),
       });
     }
     return listed.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
@@ -159,11 +172,18 @@ export class Store {
         Array.isArray(list)
           ? list.filter((entry) => !(isObject(entry) && entry.project === slug))
           : list;
-      const next = {
+      const next: Json = {
         ...home,
         featured: without(home.featured),
         archive: without(home.archive),
       };
+      if (isObject(home.aside)) {
+        next.aside = {
+          featured: without(home.aside.featured),
+          archive: without(home.aside.archive),
+        };
+      }
+      if (Array.isArray(home.off)) next.off = home.off.filter((other) => other !== slug);
       if (JSON.stringify(next) !== JSON.stringify(home)) {
         if (!schema.home.safeParse(next).success) {
           throw new Refused(
@@ -172,6 +192,15 @@ export class Store {
         }
         await this.put(homeFile, next);
       }
+    }
+    const identityFile = path.join(this.data, 'identity.json');
+    const identity = await this.json(identityFile);
+    if (isObject(identity) && isObject(identity.work) && identity.work.page === slug) {
+      // The menu's link goes back to the gallery.
+      await this.put(identityFile, {
+        ...identity,
+        work: withKey(identity.work, 'page', undefined),
+      });
     }
     await this.discard(file);
     await this.reorder((await this.list()).map((entry) => entry.slug));
@@ -191,13 +220,10 @@ export class Store {
     if (!result.success) throw new Refused(z.prettifyError(result.error));
     if (name === 'home') {
       const known = await this.slugs();
-      const links = [
-        ...(result.data as z.infer<typeof schema.home>).featured,
-        ...(result.data as z.infer<typeof schema.home>).archive,
-      ];
-      const lost = links.find((link) => !known.includes(link.project));
-      if (lost)
-        throw new Refused(`The gallery cannot link to a page that is not there: ${lost.project}`);
+      const lost = named(result.data as z.infer<typeof schema.home>).find(
+        (project) => !known.includes(project),
+      );
+      if (lost) throw new Refused(`The gallery cannot link to a page that is not there: ${lost}`);
     }
     return this.put(path.join(this.data, `${name}.json`), value);
   }
@@ -262,10 +288,15 @@ export class Store {
     }
     const home = schema.home.safeParse(await this.json(path.join(this.data, 'home.json')));
     if (home.success) {
-      for (const link of [...home.data.featured, ...home.data.archive]) {
-        if (!slugs.includes(link.project)) {
-          problems.push(`The home gallery links to a page that is gone: ${link.project}`);
+      for (const project of new Set(named(home.data))) {
+        if (!slugs.includes(project)) {
+          problems.push(`The home gallery links to a page that is gone: ${project}`);
         }
+      }
+      const identity = schema.identity.safeParse(await this.readData('identity'));
+      const leadsTo = identity.data?.work.page;
+      if (leadsTo && (!slugs.includes(leadsTo) || home.data.off?.includes(leadsTo))) {
+        problems.push(`The menu's link leads to a page that is not on the site: ${leadsTo}`);
       }
     } else problems.push(`home.json: ${z.prettifyError(home.error)}`);
     return problems;

@@ -2,10 +2,16 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 const projectDirectory = new URL('../src/content/projects/', import.meta.url);
 
+/** The projects that are switched off: they have no page. The editor changes it at any time. */
+const { off = [] } = JSON.parse(
+  readFileSync(new URL('../src/data/home.json', import.meta.url), 'utf8'),
+) as { off?: string[] };
+
 /** Case-study slugs, taken from the content collection's file names. */
 export const projectSlugs = readdirSync(projectDirectory)
   .filter((name) => name.endsWith('.json'))
   .map((name) => name.slice(0, -'.json'.length))
+  .filter((slug) => !off.includes(slug))
   .sort();
 
 /** What browser tests read of a case study's file: the editor changes it at any time. */

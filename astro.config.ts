@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import type { AstroIntegration } from 'astro';
 import { defineConfig, fontProviders } from 'astro/config';
 
 /**
@@ -26,6 +27,28 @@ function readymagRedirects(): Record<string, string> {
   };
 }
 
+/**
+ * A project that is switched off (`off` in src/data/home.json) has no page: its address
+ * leads to the gallery, for whoever still has it. Only where the site is built: on the
+ * development server the page is there, for the editor.
+ */
+function switchedOff(): AstroIntegration {
+  return {
+    name: 'switched-off',
+    hooks: {
+      'astro:config:setup': ({ command, updateConfig }) => {
+        if (command !== 'build') return;
+        const { off = [] } = JSON.parse(
+          readFileSync(new URL('./src/data/home.json', import.meta.url), 'utf8'),
+        ) as { off?: string[] };
+        updateConfig({
+          redirects: Object.fromEntries(off.map((slug) => [`/${slug}`, '/home/'])),
+        });
+      },
+    },
+  };
+}
+
 /** The production origin, for canonical and Open Graph URLs. Set it where the site is built. */
 const site = process.env.SITE_URL;
 
@@ -35,6 +58,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   trailingSlash: 'always',
   redirects: readymagRedirects(),
+  integrations: [switchedOff()],
   // Fetch a page's HTML when a link is hovered or focused, so navigation (and the
   // cross-document view transition) starts without waiting for the network.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },

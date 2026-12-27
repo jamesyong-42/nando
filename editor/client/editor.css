@@ -535,3 +535,12 @@ pre {
   padding: 5px 6px;
   cursor: default;
 }
+.page-row.standing select {
+  width: 104px;
+  flex: none;
+}
+/* A project that is not on the site. */
+.page-row.off .page-link {
+  color: var(--dim);
+  text-decoration: line-through;
+}

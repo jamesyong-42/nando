@@ -197,6 +197,14 @@ export const SOURCES: readonly SourceRule[] = [
     says: 'the name in the menu',
   },
   {
+    name: 'menu link',
+    pages: ['opening', 'gallery', 'contact', 'case'],
+    closest: '.nav-links > a:not([href="/contact/"])',
+    file: 'identity',
+    keys: one('work'),
+    says: 'the menu’s link beside “Contact”',
+  },
+  {
     name: 'bio',
     pages: ['contact'],
     closest: '.bio',

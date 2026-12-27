@@ -1,12 +1,36 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { home } from '../data';
 import { headingRows } from './phone-heading';
 
 export type Project = CollectionEntry<'projects'>;
 export type Panel = Project['data']['panels'][number];
 
-/** Case studies in their reading order (`order` in each project file). */
+const isOff = (project: Project) => home.off?.includes(project.id) ?? false;
+
+const inOrder = async () =>
+  (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+/**
+ * The site's case studies in their reading order (`order` in each project file), without
+ * those that are switched off (`off` in home.json).
+ */
 export async function projectsInOrder() {
-  return (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return (await inOrder()).filter((project) => !isOff(project));
+}
+
+/**
+ * The pages to make, each with its neighbours on the site. One that is switched off has a
+ * page on the development server only, where the editor works on it.
+ */
+export async function projectPages() {
+  const all = await inOrder();
+  return all
+    .map((project, index) => ({
+      project,
+      previous: all.slice(0, index).findLast((other) => !isOff(other)),
+      next: all.slice(index + 1).find((other) => !isOff(other)),
+    }))
+    .filter(({ project }) => import.meta.env.DEV || !isOff(project));
 }
 
 /** Projects that `links` point to but that do not exist, e.g. after renaming a project file. */

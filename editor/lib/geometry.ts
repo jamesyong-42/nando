@@ -183,6 +183,11 @@ export function snapResize(
   return { box: snapped, guides: found.map(({ axis, target }) => guide(axis, snapped, target)) };
 }
 
+/** Whether two boxes have any ground in common. */
+export function overlaps(a: Box, b: Box): boolean {
+  return a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+}
+
 /** Whether a point lies in a box. */
 export function holds(box: Box, x: number, y: number): boolean {
   return x >= box[0] && x <= box[0] + box[2] && y >= box[1] && y <= box[1] + box[3];

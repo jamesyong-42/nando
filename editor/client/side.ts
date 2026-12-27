@@ -23,6 +23,7 @@ import { h } from './dom.ts';
 import { pagesIn } from '../lib/changes.ts';
 import {
   moveRow,
+  standing,
   withCard,
   withCardFrame,
   withGalleryHeight,
@@ -31,6 +32,7 @@ import {
   type ContactDoc,
   type HomeDoc,
   type IdentityDoc,
+  type Standing,
 } from '../lib/gallery.ts';
 
 const TYPES: Record<PanelDoc['type'], string> = {
@@ -62,6 +64,14 @@ function pick(accept: string, multiple: boolean, then: (files: File[]) => void) 
 
 const PICTURES = 'image/jpeg,image/png,image/webp,image/avif,image/gif,image/svg+xml';
 const CLIPS = 'video/mp4,video/webm';
+
+/** Where a project can stand on the site, as the gallery's list of them says it. */
+const STANDINGS: readonly (readonly [Standing, string])[] = [
+  ['card', 'Card'],
+  ['list', 'In the list'],
+  ['index', 'Page only'],
+  ['off', 'Off'],
+];
 
 export function createSide(app: App) {
   /** What brings each field up to date with the document; rebuilt with the fields. */
@@ -660,6 +670,15 @@ export function createSide(app: App) {
     };
     return [
       h('div', { class: 'heading' }, [h('h2', { textContent: 'Page' })]),
+      ...(app.projects.find((entry) => entry.slug === app.slug)?.off
+        ? [
+            h('p', {
+              class: 'hint',
+              textContent:
+                'This page is off: it is not on the site. The list of projects in the Gallery’s sidebar puts it back.',
+            }),
+          ]
+        : []),
       h('p', {
         class: 'hint',
         textContent:
@@ -741,13 +760,18 @@ export function createSide(app: App) {
   // The gallery, the opening and the contact page: each is drawn from a data file.
   const gallery = () => (app.data?.name === 'home' ? (app.data.value as HomeDoc) : undefined);
 
-  /** A list of the projects to choose one from. */
+  /** A list of the projects on the site to choose one from. */
   function projectChoice() {
-    return h(
-      'select',
-      {},
-      app.projects.map((entry) => h('option', { value: entry.slug, textContent: entry.title })),
+    const options = app.projects.map((entry) =>
+      h('option', { value: entry.slug, textContent: entry.title }),
     );
+    // One that is switched off has no page to lead to.
+    syncs.push(() => {
+      for (const option of options) {
+        option.hidden = option.disabled = gallery()?.off?.includes(option.value) ?? false;
+      }
+    });
+    return h('select', {}, options);
   }
 
   function cardFields(index: number): HTMLElement[] {
@@ -779,7 +803,7 @@ export function createSide(app: App) {
       group('Leads to', [
         choice(
           'Project',
-          app.projects.map((entry) => [entry.slug, entry.title] as const),
+          app.projects.filter(({ off }) => !off).map((entry) => [entry.slug, entry.title] as const),
           () => card()?.project ?? '',
           (project) => set((old) => ({ ...old, project }), 'project'),
         ),
@@ -889,6 +913,35 @@ export function createSide(app: App) {
             'How far down each thin line is drawn, one to a line.',
           ),
       ]),
+      group('Projects', [
+        h('p', {
+          class: 'hint',
+          textContent:
+            'Where each project stands. “Page only”: not in the gallery, but it has its page and is in the project index. “Off”: not on the site at all; it stays here. A card or a row that leaves is kept, and comes back as it was.',
+        }),
+        listing(() => {
+          const home = gallery();
+          if (!home) return [];
+          return app.projects.map((entry) => {
+            const now = standing(home, entry.slug);
+            const where = h(
+              'select',
+              { title: `Where “${entry.title}” stands` },
+              STANDINGS.map(([value, name]) =>
+                h('option', { value, textContent: name, selected: value === now }),
+              ),
+            );
+            where.addEventListener('change', () => {
+              const [to] = STANDINGS[where.selectedIndex] ?? [];
+              if (to) void app.stand(entry.slug, to);
+            });
+            return h('label', { class: `page-row standing${now === 'off' ? ' off' : ''}` }, [
+              h('span', { class: 'page-link', textContent: entry.title }),
+              where,
+            ]);
+          });
+        }),
+      ]),
       group('A new card', [
         row('For the project', forCard),
         button('Choose its video…', () =>
@@ -950,6 +1003,11 @@ export function createSide(app: App) {
 
   function openingFields(): HTMLElement[] {
     const identity = () => app.data?.value as IdentityDoc | undefined;
+    const work = () => identity()?.work;
+    const setWork = (key: keyof IdentityDoc['work'], value: unknown) => {
+      const now = identity();
+      if (now) app.change({ ...now, work: withKey(now.work, key, value) }, { key: `work:${key}` });
+    };
     return [
       h('div', { class: 'heading' }, [h('h2', { textContent: 'Opening' })]),
       group('The page', [
@@ -967,6 +1025,37 @@ export function createSide(app: App) {
           class: 'hint',
           textContent:
             'The signature and the lettering are artwork: they are changed in the site’s files. The gallery under this page is edited as “Gallery”.',
+        }),
+      ]),
+      group('The menu’s link, beside “Contact”', [
+        check(
+          'In the menu',
+          () => !work()?.hidden,
+          (on) => setWork('hidden', on ? undefined : true),
+        ),
+        text(
+          'Name',
+          () => work()?.label ?? '',
+          (label) => {
+            // Half-way through a new name there may be none: the last one is kept until then.
+            if (label.trim()) setWork('label', label);
+          },
+        ),
+        choice(
+          'Leads to',
+          [
+            ['', 'The gallery'],
+            ...app.projects
+              .filter(({ off }) => !off)
+              .map((entry) => [entry.slug, entry.title] as const),
+          ],
+          () => work()?.page ?? '',
+          (page) => setWork('page', page || undefined),
+        ),
+        h('p', {
+          class: 'hint',
+          textContent:
+            'It is the same on every page of the site. For a page of its own, make one from the list of pages above, then choose it here.',
         }),
       ]),
     ];
@@ -1048,44 +1137,51 @@ export function createSide(app: App) {
       ),
       h('div', { class: 'divider' }),
       ...app.projects.map((project, at) =>
-        h('div', { class: `page-row${app.slug === project.slug ? ' here' : ''}` }, [
-          h('span', { class: 'order', textContent: String(at + 1) }),
-          h('button', {
-            class: 'page-link',
-            textContent: project.title,
-            on: { click: go(`/${project.slug}/`) },
-          }),
-          h('button', {
-            class: 'icon',
-            title: 'Earlier',
-            textContent: '↑',
-            disabled: at === 0,
-            on: { click: () => void app.movePage(project.slug, -1) },
-          }),
-          h('button', {
-            class: 'icon',
-            title: 'Later',
-            textContent: '↓',
-            disabled: at === app.projects.length - 1,
-            on: { click: () => void app.movePage(project.slug, 1) },
-          }),
-          h('button', {
-            class: 'icon',
-            title: 'Delete this page',
-            textContent: '×',
-            on: {
-              click: () => {
-                if (
-                  confirm(
-                    `Delete “${project.title}”? Its file goes to the editor's trash, and it leaves the site when you publish.`,
-                  )
-                ) {
-                  void app.removePage(project.slug);
-                }
+        h(
+          'div',
+          {
+            class: `page-row${app.slug === project.slug ? ' here' : ''}${project.off ? ' off' : ''}`,
+          },
+          [
+            h('span', { class: 'order', textContent: String(at + 1) }),
+            h('button', {
+              class: 'page-link',
+              title: project.off ? 'Off: not on the site' : '',
+              textContent: project.title,
+              on: { click: go(`/${project.slug}/`) },
+            }),
+            h('button', {
+              class: 'icon',
+              title: 'Earlier',
+              textContent: '↑',
+              disabled: at === 0,
+              on: { click: () => void app.movePage(project.slug, -1) },
+            }),
+            h('button', {
+              class: 'icon',
+              title: 'Later',
+              textContent: '↓',
+              disabled: at === app.projects.length - 1,
+              on: { click: () => void app.movePage(project.slug, 1) },
+            }),
+            h('button', {
+              class: 'icon',
+              title: 'Delete this page',
+              textContent: '×',
+              on: {
+                click: () => {
+                  if (
+                    confirm(
+                      `Delete “${project.title}”? Its file goes to the editor's trash, and it leaves the site when you publish.`,
+                    )
+                  ) {
+                    void app.removePage(project.slug);
+                  }
+                },
               },
-            },
-          }),
-        ]),
+            }),
+          ],
+        ),
       ),
       h('div', { class: 'new-page' }, [create, button('Add', () => void make())]),
     );

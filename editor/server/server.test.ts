@@ -73,6 +73,7 @@ beforeEach(() => {
   write('src/data/identity.json', {
     wordmark: '/media/site/one.webp',
     signature: '/media/site/one.webp',
+    work: { label: 'More Work' },
     intro: { cover: '/media/site/one.webp', statement: 'Hello' },
   });
   write('src/data/contact.json', {
@@ -156,6 +157,29 @@ describe('the store', () => {
   it('keeps the page the gallery cannot do without', async () => {
     await expect(store.remove('one')).rejects.toThrow(/only one featured/);
     expect(existsSync(path.join(root, 'src/content/projects/one.json'))).toBe(true);
+  });
+
+  it('knows the pages that are switched off, and forgets one that is removed', async () => {
+    const home = (await store.readData('home')) as { archive: unknown[] };
+    await store.writeData('home', {
+      ...home,
+      archive: [],
+      off: ['two'],
+      aside: { featured: [], archive: home.archive },
+    });
+    expect((await store.list()).map((entry) => entry.off)).toEqual([undefined, true]);
+    expect(await store.problems()).toEqual([]);
+    // Nothing on the site may lead to it: neither the gallery nor the menu.
+    await expect(store.writeData('home', { ...home, off: ['two'] })).rejects.toThrow(
+      /switched off/,
+    );
+    const identity = (await store.readData('identity')) as object;
+    await store.writeData('identity', { ...identity, work: { label: 'Play', page: 'two' } });
+    expect(await store.problems()).toEqual([expect.stringContaining('menu')]);
+    await store.remove('two');
+    expect(read('src/data/home.json')).toMatchObject({ off: [], aside: { archive: [] } });
+    expect(read('src/data/identity.json')).toMatchObject({ work: { label: 'Play' } });
+    expect(await store.problems()).toEqual([]);
   });
 
   it('says what would leave a hole in the site', async () => {

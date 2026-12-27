@@ -1,12 +1,29 @@
 ---
 import { identity } from '../data';
+import { projectsInOrder, washOf } from '../lib/portfolio';
 
 interface Props {
   active?: 'projects' | 'contact' | undefined;
-  /** The sticky variant inside the home gallery, where "More Work" leads to a place on this page. */
+  /** The sticky variant inside the home gallery, where the link to the work leads to a place on this page. */
   inGallery?: boolean | undefined;
 }
 const { active, inGallery = false } = Astro.props;
+
+/**
+ * The link the owner names, points and switches off in the editor (`work` in identity.json).
+ * To where the selected work begins, below the opening spread, unless it names a page (one
+ * that is switched off is not there to lead to). Like "Contact" it goes under the wash
+ * (src/webgl/scenes/wash), with the heading of a page that has one, else with none.
+ */
+const { label, hidden, page } = identity.work;
+const leadsTo = page && (await projectsInOrder()).find((project) => project.id === page);
+const here = leadsTo && Astro.url.pathname === `/${leadsTo.id}/`;
+const work = leadsTo
+  ? {
+      href: `/${leadsTo.id}/`,
+      ...(here ? { 'aria-current': 'page' as const } : washOf(leadsTo)),
+    }
+  : { href: inGallery ? '#work' : '/#work', 'data-wash': '' };
 ---
 
 <nav class:list={['site-nav', { 'gallery-nav': inGallery }]} aria-label="Portfolio">
@@ -27,12 +44,11 @@ const { active, inGallery = false } = Astro.props;
     <i></i>
   </button>
   <div class="nav-links" id="menu">
-    {/* Always to where the selected work begins, below the opening spread; and, like
-      "Contact", under the wash (src/webgl/scenes/wash): `data-wash` with no heading to
-      bring. */}
-    <a href={inGallery ? '#work' : '/#work'} data-wash="" data-jelly>
-      More Work
-    </a>
+    {!hidden && (
+      <a {...work} data-jelly>
+        {label}
+      </a>
+    )}
     <a
       href="/contact/"
       aria-current={active === 'contact' ? 'page' : undefined}

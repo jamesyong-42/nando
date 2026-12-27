@@ -50,7 +50,12 @@ describe('case studies', () => {
 describe('site data', () => {
   it('links the home gallery only to existing case studies', () => {
     const slugs = new Set(projects.map((project) => project.slug));
-    const links = [...home.featured, ...home.archive].map((link) => link.project);
+    const links = [
+      ...[home, home.aside]
+        .flatMap((part) => [...(part?.featured ?? []), ...(part?.archive ?? [])])
+        .map((link) => link.project),
+      ...(home.off ?? []),
+    ];
     expect(links.filter((slug) => !slugs.has(slug))).toEqual([]);
   });
 

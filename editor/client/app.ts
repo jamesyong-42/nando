@@ -1,6 +1,6 @@
 /** What the editor's sidebar may ask of the editor (main.ts): its state and its commands. */
 import type { ProjectDoc, Space, Stacking } from '../lib/document.ts';
-import type { DataName } from '../lib/gallery.ts';
+import type { DataName, Standing } from '../lib/gallery.ts';
 import type { Listed } from './api.ts';
 
 export interface App {
@@ -71,6 +71,9 @@ export interface App {
   replaceCardPoster(index: number, file: File): Promise<void>;
   /** A row in the gallery's list for a project, with a picture. */
   addArchiveRow(project: string, file: File): Promise<void>;
+
+  /** Puts a project among the cards, in the list, in neither, or off the site. */
+  stand(project: string, to: Standing): Promise<void>;
 
   createPage(title: string): Promise<void>;
   removePage(slug: string): Promise<void>;

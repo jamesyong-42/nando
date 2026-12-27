@@ -74,9 +74,13 @@
     text-decoration: underline;
     text-underline-offset: 0.3em;
   }
-  /* On the desktop the links stand beside the name, in the navigation's own columns. */
+  /* On the desktop the links stand beside the name, in the navigation's own columns:
+     "Contact" in the last of them, whether the link before it is there or not. */
   .nav-links {
     display: contents;
+  }
+  .nav-links > a:last-of-type {
+    grid-column: 3;
   }
   .nav-name span,
   .nav-name img {

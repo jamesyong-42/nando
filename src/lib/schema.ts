@@ -212,7 +212,32 @@ export const project = z
   });
 
 /** The home gallery: src/data/home.json. */
-export const home = z.strictObject({
+/** A featured card of the gallery. Without a video (`src`) it shows its poster. */
+const featuredCard = z.strictObject({
+  project: z.string(),
+  title: z.string(),
+  src: mediaPath.optional(),
+  poster: mediaPath,
+  frame: rectangle,
+  phoneFrame: rectangle,
+  radius: z.number().nonnegative(),
+  phoneRadius: z.number().nonnegative().optional(),
+  hoverTitle: z.boolean().optional(),
+  motion: motion.optional(),
+  desktopOnly: z.boolean().optional(),
+});
+
+/** A row of the list under the cards. */
+const archiveRow = z.strictObject({
+  project: z.string(),
+  title: z.string(),
+  poster: mediaPath,
+  src: mediaPath.optional(),
+  crop: rectangle.optional(),
+  phoneFrame: rectangle,
+});
+
+const homeFile = z.strictObject({
   /** Deal the featured cards into one another's places anew on every visit (scripts/lib/deal.ts). */
   deal: z.boolean().default(true),
   statement: z.string(),
@@ -222,33 +247,35 @@ export const home = z.strictObject({
   phoneHeight: z.number().positive(),
   archiveTop: z.number(),
   rules: z.array(z.number()),
-  featured: z
-    .array(
-      z.strictObject({
-        project: z.string(),
-        title: z.string(),
-        src: mediaPath,
-        poster: mediaPath,
-        frame: rectangle,
-        phoneFrame: rectangle,
-        radius: z.number().nonnegative(),
-        phoneRadius: z.number().nonnegative().optional(),
-        hoverTitle: z.boolean().optional(),
-        motion: motion.optional(),
-        desktopOnly: z.boolean().optional(),
-      }),
-    )
-    .min(1),
-  archive: z.array(
-    z.strictObject({
-      project: z.string(),
-      title: z.string(),
-      poster: mediaPath,
-      src: mediaPath.optional(),
-      crop: rectangle.optional(),
-      phoneFrame: rectangle,
-    }),
-  ),
+  featured: z.array(featuredCard).min(1, 'the gallery needs a card to open with'),
+  archive: z.array(archiveRow),
+  /**
+   * The projects that are switched off: they have no page on the site and nothing leads to
+   * them. Their files stay, and so does what they had in the gallery (`aside`).
+   */
+  off: z.array(z.string()).optional(),
+  /**
+   * Cards and rows that were taken out of the gallery and can come back: as they were, but
+   * for a card's frames, which are the places that were given up for it (editor/lib/gallery.ts).
+   */
+  aside: z
+    .strictObject({ featured: z.array(featuredCard), archive: z.array(archiveRow) })
+    .optional(),
+});
+
+/** The gallery: src/data/home.json. */
+export const home = homeFile.superRefine((value, context) => {
+  const off = new Set(value.off);
+  for (const list of ['featured', 'archive'] as const) {
+    value[list].forEach((link, index) => {
+      if (!off.has(link.project)) return;
+      context.addIssue({
+        code: 'custom',
+        path: [list, index, 'project'],
+        message: `“${link.project}” is switched off: the gallery cannot lead to it`,
+      });
+    });
+  }
 });
 
 /** The site's signature and opening statement: src/data/identity.json. */
@@ -257,6 +284,14 @@ export const identity = z.strictObject({
   wordmark: mediaPath,
   /** The owner's animated logo, which the opening spread writes (src/lib/drawing.ts). */
   signature: mediaPath,
+  /** The menu's link beside "Contact". */
+  work: z.strictObject({
+    label: z.string().trim().min(1),
+    /** Taken out of the menu, on every page. */
+    hidden: z.literal(true).optional(),
+    /** The page it leads to, by its slug. Without one: to the gallery. */
+    page: z.string().optional(),
+  }),
   intro: z.strictObject({ cover: mediaPath, statement: z.string() }),
 });
 

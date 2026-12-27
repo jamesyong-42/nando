@@ -34,13 +34,17 @@ import type { Box } from '../lib/geometry.ts';
 import {
   addCard as addGalleryCard,
   addRow,
+  faceIn,
+  faceOf,
   sheet,
+  stand as stood,
   withCard,
   withCardFrame,
   withGalleryHeight,
   withoutCard,
   type DataName,
   type HomeDoc,
+  type Standing,
 } from '../lib/gallery.ts';
 import { History } from '../lib/history.ts';
 import { slugFrom, slugOk } from '../lib/names.ts';
@@ -226,6 +230,13 @@ async function flush(): Promise<void> {
       if (target) {
         const { title } = doc as ProjectDoc;
         projects = projects.map((entry) => (entry.slug === target ? { ...entry, title } : entry));
+      }
+      // …and those that are switched off as such.
+      if (!target && file === 'home') {
+        const { off = [] } = doc as HomeDoc;
+        projects = projects.map((entry) =>
+          withKey(entry, 'off', off.includes(entry.slug) ? true : undefined),
+        );
       }
       if (changed) {
         clearTimeout(refreshTimer);
@@ -808,6 +819,23 @@ async function addArchiveRow(project: string, file: File) {
   }
 }
 
+/** Puts a project somewhere else on the site: its card or row is made, or set aside. */
+async function stand(project: string, to: Standing) {
+  const title = projects.find((entry) => entry.slug === project)?.title ?? project;
+  try {
+    const before = gallery();
+    if (!before) return;
+    // One that never was in the gallery is shown by a picture of its page.
+    const face = faceIn(before, project) ?? faceOf(await api.project(project));
+    const home = gallery();
+    if (home)
+      change(stood(home, { slug: project, title }, to, face), { select: undefined, now: true });
+  } catch (error) {
+    side.render();
+    told(error);
+  }
+}
+
 // Pages.
 async function createPage(title: string) {
   let made = slugFrom(title);
@@ -896,6 +924,7 @@ const app: App = {
   replaceCardVideo,
   replaceCardPoster,
   addArchiveRow,
+  stand,
   change,
   select,
   undo: () => step(true),

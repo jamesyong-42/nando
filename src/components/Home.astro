@@ -39,6 +39,7 @@ const firstPhoneCard = Math.min(
 // Under the opening spread the gallery starts so far up that its first card stands at the
 // foot of the window (intro.css): how far down the gallery that card is.
 const firstCard = Math.min(...home.featured.map((card) => card.frame[1]));
+const cardSizes = '(max-width: 700px) 88vw, 31vw';
 const galleryStyle = {
   '--gallery-height': desktopCqw(home.height),
   '--archive-top': desktopCqw(home.archiveTop),
@@ -93,14 +94,20 @@ const galleryStyle = {
               }}
             >
               <div class="card-surface">
-                <Clip
-                  src={card.src}
-                  poster={card.poster}
-                  label={card.title}
-                  linked
-                  eager={!intro && !home.deal && i < 2}
-                  sizes="(max-width: 700px) 88vw, 31vw"
-                />
+                {card.src ? (
+                  <Clip
+                    src={card.src}
+                    poster={card.poster}
+                    label={card.title}
+                    linked
+                    eager={!intro && !home.deal && i < 2}
+                    sizes={cardSizes}
+                  />
+                ) : (
+                  <div class="clip">
+                    <Artwork src={card.poster} alt="" sizes={cardSizes} />
+                  </div>
+                )}
               </div>
               <span class="sr-only">{card.title}</span>
             </a>
