@@ -69,7 +69,8 @@
       "phoneOrder": 4,
       "phoneFrame": [0, 1985, 320, 693],
       "phoneLayer": 14,
-      "parallax": true
+      "parallax": true,
+      "phoneFullHeight": true
     },
     {
       "type": "image",

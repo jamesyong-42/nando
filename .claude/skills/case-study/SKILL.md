@@ -13,7 +13,7 @@ A case study is one JSON file, `src/content/projects/<slug>.json`, and the file 
   - `motion` moves a panel with the scroll, by the original's sums (`src/scripts/lib/phone-motion.ts`): `x`, `y`, `scale`, `rotate` (where it ends), `fromScale`, `fromRotate` (where it starts), `speed`, `offset`, `at` (`center` or `top`), `ease: "out"`, `fade`.
   - `parallax`, `tilt` and `rise` switch a picture's or a video's travel, lean and rise (`src/lib/panel-effects.ts`). Leave them out for the defaults; a new panel gets `"parallax": true` unless it has a `motion`.
   - `blocks` are plain blocks of colour behind the panels; `categoryRight` sets the category against the right edge; a copy block marked `note` is grey.
-  - A picture's corners are rounded by two units without a word; `radius` on a panel rounds anything else (or, with 0, leaves a picture square). Nothing as wide as its canvas is rounded.
+  - A picture's corners are rounded by two units without a word; `radius` on a panel rounds anything else (or, with 0, leaves a picture square), and `phoneRadius` says it for phones alone. Nothing as wide as its canvas is rounded.
   - Copy keeps every space and line break it is written with: write a blank line between paragraphs as an empty line in one string.
 - **Phones:** a 320-unit canvas of its own, as every existing case study has.
   - `phoneLayout`: `height`, the rotated `heading`, and optionally `marquee` (tops of the awards lines), `rules` (`[left, top, width]`) and `blocks` (colour behind panels).

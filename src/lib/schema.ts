@@ -64,6 +64,8 @@ const position = z.strictObject({
    * src/lib/corners.ts, which also leaves alone what is as wide as its canvas.
    */
   radius: z.number().nonnegative().optional(),
+  /** The corners on a phone canvas, where they are not to be `radius`. */
+  phoneRadius: z.number().nonnegative().optional(),
 });
 
 /**
@@ -80,6 +82,11 @@ const lively = position.extend({
   tilt: z.boolean().optional(),
   /** It comes up a little as it appears. Left out, it does unless its travel is an arrival. */
   rise: z.boolean().optional(),
+  /**
+   * On a phone canvas it is at least as tall as the window, whatever the phone: where the
+   * window is taller than its `phoneFrame`, it reaches as far beyond it above as below.
+   */
+  phoneFullHeight: z.literal(true).optional(),
 });
 
 export const panel = z.discriminatedUnion('type', [

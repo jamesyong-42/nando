@@ -351,6 +351,14 @@
       z-index: var(--phone-layer);
       transform: rotate(var(--phone-angle));
     }
+    /* As tall as the window at least (`phoneFullHeight`), about the middle of its frame.
+       The window at its tallest, with the browser's bars away: it has to fill that too.
+       At most 64 units more than its frame, or it would run into what is around it. */
+    .phone-canvas .panel.phone-full-height {
+      --tall: clamp(var(--phone-height), 100lvh, calc(var(--phone-height) + 20cqw));
+      top: calc(var(--phone-y) + var(--phone-shift) - (var(--tall) - var(--phone-height)) / 2);
+      height: var(--tall);
+    }
     /* What the original moves on a phone: a panel that travels with the scroll
        (`phoneMotion`; src/scripts/phone-motion.ts writes the same properties the
        desktop's motion does), and one that goes sideways and back by itself

@@ -52,6 +52,8 @@ describe('corners', () => {
   it('rounds anything else only where its panel says so', () => {
     expect(corners(film())).toEqual({ desktop: 0, phone: 0 });
     expect(corners(film({ radius: 10 }))).toEqual({ desktop: 10, phone: 10 });
+    expect(corners(film({ radius: 20, phoneRadius: 10 }))).toEqual({ desktop: 20, phone: 10 });
+    expect(corners(film({ phoneRadius: 10 }))).toEqual({ desktop: 0, phone: 10 });
   });
 
   it('rounds what is as wide as the desktop canvas where its panel says how far', () => {

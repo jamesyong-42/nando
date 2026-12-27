@@ -37,11 +37,11 @@
         "y": -30,
         "speed": 0.3
       },
-      "phoneOrder": 2,
+      "phoneOrder": 3,
       "autoplay": true,
       "loop": true,
-      "phoneFrame": [0, 1314, 320, 187],
-      "phoneLayer": 4,
+      "phoneFrame": [20, 1492, 256, 144],
+      "phoneLayer": 10,
       "phoneMotion": {
         "y": -30,
         "speed": 0.3
@@ -60,8 +60,8 @@
         "y": 66,
         "speed": 0.2
       },
-      "phoneOrder": 3,
-      "phoneFrame": [20, 1661, 280, 124],
+      "phoneOrder": 2,
+      "phoneFrame": [20, 1300, 280, 124],
       "phoneLayer": 3
     },
     {
@@ -74,11 +74,11 @@
         "y": -30,
         "speed": 0.3
       },
-      "phoneOrder": 4,
+      "phoneOrder": 5,
       "autoplay": true,
       "loop": true,
-      "phoneFrame": [0, 1921, 320, 187],
-      "phoneLayer": 5,
+      "phoneFrame": [44, 1950, 256, 144],
+      "phoneLayer": 11,
       "phoneMotion": {
         "y": -30,
         "speed": 0.3
@@ -89,61 +89,14 @@
     },
     {
       "type": "image",
-      "src": "/media/projects/scienceoftough/images/tough-towing-board.webp",
-      "alt": "Technical demonstration board for the Ford tough-towing episode.",
-      "crop": [2.621, 2.979, 94.758, 93.901],
-      "frame": [18, 1819, 484, 341],
-      "layer": 2,
-      "phoneOrder": 5,
-      "phoneCrop": [2.621, 3.121, 94.758, 93.759],
-      "phoneFrame": [0, 2168, 320, 225],
-      "phoneLayer": 6,
-      "phoneOnly": true
-    },
-    {
-      "type": "image",
-      "src": "/media/projects/scienceoftough/images/heavy-drop-board.webp",
-      "alt": "Technical demonstration board for the Ford heavy-drop episode.",
-      "frame": [522, 1851, 484, 342],
-      "layer": 4,
-      "phoneOrder": 6,
-      "phoneFrame": [0, 2413, 320, 225],
-      "phoneLayer": 7,
-      "phoneOnly": true
-    },
-    {
-      "type": "image",
-      "src": "/media/projects/scienceoftough/images/deep-water-board.webp",
-      "alt": "Technical demonstration board for the Ford deep-water episode.",
-      "crop": [2.419, 2.684, 95.161, 94.774],
-      "frame": [18, 2220, 484, 341],
-      "layer": 6,
-      "phoneOrder": 7,
-      "phoneCrop": [2.419, 3.107, 95.161, 93.785],
-      "phoneFrame": [0, 2658, 320, 225],
-      "phoneLayer": 8,
-      "phoneOnly": true
-    },
-    {
-      "type": "image",
-      "src": "/media/projects/scienceoftough/images/steep-climb-board.webp",
-      "alt": "Ford truck climbing a steep grade on a technical demonstration board.",
-      "crop": [2.823, 3.134, 94.355, 93.732],
-      "frame": [522, 2249, 484, 340],
-      "layer": 9,
-      "phoneOrder": 8,
-      "phoneCrop": [2.823, 3.276, 94.355, 93.305],
-      "phoneFrame": [0, 2903, 320, 225],
-      "phoneLayer": 9,
-      "phoneOnly": true
-    },
-    {
-      "type": "image",
       "src": "/media/projects/scienceoftough/images/heavy-drop-board-held.webp",
       "alt": "A worker holds up the Heavy Drop storyboard: the payload, drop height and suspension figures of the first episode.",
       "frame": [-5, 1573, 1034, 689],
       "layer": 7,
-      "desktopOnly": true
+      "phoneFrame": [0, 1576, 320, 305],
+      "phoneLayer": 7,
+      "phoneCrop": [13.5, 0, 70, 100],
+      "phoneOrder": 4
     },
     {
       "type": "image",
@@ -152,7 +105,10 @@
       "crop": [0, 3.76, 100, 92.725],
       "frame": [-5, 2495, 1032, 638],
       "layer": 3,
-      "desktopOnly": true
+      "phoneFrame": [0, 2046, 320, 254],
+      "phoneLayer": 3,
+      "phoneCrop": [0, 0, 84, 100],
+      "phoneOrder": 6
     },
     {
       "type": "image",
@@ -165,7 +121,10 @@
         "y": 10,
         "speed": 1
       },
-      "desktopOnly": true
+      "phoneFrame": [0, 2958, 320, 305],
+      "phoneLayer": 5,
+      "phoneCrop": [14.5, 0, 70, 100],
+      "phoneOrder": 10
     },
     {
       "type": "image",
@@ -178,7 +137,10 @@
         "y": 10,
         "speed": 1
       },
-      "desktopOnly": true
+      "phoneFrame": [0, 2360, 320, 320],
+      "phoneLayer": 1,
+      "phoneCrop": [9, 0, 80, 100],
+      "phoneOrder": 7
     },
     {
       "type": "film",
@@ -192,9 +154,14 @@
         "speed": 0.3
       },
       "duration": 138,
-      "phoneFrame": [0, 3148, 320, 187],
-      "phoneLayer": 17,
-      "radius": 5
+      "phoneFrame": [20, 2872, 256, 144],
+      "phoneLayer": 13,
+      "radius": 5,
+      "phoneMotion": {
+        "y": -30,
+        "speed": 0.3
+      },
+      "phoneOrder": 9
     },
     {
       "type": "film",
@@ -208,12 +175,17 @@
         "speed": 0.3
       },
       "duration": 132,
-      "phoneFrame": [0, 3355, 320, 187],
-      "phoneLayer": 19,
-      "radius": 5
+      "phoneFrame": [20, 2656, 256, 144],
+      "phoneLayer": 14,
+      "radius": 5,
+      "phoneMotion": {
+        "y": -30,
+        "speed": 0.3
+      },
+      "phoneOrder": 8
     }
   ],
   "phoneLayout": {
-    "height": 3577
+    "height": 3303
   }
 }

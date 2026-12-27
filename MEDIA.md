@@ -1,6 +1,6 @@
 # Portfolio media library
 
-25 case studies · 395 site files · 18 of 28 full films on disk
+25 case studies · 388 site files · 18 of 28 full films on disk
 
 Image and poster counts include responsive renditions. Each case study and its homepage previews reference the same library. The source archive preserves the published image files and individual sequence frames for editing.
 
@@ -21,7 +21,7 @@ Image and poster counts include responsive renditions. Each case study and its h
 | [Moonments](public/media/projects/moonments/) | 19 | 7 | 3 | 1 | [Sources](media-sources/projects/moonments/) |
 | [BMW M Series](public/media/projects/bmwmseries/) | 11 | 3 | 2 | 0 | [Sources](media-sources/projects/bmwmseries/) |
 | [Find Your Wonderful](public/media/projects/findyourwonderful/) | 4 | 7 | 4 | 3 | [Sources](media-sources/projects/findyourwonderful/) |
-| [The Science of Tough](public/media/projects/scienceoftough/) | 16 | 11 | 1 | 2 | [Sources](media-sources/projects/scienceoftough/) |
+| [The Science of Tough](public/media/projects/scienceoftough/) | 8 | 11 | 1 | 2 | [Sources](media-sources/projects/scienceoftough/) |
 | [First of Many](public/media/projects/firstofmany/) | 6 | 1 | 1 | 0 | [Sources](media-sources/projects/firstofmany/) |
 | [A380 ‘Follow Me’](public/media/projects/followme/) | 16 | 0 | 0 | 0 | [Sources](media-sources/projects/followme/) |
 | [Incoming Notification](public/media/projects/incomingnotification/) | 20 | 6 | 3 | 0 | [Sources](media-sources/projects/incomingnotification/) |
@@ -31,10 +31,10 @@ Image and poster counts include responsive renditions. Each case study and its h
 | [More of Less](public/media/projects/moreofless/) | 4 | 3 | 1 | 1 | [Sources](media-sources/projects/moreofless/) |
 | [Extraordinary Everyday](public/media/projects/extraordinaryeveryday/) | 8 | 9 | 1 | 1 | [Sources](media-sources/projects/extraordinaryeveryday/) |
 | [Extraordinary Fractions](public/media/projects/extraordinaryfractions/) | 16 | 7 | 1 | 0 | [Sources](media-sources/projects/extraordinaryfractions/) |
-| [Wonderful Mixes](public/media/projects/wonderful-mixes/) | 3 | 2 | 0 | 1 | [Sources](media-sources/projects/wonderful-mixes/) |
+| [Wonderful Mixes](public/media/projects/wonderful-mixes/) | 2 | 2 | 0 | 1 | [Sources](media-sources/projects/wonderful-mixes/) |
 | [LEARNING LINKS](public/media/projects/learning-links/) | 3 | 2 | 0 | 1 | Stored with site files |
 | [Intro](public/media/site/intro/) | 1 | 0 | 0 | 0 | Stored with site files |
-| [Portfolio identity](public/media/site/identity/) | 1 | 0 | 0 | 0 | [Sources](media-sources/site/identity/) |
+| [Portfolio identity](public/media/site/identity/) | 3 | 0 | 0 | 0 | [Sources](media-sources/site/identity/) |
 | [Contact](public/media/site/contact/) | 2 | 0 | 0 | 0 | [Sources](media-sources/site/contact/) |
 
 ## Full films
@@ -95,5 +95,9 @@ The [source index](media-sources/index.json) matches each archived image to its 
 
 - [Sound indicator (the original's animated icon)](media-sources/site/identity/animations/sound-indicator.lottie) · Retired from the published portfolio
 - [Poster of the Find Your Wonderful social cut (the clip was taken off the page in the editor)](media-sources/projects/findyourwonderful/posters/social-cut.jpg) · Retired from the published portfolio
+- [The Deep Water board of The Science of Tough by itself (phones show the photo of it now, as the desktop does)](media-sources/projects/scienceoftough/images/deep-water-board.png) · Retired from the published portfolio
+- [The Heavy Drop board of The Science of Tough by itself (phones show the photo of it now, as the desktop does)](media-sources/projects/scienceoftough/images/heavy-drop-board.png) · Retired from the published portfolio
+- [The 24H Endurance board of The Science of Tough by itself (phones show the photo of it now, as the desktop does)](media-sources/projects/scienceoftough/images/steep-climb-board.png) · Retired from the published portfolio
+- [The Tough Towing board of The Science of Tough by itself (phones show the photo of it now, as the desktop does)](media-sources/projects/scienceoftough/images/tough-towing-board.png) · Retired from the published portfolio
 
 Run `pnpm media:catalog` after changing files or content to refresh this catalog. Run `pnpm media:check` to check references, video files, archived sources and catalog consistency.

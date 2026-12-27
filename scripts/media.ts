@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'astro/zod';
 import { images as imagesSchema, project as projectSchema } from '../src/lib/schema.ts';
+import { HAND } from '../src/lib/wash-lead.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const media = 'public/media';
@@ -122,6 +123,7 @@ for (const project of projects) {
 for (const file of ['src/data/home.json', 'src/data/identity.json', 'src/data/contact.json']) {
   webReferences(read(file), file);
 }
+webReferences(HAND.src, 'src/lib/wash-lead.ts');
 
 // Validate renditions against the artwork that actually uses them.
 for (const [image, details] of Object.entries(imagesSchema.parse(read('src/data/images.json')))) {

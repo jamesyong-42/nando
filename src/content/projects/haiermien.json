@@ -55,11 +55,10 @@
       },
       "phoneOrder": 3,
       "phoneCrop": [1.36, 6.926, 97.28, 92.981],
-      "phoneFrame": [-60, 1856, 439, 508],
+      "phoneFrame": [2, 1810, 316, 366],
       "phoneLayer": 5,
       "phoneMotion": {
-        "scale": 90,
-        "fromScale": 110,
+        "fromScale": 130,
         "speed": 0.4,
         "at": "center"
       }
@@ -70,8 +69,8 @@
       "alt": "A child surrounded by soft yellow and brown illustrated characters.",
       "frame": [184, 3838.4, 656, 465],
       "layer": 6,
-      "phoneOrder": 4,
-      "phoneFrame": [0, 2553, 320, 226],
+      "phoneOrder": 5,
+      "phoneFrame": [20, 2472, 280, 197.8],
       "phoneLayer": 6,
       "phoneCrop": [0.04, 0.167, 99.921, 99.609],
       "radius": 5
@@ -82,8 +81,8 @@
       "alt": "The campaign’s illustrated characters surrounding a child in a blue scene.",
       "frame": [184, 4364.4, 656, 465],
       "layer": 7,
-      "phoneOrder": 5,
-      "phoneFrame": [0, 2840, 320, 226],
+      "phoneOrder": 6,
+      "phoneFrame": [20, 2692, 280, 197.8],
       "phoneLayer": 7,
       "phoneCrop": [0.078, 0.166, 99.844, 99.614],
       "radius": 5
@@ -97,8 +96,8 @@
       "leading": 1,
       "frame": [184, 4840.4, 656, 18],
       "layer": 9,
-      "phoneOrder": 6,
-      "phoneFrame": [20, 3081, 280, 27],
+      "phoneOrder": 8,
+      "phoneFrame": [20, 3190, 280, 27],
       "phoneLayer": 8,
       "phoneSize": 9,
       "phoneLeading": 1,
@@ -125,7 +124,10 @@
       "crop": [12.174, 7.715, 87.826, 87.793],
       "frame": [-7, 3016.3, 1039, 692],
       "layer": 1,
-      "desktopOnly": true
+      "phoneFrame": [0, 2122, 320, 290],
+      "phoneLayer": 1,
+      "phoneOrder": 4,
+      "phoneCrop": [16, 0, 73.56, 100]
     },
     {
       "type": "image",
@@ -134,10 +136,13 @@
       "crop": [3.418, 0.026, 93.164, 99.948],
       "frame": [-2, 4555.3, 1030, 1105],
       "layer": 4,
-      "desktopOnly": true
+      "phoneFrame": [0, 2830, 320, 344],
+      "phoneLayer": 2,
+      "phoneOrder": 7,
+      "phoneCrop": [2, 0, 93.02, 100]
     }
   ],
   "phoneLayout": {
-    "height": 3151
+    "height": 3260
   }
 }

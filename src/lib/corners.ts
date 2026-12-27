@@ -28,6 +28,8 @@ function spans([left, , width]: Rectangle, canvas: number) {
  *   is wider than the canvas there, so such a picture has paper beside it, and one that
  *   grows or shrinks with the scroll shows its corners on the way.
  * - On a phone's canvas, which is the window, nothing as wide as it is rounded.
+ * - `phoneRadius` is a phone canvas's own, where the desktop's would be too much or too
+ *   little for the size the panel has there.
  * - A drawing or a cut-out has no corners to round.
  *
  * @param drawn The picture is an SVG or has see-through parts (`cutout` in src/data/images.json).
@@ -38,6 +40,6 @@ export function corners(item: Panel, drawn = false): { desktop: number; phone: n
   return {
     desktop: item.radius === undefined && spans(item.frame, DESKTOP) ? 0 : radius,
     // Without a place on a phone canvas a panel is a row of the column, as wide as it.
-    phone: !item.phoneFrame || spans(item.phoneFrame, PHONE) ? 0 : radius,
+    phone: !item.phoneFrame || spans(item.phoneFrame, PHONE) ? 0 : (item.phoneRadius ?? radius),
   };
 }

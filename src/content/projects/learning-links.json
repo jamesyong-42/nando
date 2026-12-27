@@ -10,7 +10,9 @@
       "frame": [198, 1359, 628, 791],
       "layer": 1,
       "radius": 5,
-      "phoneOrder": 1
+      "phoneOrder": 4,
+      "phoneFrame": [20, 1553, 280, 353],
+      "phoneLayer": 1
     },
     {
       "type": "image",
@@ -18,7 +20,9 @@
       "alt": "",
       "frame": [290, 851, 444, 538],
       "layer": 2,
-      "phoneOrder": 2
+      "phoneOrder": 3,
+      "phoneFrame": [45, 1290, 230, 279],
+      "phoneLayer": 2
     },
     {
       "type": "film",
@@ -31,7 +35,10 @@
       "frame": [251.5, 2075, 520, 351],
       "layer": 3,
       "radius": 20,
-      "phoneOrder": 3
+      "phoneOrder": 5,
+      "phoneFrame": [35, 1860, 250, 169],
+      "phoneLayer": 3,
+      "phoneRadius": 10
     },
     {
       "type": "copy",
@@ -40,7 +47,9 @@
       ],
       "frame": [15, 459, 990, 97],
       "layer": 4,
-      "phoneOrder": 4
+      "phoneOrder": 1,
+      "phoneFrame": [20, 560, 280, 341],
+      "phoneLayer": 4
     },
     {
       "type": "copy",
@@ -49,10 +58,15 @@
       ],
       "frame": [15, 634, 990, 65],
       "layer": 5,
-      "phoneOrder": 5
+      "phoneOrder": 2,
+      "phoneFrame": [20, 957, 280, 279],
+      "phoneLayer": 5
     }
   ],
   "category": "Interactive",
   "credits": ["agency. MilkDigital", "role. Creative Direction, Illustrator & Animator"],
-  "client": "Learning Links"
+  "client": "Learning Links",
+  "phoneLayout": {
+    "height": 2070
+  }
 }

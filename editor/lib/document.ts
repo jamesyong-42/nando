@@ -163,7 +163,11 @@ export function restack(doc: ProjectDoc, index: number, to: Stacking): ProjectDo
   };
 }
 
-/** A page's first state: a title and nothing on it. */
+/**
+ * A page's first state: a title and nothing on it. It has a phone canvas from the start,
+ * so that what is put on it can be placed on phones as well (without one a phone shows the
+ * panels in a column, and none can be moved).
+ */
 export function newProject(title: string, order: number): ProjectDoc {
   return {
     order,
@@ -172,6 +176,7 @@ export function newProject(title: string, order: number): ProjectDoc {
     category: 'Category',
     credits: ['role. creative direction'],
     height: 1400,
+    phoneLayout: { height: 1000 },
     panels: [],
   };
 }
@@ -263,6 +268,7 @@ const PLACE = [
   'parallax',
   'tilt',
   'rise',
+  'phoneFullHeight',
 ] as const;
 
 /**

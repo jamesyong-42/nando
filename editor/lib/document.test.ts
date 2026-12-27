@@ -12,6 +12,7 @@ import {
   newFilm,
   newImage,
   newProject,
+  placeable,
   newSlides,
   phoneColumn,
   phoneReorder,
@@ -49,6 +50,17 @@ describe('a new page and what is added to it', () => {
     expect(project.safeParse(full.doc).success).toBe(true);
   });
 
+  it('can be composed on phones from the start, one thing under the other', () => {
+    const doc = page();
+    expect(placeable(doc, 'phone')).toBe(true);
+    const frames = doc.panels.map((item) => item.phoneFrame);
+    expect(frames.every(Boolean)).toBe(true);
+    for (const [at, frame] of frames.entries()) {
+      const above = frames[at - 1];
+      if (frame && above) expect(frame[1]).toBeGreaterThanOrEqual(above[1] + above[3]);
+    }
+  });
+
   it('puts each new panel on top, and says where it is', () => {
     const doc = page();
     expect(doc.panels.map((item) => item.layer)).toEqual([1, 2, 3]);
@@ -62,11 +74,15 @@ describe('a new page and what is added to it', () => {
   });
 
   it('gives a new panel a place on a phone canvas, under what is there', () => {
-    const doc: ProjectDoc = { ...page(), phoneLayout: { height: 500 } };
+    const doc: ProjectDoc = {
+      ...newProject('A Page', 3),
+      phoneLayout: { height: 500 },
+      panels: [{ ...newCopy(10, 10), desktopOnly: true }],
+    };
     const one = addPanel(doc, newImage('/media/x.webp', [0, 0, 400, 200]));
-    expect(one.doc.panels[3]?.phoneFrame).toEqual([16, 24, 288, 144]);
+    expect(one.doc.panels[1]?.phoneFrame).toEqual([16, 24, 288, 144]);
     const two = addPanel(one.doc, newImage('/media/y.webp', [0, 0, 400, 400]));
-    expect(two.doc.panels[4]?.phoneFrame).toEqual([16, 192, 288, 288]);
+    expect(two.doc.panels[2]?.phoneFrame).toEqual([16, 192, 288, 288]);
     expect(two.doc.phoneLayout?.height).toBe(520);
   });
 });

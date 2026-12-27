@@ -30,8 +30,7 @@
       "layer": 8,
       "phoneOrder": 2,
       "phoneFrame": [20, 974, 280, 403],
-      "phoneLayer": 8,
-      "phoneSerif": true
+      "phoneLayer": 8
     },
     {
       "type": "image",

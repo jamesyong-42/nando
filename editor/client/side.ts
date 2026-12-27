@@ -494,18 +494,21 @@ export function createSide(app: App) {
     }
 
     if (first.type !== 'copy') {
+      const onPhones = app.space === 'phone' && phoneCanvas(doc);
+      const corner = onPhones ? 'phoneRadius' : 'radius';
       sections.push(
-        group('Corners', [
+        group(onPhones ? 'Corners on phones' : 'Corners', [
           number(
             'Rounded by',
-            () => amount('radius'),
-            (value) => set('radius', value),
+            () => amount(corner),
+            (value) => set(corner, value),
             { optional: true, min: 0 },
           ),
           h('p', {
             class: 'hint',
-            textContent:
-              'Empty: a picture has 2, anything else none, and nothing as wide as the page is rounded. A number rounds it whatever its width; on phones nothing as wide as the screen is rounded.',
+            textContent: onPhones
+              ? 'Empty: as on the desktop. Nothing as wide as the screen is rounded.'
+              : 'Empty: a picture has 2, anything else none, and nothing as wide as the page is rounded. A number rounds it whatever its width; on phones nothing as wide as the screen is rounded.',
           }),
         ]),
       );
@@ -588,6 +591,13 @@ export function createSide(app: App) {
             frame(2, 'Width'),
             frame(3, 'Height'),
           ]),
+          app.space === 'phone' &&
+            first.type !== 'copy' &&
+            check(
+              'At least as tall as the screen',
+              () => set_('phoneFullHeight'),
+              (value) => set('phoneFullHeight', value || undefined),
+            ),
           h('div', { class: 'actions' }, [
             button('To front', () => app.restack(index, 'front')),
             button('Forward', () => app.restack(index, 'forward'), ']'),

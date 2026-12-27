@@ -405,6 +405,8 @@ export class Page {
             element.style.setProperty(name, value);
         };
         set(frameStyle(item.frame));
+        const tall = item.type !== 'copy' && item.phoneFullHeight === true;
+        element.classList.toggle('phone-full-height', tall);
         if (item.phoneFrame) set(phoneFrameStyle(item.phoneFrame));
         set({
           '--layer': String(item.layer),

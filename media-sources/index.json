@@ -761,11 +761,6 @@
       "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/image-1b89d26f-c84b-46d5-8e9f-8d7a06132b0d.webp"
     },
     {
-      "web": "/media/projects/scienceoftough/images/deep-water-board.webp",
-      "file": "media-sources/projects/scienceoftough/images/deep-water-board.png",
-      "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/image-ac3e590e-f2e2-4825-848f-a10fe42d81da.png"
-    },
-    {
       "web": "/media/projects/scienceoftough/images/endurance-board-held.webp",
       "file": "media-sources/projects/scienceoftough/images/endurance-board-held.webp",
       "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/image-ac3a0391-3241-4c37-aff7-6e90cedfd111.webp"
@@ -776,24 +771,9 @@
       "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/image-226c5233-7248-41b2-8157-7690095fa37a.webp"
     },
     {
-      "web": "/media/projects/scienceoftough/images/heavy-drop-board.webp",
-      "file": "media-sources/projects/scienceoftough/images/heavy-drop-board.png",
-      "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/image-d2b76b15-d35f-47a6-8809-fadc65303bcc.png"
-    },
-    {
-      "web": "/media/projects/scienceoftough/images/steep-climb-board.webp",
-      "file": "media-sources/projects/scienceoftough/images/steep-climb-board.png",
-      "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/image-98d29135-b66e-46de-b0a9-0b870ef892cf.png"
-    },
-    {
       "web": "/media/projects/scienceoftough/images/tough-towing-board-on-site.webp",
       "file": "media-sources/projects/scienceoftough/images/tough-towing-board-on-site.webp",
       "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/image-4ef968df-701e-4880-89a3-01a980fa1d62.webp"
-    },
-    {
-      "web": "/media/projects/scienceoftough/images/tough-towing-board.webp",
-      "file": "media-sources/projects/scienceoftough/images/tough-towing-board.png",
-      "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/image-4a5b152d-6451-4bfc-919c-01a32406fd99.png"
     },
     {
       "web": "/media/projects/scienceoftough/posters/film-science-of-tough-episode-1-heavy-drop.webp",
@@ -886,11 +866,6 @@
       "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/image-5779a85e-0a46-45fd-b7b1-fbb2e6d586d8.webp"
     },
     {
-      "web": "/media/projects/wonderful-mixes/images/this-is.svg",
-      "file": "public/media/projects/wonderful-mixes/images/this-is.svg",
-      "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/Image-4766bb28-c00c-4420-800a-8bd8a16f5c9c.svg"
-    },
-    {
       "web": "/media/projects/wonderful-mixes/posters/film-jacobs-wonderful-mixes.webp",
       "file": "media-sources/projects/wonderful-mixes/posters/film-jacobs-wonderful-mixes.jpg",
       "source": "https://i.vimeocdn.com/video/2229749719-bf7b7d07251aaf3abf95566784f2f8710a7a9e016a7de1b489d0cad77322481d-d_1280"
@@ -941,6 +916,16 @@
       "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/Image-b8cfe360-dc02-424f-bed8-9784dea8a04a.svg"
     },
     {
+      "web": "/media/site/identity/images/nando-signature.svg",
+      "file": "public/media/site/identity/images/nando-signature.svg",
+      "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/Image-864a48b4-a9af-4d0f-8bda-2cc3c749eb2e.svg"
+    },
+    {
+      "web": "/media/site/identity/images/this-is.svg",
+      "file": "public/media/site/identity/images/this-is.svg",
+      "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/Image-dead683b-22dc-4f47-b155-f740905606ad.svg"
+    },
+    {
       "web": "/media/site/intro/images/social-cover.jpg",
       "file": "public/media/site/intro/images/social-cover.jpg",
       "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/Screenshot-5a333ae7-6e41-4bd3-aef4-c39ebed23d2b_readyscr_1024.jpg"
@@ -974,6 +959,26 @@
       "label": "Poster of the Find Your Wonderful social cut (the clip was taken off the page in the editor)",
       "file": "media-sources/projects/findyourwonderful/posters/social-cut.jpg",
       "source": "https://v-p.rmcdn1.net/67f39f24f055ca5a38de7832/6810c448c1907fcbca11f398/6b103497da8278451711c828/RRfxIGeDEHpSaNlaKT5uV/poster.jpg"
+    },
+    {
+      "label": "The Deep Water board of The Science of Tough by itself (phones show the photo of it now, as the desktop does)",
+      "file": "media-sources/projects/scienceoftough/images/deep-water-board.png",
+      "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/image-ac3e590e-f2e2-4825-848f-a10fe42d81da.png"
+    },
+    {
+      "label": "The Heavy Drop board of The Science of Tough by itself (phones show the photo of it now, as the desktop does)",
+      "file": "media-sources/projects/scienceoftough/images/heavy-drop-board.png",
+      "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/image-d2b76b15-d35f-47a6-8809-fadc65303bcc.png"
+    },
+    {
+      "label": "The 24H Endurance board of The Science of Tough by itself (phones show the photo of it now, as the desktop does)",
+      "file": "media-sources/projects/scienceoftough/images/steep-climb-board.png",
+      "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/image-98d29135-b66e-46de-b0a9-0b870ef892cf.png"
+    },
+    {
+      "label": "The Tough Towing board of The Science of Tough by itself (phones show the photo of it now, as the desktop does)",
+      "file": "media-sources/projects/scienceoftough/images/tough-towing-board.png",
+      "source": "https://c-p.rmcdn.net/67f39f24f055ca5a38de7832/5491540/image-4a5b152d-6451-4bfc-919c-01a32406fd99.png"
     }
   ]
 }
