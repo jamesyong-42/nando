@@ -18,8 +18,8 @@ const embed = new URL('embed/', contact.instagram).href;
           <img src={contact.chevron} alt="" />
           <span data-webgl-arrives>linkedin</span>
         </a>
-        {/* The code shows beside the word while the pointer is on it, and stays when
-            the word is pressed (src/scripts/contact-cards.ts). */}
+        {/* The code shows in the middle of the window while the pointer is on the word, and
+            stays when the word is pressed (src/scripts/contact-cards.ts). */}
         <div class="wechat" data-wechat>
           <button
             type="button"
@@ -30,16 +30,6 @@ const embed = new URL('embed/', contact.instagram).href;
           >
             wechat
           </button>
-          <div class="contact-card wechat-card" id="wechat-code">
-            <img
-              src={contact.wechat}
-              width="414"
-              height="416"
-              alt="QR code that adds Nando Correa on WeChat"
-              decoding="async"
-            />
-            <p>Scan to add me on WeChat</p>
-          </div>
         </div>
         {/* With a mouse, the profile opens in a small frame on this page; the link itself
             still leads to Instagram. */}
@@ -90,6 +80,16 @@ const embed = new URL('embed/', contact.instagram).href;
       </footer>
     </dialog>
   </main>
+  {/* (Outside the composition, which some browsers would centre it in.) */}
+  <img
+    class="wechat-code"
+    id="wechat-code"
+    src={contact.wechat}
+    width="414"
+    height="416"
+    alt="QR code that adds Nando Correa on WeChat"
+    decoding="async"
+  />
   {/* The page has no footer. Scrolling on past its end leads round to the opening page:
       under the wash (src/webgl/scenes/wash), or, where that does not run, at a scroll
       gesture (src/scripts/navigation.ts). This says where to; it is not a link to follow. */}

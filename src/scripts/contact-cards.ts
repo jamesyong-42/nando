@@ -8,6 +8,7 @@ import { media } from './lib/preferences';
 export function setupWechatCode() {
   const holder = document.querySelector<HTMLElement>('[data-wechat]');
   const button = holder?.querySelector('button');
+  const code = document.querySelector('.wechat-code');
   if (!holder || !button) return;
   // From here on the script answers a press; without it, focus alone shows the code.
   holder.dataset.ready = '';
@@ -22,7 +23,9 @@ export function setupWechatCode() {
     if (event.key === 'Escape' && kept()) keep(false);
   });
   document.addEventListener('pointerdown', (event) => {
-    if (kept() && event.target instanceof Node && !holder.contains(event.target)) keep(false);
+    if (!kept() || !(event.target instanceof Node)) return;
+    // (A long press on the code itself reads it, in WeChat's own browser.)
+    if (!holder.contains(event.target) && event.target !== code) keep(false);
   });
 }
 

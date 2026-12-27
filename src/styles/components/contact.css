@@ -47,8 +47,8 @@
   .social-links a:is(:hover, :focus-visible) img {
     opacity: 1;
   }
-  /* The word and, beside it, the code it shows. The holder keeps still while the word
-     swings, so the pointer is on it throughout. */
+  /* The word that shows the code. The holder keeps still while the word swings, so the
+     pointer is on it throughout. */
   .wechat {
     position: relative;
   }
@@ -71,8 +71,7 @@
     font-weight: 400;
   }
 
-  /* A card that opens on this page: the WeChat code beside its word, Instagram in a
-     frame over the page. Ink, with the page's acid for what names it. The colours on it
+  /* The card that opens on this page: Instagram, in a frame over it. Ink, with the page's acid for what names it. The colours on it
      are literal: --acid and --paper change with the screen and the contrast mode, and
      the card does not. */
   .contact-card {
@@ -90,46 +89,36 @@
     text-transform: uppercase;
   }
 
-  /* The code: out of focus and turned a little until it shows, as a print coming up. */
-  .wechat-card {
-    position: absolute;
+  /* The code, always in the middle of the window: nothing but the code (the owner's wish,
+     December 2026). Out of focus and turned a little until it shows, as a print coming
+     up. */
+  .wechat-code {
+    position: fixed;
     z-index: 40;
-    left: calc(100% + 5cqw);
-    top: 50%;
-    width: max(11rem, 19cqw);
-    padding: max(0.5rem, 0.8cqw);
+    inset: 0;
+    margin: auto;
+    width: clamp(15rem, 23vw, 58svh);
+    height: auto;
+    border-radius: 1.15rem;
+    box-shadow: 0 1.4rem 3.6rem -1.2rem rgb(0 12 110 / 0.5);
+    pointer-events: none;
     visibility: hidden;
     opacity: 0;
     filter: blur(14px);
-    transform: translate(-2.4cqw, -50%) scale(0.9) rotate(-5deg);
-    transform-origin: 0 50%;
+    transform: scale(0.9) rotate(-5deg);
     transition:
       opacity 0.25s ease,
       filter 0.25s ease,
       transform 0.25s ease,
       visibility 0s 0.25s;
   }
-  /* The pointer may cross from the word to the code without losing it. */
-  .wechat-card::before {
-    content: '';
-    position: absolute;
-    inset: 0 100% 0 -5.2cqw;
-  }
-  .wechat-card img {
-    width: 100%;
-    height: auto;
-    border-radius: 0.55rem;
-  }
-  .wechat-card p {
-    padding: max(0.6rem, 0.8cqw) 0 max(0.2rem, 0.2cqw);
-    color: #eaff00;
-    text-align: center;
-  }
-  .wechat:is([data-open], :not([data-ready]):focus-within) .wechat-card {
+  body:has(.wechat:is([data-open], :not([data-ready]):focus-within)) > .wechat-code {
     visibility: visible;
     opacity: 1;
     filter: none;
-    transform: translate(0, -50%);
+    transform: none;
+    /* (A long press reads it, in WeChat's own browser.) */
+    pointer-events: auto;
     transition:
       opacity 0.45s ease,
       filter 0.45s ease,
@@ -268,11 +257,11 @@
     .wechat:hover .wechat-label {
       animation: wechat-swing 1.2s ease-in-out infinite alternate;
     }
-    .wechat:hover .wechat-card {
+    body:has(.wechat:hover) > .wechat-code {
       visibility: visible;
       opacity: 1;
       filter: none;
-      transform: translate(0, -50%);
+      transform: none;
       /* After a moment: a pointer that only passes over the word sets nothing off. */
       transition:
         opacity 0.45s ease 0.09s,
@@ -313,20 +302,10 @@
     .bio {
       font-size: clamp(1.5rem, 6.75vw, 2.1rem);
     }
-    /* The code opens under its word, over what follows. */
-    .wechat-card {
-      left: 0;
-      top: calc(100% + 0.8rem);
-      width: min(62vw, 16rem);
-      padding: 0.6rem;
-      transform: translate(0, -1rem) scale(0.9) rotate(-4deg);
-      transform-origin: 0 0;
-    }
-    .wechat:is(:hover, [data-open], :not([data-ready]):focus-within) .wechat-card {
-      transform: none;
-    }
-    .wechat-card::before {
-      inset: -0.9rem 0 100%;
+    .wechat-code {
+      /* In a low window no larger than leaves the word clear above it: the page's top, two
+         lines of the links and the gap between them, and as much below. */
+      width: min(72vw, max(11rem, 100svh - 2 * (max(72px, 18vw) + 22vw + 1.7rem)));
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -334,7 +313,7 @@
     .instagram-frame p {
       animation: none;
     }
-    .wechat-card,
+    .wechat-code,
     .instagram-viewer,
     body:has(> .contact-page) :is(.site-nav, .sound-indicator, .scroll-cue, .page-footer),
     .contact-page :is(.bio, .social-links > *) {
@@ -342,7 +321,7 @@
     }
   }
   @media print {
-    .wechat-card,
+    .wechat-code,
     .instagram-viewer {
       display: none;
     }
