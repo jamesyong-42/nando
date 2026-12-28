@@ -220,10 +220,9 @@ const featuredCard = z.strictObject({
   poster: mediaPath,
   frame: rectangle,
   phoneFrame: rectangle,
+  /** How far its corners are rounded, on either canvas in its own units: dealt with the cards. */
   radius: z.number().nonnegative(),
-  phoneRadius: z.number().nonnegative().optional(),
   hoverTitle: z.boolean().optional(),
-  motion: motion.optional(),
   desktopOnly: z.boolean().optional(),
 });
 
@@ -234,7 +233,6 @@ const archiveRow = z.strictObject({
   poster: mediaPath,
   src: mediaPath.optional(),
   crop: rectangle.optional(),
-  phoneFrame: rectangle,
 });
 
 const homeFile = z.strictObject({
@@ -244,7 +242,6 @@ const homeFile = z.strictObject({
   statementFrame: rectangle,
   statementPhoneFrame: rectangle,
   height: z.number().positive(),
-  phoneHeight: z.number().positive(),
   archiveTop: z.number(),
   rules: z.array(z.number()),
   featured: z.array(featuredCard).min(1, 'the gallery needs a card to open with'),
@@ -289,7 +286,10 @@ export const identity = z.strictObject({
     label: z.string().trim().min(1),
     /** Taken out of the menu, on every page. */
     hidden: z.literal(true).optional(),
-    /** The page it leads to, by its slug. Without one: to the gallery. */
+    /**
+     * The page it leads to, by its slug: a case study's, or `side-works`, which is there
+     * once it has a work (src/lib/works.ts). Without one: to the gallery.
+     */
     page: z.string().optional(),
   }),
   intro: z.strictObject({ cover: mediaPath, statement: z.string() }),
@@ -304,6 +304,28 @@ export const contact = z.strictObject({
   /** His profile: the page shows it in a small frame of its own (Instagram's embed). */
   instagram: z.url(),
   chevron: mediaPath,
+});
+
+/**
+ * The side works: pictures and videos, each with a few words (src/pages/side-works, in
+ * the order given here). src/data/works.json.
+ */
+export const works = z.strictObject({
+  title: z.string().trim().min(1),
+  works: z.array(
+    z.strictObject({
+      /** A picture, or a video: its file says which. */
+      src: mediaPath,
+      /** A video's still, shown until it plays. It also says the video's proportions. */
+      poster: mediaPath.optional(),
+      /** Stands under it, and names it for whoever cannot see it. */
+      title: z.string().trim().min(1),
+      /** What is told of it once it is opened. */
+      text: z.string().optional(),
+      /** The video has a sound, which the visitor can turn on once it is opened. */
+      sound: z.literal(true).optional(),
+    }),
+  ),
 });
 
 /**
@@ -345,6 +367,7 @@ export const effects = z.strictObject({
   pull: strength('pull'),
   bounce: strength('bounce'),
   tilt: strength('tilt'),
+  sway: strength('sway'),
   swell: strength('swell'),
   marquee: strength('marquee'),
 });

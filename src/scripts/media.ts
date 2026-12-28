@@ -1,5 +1,8 @@
 import { media, PHONE, prefersSaveData, REDUCED_MOTION } from './lib/preferences';
 
+/** What a browser takes for a press. */
+const PRESSES = ['touchend', 'click', 'keydown'] as const;
+
 /** Shows for a moment, in the middle of a video, what a press on its picture did. */
 export function pulse(holder: Element, did: 'play' | 'pause' | 'sound') {
   const mark = holder.querySelector<HTMLElement>('.player-pulse');
@@ -71,11 +74,26 @@ function setupClips() {
       if (video.muted) {
         refused.add(video);
         show(video);
+        for (const type of PRESSES) document.addEventListener(type, allow, true);
       } else {
         video.muted = true;
         start(video);
       }
     });
+  }
+  /**
+   * A phone that saves power starts no video until it is touched, and then only those it
+   * is asked for in that moment. The first press starts the ones in the window, and has the
+   * others loaded: that is enough for them to start by themselves when they come into it.
+   * (The end of a scroll is no press: it is refused, and the next one is asked.)
+   */
+  function allow() {
+    for (const type of PRESSES) document.removeEventListener(type, allow, true);
+    for (const video of clips) {
+      refused.delete(video);
+      if (visible.has(video)) update(video);
+      else if (!started.has(video)) video.load();
+    }
   }
   function update(video: HTMLVideoElement) {
     if (!visible.has(video) || document.hidden) {

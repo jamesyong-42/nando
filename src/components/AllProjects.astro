@@ -1,0 +1,37 @@
+---
+/**
+ * Every project by name, folded away behind one line: at the gallery's end, and on every
+ * case study above the links to the ones before and after it. The links are followed under
+ * the wash (src/webgl/scenes/wash), each with the heading of its page.
+ */
+import { projectsInOrder, washOf } from '../lib/portfolio';
+
+interface Props {
+  /** The project whose page this is on. */
+  current?: string | undefined;
+}
+const { current } = Astro.props;
+const projects = await projectsInOrder();
+---
+
+<section class="all-projects" id="project-index" aria-label="Project index">
+  <details>
+    <summary data-jelly>
+      All projects <span aria-hidden="true">+</span>
+    </summary>
+    <ul>
+      {projects.map((project) => (
+        <li>
+          <a
+            href={`/${project.id}/`}
+            aria-current={project.id === current ? 'page' : undefined}
+            {...washOf(project)}
+            data-jelly
+          >
+            {project.data.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </details>
+</section>

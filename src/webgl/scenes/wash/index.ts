@@ -71,6 +71,7 @@ import {
   titleDrop,
   type Leads,
   takenBack,
+  ridesBelow,
   writtenBy,
 } from './journey';
 import { INK_AHEAD, INK_BEHIND, INK_COVERS } from './ink';
@@ -144,10 +145,10 @@ const THROW_MOST = 1300;
 const DENSE = 2.3;
 /** The heading's blue has nothing to lose to a power: it is darkened by this as well. */
 const DEEP = 0.62;
-/** The heading's letters have set into type this many ems behind the edge… */
-const SET = 1.5;
-/** …and at the latest with the edge this many CSS pixels short of where the page changes. */
+/** The heading is all there with the edge this many CSS pixels short of where the page changes. */
 const SET_SPARE = 20;
+/** The words before it are written while this share of it is built: they are read first. */
+const WORDS_IN = 0.6;
 /**
  * On the page that opens, the wash stays put until the page has loaded: but no longer
  * than this, in seconds.
@@ -446,14 +447,14 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     });
   }
   /** Lettering the wash carries: it is drawn into a pool's pictures, from its own font. */
-  function typeset({ pool, em, grow, setting, written }: typeof materials.title, from: FontData) {
+  function typeset({ pool, em, grow, written, box }: typeof materials.title, from: FontData) {
     let glyphs = new BufferGeometry();
     /** What the pool holds: the heading is often read again, and seldom another. */
     let poured = '';
     return {
       em,
-      setting,
       written,
+      box,
       /** Where its pictures lie. */
       region: pool.region,
       /** There is something to draw. */
@@ -539,6 +540,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     );
     lead.has = title.has && opening !== undefined && lead.pour([opening], opening.size, ratio, 0);
     if (title.has) spread();
+    title.box.value.set(home.left, home.top, home.right - home.left, home.foot - home.top);
     const { value: ink } = materials.ink;
     ink.setStyle(style.color, LinearSRGBColorSpace);
     materials.inkDense.value.setRGB(ink.r ** DENSE, ink.g ** DENSE, ink.b ** DENSE * DEEP);
@@ -979,34 +981,29 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       covered = side === 1 && travel + (body?.least ?? 0) - ends - settled > span + 4;
       materials.flow.value = time;
 
-      // Coming in, the heading's letters set behind the edge, and have all set by the time
-      // the window is covered. Leaving, they are type and stay so: all that happens to them
-      // is that the wash goes, and takes them with it off the page's own heading.
+      // Coming in, the heading comes up the window behind the edge and is built up letter by
+      // letter, the words before it first, from the moment the wash shows until the window
+      // is covered: following the scroll, by the scroll. (A wash that spreads from a link
+      // comes to a heading that is in its place already.) Leaving, it is type and stays so:
+      // all that happens to it is that the wash goes, and takes it off the page's own.
       const leaving = phase === 'leave' || phase === 'hold';
       materials.leaving.value = leaving ? 1 : 0;
-      for (const [type, box] of [
-        [title, home],
-        [lead, homeOfWords ?? home],
-      ] as const) {
-        const corners = [box.left, box.right].flatMap((x) =>
-          [box.top, box.foot].map((y) => onWay(x, y + drop).far),
+      let rides = 0;
+      if (!leaving) {
+        const top = (homeOfWords?.top ?? home.top) + drop;
+        const corners = [home.left, home.right].flatMap((x) =>
+          [top, home.foot + drop].map((y) => onWay(x, y).far),
         );
-        const last = Math.max(...corners);
-        type.setting.value = Math.min(
-          SET * type.em.value,
-          Math.max(1, span - last + (inked ? INK_BEHIND : 0) - SET_SPARE),
-        );
-        // The words are written from there on, until the window is covered: following the
-        // scroll, by the scroll. (Of the title the shader does not ask.)
-        if (!leaving) {
-          const over = span + (inked ? INK_BEHIND : 0) - SET_SPARE;
-          type.written.value = writtenBy(travel, Math.min(...corners), over);
-        }
+        const from = outwards ? Math.min(...corners) : 0;
+        const over = span + (inked ? INK_BEHIND : 0) - SET_SPARE;
+        title.written.value = writtenBy(travel, from, over);
+        lead.written.value = Math.min(1, title.written.value / WORDS_IN);
+        if (!outwards) rides = ridesBelow(travel, height, top);
       }
       // The heading is drawn as the page lays it out: what was read in its own place,
       // moved down.
-      lettering.position.set(0, now, 0);
-      materials.lift.value.set(0, now);
+      lettering.position.set(0, now + rides, 0);
+      materials.lift.value.set(0, now + rides);
       sheet.visible = true;
       lettering.visible = title.has;
       materials.leadShown.value = lead.has && lead.written.value > 0 ? 1 : 0;

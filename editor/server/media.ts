@@ -6,7 +6,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream, createWriteStream, existsSync } from 'node:fs';
 import { copyFile, mkdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { fileName, mediaPath, nextName, slugOk, type MediaKind } from '../lib/names.ts';
+import { fileName, mediaPath, nextName, folderOk, type MediaKind } from '../lib/names.ts';
 import { Refused } from './store.ts';
 
 /** The largest file the editor takes, in bytes: a film of some minutes, with room. */
@@ -30,7 +30,7 @@ export async function fileMedia(
   original: string,
   bytes: Uint8Array | AsyncIterable<Uint8Array>,
 ): Promise<string> {
-  if (!slugOk(slug)) throw new Refused(`“${slug}” is not a page.`, 400);
+  if (!folderOk(slug)) throw new Refused(`“${slug}” is not a page.`, 400);
   let name = fileName(original, kind);
   if (!name) throw new Refused(`The site cannot show this kind of file: ${original}`, 415);
 
@@ -80,7 +80,7 @@ export async function refile(
   from: string,
   kind: MediaKind,
 ): Promise<string> {
-  if (!slugOk(slug)) throw new Refused(`“${slug}” is not a page.`, 400);
+  if (!folderOk(slug)) throw new Refused(`“${slug}” is not a page.`, 400);
   const base = path.join(root, 'public/media/projects', slug);
   const file = path.join(root, 'public', from);
   if (!file.startsWith(base + path.sep) || !existsSync(file)) {

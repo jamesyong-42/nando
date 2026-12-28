@@ -239,7 +239,7 @@ export function create(stage: Stage): SceneInstance {
   // Crossing a string plucks it in the pointer's direction, harder when faster.
   let previous: PointerSample | undefined;
   stage.onPointer((pointer) => {
-    if (!pointer.inside || pointer.type === 'touch') {
+    if (!pointer.inside) {
       previous = undefined;
       return;
     }

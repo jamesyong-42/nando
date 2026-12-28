@@ -39,7 +39,7 @@
     transform: translate(var(--move-x, 0px), var(--move-y, 0px));
   }
   .card-surface > .clip {
-    border-radius: var(--radius);
+    border-radius: calc(var(--corner) * 100cqw / 1024);
     transition: scale 0.3s ease;
     overflow: hidden;
   }
@@ -192,10 +192,15 @@
       width: 96vw;
       font-size: 13vw;
     }
+    /* A canvas over large lettering reaches past the window's edge: a phone would show the
+       page smaller, for all of it to go in. */
+    .home-main {
+      overflow-x: clip;
+    }
     .home-composition::before {
       height: calc(var(--phone-gallery-height) - var(--phone-trim));
     }
-    .home-composition :is(.project-card, .home-statement, .archive-row) {
+    .home-composition :is(.project-card, .home-statement) {
       position: absolute;
       top: calc(var(--phone-y) - var(--phone-trim));
       left: var(--phone-x);
@@ -211,19 +216,27 @@
       transform: none;
     }
     .card-surface > .clip {
-      border-radius: var(--phone-radius);
+      border-radius: calc(var(--corner) * 100cqw / 320);
     }
     .home-statement {
       font-size: 12.5cqw;
       line-height: 1.125;
     }
+    /* The list follows the cards (the canvas ends where it begins: `phoneListTop` in
+       src/lib/gallery.ts), each title on as many lines as it needs. */
     .archive {
-      display: contents;
+      position: relative;
+      inset: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6cqw;
+      padding: 0 6.25cqw 18.75cqw;
     }
     .archive-row {
       padding: 0;
       text-align: center;
-      font-size: 10.625cqw;
+      font-size: 7.44cqw;
       line-height: 1.118;
     }
     .archive-preview {

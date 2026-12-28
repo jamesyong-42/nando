@@ -75,6 +75,11 @@ export interface App {
   /** Puts a project among the cards, in the list, in neither, or off the site. */
   stand(project: string, to: Standing): Promise<void>;
 
+  /** Pictures and videos for the side works, each a work of its own. */
+  addWorks(files: readonly File[]): Promise<void>;
+  /** Another file for a side work. */
+  replaceWork(index: number, file: File): Promise<void>;
+
   createPage(title: string): Promise<void>;
   removePage(slug: string): Promise<void>;
   movePage(slug: string, by: -1 | 1): Promise<void>;

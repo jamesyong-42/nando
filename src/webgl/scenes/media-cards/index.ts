@@ -194,7 +194,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   /** The scroll speed the cards flex with in this frame, −1…1 (see ScrollSpeed). */
   let flex = 0;
   const cards = stage.surfaces.flatMap((surface): Card[] => {
-    const link = surface.element.closest<HTMLElement>('.project-card, .panel');
+    const link = surface.element.closest<HTMLElement>('.project-card, .panel, .work');
     if (!link) return [];
     const poster = surface.element.querySelector('img');
     return [
@@ -345,7 +345,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
     if (!pointer) return undefined;
     const box = card.surface.element.getBoundingClientRect();
     if (box.width <= 0 || box.height <= 0 || !isOver(pointer.x, pointer.y, box)) return undefined;
-    if (!card.link.matches(':hover')) return undefined;
+    if (!finger && !card.link.matches(':hover')) return undefined;
     return { x: (pointer.x - box.left) / box.width, y: (pointer.y - box.top) / box.height };
   }
 
@@ -509,11 +509,13 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   const wake = () => stage.wake();
   window.addEventListener('scroll', wake, { passive: true });
   let pointer: Place | undefined;
+  /** It is a finger: it hovers over nothing, and takes the page along as it scrolls. */
+  let finger = false;
   let lastPointer: Place | undefined;
   if (touched) {
     stage.onPointer((sample) => {
-      const usable = sample.inside && sample.type !== 'touch';
-      pointer = usable ? { x: sample.clientX, y: sample.clientY } : undefined;
+      pointer = sample.inside ? { x: sample.clientX, y: sample.clientY } : undefined;
+      finger = sample.type === 'touch';
       stage.wake();
     });
   }
@@ -548,6 +550,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       const fresh = elapsed <= 0 || elapsed >= (running ? MAX_FRAME : MAX_GAP);
       const seconds = fresh ? FRESH_FRAME : elapsed;
       if (!fresh) speed.step(position - lastPosition, seconds, tuned('bounce'));
+      const scrolled = position - lastPosition;
       if (elapsed > 0) {
         lastTime = now;
         lastPosition = position;
@@ -555,7 +558,10 @@ export async function create(stage: Stage): Promise<SceneInstance> {
       // How far the pointer moved since the last frame; nothing known after a gap.
       const travel =
         pointer && lastPointer && !fresh
-          ? { x: pointer.x - lastPointer.x, y: pointer.y - lastPointer.y }
+          ? {
+              x: pointer.x - lastPointer.x,
+              y: pointer.y - lastPointer.y + (finger ? scrolled : 0),
+            }
           : { x: 0, y: 0 };
       lastPointer = pointer;
 

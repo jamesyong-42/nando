@@ -187,14 +187,33 @@ export function carriedBy(travel: number, way: { from: number; to: number }): nu
 }
 
 /**
- * How much of the words before the heading ("this is") is written (0…1) with the edge at
- * `travel`: they are begun as it comes to them, and done as the window is covered.
+ * How much of the lettering the wash brings is built up (0…1) with the edge at `travel`:
+ * the words before the heading ("this is") and the heading, from its first letter to its
+ * last. It is begun as the edge comes to it, and done as the window is covered.
  *
- * @param from Where on the edge's way the first of them lies, and…
+ * @param from Where on the edge's way the first of it lies, and…
  * @param to …where the edge is once it has covered the window.
  */
 export const writtenBy = (travel: number, from: number, to: number): number =>
   clamp((travel - from) / Math.max(1, to - from));
+
+/** The heading comes up this many CSS pixels behind the plain edge: well in the ink. */
+const RIDES_BEHIND = 46;
+/** It is set down in its place over about this many: it does not stop dead there. */
+const RIDES_SOFTLY = 90;
+/**
+ * The heading comes up the window with the wash, just behind its edge, until it is where
+ * it waits: how far below that place it is yet, in CSS pixels.
+ *
+ * @param travel Where the edge is on its way, from the window's foot.
+ * @param top Where the heading's top waits, in the window.
+ */
+export function ridesBelow(travel: number, windowHeight: number, top: number): number {
+  const below = windowHeight - travel + RIDES_BEHIND - top;
+  if (below >= RIDES_SOFTLY) return below;
+  if (below <= -RIDES_SOFTLY) return 0;
+  return (below + RIDES_SOFTLY) ** 2 / (4 * RIDES_SOFTLY);
+}
 
 /** The words before the heading are taken back with this share of its way home behind it. */
 const TAKEN_BY = 0.85;

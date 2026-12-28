@@ -544,3 +544,20 @@ pre {
   color: var(--dim);
   text-decoration: line-through;
 }
+
+/* The side works: one group a work, headed by a small picture of it. */
+.work-group .page-row .icon {
+  visibility: visible;
+}
+.work-thumb {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.work-thumb + .page-link {
+  padding-left: 10px;
+}

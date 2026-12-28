@@ -58,7 +58,7 @@ export function dealCards(dealt: typeof deal) {
   const inDeal = cards.filter((card) => !card.classList.contains('desktop-only'));
   const places = inDeal.map((card) => ({
     style: card.style.cssText,
-    corners: card.style.getPropertyValue('--radius'),
+    corners: card.style.getPropertyValue('--corner'),
     motion: card.dataset.motion,
   }));
   const { cards: order, corners } = dealt(places.length, seed);
@@ -66,7 +66,7 @@ export function dealCards(dealt: typeof deal) {
     const card = inDeal[order[at] ?? at];
     if (!card) return;
     card.style.cssText = style;
-    card.style.setProperty('--radius', places[corners[at] ?? at]?.corners ?? '');
+    card.style.setProperty('--corner', places[corners[at] ?? at]?.corners ?? '');
     card.dataset.motion = motion ?? '';
   });
   const top = matchMedia('(max-width: 700px)').matches ? '--phone-y' : '--y';

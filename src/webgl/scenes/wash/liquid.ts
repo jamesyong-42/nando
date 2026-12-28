@@ -1,8 +1,8 @@
 /**
  * How the lettering of the heading behaves in the wash: a liquid that sets into type.
- * What it does at a place depends on how deep that place lies behind the ink's front,
- * never on the clock, so it follows the scroll there and back; and deep in, it is the
- * plain letters, to the pixel, which is what the next page opens with.
+ * It is built up letter by letter as the ink comes up the window, by how far the ink has
+ * got and never by the clock, so it follows the scroll there and back; and with the window
+ * covered it is the plain letters, to the pixel, which is what the next page opens with.
  */
 import { clamp, cos, exp, float, Loop, max, mix, oneMinus, sin, smoothstep, vec2 } from 'three/tsl';
 import type { Node } from 'three/webgpu';
@@ -152,6 +152,52 @@ export function letteringAt(
       return plain(pool, stem, wetting);
   }
 }
+
+/**
+ * The letters are built up one after another, as they are read: how far a place comes
+ * after the heading's first letter, for each em across, against an em down.
+ */
+const READS = 0.6;
+/** A letter takes this share of the whole to be built. */
+const BUILDS = 0.4;
+/**
+ * How far the letters at a place have been built (0…1).
+ *
+ * @param built How much of the whole lettering has: 0 nothing, 1 all of it.
+ * @param from The place from the lettering's first letter, and…
+ * @param size …how large the lettering is. Both in CSS pixels.
+ */
+export function builtAt(built: Node<'float'>, from: Node<'vec2'>, size: Node<'vec2'>) {
+  const turn = from.y.add(from.x.mul(READS)).div(size.y.add(size.x.mul(READS)));
+  return clamp(
+    built
+      .mul(1 + BUILDS)
+      .sub(clamp(turn, 0, 1))
+      .div(BUILDS),
+    0,
+    1,
+  );
+}
+/** The pen's line is wet for one part in so many of the writing, and then as it will stay. */
+const DRIES = 5;
+export const driedAt = (turn: Node<'float'>, written: Node<'float'>) =>
+  clamp(
+    written
+      .mul(1 + 1 / DRIES)
+      .sub(turn)
+      .mul(DRIES),
+    0,
+    1,
+  );
+
+/**
+ * A letter comes out of the ink as a hairline and thickens to its weight, over this share
+ * of its building: how far inside it a place is yet to be, in ems.
+ *
+ * @param stem Half the thickness of its strokes, in ems.
+ */
+export const thinBy = (set: Node<'float'>, stem: number) =>
+  oneMinus(smoothstep(0, 0.6, set)).mul(stem * 1.3);
 
 /** How far the pen goes in the whole of the writing, in ems, about: how sharp a line's end is. */
 const PEN = 9;

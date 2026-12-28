@@ -49,7 +49,7 @@ import {
   type Node,
 } from 'three/webgpu';
 import { createInk, type Coat } from './ink';
-import { letteringAt, rimOf, writtenAt } from './liquid';
+import { builtAt, driedAt, letteringAt, rimOf, thinBy, writtenAt } from './liquid';
 import { soaks, spreads, type LetterLook, type WashLook } from './looks';
 import type { Pool } from './pool';
 
@@ -141,7 +141,7 @@ export function createWashMaterials(
    * (1 or 0), and how far from the point the paper's pattern has its full say.
    */
   const seed = uniform(new Vector2(0, 1));
-  /** The title sets behind the edge as the wash comes in (0). As it leaves (1), it has set. */
+  /** The title is built up as the wash comes in (0). As it leaves (1), it is all there. */
   const leaving = uniform(0);
   /**
    * Where the title is drawn, against where it was read: moved this far, in CSS pixels
@@ -303,10 +303,10 @@ export function createWashMaterials(
     /** CSS pixels per em, and how much heavier the browser paints the letters, in ems a side. */
     em: uniform(1),
     grow: uniform(0),
-    /** They have set this far behind the edge, in CSS pixels. */
-    setting: uniform(200),
-    /** How much of them is written: 0…1. Of the words before the title only. */
+    /** How much of it is built up, or written: 0…1. */
     written: uniform(1),
+    /** Its box as it was read (left, top, width, height), in CSS pixels. */
+    box: uniform(new Vector4(0, 0, 1, 1)),
   });
   const title = typeOf(pools.title, stems.title);
   const lead = typeOf(pools.lead, stems.lead);
@@ -320,16 +320,17 @@ export function createWashMaterials(
    * taken outside of that, where every pixel takes them.
    */
   function coverOf(
-    { pool, stem, em, grow, setting, written }: ReturnType<typeof typeOf>,
-    depth: Node<'float'>,
+    { pool, stem, em, grow, written, box }: ReturnType<typeof typeOf>,
     where?: Node<'bool'>,
   ) {
     const inside = float(-1).toVar();
     const dry = float(1).toVar();
     const work = () => {
-      // How far the letters have set goes by the plain edge, whatever the ink's front does:
-      // the paper's pattern would tear them.
-      const set = max(clamp(depth.div(setting), 0, 1), leaving).toVar();
+      // The heading sets letter by letter as it is built, the words before it behind the pen.
+      const built = pool.written
+        ? driedAt(pool.turn(place), written)
+        : builtAt(written, place.sub(box.xy), box.zw);
+      const set = max(built, leaving).toVar();
       // Most of the picture is no letter, or one that has set: the work is done only where
       // it shows, for the graphics cards that feel it.
       If(set.lessThan(1), () => {
@@ -340,7 +341,7 @@ export function createWashMaterials(
           set,
           flow,
         });
-        inside.assign(lettering.inside);
+        inside.assign(pool.written ? lettering.inside : lettering.inside.sub(thinBy(set, stem)));
         dry.assign(lettering.plain);
       }).Else(() => {
         inside.assign(pool.outline(place).sharp);
@@ -370,10 +371,9 @@ export function createWashMaterials(
   });
   lettering.fragmentNode = Fn(() => {
     const depth = depthOf(wayOf(titleAt), 2).toVar();
-    const letter = coverOf(title, depth);
+    const letter = coverOf(title);
     const word = coverOf(
       lead,
-      depth,
       leadShown
         .greaterThan(0.5)
         .and(place.x.greaterThan(leadWithin.x))

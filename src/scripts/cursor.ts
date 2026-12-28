@@ -9,8 +9,9 @@ import {
   type Dab,
 } from './lib/cursor';
 import { isKeepsake, stillWorn, worn, WORN } from './lib/heart-beat';
+import type { Watch } from './heart';
 import type { Point } from './lib/heart-gesture';
-import { media } from './lib/preferences';
+import { media, REDUCED_MOTION } from './lib/preferences';
 
 /** Where the heart the cursor wears is kept, so that it goes with it from page to page. */
 const KEPT = 'heart';
@@ -32,6 +33,9 @@ function keep(heart: string | null) {
   }
 }
 
+/** How far above a finger the heart it wears is shown, in pixels: under it nobody sees it. */
+const ABOVE_FINGER = 48;
+
 /**
  * Replaces the mouse cursor with an acid-green ring and a fading trail, both as the
  * original site has them (the numbers are in lib/cursor.ts): a ring that grows and is
@@ -40,13 +44,19 @@ function keep(heart: string | null) {
  * pen: when the visitor draws a heart with it, the page answers, and the cursor wears
  * that heart for a while, on whatever page, before it is its dot again
  * (src/scripts/heart.ts, which watches the pen and is loaded once the mouse has moved).
- * Mouse only; disabled for touch, reduced motion and forced colours (see cursor.css).
+ *
+ * A finger draws the same trail, and a heart with it, while the page scrolls under it as
+ * ever. It has no ring: the page shows one only for the heart it has been given to wear,
+ * a little above it. Disabled for reduced motion and forced colours (see cursor.css).
  */
 export function setupCursor() {
-  const preference = media(
-    '(pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)',
-  );
-  if (!preference.matches) return;
+  const calm = media(REDUCED_MOTION);
+  if (calm.matches) return;
+  const mouse = media('(pointer: fine) and (hover: hover)');
+  // What a phone has instead of a pointer that hovers: how it is held.
+  if (!mouse.matches) {
+    import('./sway').then(({ setupSway }) => setupSway()).catch(() => undefined);
+  }
   const canvas = document.createElement('canvas');
   canvas.className = 'cursor-trail';
   canvas.setAttribute('aria-hidden', 'true');
@@ -80,7 +90,7 @@ export function setupCursor() {
   let radius: number = RING.radius;
   let raf = 0;
   /** What watches the pen for a heart, once it is loaded; `false` until it is asked for. */
-  let watch: ((point: Point) => void) | false | undefined = false;
+  let watch: Watch | false | undefined = false;
   /** What the pen draws while that loads: told as soon as it has. */
   const early: Point[] = [];
 
@@ -130,13 +140,13 @@ export function setupCursor() {
           keep(worn(outline, Date.now() + WORN.lasts));
         },
       });
-      for (const point of early.splice(0)) loaded(point);
+      for (const point of early.splice(0)) loaded.see(point);
       watch = loaded;
     });
     // Without it the cursor is a cursor still.
     loading.catch(() => {
       early.length = 0;
-      watch = () => undefined;
+      watch = { see: () => undefined, down: () => undefined };
     });
   }
 
@@ -144,6 +154,8 @@ export function setupCursor() {
     const density = Math.min(devicePixelRatio, 2);
     canvas.width = Math.round(innerWidth * density);
     canvas.height = Math.round(innerHeight * density);
+    // (A phone's window is lower than `100vh` while the browser's bars are shown.)
+    canvas.style.height = `${innerHeight}px`;
     context?.setTransform(density, 0, 0, density, 0, 0);
   }
 
@@ -215,48 +227,77 @@ export function setupCursor() {
   resize();
   const still = stillWorn(kept(), Date.now());
   if (still) wear(still.outline, still.left);
+  /** The pen goes on to a point, and the ring to `above` pixels over it. */
+  function move(x: number, y: number, above = 0) {
+    const point = { x, y, time: performance.now() };
+    const dabs = strokeTo(pen, x, y, point.time);
+    trail.push(...dabs);
+    pen = dabs.at(-1);
+    pointer = above ? { ...point, y: y - above } : point;
+    // (The ring is placed at the next frame, with the stretch its speed gives it.)
+    if (ring.style.transform === '') {
+      ring.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0)`;
+    }
+    if (watch === false) watchPen();
+    if (watch) watch.see(point);
+    else early.push(point);
+    if (!raf) raf = requestAnimationFrame(paint);
+  }
   window.addEventListener(
     'pointermove',
     (event) => {
+      // A finger is followed by its own events: these end where the page starts to scroll.
+      if (event.pointerType === 'touch') return;
       if (
         event.pointerType !== 'mouse' ||
-        !preference.matches ||
+        !mouse.matches ||
+        calm.matches ||
         document.querySelector('dialog[open]')
       ) {
         hide();
         return;
       }
-      const time = performance.now();
-      const point = { x: event.clientX, y: event.clientY, time };
       ring.hidden = false;
       document.documentElement.classList.add('has-cursor');
-      // (The ring is placed at the next frame, with the stretch its speed gives it.)
-      if (ring.style.transform === '') {
-        ring.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
-      }
       const target = event.target instanceof Element ? event.target : null;
       ring.classList.toggle(
         'over-link',
         !!target?.closest('a, button, input, summary, [data-press]'),
       );
-      const dabs = strokeTo(pen, point.x, point.y, time);
-      trail.push(...dabs);
-      pen = dabs.at(-1);
-      pointer = point;
-      if (watch === false) watchPen();
-      if (watch) watch(point);
-      else early.push(point);
-      if (!raf) raf = requestAnimationFrame(paint);
+      move(event.clientX, event.clientY);
     },
     { passive: true },
   );
+  function touch(event: TouchEvent) {
+    const [finger, second] = event.touches;
+    // Two fingers change the size of the page: they draw nothing.
+    if (!finger || second || calm.matches || document.querySelector('dialog[open]')) {
+      hide();
+      return;
+    }
+    if (event.type === 'touchstart') {
+      // Another line, wherever the last one ended.
+      hide();
+      early.length = 0;
+      if (watch) watch.down();
+    }
+    const wearing = ring.classList.contains('has-heart');
+    if (wearing) {
+      ring.hidden = false;
+      document.documentElement.classList.add('has-cursor');
+    }
+    move(finger.clientX, finger.clientY, wearing ? ABOVE_FINGER : 0);
+  }
+  for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) {
+    window.addEventListener(type, touch, { passive: true });
+  }
   document.documentElement.addEventListener('pointerleave', hide);
   window.addEventListener('blur', hide);
   window.addEventListener('keydown', hide);
-  preference.addEventListener('change', () => {
-    if (!preference.matches) {
+  for (const preference of [calm, mouse]) {
+    preference.addEventListener('change', () => {
       trail.length = 0;
       hide();
-    }
-  });
+    });
+  }
 }

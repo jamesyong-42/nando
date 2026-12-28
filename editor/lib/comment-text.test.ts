@@ -41,6 +41,8 @@ describe('where a page’s parts are said', () => {
     expect(pageKind('/')).toBe('opening');
     expect(pageKind('/home/')).toBe('gallery');
     expect(pageKind('/contact/')).toBe('contact');
+    expect(pageKind('/side-works/')).toBe('works');
+    expect(slugOf('/side-works/')).toBeUndefined();
     expect(pageKind('/moonments/')).toBe('case');
     expect(slugOf('/moonments/')).toBe('moonments');
     expect(slugOf('/home/')).toBeUndefined();
@@ -77,6 +79,7 @@ describe('where a page’s parts are said', () => {
       home: schema.home.shape,
       identity: schema.identity.shape,
       contact: schema.contact.shape,
+      works: schema.works.shape,
     };
     for (const rule of SOURCES) {
       for (const space of ['desktop', 'phone'] as const) {

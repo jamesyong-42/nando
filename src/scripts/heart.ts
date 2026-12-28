@@ -124,12 +124,20 @@ export interface Pen {
   keep: (outline: string) => void;
 }
 
+/** What is told of the pen. */
+export interface Watch {
+  /** Every point it goes through. */
+  see: (point: Point) => void;
+  /** It has been lifted and put down somewhere else: what it draws now is another line. */
+  down: () => void;
+}
+
 /**
  * Watches the cursor's pen for a heart (lib/heart-gesture.ts) and answers each one.
- * Returns what is to be told of every point of the pen. `?heart=debug` also shows how
+ * Returns what is to be told of the pen. `?heart=debug` also shows how
  * each loop was judged, and collects drawings (heart-debug.ts).
  */
-export function watchHeart(pen: Pen): (point: Point) => void {
+export function watchHeart(pen: Pen): Watch {
   /** What the pen has drawn lately, and the best closing of the loop it is closing now. */
   const path: Point[] = [];
   let closed: Verdict | undefined;
@@ -158,7 +166,7 @@ export function watchHeart(pen: Pen): (point: Point) => void {
   }
 
   // A heart counts once its loop closes no further: the pen moves on, or rests.
-  return (point) => {
+  function see(point: Point) {
     // The path is read only where the pen has moved on, and in full only for the readout.
     const grown = extend(path, point);
     const found = grown && (debug || !answering) ? readHeart(path, Boolean(debug)) : undefined;
@@ -170,6 +178,13 @@ export function watchHeart(pen: Pen): (point: Point) => void {
       else if (closed && (!found?.heart || found.gap > closed.gap + 2)) answer();
     }
     if (closed) settles = window.setTimeout(answer, SETTLES);
+  }
+  return {
+    see,
+    down() {
+      if (closed) answer();
+      path.length = 0;
+    },
   };
 }
 
@@ -192,6 +207,7 @@ function playHeart(
   const density = Math.min(devicePixelRatio, 2);
   canvas.width = Math.round(innerWidth * density);
   canvas.height = Math.round(innerHeight * density);
+  canvas.style.height = `${innerHeight}px`;
   context.setTransform(density, 0, 0, density, 0, 0);
   context.lineJoin = 'round';
   context.strokeStyle = ACID;

@@ -1,6 +1,7 @@
 ---
 import Site from '../layouts/Site.astro';
 import ShowcasePanel from '../components/ShowcasePanel.astro';
+import AllProjects from '../components/AllProjects.astro';
 import PageFooter from '../components/PageFooter.astro';
 import HeadingLines from '../components/HeadingLines.astro';
 import AwardsMarquee from '../components/AwardsMarquee.astro';
@@ -81,7 +82,7 @@ const preview =
       <header class="case-header" style={{ '--head-rows': headingRows(project.data) }}>
         <h1>
           <HeadingLines lines={headingLines(project)} />
-          <WebGLScene scene="titles" mouseOnly />
+          <WebGLScene scene="titles" />
         </h1>
         {awards && <AwardsMarquee awards={awards} />}
         <div class="project-meta">
@@ -108,13 +109,12 @@ const preview =
         </div>
       </header>
       <div class="case-panels">
-        <WebGLScene scene="text" targets=".project-copy:not(.phone-only)" mouseOnly />
+        <WebGLScene scene="text" targets=".project-copy:not(.phone-only)" />
         {/* Pictures and loops flex with the scroll and answer the pointer, as the home
             cards do (ShowcasePanel marks them `data-card`). */}
         <WebGLScene
           scene="media-cards"
           targets=".panel[data-card] :is(.card-frame, .clip)"
-          mouseOnly
           when=".panel[data-card]"
         />
         {rules?.map((y) => (
@@ -163,6 +163,7 @@ const preview =
         ))}
       </div>
     </article>
+    <AllProjects current={project.id} />
   </main>
   <PageFooter
     previous={previous ? projectLink(previous) : { href: '/home/', title: 'Projects' }}

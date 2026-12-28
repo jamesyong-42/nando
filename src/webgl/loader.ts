@@ -56,10 +56,22 @@ function fetchAtlases(host: HTMLElement, name: SceneName, urgent: boolean) {
     const files = atlasFiles(weight, rank).catch(() => undefined);
     if (urgent && !awaited.has(weight)) {
       awaited.add(weight);
-      pageLoading.until(SHARE.atlas, files);
+      pageLoading.until(SHARE.atlas, outOfPatience ? Promise.race([files, outOfPatience]) : files);
     }
   }
 }
+
+/** How long the opening page's gate waits for the scenes on a phone, in milliseconds. */
+const PATIENCE = 4000;
+/**
+ * On a phone's slow line the scenes can take ten seconds to come. The gate waits for them
+ * this long and no longer: the page then opens with its HTML's own entrance, and does
+ * without the scenes it was waiting for.
+ */
+const outOfPatience =
+  'gate' in document.documentElement.dataset && !media('(pointer: fine) and (hover: hover)').matches
+    ? new Promise<void>((resolve) => setTimeout(resolve, PATIENCE))
+    : undefined;
 
 /** The atlases the page waits for before it opens (src/scripts/gate.ts), each once. */
 const awaited = new Set<number>();
@@ -71,6 +83,9 @@ function setupScene(host: HTMLElement, name: SceneName) {
 
   /** What the page waits for, if it waits for this scene: three.js, and the scene drawing. */
   let arrived: { engine: () => void; scene: () => void } | undefined;
+  /** The page has opened without this scene: it does not start any more. */
+  let late = false;
+  const isLate = () => late;
 
   async function start() {
     setState(host, 'loading');
@@ -82,12 +97,18 @@ function setupScene(host: HTMLElement, name: SceneName) {
       }
       const [{ mountStage }, scene] = await Promise.all([import('./stage'), scenes[name]()]);
       arrived?.engine();
+      if (isLate()) return;
       stop = await mountStage(host, scene, {
         onLost: () => setState(host, 'failed', 'GPU device lost'),
         forceWebGL: environment.forceWebGL,
       });
+      if (isLate()) {
+        stop();
+        return;
+      }
       setState(host, 'running');
     } catch (error) {
+      if (isLate()) return;
       setState(host, 'failed', error instanceof Error ? error.message : String(error));
       console.warn(`WebGL scene “${name}” could not start; showing the HTML version.`, error);
     }
@@ -96,9 +117,7 @@ function setupScene(host: HTMLElement, name: SceneName) {
   }
 
   const environment = readEnvironment();
-  const decision = decide(environment, {
-    finePointer: host.hasAttribute('data-webgl-mouse-only'),
-  });
+  const decision = decide(environment);
   if (!decision.run) {
     setState(host, 'off', decision.reason);
     return;
@@ -117,6 +136,13 @@ function setupScene(host: HTMLElement, name: SceneName) {
     engineArrived ??= pageLoading.wait(SHARE.engine);
     arrived = { engine: engineArrived, scene: pageLoading.wait(SHARE.scene) };
     fetchAtlases(host, name, true);
+    void outOfPatience?.then(() => {
+      if (host.dataset.webglState === 'running') return;
+      late = true;
+      setState(host, 'off', 'slow to load');
+      arrived?.engine();
+      arrived?.scene();
+    });
   }
   const observer = new IntersectionObserver(
     (entries) => {

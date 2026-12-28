@@ -50,8 +50,11 @@ Media is stored in Git LFS. Check that `.gitattributes` covers any new file type
 
 - `order` runs 1…n with no gaps. It drives prev/next links, the project index and the numbered Readymag routes (`/3/`, …). Moving a project renumbers those routes.
 - Gallery cards and archive rows in `src/data/home.json` link by slug. The build fails on an unknown slug.
+  - A card's `frame` stands on the grid of `src/lib/gallery.ts` (`COLUMNS`, `CARD`, `PITCH`): cards never lie over each other. Its travel is its column's, so there is no `motion` to give; `radius` holds on both canvases.
+  - `phoneFrame`: 280 by 480 at 20, 110 units under the card before it. The list of rows follows the last card by itself.
 - A project named in `off` (`home.json`) has no page: its address leads to the gallery, and the index and the neighbours pass over it. It keeps its `order`. A card or a row taken out is kept in `aside`. The editor writes both (Gallery, under Projects); by hand, change `off`, `featured` and `archive` together: the schema refuses a card or a row of a project that is off.
-- The menu's link beside "Contact" is `work` in `src/data/identity.json`: `label`, `page` (a slug; without one it leads to the gallery) and `hidden`.
+- The side works (`src/data/works.json`: `src`, `poster` for a video, `title`, `text`, `sound`) are a page of their own at `/side-works/`, there once it has a work. Their files go to `public/media/projects/side-works/`.
+- The menu's link beside "Contact" is `work` in `src/data/identity.json`: `label`, `page` (a slug, or `side-works`; without one it leads to the gallery) and `hidden`.
 
 ## Verify
 

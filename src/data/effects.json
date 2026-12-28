@@ -4,6 +4,7 @@
   "pull": 1,
   "bounce": 1,
   "tilt": 1,
+  "sway": 1,
   "swell": 1,
   "marquee": 1
 }

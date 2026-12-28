@@ -23,7 +23,6 @@ const gallery = (): HomeDoc => ({
   statementFrame: [0, 0, 10, 10],
   statementPhoneFrame: [0, 0, 10, 10],
   height: 1000,
-  phoneHeight: 800,
   archiveTop: 900,
   rules: [500],
   featured: [
@@ -48,9 +47,9 @@ const gallery = (): HomeDoc => ({
     },
   ],
   archive: [
-    { project: 'one', title: 'One', poster: '/media/a.webp', phoneFrame: [16, 600, 288, 40] },
-    { project: 'two', title: 'Two', poster: '/media/b.webp', phoneFrame: [16, 648, 288, 40] },
-    { project: 'one', title: 'One again', poster: '/media/a.webp', phoneFrame: [16, 696, 288, 40] },
+    { project: 'one', title: 'One', poster: '/media/a.webp' },
+    { project: 'two', title: 'Two', poster: '/media/b.webp' },
+    { project: 'one', title: 'One again', poster: '/media/a.webp' },
   ],
 });
 
@@ -64,10 +63,11 @@ describe('the gallery as a canvas', () => {
     ]);
     expect(shown.panels[1]).toMatchObject({ desktopOnly: true, phoneFrame: [10, 340, 200, 200] });
     expect(shown.height).toBe(1000);
-    expect(shown.phoneLayout?.height).toBe(800);
+    // On a phone the canvas ends where the list begins, under the lowest card it shows.
+    expect(shown.phoneLayout?.height).toBe(430);
   });
 
-  it('places a card on either canvas, and sets either height', () => {
+  it('places a card on either canvas, and sets the height', () => {
     const doc = gallery();
     expect(withCardFrame(doc, 1, [1.04, 2, 3, 4], 'desktop').featured[1]?.frame).toEqual([
       1, 2, 3, 4,
@@ -75,25 +75,24 @@ describe('the gallery as a canvas', () => {
     expect(withCardFrame(doc, 1, [1, 2, 3, 4], 'phone').featured[1]?.phoneFrame).toEqual([
       1, 2, 3, 4,
     ]);
-    expect(withGalleryHeight(doc, 'desktop', 1200.4).height).toBe(1200);
-    expect(withGalleryHeight(doc, 'phone', 900).phoneHeight).toBe(900);
+    expect(withGalleryHeight(doc, 1200.4).height).toBe(1200);
     expect(doc).toEqual(gallery());
   });
 
-  it('adds a card the site accepts, under the others on phones, and grows to hold it', () => {
+  it('adds a card the site accepts, in the next place of the grid, and grows to hold it', () => {
     const card = { project: 'two', title: 'Two', src: '/media/c.mp4', poster: '/media/c.webp' };
-    const { doc, index } = addCard(gallery(), card, [100, 1100, 300, 150]);
+    const { doc, index } = addCard(gallery(), card);
     expect(index).toBe(2);
     expect(home.safeParse(doc).success).toBe(true);
     expect(doc.featured[2]).toMatchObject({
-      frame: [100, 1100, 300, 150],
+      // Under the column that ends soonest.
+      frame: [26.5, 489, 300, 514],
       phoneFrame: [20, 430, 280, 480],
     });
     // The list and the page's end were 500 and 600 under the lowest card, and still are.
-    expect([doc.archiveTop, doc.height]).toEqual([1750, 1850]);
-    // On phones too the list makes room: it was 280 under the card a phone shows.
-    expect(doc.archive.map((row) => row.phoneFrame[1])).toEqual([1190, 1238, 1286]);
-    expect(doc.phoneHeight).toBe(1390);
+    expect([doc.archiveTop, doc.height]).toEqual([1503, 1603]);
+    // On phones the list makes room by itself.
+    expect(sheet(doc).phoneLayout?.height).toBe(1020);
   });
 
   it('keeps its last card', () => {
@@ -105,39 +104,24 @@ describe('the gallery as a canvas', () => {
 
 describe('the archive', () => {
   const titles = (doc: HomeDoc) => doc.archive.map((row) => row.title);
-  const places = (doc: HomeDoc) => doc.archive.map((row) => row.phoneFrame[1]);
 
   it('adds a row under the last', () => {
     const doc = addRow(gallery(), { project: 'two', title: 'New', poster: '/media/b.webp' });
     expect(home.safeParse(doc).success).toBe(true);
-    expect(doc.archive[3]?.phoneFrame).toEqual([20, 766, 280, 38]);
-    expect(doc.phoneHeight).toBe(868);
+    expect(titles(doc)).toEqual(['One', 'Two', 'One again', 'New']);
     expect(doc.height).toBe(1080);
-    // As tall as its title needs on a phone.
-    const long = { project: 'two', title: 'KIDS HAPPY, MOMS DON’T WORRY', poster: '/media/b.webp' };
-    expect(addRow(gallery(), long).archive[3]?.phoneFrame[3]).toBe(3 * 38);
   });
 
-  it('moves a row, and the places on phones stay where they are', () => {
+  it('moves a row', () => {
     const doc = moveRow(gallery(), 2, -1);
     expect(titles(doc)).toEqual(['One', 'One again', 'Two']);
-    expect(places(doc)).toEqual([600, 648, 696]);
     expect(moveRow(gallery(), 0, -1)).toEqual(gallery());
-    // A taller one pushes what comes under it down, and no further.
-    const tall = gallery();
-    if (tall.archive[2]) tall.archive[2].phoneFrame = [20, 696, 280, 76];
-    const up = moveRow(tall, 2, -1);
-    expect(up.archive.map((row) => row.phoneFrame)).toEqual([
-      [16, 600, 288, 40],
-      [20, 648, 280, 76],
-      [16, 732, 288, 40],
-    ]);
   });
 
-  it('takes a row out, and the rows under it move up', () => {
+  it('takes a row out, and the page is that much shorter', () => {
     const doc = withoutRow(gallery(), 0);
     expect(titles(doc)).toEqual(['Two', 'One again']);
-    expect(places(doc)).toEqual([600, 648]);
+    expect(doc.height).toBe(920);
   });
 });
 
@@ -149,7 +133,6 @@ describe('where a project stands', () => {
     poster: `/media/${name}.webp`,
     frame: [x, y, 300, 500] as [number, number, number, number],
     phoneFrame: [20, phoneY, 280, 480] as [number, number, number, number],
-    motion: { y: -y },
     radius: 5,
     ...more,
   });
@@ -157,7 +140,6 @@ describe('where a project stands', () => {
     ...gallery(),
     height: 3000,
     archiveTop: 2700,
-    phoneHeight: 3000,
     featured: [
       card('a', 26, 0, 60),
       card('b', 700, 400, 650),
@@ -165,18 +147,18 @@ describe('where a project stands', () => {
       card('d', 26, 1500, 1830),
     ],
     archive: [
-      { project: 'e', title: 'E', poster: '/media/e.webp', phoneFrame: [20, 2500, 280, 76] },
-      { project: 'f', title: 'F', poster: '/media/f.webp', phoneFrame: [20, 2606, 280, 38] },
+      { project: 'e', title: 'E', poster: '/media/e.webp' },
+      { project: 'f', title: 'F', poster: '/media/f.webp' },
     ],
   });
   const put = (doc: HomeDoc, slug: string, to: Standing) =>
     stand(doc, { slug, title: `The ${slug}` }, to);
   /** The places themselves, whoever stands in them. */
   const places = (doc: HomeDoc) => ({
-    desk: doc.featured.map((one) => JSON.stringify([one.frame, one.motion])).sort(),
+    desk: doc.featured.map((one) => JSON.stringify(one.frame)).sort(),
     phone: doc.featured.map((one) => one.phoneFrame[1]).sort((a, b) => a - b),
-    rest: [doc.archiveTop, doc.height, doc.phoneHeight],
-    rows: doc.archive.map((row) => row.phoneFrame).sort((a, b) => a[1] - b[1]),
+    rest: [doc.archiveTop, doc.height],
+    rows: doc.archive.length,
   });
 
   it('is said by the gallery', () => {
@@ -195,11 +177,8 @@ describe('where a project stands', () => {
       ['c', 900, 650],
       ['d', 400, 1240],
     ]);
-    // The travel belongs to the place, everything else to the card.
-    expect(doc.featured[2]?.motion).toEqual({ y: -400 });
     expect(doc.featured[1]?.hoverTitle).toBe(true);
-    expect([doc.archiveTop, doc.height, doc.phoneHeight]).toEqual([2100, 2400, 2410]);
-    expect(doc.archive.map((row) => row.phoneFrame[1])).toEqual([1910, 2016]);
+    expect([doc.archiveTop, doc.height]).toEqual([2100, 2400]);
   });
 
   it('comes back to the gallery as it was, whatever the order', () => {
@@ -218,10 +197,7 @@ describe('where a project stands', () => {
         expect(home.safeParse(doc).success).toBe(true);
         expect(doc.off).toBeUndefined();
         expect(doc.aside).toBeUndefined();
-        const { rows, ...others } = places(doc);
-        const { rows: before, ...start } = places(site());
-        expect(others).toEqual(start);
-        expect(rows).toHaveLength(before.length);
+        expect(places(doc)).toEqual(places(site()));
       }
     }
   });

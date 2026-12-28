@@ -16,6 +16,7 @@ import {
   headingPlace,
   titleDrop,
   takenBack,
+  ridesBelow,
   writtenBy,
 } from './journey';
 
@@ -247,6 +248,24 @@ describe('the words before the heading', () => {
     // In a window that has no room for them to set in, they are there at once.
     expect(writtenBy(200, 200, 150)).toBe(0);
     expect(writtenBy(201, 200, 150)).toBe(1);
+  });
+
+  it('comes up the window behind the edge, and is set down softly in its place', () => {
+    const [height, top] = [900, 420];
+    let last = Infinity;
+    for (let travel = 0; travel <= 1000; travel++) {
+      const below = ridesBelow(travel, height, top);
+      // Never above its place, never back, and in the ink: below the plain edge.
+      expect(below).toBeGreaterThanOrEqual(0);
+      expect(below).toBeLessThanOrEqual(last);
+      expect(top + below).toBeGreaterThan(height - travel);
+      // It goes no faster than the edge.
+      if (last !== Infinity) expect(last - below).toBeLessThanOrEqual(1 + 1e-9);
+      last = below;
+    }
+    expect(last).toBe(0);
+    // It starts below the window's foot, where nobody sees it.
+    expect(top + ridesBelow(0, height, top)).toBeGreaterThan(height);
   });
 
   const way = carryWay(570, 86, 193, 60, 170);

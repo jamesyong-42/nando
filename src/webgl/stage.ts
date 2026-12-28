@@ -12,6 +12,8 @@ const MAX_DELTA = 0.1;
 /** The WebGL canvas shared by a scene's surfaces grows in steps of this many pixels. */
 const GROW_STEP = 128;
 
+const TOUCHES = ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const;
+
 export interface StageOptions {
   /** Called if the GPU device or WebGL context is lost after start-up. */
   onLost?: (() => void) | undefined;
@@ -326,13 +328,27 @@ export async function mountStage(
     for (const listener of pointerListeners) listener(sample);
   }
   const onPointerMove = (event: PointerEvent) => {
+    // A finger's own events go on while the page scrolls under it; these end there.
+    if (event.pointerType === 'touch') return;
     client = { x: event.clientX, y: event.clientY, type: event.pointerType };
     emit(true);
+  };
+  const onTouch = (event: TouchEvent) => {
+    const [finger] = event.touches;
+    if (finger) {
+      client = { x: finger.clientX, y: finger.clientY, type: 'touch' };
+      emit(true);
+      return;
+    }
+    // Lifted, it is nowhere: the page may scroll on without it.
+    emit(false);
+    client = undefined;
   };
   const onScroll = () => emit(true);
   const onLeave = () => emit(false);
   const onVisibility = () => (document.hidden ? sleep() : wake());
   window.addEventListener('pointermove', onPointerMove, { passive: true });
+  for (const type of TOUCHES) window.addEventListener(type, onTouch, { passive: true });
   window.addEventListener('scroll', onScroll, { passive: true });
   document.documentElement.addEventListener('pointerleave', onLeave);
   document.addEventListener('visibilitychange', onVisibility);
@@ -359,6 +375,7 @@ export async function mountStage(
     visibilityObserver.disconnect();
     surfaceObserver.disconnect();
     window.removeEventListener('pointermove', onPointerMove);
+    for (const type of TOUCHES) window.removeEventListener(type, onTouch);
     window.removeEventListener('scroll', onScroll);
     document.documentElement.removeEventListener('pointerleave', onLeave);
     document.removeEventListener('visibilitychange', onVisibility);

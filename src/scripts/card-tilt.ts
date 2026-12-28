@@ -29,12 +29,13 @@ interface Card {
 
 /**
  * The cards that lean, and in each the part that keeps its place while the frame inside
- * it leans: the home gallery's featured cards, and a case study's pictures and loops
+ * it leans: the home gallery's featured cards, the side works, and a case study's pictures and loops
  * (`data-lean`, see lib/panel-effects.ts), whether or not a canvas redraws them.
  */
 const CARDS = [
   { card: '.featured-work .project-card', surface: '.card-surface' },
   { card: '.case-panels .panel[data-lean]', surface: '.panel-content' },
+  { card: '.work[data-lean]', surface: '.work-picture' },
 ] as const;
 
 /**

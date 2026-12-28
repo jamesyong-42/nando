@@ -1,5 +1,4 @@
 // Entry point loaded on every page by src/layouts/Site.astro.
-import { setupCursor } from './cursor';
 import { setupFilms } from './films';
 import { setupJelly } from './jelly';
 import { still } from './lib/preferences';
@@ -14,7 +13,6 @@ import { setupWashArrival } from './wash';
 if (!still()) {
   setupMedia();
   setupScrollMotion();
-  setupCursor();
   setupFilms();
   setupMenu();
   setupSound();
@@ -23,4 +21,6 @@ if (!still()) {
   setupDraggableLabels();
   setupPageNavigation();
   setupWashArrival();
+  // Nothing of it is needed before the page can be used.
+  import('./cursor').then(({ setupCursor }) => setupCursor()).catch(() => undefined);
 }

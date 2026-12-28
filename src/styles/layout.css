@@ -83,12 +83,13 @@
     grid-column: 3;
   }
   .nav-name span,
-  .nav-name img {
+  .nav-logo {
     transition: opacity 0.35s;
   }
-  .nav-name img {
+  /* The logo hangs a little below the window's top. The name keeps its place. */
+  .nav-logo {
     position: absolute;
-    top: 0;
+    top: 10px;
     width: 55%;
     height: auto;
     opacity: 0;
@@ -96,8 +97,22 @@
   .nav-name:is(:hover, :focus-visible, .show-signature) span {
     opacity: 0;
   }
-  .nav-name:is(:hover, :focus-visible, .show-signature) img {
+  .nav-name:is(:hover, :focus-visible, .show-signature) .nav-logo {
     opacity: 1;
+  }
+  /* Under the pointer it is written, and taken back, over and over. Until then its picture
+     is not laid out: so it is not fetched either, and starts with an empty page. */
+  .nav-name .nav-logo-drawn {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nav-name:is(:hover, :focus-visible) .nav-logo-drawn {
+      display: block;
+    }
+    .nav-name:is(:hover, :focus-visible) .nav-logo:not(.nav-logo-drawn) {
+      opacity: 0;
+      transition: none;
+    }
   }
 
   .page-footer {
@@ -162,8 +177,12 @@
       height: 48px;
       margin-top: calc(38 * var(--u) - 24px);
     }
+    /* (On the line the headings and the pictures of every page start at.) */
     .nav-name {
-      margin-left: calc(27 * var(--u));
+      margin-left: calc(20 * var(--u));
+    }
+    .nav-logo {
+      top: 0;
     }
     /* Two lines, 40 units long and 10 apart, in a button with room around them. They
        cross in the middle of it, and swing a little past as they get there. */

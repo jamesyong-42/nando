@@ -4,6 +4,8 @@
  * JSON, saved as it is made, and the page is drawn again by the site itself.
  */
 import './editor.css';
+import { SIDE_WORKS } from '../../src/lib/works.ts';
+import { addWork, nameFrom, refiled, withWork, type WorksDoc } from '../lib/works.ts';
 import {
   addPanel,
   converted,
@@ -89,6 +91,7 @@ const DATA: Record<string, DataName> = {
   '/': 'identity',
   '/intro/': 'identity',
   '/contact/': 'contact',
+  [`/${SIDE_WORKS}/`]: 'works',
 };
 /** A panel copied with ⌘C. */
 let copied: PanelDoc | undefined;
@@ -150,6 +153,7 @@ const PLACES: Record<string, string> = {
   '/intro/': 'the opening',
   '/home/': 'the gallery',
   '/contact/': 'the contact page',
+  [`/${SIDE_WORKS}/`]: 'the side works',
 };
 /** The comments made on the running page: C holds its frame, and the frame is marked. */
 const comments = createComments({
@@ -414,7 +418,7 @@ async function bind() {
       height: (units) => {
         const home = gallery();
         const project = fresh();
-        if (home) change(withGalleryHeight(home, space, units));
+        if (home && space === 'desktop') change(withGalleryHeight(home, units));
         if (project) change(withHeight(project, space, units));
       },
       text: (index, field, paragraphs, height) => {
@@ -434,6 +438,7 @@ async function bind() {
       },
       drop: (files, x, y) => {
         if (fresh()) void addFiles(files, { x, y });
+        else if (sideWorks()) void addWorks(files);
         else toast('Pick a project in the sidebar to add a card for it here.');
       },
       key: keys,
@@ -473,6 +478,11 @@ function fresh(): ProjectDoc | undefined {
 /** The gallery's document, when the gallery is the page in the frame. */
 function gallery(): HomeDoc | undefined {
   return data === 'home' && steps ? (steps.present.doc as HomeDoc) : undefined;
+}
+
+/** The side works' document, when they are the page in the frame. */
+function sideWorks(): WorksDoc | undefined {
+  return data === 'works' && steps ? (steps.present.doc as WorksDoc) : undefined;
 }
 
 /** Where a new thing of this size goes: about a point, or the middle of the window. */
@@ -753,15 +763,14 @@ async function addCard(project: string, file: File) {
   try {
     const placed = await placeVideo(file, project, 'preview');
     if (!placed.poster) throw new Error('This browser could not make the card’s poster.');
-    const width = 300;
-    const box = boxAt(width, Math.round((width * placed.height) / placed.width));
     const title = projects.find((entry) => entry.slug === project)?.title ?? project;
     await changed();
-    const added = addGalleryCard(
-      home,
-      { project, title, src: placed.path, poster: placed.poster },
-      box,
-    );
+    const added = addGalleryCard(gallery() ?? home, {
+      project,
+      title,
+      src: placed.path,
+      poster: placed.poster,
+    });
     change(added.doc, { select: added.index, now: true });
   } catch (error) {
     told(error);
@@ -814,6 +823,40 @@ async function addArchiveRow(project: string, file: File) {
     await changed();
     const home = gallery();
     if (home) change(addRow(home, { project, title, poster }), { now: true });
+  } catch (error) {
+    told(error);
+  }
+}
+
+// The side works: each file dropped or chosen is one, named after it for a start.
+async function addWorks(files: readonly File[]) {
+  for (const file of files) {
+    if (!sideWorks()) return;
+    toast(`Adding ${file.name}…`);
+    try {
+      const { path: src, poster } = await place(file, SIDE_WORKS, 'clip');
+      await changed();
+      const doc = sideWorks();
+      if (!doc) return;
+      const work = { src, ...(poster ? { poster } : {}), title: nameFrom(file.name) };
+      change(addWork(doc, work), { now: true });
+    } catch (error) {
+      told(error);
+    }
+  }
+}
+
+async function replaceWork(index: number, file: File) {
+  toast(`Adding ${file.name}…`);
+  try {
+    const { path: src, poster } = await place(file, SIDE_WORKS, 'clip');
+    await changed();
+    const doc = sideWorks();
+    if (!doc) return;
+    change(
+      withWork(doc, index, (work) => refiled(work, { src, ...(poster ? { poster } : {}) })),
+      { now: true },
+    );
   } catch (error) {
     told(error);
   }
@@ -925,6 +968,8 @@ const app: App = {
   replaceCardPoster,
   addArchiveRow,
   stand,
+  addWorks,
+  replaceWork,
   change,
   select,
   undo: () => step(true),

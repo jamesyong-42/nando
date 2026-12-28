@@ -35,9 +35,12 @@
     padding: 0.7rem 1rem;
     background: var(--paper);
     transform: translateY(-180%);
+    /* (A phone shows the page behind its status bar too: above the window is not unseen.) */
+    opacity: 0;
   }
   .skip-link:focus {
     transform: none;
+    opacity: 1;
   }
 
   @media (max-width: 700px) {

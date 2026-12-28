@@ -10,21 +10,18 @@ interface Props {
   scene: SceneName;
   /** Selector for elements the scene reads (e.g. the HTML it replaces), within the parent. */
   targets?: string | undefined;
-  /** Only run with a mouse or trackpad, never on touch screens. */
-  mouseOnly?: boolean | undefined;
   /** Only run on pages where this selector matches something. */
   when?: string | undefined;
   /** Start at once, without waiting for an idle moment, if this selector matches something. */
   urgentWhen?: string | undefined;
 }
-const { scene, targets, mouseOnly = false, when, urgentWhen } = Astro.props;
+const { scene, targets, when, urgentWhen } = Astro.props;
 ---
 
 <div
   class="webgl-scene"
   data-webgl-scene={scene}
   data-webgl-targets={targets}
-  data-webgl-mouse-only={mouseOnly ? '' : undefined}
   data-webgl-when={when}
   data-webgl-urgent-when={urgentWhen}
   aria-hidden="true"

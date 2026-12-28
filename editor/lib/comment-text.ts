@@ -69,7 +69,7 @@ function sourceLine(source: Source, frame: Frame, known: Known): string[] {
   if (source.place !== undefined) {
     const place = keysOf({ rule: source.rule, index: source.place }, frame.space)[0];
     lines.push(
-      `  - The gallery was dealt: the card stood in the place of \`${place}\`, whose \`frame\`, \`motion\` and \`phoneFrame\` it had. Its corners were dealt apart from both.`,
+      `  - The gallery was dealt: the card stood in the place of \`${place}\`, whose \`frame\` and \`phoneFrame\` it had. Its corners (\`radius\`) were dealt apart from both.`,
     );
   }
   return lines;

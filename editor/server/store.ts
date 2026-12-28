@@ -12,6 +12,7 @@ import * as prettier from 'prettier';
 import * as schema from '../../src/lib/schema.ts';
 import { mediaIn, newProject, withKey } from '../lib/document.ts';
 import { slugOk } from '../lib/names.ts';
+import { SIDE_WORKS } from '../../src/lib/works.ts';
 
 /** What was asked cannot be done; the message is for the person editing. */
 export class Refused extends Error {
@@ -28,6 +29,7 @@ const DATA = {
   home: schema.home,
   identity: schema.identity,
   contact: schema.contact,
+  works: schema.works,
   effects: schema.effects,
   colours: schema.colours,
 };
@@ -206,7 +208,7 @@ export class Store {
     await this.reorder((await this.list()).map((entry) => entry.slug));
   }
 
-  /** One of the site's data files (the gallery, the opening, the contact page), as written. */
+  /** One of the site's data files (the gallery, the opening, the contact page, the side works), as written. */
   async readData(name: string): Promise<unknown> {
     if (!(name in DATA)) throw new Refused(`There is no “${name}” to edit.`, 404);
     return this.json(path.join(this.data, `${name}.json`));
@@ -245,7 +247,7 @@ export class Store {
       for (const media of mediaIn(value)) found.set(media, [...(found.get(media) ?? []), origin]);
     };
     for (const slug of await this.slugs()) note(await this.read(slug), `${slug}.json`);
-    for (const name of ['home.json', 'identity.json', 'contact.json']) {
+    for (const name of ['home.json', 'identity.json', 'contact.json', 'works.json']) {
       note(await this.json(path.join(this.data, name)), name);
     }
     return found;
@@ -295,7 +297,9 @@ export class Store {
       }
       const identity = schema.identity.safeParse(await this.readData('identity'));
       const leadsTo = identity.data?.work.page;
-      if (leadsTo && (!slugs.includes(leadsTo) || home.data.off?.includes(leadsTo))) {
+      const gone = leadsTo && (!slugs.includes(leadsTo) || home.data.off?.includes(leadsTo));
+      // (The side works are there once there is one, and until then the link knows.)
+      if (gone && leadsTo !== SIDE_WORKS) {
         problems.push(`The menu's link leads to a page that is not on the site: ${leadsTo}`);
       }
     } else problems.push(`home.json: ${z.prettifyError(home.error)}`);

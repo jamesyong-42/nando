@@ -22,6 +22,8 @@ async function drawWithMouse(
   outline: (turn: number) => { x: number; y: number },
   at: { x: number; y: number; size: number },
 ) {
+  // The cursor's script is loaded once the page has started.
+  await expect(page.locator('.cursor-trail')).toHaveCount(1);
   await page.mouse.move(at.x - 200, at.y + 150);
   for (let step = 0; step <= 84; step++) {
     const point = outline(step / 80);
@@ -263,16 +265,19 @@ test.describe('desktop', () => {
 
   test('the custom cursor replaces the pointer', async ({ page }) => {
     await page.goto('/home/');
+    // (Its script is loaded once the page has started.)
+    await expect(page.locator('.cursor-trail')).toHaveCount(1);
     await page.mouse.move(400, 300);
     await page.mouse.move(430, 320);
     await expect(page.locator('html')).toHaveClass(/has-cursor/);
-    await expect(page.locator('.cursor-trail')).toHaveCount(1);
   });
 
   test('the cursor’s ring grows with its speed and leaves a trail', async ({ page }) => {
     await page.goto('/contact/');
     const line = page.locator('.cursor-ring .cursor-line');
     const radius = () => line.evaluate((circle) => Number(circle.getAttribute('r')));
+    // (Its script is loaded once the page has started.)
+    await expect(page.locator('.cursor-trail')).toHaveCount(1);
     await page.mouse.move(200, 300);
     await expect(line).toHaveAttribute('r', /^20/);
     // Fast across the window: the ring is larger than at rest, and drawn out along its
@@ -797,11 +802,6 @@ test.describe('the strengths of the effects', () => {
 
 test.describe('phone', () => {
   test.skip(({ isMobile }) => !isMobile, 'touch layout');
-
-  test('no custom cursor is drawn on touch screens', async ({ page }) => {
-    await page.goto('/home/');
-    await expect(page.locator('.cursor-trail')).toHaveCount(0);
-  });
 
   test('a page has one heading, and a phone sets it as the owner drew it', async ({ page }) => {
     const slug = slugsInOrder.find((name) => projectFile(name).awards);

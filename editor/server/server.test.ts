@@ -52,7 +52,6 @@ beforeEach(() => {
     statementFrame: [0, 0, 10, 10],
     statementPhoneFrame: [0, 0, 10, 10],
     height: 100,
-    phoneHeight: 100,
     archiveTop: 50,
     rules: [],
     featured: [
@@ -66,9 +65,7 @@ beforeEach(() => {
         radius: 0,
       },
     ],
-    archive: [
-      { project: 'two', title: 'Two', poster: '/media/site/one.webp', phoneFrame: [0, 0, 10, 10] },
-    ],
+    archive: [{ project: 'two', title: 'Two', poster: '/media/site/one.webp' }],
   });
   write('src/data/identity.json', {
     wordmark: '/media/site/one.webp',
@@ -83,6 +80,7 @@ beforeEach(() => {
     instagram: 'https://example.com/',
     chevron: '/media/site/one.webp',
   });
+  write('src/data/works.json', { title: 'Side works', works: [] });
   write('src/data/images.json', { [PICTURE]: { width: 200, height: 100 } });
   for (const file of [
     'public/media/site/one.mp4',
@@ -239,6 +237,21 @@ describe('the gallery, the opening and the contact page', () => {
     expect(read('src/data/colours.json')).toEqual({ paper: '#ffffff' });
     await expect(store.writeData('colours', { paper: '#222222' })).rejects.toThrow(/too dark/);
     await expect(store.readData('../content/projects/one')).rejects.toThrow(Refused);
+  });
+
+  it('keeps the side works, their media in a folder of their own', async () => {
+    const src = await fileMedia(root, 'side-works', 'image', 'A.png', new Uint8Array([1]));
+    expect(src).toBe('/media/projects/side-works/images/a.png');
+    const works = { title: 'Side works', works: [{ src, title: 'A', text: 'About it' }] };
+    expect(await store.writeData('works', works)).toBe(true);
+    expect((await store.references()).get(src)).toEqual(['works.json']);
+    expect(await store.sweep(false)).not.toContain(src);
+    await expect(store.writeData('works', { ...works, works: [{ src }] })).rejects.toThrow(Refused);
+    // The menu's link may lead to them, there being any or not.
+    const identity = (await store.readData('identity')) as { work: object };
+    const work = { ...identity.work, page: 'side-works' };
+    await store.writeData('identity', { ...identity, work });
+    expect(await store.problems()).toEqual([]);
   });
 
   it('keeps the gallery from linking to a page that is not there', async () => {

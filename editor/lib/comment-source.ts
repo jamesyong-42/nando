@@ -5,14 +5,15 @@
  * server reads the file and the key (server/comments.ts). Change a page's markup or the
  * data model and change the rule here: a test holds the keys to the schema's names.
  */
+import { SIDE_WORKS } from '../../src/lib/works.ts';
 import type { Source } from './comment-schema.ts';
 import type { Space } from './document.ts';
 
 /** The kinds of page the site has, by address. */
-export type PageKind = 'opening' | 'gallery' | 'contact' | 'case';
+export type PageKind = 'opening' | 'gallery' | 'contact' | 'works' | 'case';
 
 /** The files the content is in. */
-export type SourceFile = 'project' | 'home' | 'identity' | 'contact';
+export type SourceFile = 'project' | 'home' | 'identity' | 'contact' | 'works';
 
 export interface SourceRule {
   name: string;
@@ -190,7 +191,7 @@ export const SOURCES: readonly SourceRule[] = [
   },
   {
     name: 'wordmark',
-    pages: ['opening', 'gallery', 'contact', 'case'],
+    pages: ['opening', 'gallery', 'contact', 'works', 'case'],
     closest: '.nav-name',
     file: 'identity',
     keys: one('wordmark'),
@@ -198,7 +199,7 @@ export const SOURCES: readonly SourceRule[] = [
   },
   {
     name: 'menu link',
-    pages: ['opening', 'gallery', 'contact', 'case'],
+    pages: ['opening', 'gallery', 'contact', 'works', 'case'],
     closest: '.nav-links > a:not([href="/contact/"])',
     file: 'identity',
     keys: one('work'),
@@ -236,6 +237,15 @@ export const SOURCES: readonly SourceRule[] = [
     keys: one('linkedin'),
     says: 'LinkedIn',
   },
+  {
+    name: 'work',
+    pages: ['works'],
+    closest: '.work',
+    among: '.works > .work',
+    file: 'works',
+    keys: (index) => [`works[${index}]`],
+    says: 'side work #',
+  },
 ];
 
 const RULES = new Map(SOURCES.map((rule) => [rule.name, rule]));
@@ -249,6 +259,7 @@ export function pageKind(path: string): PageKind {
   if (path === '/' || path === '/intro/') return 'opening';
   if (path === '/home/') return 'gallery';
   if (path === '/contact/') return 'contact';
+  if (path === `/${SIDE_WORKS}/`) return 'works';
   return 'case';
 }
 
@@ -270,6 +281,7 @@ export function pageFiles(path: string): string[] {
   const own = fileOf('project', path);
   if (kind === 'case') return own ? [own] : [];
   if (kind === 'contact') return ['src/data/contact.json'];
+  if (kind === 'works') return ['src/data/works.json'];
   return kind === 'opening'
     ? ['src/data/identity.json', 'src/data/home.json']
     : ['src/data/home.json'];
@@ -280,6 +292,7 @@ export function templateOf(path: string): string {
   const kind = pageKind(path);
   if (kind === 'case') return 'src/pages/[slug].astro';
   if (kind === 'contact') return 'src/pages/contact.astro';
+  if (kind === 'works') return 'src/pages/side-works/[...page].astro';
   return kind === 'opening'
     ? 'src/components/Intro.astro and src/components/Home.astro'
     : 'src/components/Home.astro';

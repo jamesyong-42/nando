@@ -14,7 +14,18 @@ describe('names', () => {
   it('refuses addresses the site or the host could not serve', () => {
     expect(slugOk('moonments')).toBe(true);
     expect(slugOk('lor_awakeningsenses')).toBe(true);
-    for (const bad of ['', 'home', 'contact', '12', 'Has-Capitals', 'a/b', '../x', 'a b', '-x']) {
+    for (const bad of [
+      '',
+      'home',
+      'contact',
+      'side-works',
+      '12',
+      'Has-Capitals',
+      'a/b',
+      '../x',
+      'a b',
+      '-x',
+    ]) {
       expect(slugOk(bad), bad).toBe(false);
     }
   });

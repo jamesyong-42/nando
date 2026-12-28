@@ -260,15 +260,6 @@ test.describe('the opening spread’s lettering', () => {
   });
 });
 
-test('touch screens keep the HTML rules', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'touch screens only');
-  await page.goto('/');
-  await expect(page.locator(strings)).toHaveAttribute(
-    'data-webgl-reason',
-    'needs a mouse or trackpad',
-  );
-});
-
 /**
  * Moves the pointer to and fro over a card until its canvas answers. More than once if
  * need be: a machine that draws in software can get through a whole sweep between two
@@ -296,14 +287,6 @@ test.describe('the featured cards', () => {
 
   test.beforeEach(async ({ page }) => {
     await serveStandInImages(page);
-  });
-
-  test("touch screens keep the page's own pictures", async ({ page, isMobile, errors }) => {
-    test.skip(!isMobile, 'touch screens only');
-    await page.goto('/home/');
-    await expect(host(page)).toHaveAttribute('data-webgl-reason', 'needs a mouse or trackpad');
-    await expect(page.locator('.webgl-surface')).toHaveCount(0);
-    expect(errors).toEqual([]);
   });
 
   test.describe('with a mouse', () => {
@@ -426,14 +409,6 @@ test.describe("a case study's pictures and loops", () => {
 
   test.beforeEach(async ({ page }) => {
     await serveStandInImages(page);
-  });
-
-  test("touch screens keep the page's own pictures", async ({ page, isMobile, errors }) => {
-    test.skip(!isMobile, 'touch screens only');
-    await page.goto('/bmwmseries/');
-    await expect(host(page)).toHaveAttribute('data-webgl-reason', 'needs a mouse or trackpad');
-    await expect(page.locator(`${frames} > .webgl-surface`)).toHaveCount(0);
-    expect(errors).toEqual([]);
   });
 
   test.describe('with a mouse', () => {
@@ -589,15 +564,6 @@ test.describe('the titles', () => {
     await serveStandInImages(page);
   });
 
-  test('touch screens keep the HTML headings', async ({ page, isMobile, errors }) => {
-    test.skip(!isMobile, 'touch screens only');
-    await page.goto('/visitcalifornia/');
-    await expect(host(page)).toHaveAttribute('data-webgl-reason', 'needs a mouse or trackpad');
-    await expect(host(page).locator('canvas')).toHaveCount(0);
-    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
-    expect(errors).toEqual([]);
-  });
-
   test.describe('with a mouse', () => {
     test.skip(({ isMobile }) => isMobile, 'the title effects need a mouse or trackpad');
 
@@ -733,15 +699,6 @@ test.describe('the running text', () => {
   const statement = (page: Page) => page.locator('.home-statement');
   test.beforeEach(async ({ page }) => {
     await serveStandInImages(page);
-  });
-
-  test('touch screens keep the HTML text', async ({ page, isMobile, errors }) => {
-    test.skip(!isMobile, 'touch screens only');
-    await page.goto('/home/');
-    await expect(host(page)).toHaveAttribute('data-webgl-reason', 'needs a mouse or trackpad');
-    await expect(page.locator('[data-webgl-text]')).toHaveCount(0);
-    await expect(page.locator('.webgl-surface')).toHaveCount(0);
-    expect(errors).toEqual([]);
   });
 
   test.describe('with a mouse', () => {

@@ -1,0 +1,133 @@
+---
+import Artwork from '../../components/Artwork.astro';
+import Clip from '../../components/Clip.astro';
+import WebGLScene from '../../components/WebGLScene.astro';
+import { works } from '../../data';
+import Site from '../../layouts/Site.astro';
+import { imageInfo } from '../../lib/images';
+import { desktopCqw, phoneCqw } from '../../lib/layout';
+import { isVideo, placeWorks } from '../../lib/works';
+
+/**
+ * The side works: pictures and videos with a few words each, one after another down a
+ * page that goes round (src/scripts/works.ts). Pressed, one grows to the window's height,
+ * the others leave, and its words arrive beside it. Without scripts, and with reduced
+ * motion, it is a plain page of pictures with their words under them.
+ *
+ * There is no such page until it has a work. (On the development server there always is:
+ * the editor fills it there.)
+ */
+export function getStaticPaths() {
+  const there = works.works.length > 0 || import.meta.env.DEV;
+  return there ? [{ params: { page: undefined } }] : [];
+}
+
+const shown = works.works.map((work) => {
+  const video = isVideo(work.src);
+  const info = imageInfo(video ? work.poster : work.src);
+  const drawn = /\.(svg|gif)$/i.test(work.src);
+  const whole = !video && (drawn || info?.cutout);
+  return {
+    ...work,
+    video,
+    ratio: info ? info.width / info.height : 16 / 9,
+    // As in a case study: a canvas redraws whole pictures and silent loops.
+    card: !whole && !work.sound,
+    lean: whole ? 'whole' : work.sound ? undefined : '',
+  };
+});
+const places = placeWorks(shown.map(({ ratio }) => ratio));
+const items = shown.flatMap((work, index) => {
+  const place = places[index];
+  return place ? [{ ...work, place }] : [];
+});
+const first = shown[0];
+---
+
+<Site
+  title={works.title}
+  active="works"
+  description={first?.text}
+  image={first && (first.video ? first.poster : first.src)}
+>
+  <main id="main" class="works-page composition">
+    <h1 class="sr-only">{works.title}</h1>
+    {import.meta.env.DEV && items.length === 0 && (
+      <p class="works-empty">
+        Nothing here yet. Pictures and videos added in the editor come here.
+      </p>
+    )}
+    <ol class="works">
+      {items.map((work, index) => (
+        <li
+          class="work"
+          style={{
+            '--left': desktopCqw(work.place.desktop[0]),
+            '--wide': desktopCqw(work.place.desktop[1]),
+            '--phone-left': phoneCqw(work.place.phone[0]),
+            '--phone-wide': phoneCqw(work.place.phone[1]),
+            '--ratio': String(work.ratio),
+          }}
+          data-speed={work.place.speed}
+          data-lean={work.lean}
+          data-card={work.card ? 'framed' : undefined}
+        >
+          <div class="work-place">
+            <div class="work-picture">
+              <div class="work-media">
+                {work.video ? (
+                  <Clip
+                    src={work.src}
+                    label={work.title}
+                    poster={work.poster}
+                    muted={!work.sound}
+                    eager={index === 0}
+                    sizes={`(max-width: 700px) 90vw, ${Math.ceil(work.place.desktop[1] / 10.24)}vw`}
+                  />
+                ) : (
+                  <div class="card-frame">
+                    <Artwork
+                      src={work.src}
+                      alt={work.title}
+                      eager={index === 0}
+                      sizes={`(max-width: 700px) 90vw, ${Math.ceil(work.place.desktop[1] / 10.24)}vw`}
+                    />
+                  </div>
+                )}
+              </div>
+              {/* Over the whole picture, once the script runs. */}
+              <button type="button" class="work-open" aria-label={`Open ${work.title}`} hidden />
+            </div>
+          </div>
+          <div class="work-words">
+            <h2 class="work-title">{work.title}</h2>
+            {work.text && <p class="work-text">{work.text}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+    {/* The words of the work that is open. */}
+    <section class="work-detail" aria-labelledby="work-detail-title" hidden>
+      <h2 class="work-detail-title" id="work-detail-title">
+        {first?.title}
+      </h2>
+      <p class="work-detail-text"></p>
+      <button type="button" class="work-back" data-jelly>
+        Back
+      </button>
+    </section>
+    <WebGLScene
+      scene="media-cards"
+      targets=".work[data-card] :is(.card-frame, .clip)"
+      when=".work[data-card]"
+    />
+  </main>
+  {/* Where the page has an end, scrolling on leads to the contact page (as on that page:
+      it says where to, and is not a link to follow). */}
+  <a href="/contact/" data-wash="" data-wash-onward hidden>
+    Contact
+  </a>
+  <script>
+    import '../../scripts/works';
+  </script>
+</Site>

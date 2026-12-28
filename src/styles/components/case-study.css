@@ -259,7 +259,7 @@
     }
     /* (As specific as the rule above it, or that one's place for the desktop holds.) */
     .wash .wash-title {
-      top: calc(94 * var(--head-unit));
+      top: calc(119 * var(--head-unit));
     }
     .case-header h1 {
       position: relative;
@@ -283,7 +283,7 @@
     .project-category {
       order: 1;
       height: calc(31 * var(--head-unit));
-      margin-top: calc(63 * var(--head-unit));
+      margin-top: calc(88 * var(--head-unit));
     }
     .project-client {
       order: 3;

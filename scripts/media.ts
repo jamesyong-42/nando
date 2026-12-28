@@ -13,8 +13,13 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'astro/zod';
-import { images as imagesSchema, project as projectSchema } from '../src/lib/schema.ts';
+import {
+  images as imagesSchema,
+  project as projectSchema,
+  works as worksSchema,
+} from '../src/lib/schema.ts';
 import { HAND } from '../src/lib/wash-lead.ts';
+import { isVideo, SIDE_WORKS } from '../src/lib/works.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const media = 'public/media';
@@ -120,7 +125,8 @@ for (const project of projects) {
     films.push({ ...panel, project, local });
   }
 }
-for (const file of ['src/data/home.json', 'src/data/identity.json', 'src/data/contact.json']) {
+for (const name of ['home', 'identity', 'contact', 'works']) {
+  const file = `src/data/${name}.json`;
   webReferences(read(file), file);
 }
 webReferences(HAND.src, 'src/lib/wash-lead.ts');
@@ -236,11 +242,14 @@ function opacity(file: string): number {
   if (average === undefined) throw new Error('No alpha channel read');
   return Number(average);
 }
-const pictures = new Set(
-  projects.flatMap((project) =>
+const pictures = new Set([
+  ...projects.flatMap((project) =>
     project.panels.flatMap((panel) => (panel.type === 'image' ? [panel.src] : [])),
   ),
-);
+  ...worksSchema
+    .parse(read('src/data/works.json'))
+    .works.flatMap(({ src }) => (isVideo(src) ? [] : [src])),
+]);
 for (const src of pictures) {
   const file = 'public' + src;
   if (!exists(file)) continue;
@@ -319,6 +328,10 @@ const groups: [title: string, folder: string][] = [
   ['Intro', 'site/intro'],
   ['Portfolio identity', 'site/identity'],
   ['Contact', 'site/contact'],
+  // (There is no such folder before the first of them.)
+  ...(exists(`${media}/projects/${SIDE_WORKS}`)
+    ? [['Side works', `projects/${SIDE_WORKS}`] satisfies [string, string]]
+    : []),
 ];
 for (const [title, folder] of groups) {
   const base = media + '/' + folder;

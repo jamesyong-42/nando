@@ -275,7 +275,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   });
 
   stage.onPointer((sample) => {
-    pointer = sample.inside && sample.type !== 'touch' ? { x: sample.x, y: sample.y } : undefined;
+    pointer = sample.inside ? { x: sample.x, y: sample.y } : undefined;
     pointerMoved = true;
     if (shown) stage.wake();
   });

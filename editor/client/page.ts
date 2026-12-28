@@ -64,6 +64,8 @@ export interface PageLayout {
   depth: number;
   /** The custom properties that hold the canvas's height, on desktop and on phones. */
   height: readonly [string, string];
+  /** Whether a phone's canvas ends where it is told to, not where its panels do. */
+  phoneEnd: boolean;
 }
 
 /** A case study (src/pages/[slug].astro). */
@@ -73,6 +75,7 @@ export const CASE_STUDY: PageLayout = {
   rules: '.case-panels > .ruled-line:not(.carried)',
   depth: 3,
   height: ['--page-height', '--phone-page-height'],
+  phoneEnd: true,
 };
 
 /** The home gallery (src/components/Home.astro): its featured cards. */
@@ -82,6 +85,7 @@ export const GALLERY: PageLayout = {
   rules: '.featured-work > .ruled-line:not(.carried)',
   depth: 4,
   height: ['--gallery-height', '--phone-gallery-height'],
+  phoneEnd: false,
 };
 
 export interface PageEvents {
@@ -493,7 +497,7 @@ export class Page {
     this.hoverBox.hidden = !hovered || !editable;
     if (hovered) this.place(this.hoverBox, hovered);
 
-    this.end.hidden = !editable || !this.canPlace;
+    this.end.hidden = !editable || !this.canPlace || (this.space === 'phone' && !this.at.phoneEnd);
     if (this.project && editable) {
       const { top, unit } = this.origin();
       const height =

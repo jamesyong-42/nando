@@ -11,7 +11,7 @@ const TITLE = { size: 73, width: 280, leading: 68 } as const;
 /** The credits: their type, and how wide a letter of it is on average. */
 const CREDITS = { size: 10, width: 280, leading: 19, letter: 0.47 } as const;
 /** From the window's top to the title, from the title to the credits, and the room below. */
-const ABOVE = 94;
+const ABOVE = 119;
 const CLIENT = 52;
 const BELOW = 24;
 /** The awards line with the room above it and below. */

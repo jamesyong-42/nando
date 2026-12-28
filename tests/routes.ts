@@ -29,12 +29,20 @@ export const slugsInOrder = projectSlugs.toSorted(
   (a, b) => projectFile(a).order - projectFile(b).order,
 );
 
+/** The side works, by their files: the page is there once it has one, and the editor fills it. */
+export const sideWorks = (
+  JSON.parse(readFileSync(new URL('../src/data/works.json', import.meta.url), 'utf8')) as {
+    works: { src: string; title: string; text?: string }[];
+  }
+).works;
+
 /** Every page the site builds, excluding the numbered Readymag redirects. */
 export const pageRoutes = [
   '/',
   '/intro/',
   '/home/',
   ...projectSlugs.map((slug) => `/${slug}/`),
+  ...(sideWorks.length > 0 ? ['/side-works/'] : []),
   '/contact/',
 ];
 
@@ -47,7 +55,7 @@ export function menuLink(): { label: string; shown: boolean; toWork: boolean } {
   return {
     label: work.label,
     shown: !work.hidden,
-    toWork: work.page === undefined || !projectSlugs.includes(work.page),
+    toWork: work.page === undefined || !pageRoutes.includes(`/${work.page}/`),
   };
 }
 

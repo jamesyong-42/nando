@@ -3,6 +3,7 @@
  * selected. It keeps nothing of its own: every field reads the document and changes it
  * through the editor (app.ts).
  */
+import { isVideo, SIDE_WORKS } from '../../src/lib/works.ts';
 import { cannotLean, leanOf, rises, travelOf } from '../../src/lib/panel-effects.ts';
 import {
   heightOf,
@@ -34,6 +35,7 @@ import {
   type IdentityDoc,
   type Standing,
 } from '../lib/gallery.ts';
+import { moveWork, withoutWork, withWork, type WorkDoc, type WorksDoc } from '../lib/works.ts';
 
 const TYPES: Record<PanelDoc['type'], string> = {
   copy: 'Text',
@@ -47,6 +49,7 @@ const TYPES: Record<PanelDoc['type'], string> = {
 const FIXED = [
   { path: '/', title: 'Opening' },
   { path: '/home/', title: 'Gallery' },
+  { path: `/${SIDE_WORKS}/`, title: 'Side works' },
   { path: '/contact/', title: 'Contact' },
 ] as const;
 
@@ -78,6 +81,7 @@ export function createSide(app: App) {
   let syncs: (() => void)[] = [];
   /** What the fields were last built for: rebuilt only when that changes. */
   let built = '';
+  let builtFiles = '';
   let pagesOpen = false;
 
   const title = h('span', { class: 'page-name' });
@@ -825,23 +829,12 @@ export function createSide(app: App) {
           frame(2, 'Width'),
           frame(3, 'Height'),
         ]),
-        app.space === 'desktop'
-          ? number(
-              'Rounded corners',
-              () => card()?.radius,
-              (radius) => set((old) => ({ ...old, radius: radius ?? 0 }), 'radius'),
-              { min: 0 },
-            )
-          : number(
-              'Rounded corners on phones',
-              () => card()?.phoneRadius ?? 0,
-              (radius) =>
-                set(
-                  (old) => withKey(old, 'phoneRadius', radius === 0 ? undefined : radius),
-                  'radius',
-                ),
-              { min: 0 },
-            ),
+        number(
+          'Rounded corners, on both',
+          () => card()?.radius,
+          (radius) => set((old) => ({ ...old, radius: radius ?? 0 }), 'radius'),
+          { min: 0 },
+        ),
         check(
           'Desktop only',
           () => card()?.desktopOnly ?? false,
@@ -878,12 +871,13 @@ export function createSide(app: App) {
           () => gallery()?.statement ?? '',
           (statement) => set((home) => ({ ...home, statement }), 'statement'),
         ),
-        number(
-          app.space === 'phone' ? 'Height on phones' : 'Height',
-          () => (app.space === 'phone' ? gallery()?.phoneHeight : gallery()?.height),
-          (value) => value && set((home) => withGalleryHeight(home, app.space, value), 'height'),
-          { min: 100 },
-        ),
+        app.space === 'desktop' &&
+          number(
+            'Height',
+            () => gallery()?.height,
+            (value) => value && set((home) => withGalleryHeight(home, value), 'height'),
+            { min: 100 },
+          ),
         check(
           'Deal the cards anew on every visit',
           () => gallery()?.deal ?? true,
@@ -892,7 +886,7 @@ export function createSide(app: App) {
         h('p', {
           class: 'hint',
           textContent:
-            'The places stay as they are set here, and each visit finds other projects in them, and other corners on the desktop. The preview shows one deal. A card for the desktop only keeps its place.',
+            'The places stay as they are set here, and each visit finds other projects in them, with other corners. The preview shows one deal. A card for the desktop only keeps its place.',
         }),
         app.space === 'desktop' &&
           number(
@@ -1045,6 +1039,7 @@ export function createSide(app: App) {
           'Leads to',
           [
             ['', 'The gallery'],
+            [SIDE_WORKS, 'The side works'],
             ...app.projects
               .filter(({ off }) => !off)
               .map((entry) => [entry.slug, entry.title] as const),
@@ -1055,7 +1050,7 @@ export function createSide(app: App) {
         h('p', {
           class: 'hint',
           textContent:
-            'It is the same on every page of the site. For a page of its own, make one from the list of pages above, then choose it here.',
+            'It is the same on every page of the site. While there are no side works yet, it leads to the gallery. For another page, make one from the list of pages above, then choose it here.',
         }),
       ]),
     ];
@@ -1099,6 +1094,94 @@ export function createSide(app: App) {
     ];
   }
 
+  function worksFields(): HTMLElement[] {
+    const doc = () => (app.data?.name === 'works' ? (app.data.value as WorksDoc) : undefined);
+    const set = (index: number, key: keyof WorkDoc, value: unknown) => {
+      const now = doc();
+      if (now) {
+        app.change(
+          withWork(now, index, (work) => withKey(work, key, value)),
+          { key: `work:${index}:${key}` },
+        );
+      }
+    };
+    const works = doc()?.works ?? [];
+    const step = (
+      label: string,
+      title: string,
+      disabled: boolean,
+      to: (now: WorksDoc) => WorksDoc,
+    ) =>
+      h('button', {
+        class: 'icon',
+        title,
+        textContent: label,
+        disabled,
+        on: {
+          click: () => {
+            const now = doc();
+            if (now) app.change(to(now), { now: true });
+          },
+        },
+      });
+    return [
+      h('div', { class: 'heading' }, [h('h2', { textContent: 'Side works' })]),
+      group('The page', [
+        button('＋ Pictures and videos…', () =>
+          pick(`${PICTURES},${CLIPS}`, true, (files) => void app.addWorks(files)),
+        ),
+        h('p', {
+          class: 'hint',
+          textContent:
+            'Or drop files onto the page. Each becomes a work, in the order below. On the site the page goes round without end once there are enough of them, and a work that is pressed opens large with its description: “Preview” shows it. The menu’s link leads here once there is a work (Opening, “The menu’s link”).',
+        }),
+        text(
+          'Title of the page',
+          () => doc()?.title ?? '',
+          (title) => {
+            const now = doc();
+            if (now && title.trim()) app.change({ ...now, title }, { key: 'works:title' });
+          },
+          'In the browser’s tab, and for screen readers.',
+        ),
+      ]),
+      ...works.map((work, index) =>
+        h('section', { class: 'group work-group' }, [
+          h('div', { class: 'page-row' }, [
+            h('img', { class: 'work-thumb', src: work.poster ?? work.src, alt: '' }),
+            h('span', { class: 'page-link', textContent: `${index + 1}` }),
+            step('↑', 'Earlier', index === 0, (now) => moveWork(now, index, -1)),
+            step('↓', 'Later', index === works.length - 1, (now) => moveWork(now, index, 1)),
+            step('×', 'Remove it', false, (now) => withoutWork(now, index)),
+          ]),
+          text(
+            'Title',
+            () => doc()?.works[index]?.title ?? '',
+            (title) => title.trim() && set(index, 'title', title),
+          ),
+          area(
+            'Description',
+            () => doc()?.works[index]?.text ?? '',
+            (value) => set(index, 'text', value.trim() ? value : undefined),
+          ),
+          isVideo(work.src) &&
+            check(
+              'It has sound: visitors can turn it on when it is open',
+              () => doc()?.works[index]?.sound ?? false,
+              (on) => set(index, 'sound', on || undefined),
+            ),
+          button('Replace the file…', () =>
+            pick(
+              `${PICTURES},${CLIPS}`,
+              false,
+              ([file]) => file && void app.replaceWork(index, file),
+            ),
+          ),
+        ]),
+      ),
+    ];
+  }
+
   function dataFields(selected: number | undefined): HTMLElement[] {
     const name = app.data?.name;
     if (name === 'home') {
@@ -1106,6 +1189,7 @@ export function createSide(app: App) {
         ? cardFields(selected)
         : galleryFields();
     }
+    if (name === 'works') return worksFields();
     return name === 'identity' ? openingFields() : contactFields();
   }
 
@@ -1236,8 +1320,16 @@ export function createSide(app: App) {
     const selected = app.selected;
     const item = selected === undefined ? undefined : doc?.panels[selected];
     const key = `${app.path}|${app.space}|${selected ?? 'page'}|${item?.type ?? ''}|${doc ? 'doc' : (app.data?.name ?? 'none')}|${app.projects.length}`;
-    if (key !== built) {
+    // The side works' form has a part for each: built again as they come, go and change places.
+    const files =
+      app.data?.name === 'works'
+        ? (app.data.value as WorksDoc).works.map(({ src }) => src).join(' ')
+        : '';
+    if (key !== built || files !== builtFiles) {
+      const { scrollTop } = inspector;
+      const again = key === built;
       built = key;
+      builtFiles = files;
       syncs = [];
       inspector.replaceChildren(
         ...(app.data
@@ -1253,7 +1345,7 @@ export function createSide(app: App) {
         if (first) first.before(background);
         else inspector.append(background);
       }
-      inspector.scrollTop = 0;
+      inspector.scrollTop = again ? scrollTop : 0;
     }
     for (const sync of syncs) sync();
     app.background.show();

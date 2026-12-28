@@ -3,8 +3,19 @@
  * address) and the files of media dropped into a page.
  */
 
+import { SIDE_WORKS } from '../../src/lib/works.ts';
+
 /** Addresses the site already uses, which no project may take. */
-const RESERVED = new Set(['home', 'intro', 'contact', 'index', 'media', 'fonts', '404']);
+const RESERVED = new Set([
+  'home',
+  'intro',
+  'contact',
+  SIDE_WORKS,
+  'index',
+  'media',
+  'fonts',
+  '404',
+]);
 
 /** Lower case, digits, `-` and `_`: what the host's rule for page addresses lets through. */
 const SLUG = /^[a-z0-9][a-z0-9_-]{0,63}$/;
@@ -13,6 +24,9 @@ const SLUG = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 export function slugOk(slug: string): boolean {
   return SLUG.test(slug) && !RESERVED.has(slug) && !/^\d+$/.test(slug);
 }
+
+/** Whether media can be filed under a name: a project's slug, or the side works' own. */
+export const folderOk = (name: string) => slugOk(name) || name === SIDE_WORKS;
 
 /** A slug made from a title: "Find Your Wonderful" → "find-your-wonderful". */
 export function slugFrom(title: string): string {

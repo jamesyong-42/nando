@@ -1,9 +1,10 @@
 ---
-import { identity } from '../data';
+import { identity, works } from '../data';
 import { projectsInOrder, washOf } from '../lib/portfolio';
+import { SIDE_WORKS } from '../lib/works';
 
 interface Props {
-  active?: 'projects' | 'contact' | undefined;
+  active?: 'projects' | 'contact' | 'works' | undefined;
   /** The sticky variant inside the home gallery, where the link to the work leads to a place on this page. */
   inGallery?: boolean | undefined;
 }
@@ -12,24 +13,41 @@ const { active, inGallery = false } = Astro.props;
 /**
  * The link the owner names, points and switches off in the editor (`work` in identity.json).
  * To where the selected work begins, below the opening spread, unless it names a page (one
- * that is switched off is not there to lead to). Like "Contact" it goes under the wash
+ * that is switched off is not there to lead to, nor are the side works before there is
+ * one). Like "Contact" it goes under the wash
  * (src/webgl/scenes/wash), with the heading of a page that has one, else with none.
  */
 const { label, hidden, page } = identity.work;
 const leadsTo = page && (await projectsInOrder()).find((project) => project.id === page);
 const here = leadsTo && Astro.url.pathname === `/${leadsTo.id}/`;
-const work = leadsTo
+const toSideWorks = page === SIDE_WORKS && works.works.length > 0;
+const work = toSideWorks
   ? {
-      href: `/${leadsTo.id}/`,
-      ...(here ? { 'aria-current': 'page' as const } : washOf(leadsTo)),
+      href: `/${SIDE_WORKS}/`,
+      ...(active === 'works' ? { 'aria-current': 'page' as const } : { 'data-wash': '' }),
     }
-  : { href: inGallery ? '#work' : '/#work', 'data-wash': '' };
+  : leadsTo
+    ? {
+        href: `/${leadsTo.id}/`,
+        ...(here ? { 'aria-current': 'page' as const } : washOf(leadsTo)),
+      }
+    : { href: inGallery ? '#work' : '/#work', 'data-wash': '' };
 ---
 
 <nav class:list={['site-nav', { 'gallery-nav': inGallery }]} aria-label="Portfolio">
   <a class:list={['nav-name', { 'show-signature': active === 'contact' }]} href="/">
     <span>Nando Correa</span>
-    <img src={identity.wordmark} alt="" width="80" height="45" />
+    <img class="nav-logo" src={identity.wordmark} alt="" width="80" height="45" />
+    {/* The owner's animated logo, as his own file plays it: it writes itself, is taken back
+        the way it came, and goes round. Fetched the first time it is to be seen. */}
+    <img
+      class="nav-logo nav-logo-drawn"
+      src={identity.signature}
+      alt=""
+      width="80"
+      height="45"
+      loading="lazy"
+    />
   </a>
   {/* On a phone the links are in a menu over the whole window (src/scripts/menu.ts), which
       this opens: two lines that cross as it does. */}

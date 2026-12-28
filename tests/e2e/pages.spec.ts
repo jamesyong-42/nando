@@ -53,6 +53,52 @@ for (const [from, to] of Object.entries(readymagRoutes)) {
   });
 }
 
+test('every case study has the index of all projects above its neighbours', async ({ page }) => {
+  await page.goto(`/${second}/?wash=none`);
+  const index = page.locator('#project-index');
+  const summary = index.locator('summary');
+  await summary.scrollIntoViewIfNeeded();
+  await expect(index.getByRole('link')).toHaveCount(0);
+  await summary.click();
+  await expect(index.getByRole('link')).toHaveCount(slugsInOrder.length);
+  await expect(index.locator('a[aria-current="page"]')).toHaveAttribute('href', `/${second}/`);
+  const [foot, neighbours] = await Promise.all(
+    [index, page.locator('.neighbors')].map((part) => part.boundingBox()),
+  );
+  expect((foot?.y ?? 0) + (foot?.height ?? 0)).toBeLessThanOrEqual((neighbours?.y ?? 0) + 1);
+});
+
+test('no card of the gallery comes to lie over another, however far the page is', async ({
+  page,
+}) => {
+  for (const route of ['/', '/home/']) {
+    await page.goto(`${route}?webgl=off`);
+    const lying = await page.evaluate(async () => {
+      const cards = [...document.querySelectorAll('.featured-work .card-surface')];
+      const over: string[] = [];
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      const end = document.documentElement.scrollHeight - innerHeight;
+      for (let y = 0; y < end; y += innerHeight / 4) {
+        scrollTo({ top: y, behavior: 'instant' });
+        await frame();
+        await frame();
+        const boxes = cards
+          .map((card, index) => ({ index, box: card.getBoundingClientRect() }))
+          .filter(({ box }) => box.width > 0 && box.bottom > -200 && box.top < innerHeight + 200);
+        for (const [at, a] of boxes.entries()) {
+          for (const b of boxes.slice(at + 1)) {
+            const across = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
+            const down = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top);
+            if (across > 0 && down > 0) over.push(`${a.index} and ${b.index} at ${Math.round(y)}`);
+          }
+        }
+      }
+      return over;
+    });
+    expect(lying, route).toEqual([]);
+  }
+});
+
 test('case studies link to their neighbours in reading order', async ({ page }) => {
   await page.goto(`/${first}/`);
   await expect(page.locator('.neighbors a[rel="prev"]')).toHaveAttribute('href', '/home/');

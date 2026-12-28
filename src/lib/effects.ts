@@ -53,6 +53,12 @@ export const EFFECTS = {
     min: 0,
     max: 2.5,
   },
+  sway: {
+    label: 'Sway on phones',
+    hint: 'How far pictures and texts shift against each other as a phone is tilted.',
+    min: 0,
+    max: 2.5,
+  },
   swell: {
     label: 'Lettering swell',
     hint: 'How much larger text and links are drawn under the pointer.',

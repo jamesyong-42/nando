@@ -1,9 +1,11 @@
 ---
 import { home, identity } from '../data';
 import Site from '../layouts/Site.astro';
+import { phoneListTop, travelAt } from '../lib/gallery';
 import { carriedRules, desktopCqw, frameStyle, phoneCqw, phoneFrameStyle } from '../lib/layout';
 import { projectLink, projectsInOrder, unknownProjects, washOf } from '../lib/portfolio';
 import { deal, dealCards } from '../scripts/lib/deal';
+import AllProjects from './AllProjects.astro';
 import Artwork from './Artwork.astro';
 import Clip from './Clip.astro';
 import Intro from './Intro.astro';
@@ -43,7 +45,7 @@ const cardSizes = '(max-width: 700px) 88vw, 31vw';
 const galleryStyle = {
   '--gallery-height': desktopCqw(home.height),
   '--archive-top': desktopCqw(home.archiveTop),
-  '--phone-gallery-height': phoneCqw(home.phoneHeight),
+  '--phone-gallery-height': phoneCqw(phoneListTop(home)),
   '--phone-trim': phoneCqw(firstPhoneCard - 54),
 };
 ---
@@ -61,7 +63,6 @@ const galleryStyle = {
     <WebGLScene
       scene="text"
       targets=".intro-statement, .home-statement, .archive-row"
-      mouseOnly
       urgentWhen=".intro-statement"
     />
     {intro && <Intro />}
@@ -75,22 +76,21 @@ const galleryStyle = {
           class:list={['featured-work', { dealt: home.deal }]}
           aria-label="Featured projects"
         >
-          <WebGLScene scene="media-cards" targets=".project-card .clip" mouseOnly />
+          <WebGLScene scene="media-cards" targets=".project-card .clip" />
           {home.featured.map((card, i) => (
             <a
               href={`/${card.project}/`}
               class:list={['project-card', { 'desktop-only': card.desktopOnly }]}
               {...washes.get(card.project)}
               data-overlay={card.hoverTitle ? card.title : undefined}
-              data-motion={card.motion ? JSON.stringify(card.motion) : undefined}
+              data-motion={JSON.stringify(travelAt(card.frame))}
               data-inner-parallax
               data-featured={i}
               style={{
                 '--place': i,
                 ...frameStyle(card.frame),
                 ...phoneFrameStyle(card.phoneFrame),
-                '--radius': desktopCqw(card.radius),
-                '--phone-radius': phoneCqw(card.phoneRadius ?? 0),
+                '--corner': card.radius,
               }}
             >
               <div class="card-surface">
@@ -138,12 +138,7 @@ const galleryStyle = {
         </section>
         <nav class="archive" aria-label="More selected work">
           {home.archive.map((row) => (
-            <a
-              href={`/${row.project}/`}
-              class="archive-row"
-              {...washes.get(row.project)}
-              style={phoneFrameStyle(row.phoneFrame)}
-            >
+            <a href={`/${row.project}/`} class="archive-row" {...washes.get(row.project)}>
               <span>{row.title}</span>
               <span class="archive-preview" aria-hidden="true">
                 {row.src ? (
@@ -162,22 +157,7 @@ const galleryStyle = {
             there too: the wash has three.js on the page already. */}
         <WebGLScene scene="titles" targets=".hover-title" />
       </div>
-      <section class="all-projects" id="project-index" aria-label="Project index">
-        <details>
-          <summary data-jelly>
-            All projects <span aria-hidden="true">+</span>
-          </summary>
-          <ul>
-            {projects.map((project) => (
-              <li>
-                <a href={`/${project.id}/`} {...washOf(project)} data-jelly>
-                  {project.data.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </details>
-      </section>
+      <AllProjects />
     </div>
   </main>
   <PageFooter next={firstProject && projectLink(firstProject)} wash />

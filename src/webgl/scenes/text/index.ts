@@ -516,8 +516,7 @@ export async function create(stage: Stage): Promise<SceneInstance> {
   document.addEventListener('selectionchange', reselect);
   if (touched || ghost) {
     stage.onPointer((sample) => {
-      const usable = sample.inside && sample.type !== 'touch';
-      pointer = usable ? { x: sample.clientX, y: sample.clientY } : undefined;
+      pointer = sample.inside ? { x: sample.clientX, y: sample.clientY } : undefined;
       pointerMoved = true;
       stage.wake();
     });

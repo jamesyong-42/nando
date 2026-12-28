@@ -32,7 +32,7 @@ const RULES = [
         <i style={{ '--rule-y': desktopCqw(desktop), '--phone-rule-y': phoneCqw(phone) }}></i>
       ))}
     </div>
-    <WebGLScene scene="intro-strings" targets=".intro-rules i" mouseOnly urgentWhen=".intro-hero" />
+    <WebGLScene scene="intro-strings" targets=".intro-rules i" urgentWhen=".intro-hero" />
     {/* Each text is held where it stands while it fades with the scroll, in a holder of
         its own: they go one after another (intro.css, src/scripts/intro.ts). */}
     <div class="intro-pins">
@@ -42,7 +42,7 @@ const RULES = [
         <div class="intro-type" aria-hidden="true" data-webgl-arrives>
           <span class="creative-first">Creative</span>
           <span class="creative-second">Creative</span>
-          <WebGLScene scene="titles" mouseOnly urgentWhen=".intro-type" />
+          <WebGLScene scene="titles" urgentWhen=".intro-type" />
         </div>
         {/* The signature is a picture, not a link. It is drawn as the page opens, and
             leaves with the lettering it lies on: held, fading, and worn back to its lines. */}

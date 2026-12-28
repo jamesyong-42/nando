@@ -2,7 +2,8 @@
   "wordmark": "/media/site/identity/images/nando-wordmark.svg",
   "signature": "/media/site/identity/images/nando-signature.svg",
   "work": {
-    "label": "More Work"
+    "label": "More Work",
+    "page": "side-works"
   },
   "intro": {
     "cover": "/media/site/intro/images/social-cover.jpg",

@@ -1,0 +1,226 @@
+/* The side works (src/pages/side-works): pictures and videos one after another down the
+   page, on the gallery's columns, each with its name under it. src/scripts/works.ts makes
+   the column go round, moves each work a little faster or slower than the page, and opens
+   the one that is pressed: it grows in its own box while the others leave.
+   Must stay after case-study.css: a picture's frame (`.card-frame`) is its. */
+@layer components {
+  .works-page {
+    min-height: 100vh;
+  }
+  .works {
+    --work-apart: calc(150 * 100cqw / 1024);
+    margin: 0;
+    padding: calc(150 * 100cqw / 1024) 0 0;
+    list-style: none;
+  }
+  .works-empty {
+    padding: 30vh 2.6% 0;
+    font-size: clamp(1rem, 2vw, 2rem);
+  }
+  .work {
+    position: relative;
+    margin-left: var(--left);
+    width: var(--wide);
+    padding-bottom: var(--work-apart);
+  }
+  /* It keeps the work's place while the picture in it grows out of it. */
+  .work-place {
+    position: relative;
+    aspect-ratio: var(--ratio);
+  }
+  .work-picture {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+  }
+  .work-media {
+    height: 100%;
+  }
+  .work-media > * {
+    overflow: hidden;
+    border-radius: calc(5 * 100cqw / 1024);
+  }
+  .work[data-tilt] .work-media > * {
+    transform: perspective(var(--tilt-distance)) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+  }
+  .work[data-tilt]:not([data-lean='whole']) .work-media > * > :is(.artwork, video) {
+    transform: translate(var(--tilt-shift-x), var(--tilt-shift-y)) scale(var(--tilt-zoom));
+  }
+  .work-open {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .has-cursor .work-open {
+    cursor: none;
+  }
+  .work-words {
+    margin-top: 0.7em;
+    font-size: clamp(0.8rem, 1.15vw, 1.4rem);
+    line-height: 1.25;
+  }
+  .work-title {
+    font-size: inherit;
+  }
+  .work-text {
+    margin-top: 0.4em;
+    max-width: 34em;
+    white-space: pre-line;
+  }
+  /* What is told of a work is told once it is open. */
+  .works-page[data-opens] .work-text {
+    display: none;
+  }
+
+  /* The column goes round: the page is as long as many turns of it, and the works are
+     moved past a box that stays in the window. */
+  .works-page[data-round] {
+    height: var(--works-turns);
+  }
+  .works-page[data-round] .works {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100lvh;
+    overflow: clip;
+  }
+
+  /* A work comes in as it appears: the picture out of the paper, then its name, letter by
+     letter (`--n`: a letter's turn). */
+  .works-page[data-opens] :is(.work-media, .work-letter) {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .works-page[data-opens] .work[data-in] .work-media {
+    opacity: 1;
+    transition: opacity 0.6s;
+  }
+  .works-page[data-opens] .work[data-in] .work-letter {
+    opacity: 1;
+    transition: opacity 0.25s calc(0.15s + var(--n) * 18ms);
+  }
+
+  /* One is open: it grows from its place to the window's left, the others leave it the
+     page, and its words arrive beside it. `--grow…` are where it goes (works.ts). */
+  html[data-work-open] {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  html[data-work-open] .scroll-cue {
+    visibility: hidden;
+  }
+  .works-page[data-opens] .work {
+    transition: opacity 0.35s;
+  }
+  .works-page:has(.work[data-open]) .work:not([data-open]),
+  .works-page:has(.work[data-open]) .work[data-open] .work-words {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .work:is([data-open], [data-closing]) {
+    z-index: 2;
+  }
+  .work-words {
+    transition: opacity 0.25s;
+  }
+  .work:is([data-open], [data-closing]) .work-picture {
+    transition: transform 0.65s cubic-bezier(0.6, 0, 0.15, 1);
+  }
+  .work[data-open] .work-picture {
+    transform: translate(var(--grow-x), var(--grow-y)) scale(var(--grow));
+  }
+  /* Grown, it is laid out at that size, so that it is as sharp as a picture of it, and a
+     player's controls have their own measures. */
+  .work[data-open][data-grown] .work-picture {
+    width: calc(100% * var(--grow));
+    height: calc(100% * var(--grow));
+    transform: translate(var(--grow-x), var(--grow-y));
+    transition: none;
+  }
+  .work[data-open] .work-open {
+    display: none;
+  }
+
+  .work-detail {
+    position: fixed;
+    z-index: 27;
+    left: var(--detail-left);
+    top: var(--detail-top);
+    width: var(--detail-width);
+    max-height: var(--detail-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .work-detail-title {
+    font-size: clamp(1.7rem, 3.6vw, 4.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .work-detail-text {
+    margin-top: 1.1em;
+    max-width: 32em;
+    font-size: clamp(1rem, 1.55vw, 1.9rem);
+    line-height: 1.32;
+    white-space: pre-line;
+  }
+  .work-back {
+    margin-top: 2em;
+    padding: 0.4em 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: clamp(1rem, 1.55vw, 1.9rem);
+    cursor: pointer;
+  }
+  .has-cursor .work-back {
+    cursor: none;
+  }
+  .work-back:not([data-jelly-ready]) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .work-detail :is(.work-letter, .work-back) {
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .work-detail[data-told] .work-letter {
+    opacity: 1;
+    transition: opacity 0.3s calc(0.28s + var(--n) * var(--letter-time, 14ms));
+  }
+  .work-detail[data-told] .work-back {
+    opacity: 1;
+    transition: opacity 0.3s 0.6s;
+  }
+
+  @media (max-width: 700px) {
+    .works {
+      --work-apart: 31cqw;
+      padding-top: 34cqw;
+    }
+    .work {
+      margin-left: var(--phone-left);
+      width: var(--phone-wide);
+    }
+    .work-media > * {
+      border-radius: calc(5 * 100cqw / 320);
+    }
+    .work-words {
+      font-size: 0.9rem;
+    }
+    .work-detail-title {
+      font-size: 1.75rem;
+    }
+    .work-detail :is(.work-detail-text, .work-back) {
+      font-size: 1.05rem;
+    }
+  }
+}

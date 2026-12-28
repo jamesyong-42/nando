@@ -4,6 +4,7 @@
  * (`sheet`), and writes what is done to them back to the cards.
  */
 import type { z } from 'astro/zod';
+import { CARD, COLUMNS, PHONE_APART, phoneListTop, PITCH } from '../../src/lib/gallery.ts';
 import type { contact, home, identity } from '../../src/lib/schema.ts';
 import { withKey, type PanelDoc, type ProjectDoc, type Space } from './document.ts';
 import { overlaps, round, type Box } from './geometry.ts';
@@ -15,7 +16,7 @@ export type IdentityDoc = z.input<typeof identity>;
 export type ContactDoc = z.input<typeof contact>;
 
 /** The site's data files the editor changes, by name: `src/data/<name>.json`. */
-export type DataName = 'home' | 'identity' | 'contact' | 'effects' | 'colours';
+export type DataName = 'home' | 'identity' | 'contact' | 'works' | 'effects' | 'colours';
 
 /** The gallery as a canvas of panels: one for each card, in the cards' order. */
 export function sheet(doc: HomeDoc): ProjectDoc {
@@ -26,7 +27,7 @@ export function sheet(doc: HomeDoc): ProjectDoc {
     category: '',
     credits: [],
     height: doc.height,
-    phoneLayout: { height: doc.phoneHeight },
+    phoneLayout: { height: phoneListTop(doc) },
     rules: doc.rules,
     panels: doc.featured.map((card): PanelDoc => {
       const place = {
@@ -62,9 +63,9 @@ export function withCardFrame(doc: HomeDoc, index: number, box: Box, space: Spac
   );
 }
 
-export function withGalleryHeight(doc: HomeDoc, space: Space, height: number): HomeDoc {
-  const tall = Math.max(100, Math.round(height));
-  return space === 'desktop' ? { ...doc, height: tall } : { ...doc, phoneHeight: tall };
+/** The desktop's canvas made this tall. A phone's is as tall as its cards need. */
+export function withGalleryHeight(doc: HomeDoc, height: number): HomeDoc {
+  return { ...doc, height: Math.max(100, Math.round(height)) };
 }
 
 /** The gallery without a card. It keeps one: the site needs a card to open with. */
@@ -74,22 +75,13 @@ export function withoutCard(doc: HomeDoc, index: number): HomeDoc {
 }
 
 /** On phones the cards are all of one size, in one column. */
-const PHONE_CARD = { left: 20, width: 280, height: 480, apart: 110, radius: 2 } as const;
+const PHONE_CARD = { left: 20, width: 280, height: 480 } as const;
 
-/** The columns new cards stand in on the desktop's canvas, and their size: the design's own. */
-const DESK_CARD = {
-  lefts: [26.5, 363.5, 698.5],
-  width: 300,
-  height: 514,
-  apart: 60,
-  radius: 5,
-} as const;
+/** The smaller of the two roundings the cards have: a new card's. */
+const RADIUS = 5;
 
 /** How tall a row of the list is on the desktop's canvas (its type in gallery.css). */
 const ROW = 80;
-
-/** A row on a phone: its place, a line's height, how many letters go in one, and the gap under it. */
-const PHONE_ROW = { left: 20, width: 280, line: 38, letters: 14, apart: 30 } as const;
 
 const bottom = (box: Box) => box[1] + box[3];
 
@@ -101,27 +93,18 @@ const deskBoxes = (doc: HomeDoc) => doc.featured.map((card) => card.frame);
 const phoneBoxes = (doc: HomeDoc) => doc.featured.filter(onPhones).map((card) => card.phoneFrame);
 
 const tidy = (value: number) => Math.round(value * 100) / 100;
-const lowered = (box: Box, by: number): [number, number, number, number] => [
-  box[0],
-  tidy(box[1] + by),
-  box[2],
-  box[3],
-];
 
 /**
- * The gallery with other cards. What stands under the lowest of them on either canvas (the
- * list, the page's end) keeps its distance from it, up or down.
+ * The gallery with other cards. What stands under the lowest of them on the desktop's
+ * canvas (the list, the page's end) keeps its distance from it, up or down.
  */
 function withCards(doc: HomeDoc, featured: CardDoc[]): HomeDoc {
   const next = { ...doc, featured };
   const desk = lowest(deskBoxes(next)) - lowest(deskBoxes(doc));
-  const phone = lowest(phoneBoxes(next)) - lowest(phoneBoxes(doc));
   return {
     ...next,
     archiveTop: tidy(doc.archiveTop + desk),
     height: tidy(doc.height + desk),
-    archive: doc.archive.map((row) => ({ ...row, phoneFrame: lowered(row.phoneFrame, phone) })),
-    phoneHeight: tidy(doc.phoneHeight + phone),
   };
 }
 
@@ -132,122 +115,71 @@ export interface Face {
 }
 
 /**
- * The gallery with a new card for a project, at `box` on the desktop's canvas and under
- * the other cards on the phone's. What is under the cards makes room for it.
+ * The gallery with a new card for a project: in the next free place of the grid on the
+ * desktop's canvas, and under the other cards on the phone's. What is under the cards makes
+ * room for it.
  */
 export function addCard(
   doc: HomeDoc,
   card: Face & { project: string; title: string },
-  box: Box,
 ): { doc: HomeDoc; index: number } {
   const { src, ...rest } = card;
   const added: CardDoc = {
     ...rest,
     ...(src ? { src } : {}),
-    frame: [box[0], box[1], box[2], box[3]],
+    frame: freePlace(doc),
     phoneFrame: [
       PHONE_CARD.left,
-      Math.round(lowest(phoneBoxes(doc)) + PHONE_CARD.apart),
+      Math.round(lowest(phoneBoxes(doc)) + PHONE_APART),
       PHONE_CARD.width,
       PHONE_CARD.height,
     ],
-    radius: DESK_CARD.radius,
-    phoneRadius: PHONE_CARD.radius,
+    radius: RADIUS,
   };
   return { doc: withCards(doc, [...doc.featured, added]), index: doc.featured.length };
 }
 
 /** Where a new card goes on the desktop's canvas: under the column that ends soonest. */
-function freePlace(doc: HomeDoc): Box {
-  const { width, height, apart } = DESK_CARD;
-  const [first] = DESK_CARD.lefts
-    .map((left): Box => {
-      const above = deskBoxes(doc).filter((box) => box[0] < left + width && left < box[0] + box[2]);
-      return [left, Math.round(lowest(above) + apart), width, height];
-    })
-    .sort((a, b) => a[1] - b[1]);
-  return first ?? [DESK_CARD.lefts[0], 0, width, height];
+function freePlace(doc: HomeDoc): [number, number, number, number] {
+  const { width, height } = CARD;
+  const [first] = COLUMNS.map((left): [number, number, number, number] => {
+    const above = deskBoxes(doc).filter((box) => box[0] < left + width && left < box[0] + box[2]);
+    return [left, Math.round(lowest(above) + PITCH - height), width, height];
+  }).sort((a, b) => a[1] - b[1]);
+  return first ?? [COLUMNS[0], 0, width, height];
 }
 
-/** How many lines a row's title takes on a phone. */
-function linesOf(title: string): number {
-  let lines = 1;
-  let filled = 0;
-  for (const { length } of title.trim().split(/\s+/)) {
-    if (filled > 0 && filled + 1 + length > PHONE_ROW.letters) {
-      lines += 1;
-      filled = length;
-    } else filled += (filled > 0 ? 1 : 0) + length;
-  }
-  return lines;
-}
-
-/**
- * The archive with a row for a project, under the last on either canvas: a new one, or one
- * that was there before, which keeps its measures on phones (`phoneFrame`).
- */
+/** The archive with a row for a project, under the last: on phones the list flows. */
 export function addRow(
   doc: HomeDoc,
-  row: Face & Pick<RowDoc, 'project' | 'title' | 'crop'> & { phoneFrame?: RowDoc['phoneFrame'] },
+  row: Face & Pick<RowDoc, 'project' | 'title' | 'crop'>,
 ): HomeDoc {
-  const { left, width, line, apart } = PHONE_ROW;
-  const under = lowest(doc.archive.map((other) => other.phoneFrame));
-  const top = under > 0 ? under + apart : lowest(phoneBoxes(doc)) + PHONE_CARD.apart;
-  const [x, , w, h] = row.phoneFrame ?? [left, 0, width, line * linesOf(row.title)];
   const { src, ...rest } = row;
   return {
     ...doc,
-    archive: [
-      ...doc.archive,
-      { ...rest, ...(src ? { src } : {}), phoneFrame: [x, tidy(top), w, h] },
-    ],
+    archive: [...doc.archive, { ...rest, ...(src ? { src } : {}) }],
     height: tidy(doc.height + ROW),
-    phoneHeight: tidy(doc.phoneHeight + h + apart),
   };
 }
 
-/**
- * A row moved up or down the archive. On phones, where a title takes as many lines as it
- * needs, the two change turns: each keeps its height, and the gaps stay as they are.
- */
+/** A row moved up or down the archive. */
 export function moveRow(doc: HomeDoc, index: number, by: -1 | 1): HomeDoc {
   const row = doc.archive[index];
   const other = doc.archive[index + by];
   if (!row || !other) return doc;
-  const column = [...doc.archive].sort((a, b) => a.phoneFrame[1] - b.phoneFrame[1]);
-  const turn = (entry: RowDoc) => (entry === row ? other : entry === other ? row : entry);
-  const tops = new Map<RowDoc, number>();
-  let top = column[0]?.phoneFrame[1] ?? 0;
-  column.forEach((entry, at) => {
-    const after = column[at + 1]?.phoneFrame[1] ?? bottom(entry.phoneFrame);
-    tops.set(turn(entry), top);
-    top += turn(entry).phoneFrame[3] + after - bottom(entry.phoneFrame);
-  });
   return {
     ...doc,
-    archive: doc.archive.map(turn).map((entry) => {
-      const [x, y, w, h] = entry.phoneFrame;
-      return { ...entry, phoneFrame: [x, tidy(tops.get(entry) ?? y), w, h] };
-    }),
+    archive: doc.archive.map((entry) => (entry === row ? other : entry === other ? row : entry)),
   };
 }
 
-/** The archive without a row; the rows under it close up, and the page with them. */
+/** The archive without a row, and the page that much shorter. */
 export function withoutRow(doc: HomeDoc, index: number): HomeDoc {
-  const gone = doc.archive[index];
-  if (!gone) return doc;
-  const [, top, , height] = gone.phoneFrame;
-  const under = doc.archive.map((row) => row.phoneFrame[1]).filter((y) => y > top);
-  const room = under.length > 0 ? Math.min(...under) - top : height + PHONE_ROW.apart;
+  if (!doc.archive[index]) return doc;
   return {
     ...doc,
-    archive: doc.archive
-      .filter((_, at) => at !== index)
-      .map((row) =>
-        row.phoneFrame[1] > top ? { ...row, phoneFrame: lowered(row.phoneFrame, -room) } : row,
-      ),
+    archive: doc.archive.filter((_, at) => at !== index),
     height: tidy(doc.height - ROW),
-    phoneHeight: tidy(doc.phoneHeight - room),
   };
 }
 
@@ -276,10 +208,8 @@ function keeping(doc: HomeDoc, { featured, archive }: Aside): HomeDoc {
 }
 const asideOf = (doc: HomeDoc): Aside => doc.aside ?? { featured: [], archive: [] };
 
-/** `card` where `place` stands on the desktop's canvas: its frame, and the travel that goes with it. */
-function at(card: CardDoc, place: CardDoc): CardDoc {
-  return withKey({ ...card, frame: place.frame }, 'motion', place.motion);
-}
+/** `card` where `place` stands on the desktop's canvas. */
+const at = (card: CardDoc, place: CardDoc): CardDoc => ({ ...card, frame: place.frame });
 
 /**
  * The gallery without a card, which is put aside. The places are the design, and stay: the
@@ -339,15 +269,11 @@ function cardBack(doc: HomeDoc, card: CardDoc): HomeDoc {
     });
   let back: CardDoc = { ...at(card, desk), phoneFrame: phone.phoneFrame };
   if (deskBoxes(doc).some((box) => overlaps(box, back.frame))) {
-    const [x, y, w, h] = freePlace(doc);
-    back = { ...back, frame: [x, y, w, h] };
+    back = { ...back, frame: freePlace(doc) };
   }
   if (onPhones(back) && phoneBoxes(doc).some((box) => overlaps(box, back.phoneFrame))) {
     const [x, , w, h] = back.phoneFrame;
-    back = {
-      ...back,
-      phoneFrame: [x, Math.round(lowest(phoneBoxes(doc)) + PHONE_CARD.apart), w, h],
-    };
+    back = { ...back, phoneFrame: [x, Math.round(lowest(phoneBoxes(doc)) + PHONE_APART), w, h] };
   }
   return keeping(withCards(doc, [...doc.featured, back]), { ...aside, featured: rest });
 }
@@ -418,7 +344,7 @@ export function stand(
     const kept = asideOf(next).featured.filter(its);
     if (kept.length === 0) {
       if (!face) throw missing();
-      next = addCard(next, { project: slug, title, ...face }, freePlace(next)).doc;
+      next = addCard(next, { project: slug, title, ...face }).doc;
     }
     for (const card of kept) {
       // (Each return moves places among those still aside: it is found again by what it is.)
