@@ -53,7 +53,7 @@
     {
       "type": "copy",
       "paragraphs": ["Long-form online series, proving the tough truck is done smarter."],
-      "leading": 1.533,
+      "leading": 1.5,
       "frame": [522, 1155, 484, 92],
       "layer": 8,
       "motion": {

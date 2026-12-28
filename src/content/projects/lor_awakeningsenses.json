@@ -29,10 +29,10 @@
     {
       "type": "copy",
       "paragraphs": [
-        "In the transition of a new L'OR phase, the brand decided to take the step, out of the classic visuals, the brand used to have."
+        "In the transition to a new L'OR phase, the brand decided to step away from its classic black & gold world and move towards a more colourful one."
       ],
-      "leading": 1.533,
-      "frame": [522, 1135, 484, 184],
+      "leading": 1.5,
+      "frame": [522, 1135, 484, 225],
       "layer": 9,
       "motion": {
         "y": -45,
@@ -45,7 +45,7 @@
     {
       "type": "copy",
       "paragraphs": ["A seductive film transporting Maud into a sensorial experience."],
-      "leading": 1.533,
+      "leading": 1.5,
       "frame": [522, 1495, 484, 92],
       "layer": 10,
       "motion": {

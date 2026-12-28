@@ -3,10 +3,6 @@
   "title": "Cleopatra’s Jeans",
   "client": "TG3D",
   "category": "Interact",
-  "credits": [
-    "agency. Wunderman Thompson",
-    "my role. interactive creative direction / art direction / UX/ UI"
-  ],
   "height": 4697,
   "awards": [
     "The FWA of the month",
@@ -38,7 +34,7 @@
       "paragraphs": [
         "The digital experience was designed to be part of the campaign that *promotes sustainability in the fashion industry*. And all the elements created were designed reflect the theme mixing the old and new."
       ],
-      "leading": 1.533,
+      "leading": 1.5,
       "frame": [521.7, 1454.7, 480, 370],
       "layer": 10,
       "phoneOrder": 2,
@@ -162,7 +158,7 @@
       "paragraphs": [
         "To incorporate the 'scanning aesthetic' into our digital mannequin, we've opted to use the photogrammetry method and render the model in the browser, in *real time*."
       ],
-      "leading": 1.533,
+      "leading": 1.5,
       "frame": [523, 2608.48, 482.38, 277],
       "layer": 15,
       "phoneOrder": 7,
@@ -218,5 +214,9 @@
       [0, 3610.5, 320]
     ]
   },
-  "categoryRight": true
+  "categoryRight": true,
+  "credits": [
+    "agency. Wunderman Thompson",
+    "my role. Interactive Creative Direction / Art Direction / UX & UI"
+  ]
 }

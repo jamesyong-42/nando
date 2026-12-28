@@ -50,7 +50,7 @@
       "paragraphs": [
         "To bring the WE Conference theme to life, we built a digital experience designed to spark curiosity."
       ],
-      "leading": 1.533,
+      "leading": 1.5,
       "frame": [522, 1528, 484, 184],
       "layer": 3,
       "motion": {
@@ -78,25 +78,11 @@
     },
     {
       "type": "copy",
-      "paragraphs": ["WE Micro Universe"],
-      "leading": 1.533,
-      "frame": [522, 1799, 484, 46],
-      "layer": 13,
-      "motion": {
-        "y": -50,
-        "speed": 0.2
-      },
-      "phoneOrder": 5,
-      "phoneFrame": [20, 2197, 280, 31],
-      "phoneLayer": 13
-    },
-    {
-      "type": "copy",
       "paragraphs": [
-        "An interactive mobile experience that uncovers the hidden universes surrounding us.\n\nJust point your camera at an object, and let the magic begin."
+        "An interactive mobile experience that *uncovers the hidden universes surrounding us.*\nJust point your camera at an object, and let the magic begin."
       ],
-      "leading": 1.533,
-      "frame": [522, 1920, 484, 276],
+      "leading": 1.5,
+      "frame": [522, 1876, 484, 225],
       "layer": 4,
       "motion": {
         "y": -50,

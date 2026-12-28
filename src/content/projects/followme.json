@@ -32,7 +32,7 @@
       "paragraphs": [
         "*Tiny car, giant plane.*\n\nWhen MINI became the official ‘Follow Me’ car welcoming the massive Airbus A380 to China, for the first time, we turned the runway arrival into a fun interactive activity."
       ],
-      "leading": 1.533,
+      "leading": 1.5,
       "frame": [522, 1810, 484, 368],
       "layer": 4,
       "motion": {
@@ -41,7 +41,7 @@
       },
       "phoneOrder": 2,
       "phoneParagraphs": [
-        "*Tiny car, giant plane.\n*\nWhen MINI became the official ‘Follow Me’ car welcoming the massive Airbus A380 to China, for the first time, we turned the runway arrival into a fun interactive activity."
+        "*Tiny car, giant plane.*\n\nWhen MINI became the official ‘Follow Me’ car welcoming the massive Airbus A380 to China, for the first time, we turned the runway arrival into a fun interactive activity."
       ],
       "phoneFrame": [20, 1192, 280, 372],
       "phoneLayer": 4,
@@ -101,7 +101,7 @@
       "paragraphs": [
         "From interactive banners, MINI’s first oficial website interactive homepage teaser, airport escalator stickers, to live billboards synced straight to the MINI’s rear LED screen, flashing fans’ welcome messages to the A380."
       ],
-      "leading": 1.533,
+      "leading": 1.5,
       "frame": [522, 2828, 484, 368],
       "layer": 12,
       "motion": {
@@ -237,7 +237,7 @@
     }
   ],
   "phoneLayout": {
-    "height": 4038
+    "height": 4046
   },
   "categoryRight": true
 }

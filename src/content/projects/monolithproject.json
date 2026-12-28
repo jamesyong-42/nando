@@ -77,10 +77,10 @@
     {
       "type": "copy",
       "paragraphs": [
-        "Across the stars, a silent monolith awakens.\n\nThe Monolith Project: Where every touch rewrites reality."
+        "Across the stars, a silent monolith awakens.\n\nThe Monolith Project\n*Where every touch rewrites reality.*"
       ],
-      "leading": 1.533,
-      "frame": [522, 1080, 484, 230],
+      "leading": 1.5,
+      "frame": [522, 1080, 484, 225],
       "layer": 9,
       "motion": {
         "y": -45,
