@@ -36,7 +36,7 @@
       "paragraphs": [
         "Airbnb China renovated a house in Jiang Bian Zhai to help preserve the village's ancient living traditions.\n\nWe crafted five interactive stories celebrating life in the village, an ode to gratitude where centuries-old tea rituals take the place of souless Starbucks lattes."
       ],
-      "leading": 1.533,
+      "leading": 1.5,
       "frame": [521.5, 1135, 487, 560],
       "layer": 3,
       "motion": {
@@ -142,7 +142,7 @@
     {
       "type": "copy",
       "paragraphs": ["Typography designed especially for the project."],
-      "leading": 1.533,
+      "leading": 1.5,
       "frame": [15, 2080, 318, 238],
       "layer": 11,
       "motion": {
@@ -170,7 +170,7 @@
       "paragraphs": [
         "All elements of the stories were intentionally hand-painted and later animated in 3D."
       ],
-      "leading": 1.533,
+      "leading": 1.5,
       "frame": [15, 3284, 487, 138],
       "layer": 12,
       "motion": {

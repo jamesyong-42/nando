@@ -177,20 +177,22 @@
       ],
       "frame": [522, 1365, 480, 130],
       "layer": 14,
-      "desktopOnly": true
+      "desktopOnly": true,
+      "leading": 1.5
     },
     {
       "type": "copy",
       "paragraphs": [
         "Long-form series showcasing Ford Everest's best features happening in a fraction of time."
       ],
-      "frame": [522, 1196, 480, 97],
+      "frame": [522, 1176, 480, 97],
       "layer": 15,
       "phoneFrame": [20, 2028, 280, 465],
       "phoneParagraphs": [
         "Long-form series showcasing\nFord Everest's best features happening in a fraction of time.\n\nWe dive into the tech working behind the scenes during an emergency brake, climbing tough terrain, and crossing a river."
       ],
-      "phoneLayer": 4
+      "phoneLayer": 4,
+      "leading": 1.5
     }
   ],
   "draggableCategory": true,

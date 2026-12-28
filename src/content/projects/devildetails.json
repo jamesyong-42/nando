@@ -41,7 +41,7 @@
     {
       "type": "copy",
       "paragraphs": ["As amazing as things can sound,\nNobody looks good with bad breath."],
-      "leading": 1.533,
+      "leading": 1.5,
       "frame": [522, 1835.9, 487, 238],
       "layer": 3,
       "motion": {
