@@ -77,7 +77,7 @@
       "title": "F06 Seldom Seen",
       "src": "/media/projects/bmwf06/videos/previews/portfolio-preview.mp4",
       "poster": "/media/projects/bmwf06/posters/portfolio-preview.webp",
-      "frame": [697.5, 3407, 300, 514],
+      "frame": [697.5, 3731, 300, 514],
       "radius": 5,
       "phoneFrame": [20, 5553, 280, 480],
       "hoverTitle": true
@@ -188,15 +188,6 @@
       "poster": "/media/projects/loveyourballs/images/snowball-closeup.webp",
       "frame": [26.5, 4391, 300, 514],
       "phoneFrame": [20, 12043, 280, 480],
-      "radius": 5,
-      "hoverTitle": true
-    },
-    {
-      "project": "wonderful-mixes",
-      "title": "Wonderful Mixes",
-      "poster": "/media/projects/wonderful-mixes/posters/film-jacobs-wonderful-mixes.webp",
-      "frame": [697.5, 4010, 300, 514],
-      "phoneFrame": [20, 12633, 280, 480],
       "radius": 5,
       "hoverTitle": true
     }
