@@ -1,5 +1,5 @@
 {
-  "statement": "I don't trust commentators who never had their hands dirty on craft. ",
+  "statement": "~~~~~\n~~~~~",
   "featured": [
     {
       "project": "peguinandwhale",
@@ -188,7 +188,8 @@
       "poster": "/media/projects/loveyourballs/images/snowball-closeup.webp",
       "frame": [26.5, 4391, 300, 514],
       "phoneFrame": [20, 12043, 280, 480],
-      "radius": 5
+      "radius": 5,
+      "hoverTitle": true
     },
     {
       "project": "wonderful-mixes",
