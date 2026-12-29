@@ -4,7 +4,7 @@
   "client": "Tencent x United Nations",
   "category": "Interact",
   "credits": ["agency. StinkStudios", "role. creative direction / art direction"],
-  "height": 2458,
+  "height": 2573,
   "awards": [
     "Clio Awards - Bronze",
     "Ad Stars - 2x Crystal",
@@ -50,17 +50,17 @@
       "type": "copy",
       "paragraphs": [
         "The Penguin & The Whale is a short film about global warming, one of the topics on the agenda of the United Nations 2020 Youth Day.",
-        "This animation leaves the audience the questions regarding the future we are shaping to our planet and the less fortunate ones"
+        "This animation leaves the audience with questions about the future we are shaping for our planet and the less fortunate."
       ],
       "leading": 1.5,
-      "frame": [522, 1127, 480, 506],
+      "frame": [522, 1127, 480, 428],
       "layer": 9,
       "phoneOrder": 2,
       "phoneParagraphs": [
-        "The Penguin & The Whale is a short film about global warming, one of the topics on the United Nations 2020 Youth Day's agenda; more than that *it's a story of friendship and hope.*",
-        "This animation leaves the audience the questions regarding the future we are shaping to our planet and the less fortunate ones"
+        "The Penguin & The Whale is a short film about global warming, one of the topics on the agenda of the United Nations 2020 Youth Day.",
+        "This animation leaves the audience with questions about the future we are shaping for our planet and the less fortunate."
       ],
-      "phoneFrame": [20, 1355, 280, 621],
+      "phoneFrame": [20, 1511, 280, 621],
       "phoneLayer": 51
     },
     {
@@ -72,15 +72,33 @@
       "layer": 12,
       "phoneOrder": 3,
       "phoneCrop": [21.51, 0, 31.25, 100],
-      "phoneFrame": [0, 2077, 320, 576],
+      "phoneFrame": [0, 2127, 320, 576],
       "phoneLayer": 52,
       "parallax": true
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/peguinandwhale/images/doodle-06.svg",
+      "alt": "",
+      "frame": [181, 1227, 255, 203],
+      "layer": 57,
+      "parallax": true,
+      "phoneFrame": [1, 1303.5, 159, 126]
+    },
+    {
+      "type": "copy",
+      "paragraphs": ["'A story of friendship\nand hope.'"],
+      "frame": [272, 2423, 480, 40],
+      "layer": 58,
+      "phoneFrame": [16, 1309.5, 288, 24],
+      "pullquote": true,
+      "size": 80
     }
   ],
   "draggableCategory": true,
   "categoryRight": true,
   "phoneLayout": {
-    "height": 2653,
+    "height": 2859,
     "rules": [
       [0, 1580, 300],
       [0, 1615, 300],
