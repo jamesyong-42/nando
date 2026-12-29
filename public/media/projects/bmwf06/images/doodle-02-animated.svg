@@ -1,0 +1,65 @@
+<svg width="273" height="227" viewBox="0 0 273 227" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Exact original path -->
+    <path id="doodle-path" pathLength="100" d="M272.75 0.250061C222.421 26.0848 131.737 79.5002 82.3436 106.769C32.9506 134.038 34.7934 134.357 36.6489 134.435C40.3149 134.588 44.4213 134.073 46.7547 133.868C46.9059 133.855 44.738 133.605 43.0204 134.24C32.32 138.198 30.6124 160.757 30.4345 176.817C30.3759 182.111 33.2348 185.722 35.883 189.153C43.0673 198.461 90.2343 196.447 121.127 192.36C141.124 189.715 165.839 162.242 174.378 149.706C177.513 145.103 177.056 139.671 176.25 135.499C175.83 133.324 173.294 131.708 170.734 130.609C157.665 125.001 141.219 130.381 115.55 140.418C94.0953 148.807 56.4818 166.233 37.7954 174.349C19.1091 182.465 20.7336 181.343 22.3346 180.198C25.4834 177.946 28.8368 175.713 31.7821 175.132C38.9427 173.718 41.5134 195.85 51.823 206.539C60.2948 215.321 75.6522 214.942 85.42 213.479C90.4206 212.73 106.123 198.786 129.408 179.254C144.708 166.42 151.006 156.767 154.632 150.194C158.151 143.814 158.062 138.012 156.645 134.575C154.92 130.393 121.759 129.094 75.8683 127.517C49.5215 126.612 38.9286 132.787 26.1048 143.121C15.6253 151.565 9.72865 165.194 2.64226 184.19C-0.0580153 191.428 -0.0726208 199.222 0.666871 206.936C1.67137 217.415 30.049 222.421 48.6727 226.069C51.6882 226.659 53.7763 226.385 55.3462 225.55C65.9635 219.906 73.7805 202.975 83.839 194.945C109.719 174.284 127.422 161.801 132.879 156.972C135.574 154.587 135.116 149.827 133.768 144.649C129.407 127.89 108.611 116.762 95.6606 111.235C92.3294 109.813 87.2253 110.634 83.3946 111.167C59.9486 127.926 27.4504 162.975 24.5125 173.208C24.2997 175.637 24.2997 178.358 25.9359 184.121" />
+
+    <mask id="fade-mask" maskUnits="userSpaceOnUse" x="-10" y="-10" width="295" height="250">
+      <use href="#doodle-path" class="mask-layer m4" stroke="#262626" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <use href="#doodle-path" class="mask-layer m3" stroke="#595959" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <use href="#doodle-path" class="mask-layer m2" stroke="#999999" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <use href="#doodle-path" class="mask-layer m1" stroke="#ffffff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </mask>
+  </defs>
+
+  <style>
+    .mask-layer {
+      stroke-dasharray: 102;
+      stroke-dashoffset: 102;
+      opacity: 0;
+    }
+
+    .m1 { animation: doodle-m1 9s linear infinite; }
+    .m2 { animation: doodle-m2 9s linear infinite; }
+    .m3 { animation: doodle-m3 9s linear infinite; }
+    .m4 { animation: doodle-m4 9s linear infinite; }
+
+    /* Draws 0->32%, holds 32->60%, fades out Start->End 60->86% */
+    @keyframes doodle-m1 {
+      0%, 0.2%    { stroke-dashoffset: 102;  opacity: 0; }
+      0.3%        { stroke-dashoffset: 102;  opacity: 1; animation-timing-function: cubic-bezier(0.35, 0, 0.2, 1); }
+      32%, 60%    { stroke-dashoffset: 0;    opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+      86%         { stroke-dashoffset: -102; opacity: 1; }
+      86.1%, 100% { stroke-dashoffset: -102; opacity: 0; }
+    }
+
+    /* Trails 2% behind m1 */
+    @keyframes doodle-m2 {
+      0%, 0.2%    { stroke-dashoffset: 102;  opacity: 0; }
+      0.3%        { stroke-dashoffset: 102;  opacity: 1; animation-timing-function: cubic-bezier(0.35, 0, 0.2, 1); }
+      32%, 62%    { stroke-dashoffset: 0;    opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+      88%         { stroke-dashoffset: -102; opacity: 1; }
+      88.1%, 100% { stroke-dashoffset: -102; opacity: 0; }
+    }
+
+    /* Trails 4% behind m1 */
+    @keyframes doodle-m3 {
+      0%, 0.2%    { stroke-dashoffset: 102;  opacity: 0; }
+      0.3%        { stroke-dashoffset: 102;  opacity: 1; animation-timing-function: cubic-bezier(0.35, 0, 0.2, 1); }
+      32%, 64%    { stroke-dashoffset: 0;    opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+      90%         { stroke-dashoffset: -102; opacity: 1; }
+      90.1%, 100% { stroke-dashoffset: -102; opacity: 0; }
+    }
+
+    /* Trails 6% behind m1 */
+    @keyframes doodle-m4 {
+      0%, 0.2%    { stroke-dashoffset: 102;  opacity: 0; }
+      0.3%        { stroke-dashoffset: 102;  opacity: 1; animation-timing-function: cubic-bezier(0.35, 0, 0.2, 1); }
+      32%, 66%    { stroke-dashoffset: 0;    opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+      92%         { stroke-dashoffset: -102; opacity: 1; }
+      92.1%, 100% { stroke-dashoffset: -102; opacity: 0; }
+    }
+  </style>
+
+  <!-- Visible doodle stroke -->
+  <use href="#doodle-path" mask="url(#fade-mask)" stroke="#001EFF" stroke-width="0.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

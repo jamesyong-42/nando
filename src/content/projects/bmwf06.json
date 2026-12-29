@@ -15,7 +15,7 @@
       "muted": true,
       "poster": "/media/projects/bmwf06/posters/seldom-seen-teaser.webp",
       "frame": [-2, 422, 1028, 418],
-      "layer": 9,
+      "layer": 3,
       "phoneOrder": 1,
       "phoneFrame": [0, 624, 320, 250],
       "phoneLayer": 9
@@ -27,7 +27,7 @@
       ],
       "leading": 1.5,
       "frame": [522, 969, 487, 324],
-      "layer": 8,
+      "layer": 2,
       "phoneOrder": 2,
       "phoneFrame": [20, 974, 280, 403],
       "phoneLayer": 8
@@ -38,7 +38,7 @@
       "alt": "An eclipse illuminates a mountain landscape in the Seldom Seen experience.",
       "crop": [0, 5.858, 100, 88.285],
       "frame": [22, 1620, 477, 262],
-      "layer": 11,
+      "layer": 5,
       "motion": {
         "y": -145,
         "speed": 0.2
@@ -59,7 +59,7 @@
       "alt": "An unlit BMW silhouette beneath a ring of light in the night sky.",
       "crop": [0, 6.276, 100, 87.531],
       "frame": [521, 1620, 481, 262],
-      "layer": 15,
+      "layer": 9,
       "motion": {
         "y": -179,
         "speed": 0.2
@@ -80,7 +80,7 @@
       "alt": "The night-sky chapter of the interactive BMW launch.",
       "crop": [0, 6.276, 100, 87.531],
       "frame": [21, 1912, 481, 262],
-      "layer": 12,
+      "layer": 6,
       "motion": {
         "y": -145,
         "speed": 0.2,
@@ -102,7 +102,7 @@
       "alt": "The BMW’s profile under the northern lights.",
       "crop": [0, 6.695, 99.896, 86.527],
       "frame": [522, 1912, 484, 261],
-      "layer": 14,
+      "layer": 8,
       "motion": {
         "y": -179,
         "speed": 0.2,
@@ -124,7 +124,7 @@
       "alt": "A black-on-black silhouette of the car and a loading indicator.",
       "crop": [0, 6.287, 100, 87.425],
       "frame": [521, 2198, 481, 262],
-      "layer": 13,
+      "layer": 7,
       "motion": {
         "y": -179,
         "speed": 0.2,
@@ -146,7 +146,7 @@
       "alt": "The BMW’s two-tone dashboard and passenger door inside the interactive experience.",
       "crop": [0, 6.527, 100, 86.946],
       "frame": [21, 2199, 482, 261],
-      "layer": 10,
+      "layer": 4,
       "motion": {
         "y": -145,
         "speed": 0.2,
@@ -167,7 +167,7 @@
       "src": "/media/projects/bmwf06/images/campaign-art.svg",
       "alt": "BMW F06 campaign artwork.",
       "frame": [153, 2376, 719, 600],
-      "layer": 16,
+      "layer": 10,
       "phoneOrder": 9,
       "phoneCrop": [3.803, 0, 92.394, 100],
       "phoneFrame": [-104.5, 2894, 528, 477],
@@ -185,7 +185,7 @@
       ],
       "leading": 1.5,
       "frame": [522, 3139, 487, 276],
-      "layer": 20,
+      "layer": 12,
       "phoneOrder": 10,
       "phoneFrame": [20, 3408, 280, 310],
       "phoneLayer": 20
@@ -197,14 +197,23 @@
       "label": "BMW F06 — move through the image sequence",
       "frames": 300,
       "frame": [-2, 3540, 1028, 423],
-      "layer": 17,
+      "layer": 11,
       "phoneOrder": 11,
       "phoneFrame": [0, 3776, 320, 278],
       "phoneLayer": 17
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/bmwf06/images/doodle-02-animated.svg",
+      "alt": "",
+      "frame": [841, 829.5, 256, 213],
+      "layer": 1,
+      "phoneFrame": [150, 858, 288, 239],
+      "tilt": false
     }
   ],
   "phoneLayout": {
-    "height": 4094,
+    "height": 4357,
     "rules": [
       [0, 1659.5, 300],
       [0, 1792.5, 300],
