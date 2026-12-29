@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FontData } from './font';
-import { buildQuads, shownCharacter } from './layout';
+import { buildQuads, ownBox, shownCharacter } from './layout';
 
 /** A 100 × 50 px atlas with A (code 65) in its left half and B in its right half. */
 const font: FontData = {
@@ -29,6 +29,27 @@ describe('shownCharacter', () => {
   it('gives up where one character becomes two', () => {
     expect(shownCharacter('ß', 'uppercase')).toBeUndefined();
     expect(shownCharacter('ß', 'none')).toBe('ß');
+  });
+});
+
+describe('ownBox', () => {
+  const box = (left: number, top: number, width: number) => ({ left, top, width });
+
+  it('is the one box a browser reports for a character', () => {
+    expect(ownBox([box(12, 40, 30)])).toEqual(box(12, 40, 30));
+    expect(ownBox<ReturnType<typeof box>>([])).toBeUndefined();
+  });
+
+  it('passes over the empty box Safari puts at the end of the line above', () => {
+    // The second line's first letter, as Safari 26 reports it on a phone's opening page.
+    expect(ownBox([box(319, -78, 0), box(0, 106, 143)])).toEqual(box(0, 106, 143));
+    // And should a browser put an empty one behind the letter instead.
+    expect(ownBox([box(0, 106, 143), box(143, 106, 0)])).toEqual(box(0, 106, 143));
+  });
+
+  it('keeps the place of what has no width: the last of its boxes', () => {
+    expect(ownBox([box(355, 615, 0)])).toEqual(box(355, 615, 0));
+    expect(ownBox([box(335, 689, 0), box(336, 689, 0)])).toEqual(box(336, 689, 0));
   });
 });
 

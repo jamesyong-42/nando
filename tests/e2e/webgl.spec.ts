@@ -1289,18 +1289,17 @@ test.describe('the wash between pages', () => {
       );
     };
 
-    test('the page’s own cover and the canvas’s are one picture, with the words before the heading', async ({
-      page,
-      errors,
-    }) => {
-      test.slow(); // each of its frames is waited for
+    /**
+     * A page opened covered and still, and its two covers compared: the one its styles
+     * paint before the scene has started, and the canvas's first frame.
+     */
+    const bothCovers = async (page: Page) => {
       await opensCoveredAndStill(page);
       await page.goto('/visitcalifornia/');
       await expect(host(page)).toHaveAttribute('data-webgl-active', '', { timeout: 45_000 });
       await expect(root(page)).not.toHaveAttribute('data-wash');
 
       const canvas = await page.screenshot();
-      // The page's cover, as its styles paint it before the scene has started.
       const cover = await page.addStyleTag({
         content: `${wash} { visibility: hidden !important }
           .wash { background: var(--splash) !important }
@@ -1308,7 +1307,15 @@ test.describe('the wash between pages', () => {
       });
       const css = await page.screenshot();
       await cover.evaluate((element) => element.parentNode?.removeChild(element));
-      const covers = await compare(page, css, canvas);
+      return compare(page, css, canvas);
+    };
+
+    test('the page’s own cover and the canvas’s are one picture, with the words before the heading', async ({
+      page,
+      errors,
+    }) => {
+      test.slow(); // each of its frames is waited for
+      const covers = await bothCovers(page);
       expect(covers.ink).toBeGreaterThan(200);
       expect(covers.otherInk).toBeGreaterThan(200);
       // Only the letters' smoothed edges differ: by a shade, where the browser paints text
@@ -1329,6 +1336,32 @@ test.describe('the wash between pages', () => {
       const home = await page.screenshot();
       // (The heading's first letter is there, where they crossed it: in its own colour.)
       expect((await compare(page, home, home)).ink).toBe(0);
+      expect(errors).toEqual([]);
+    });
+
+    test('the two covers are one picture where a browser reports an empty box before a letter’s own', async ({
+      page,
+      errors,
+    }) => {
+      test.slow(); // as above
+      // Safari 26 reports two boxes for the first character of a line that was broken
+      // inside a word: an empty one at the end of the line above, then the character's.
+      // Here every character has such a box before its own, well away from it.
+      await page.addInitScript(() => {
+        const reported = Reflect.get(Range.prototype, 'getClientRects') as unknown;
+        Object.assign(Range.prototype, {
+          getClientRects(this: Range) {
+            const own = [...Reflect.apply(reported as () => DOMRectList, this, [])];
+            const [first] = own;
+            if (!first) return own;
+            return [new DOMRect(first.right + 120, first.top - 90, 0, first.height), ...own];
+          },
+        });
+      });
+      const covers = await bothCovers(page);
+      // A heading drawn on the empty boxes would be the other colour in thousands of places.
+      expect(covers.apart).toBeLessThan(100);
+      expect(covers.otherInk).toBeGreaterThan(200);
       expect(errors).toEqual([]);
     });
 

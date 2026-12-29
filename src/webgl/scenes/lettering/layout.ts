@@ -69,6 +69,25 @@ export function shownCharacter(character: string, transform: string): string | u
 }
 
 /**
+ * The box a character stands in, of those a `Range` around it reports: the first that
+ * has a width, or the last where none has (a space at a line's end). Undefined where
+ * there is none.
+ *
+ * Chromium reports one. Safari 26 reports two for the first character of a line that
+ * was broken inside a word, or by a line break of the text's own: an empty box at the
+ * end of the line above, then the character's. Drawn on the first of them, every such
+ * line's first letter hangs on the end of the line before it.
+ */
+export function ownBox<Box extends { width: number }>(boxes: Iterable<Box>): Box | undefined {
+  let last: Box | undefined;
+  for (const box of boxes) {
+    if (box.width > 0) return box;
+    last = box;
+  }
+  return last;
+}
+
+/**
  * Boxes for the characters at `placements`. Spaces draw nothing. Undefined if the font
  * lacks one of the others: then the lettering has to stay HTML.
  */

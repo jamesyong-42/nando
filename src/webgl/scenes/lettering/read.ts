@@ -9,7 +9,7 @@
  * move as well.
  */
 import { snapToPixels } from '../../pixels';
-import { shownCharacter, type Placement } from './layout';
+import { ownBox, shownCharacter, type Placement } from './layout';
 
 /** Where a character is in the page's text: what a selection is compared with. */
 export interface Source {
@@ -156,7 +156,7 @@ export function readPlacements(
       range.setEnd(node, end);
       start = end;
       // A space that a line break swallowed, or text that is not shown, has no box.
-      const box = range.getClientRects()[0];
+      const box = ownBox(range.getClientRects());
       if (!box) continue;
       const shown = shownCharacter(character, style.textTransform);
       const code = shown?.codePointAt(0);
