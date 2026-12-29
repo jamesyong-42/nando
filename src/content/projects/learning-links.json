@@ -63,13 +63,23 @@
       "phoneFrame": [20, 957, 280, 279],
       "phoneLayer": 5,
       "leading": 1.5
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/learning-links/images/doodle-05.svg",
+      "alt": "",
+      "frame": [206, 817, 235, 172],
+      "layer": 6,
+      "phoneFrame": [-9, 1248, 169, 124],
+      "tilt": false,
+      "rise": false
     }
   ],
   "category": "Interactive",
   "credits": ["agency. MilkDigital", "role. Creative Direction, Illustrator & Animator"],
   "client": "Learning Links",
   "phoneLayout": {
-    "height": 2070
+    "height": 2187
   },
   "categoryRight": true
 }

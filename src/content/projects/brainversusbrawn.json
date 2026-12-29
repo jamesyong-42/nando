@@ -11,7 +11,7 @@
       "src": "/media/projects/brainversusbrawn/images/desktop-interface.webp",
       "alt": "The desktop version of the white and green Castrol campaign site.",
       "frame": [183, 603, 488, 592],
-      "layer": 4,
+      "layer": 3,
       "phoneFrame": [0, 609, 300, 363],
       "phoneLayer": 5,
       "phoneMotion": {
@@ -26,7 +26,7 @@
       "src": "/media/projects/brainversusbrawn/images/responsive-pages.webp",
       "alt": "Several pages of the responsive Castrol site in a vertical layout.",
       "frame": [522, 660, 357, 686],
-      "layer": 3,
+      "layer": 2,
       "motion": {
         "y": -120,
         "speed": 0.2
@@ -47,7 +47,7 @@
       ],
       "leading": 1.5,
       "frame": [522, 1430, 487, 276],
-      "layer": 2,
+      "layer": 1,
       "motion": {
         "y": 60,
         "speed": 0.2
@@ -61,14 +61,13 @@
       "paragraphs": ["Brain vs. Brawn\nWho", "clings best?"],
       "size": 80,
       "leading": 1,
-      "pullquote": true,
       "frame": [15, 1380, 487, 400],
       "layer": 6,
       "motion": {
         "y": 60,
         "speed": 0.2
       },
-      "desktopOnly": true
+      "pullquote": true
     },
     {
       "type": "clip",
@@ -79,7 +78,7 @@
       "muted": true,
       "poster": "/media/projects/brainversusbrawn/posters/castrol-loop.webp",
       "frame": [-5, 1967, 1035, 243],
-      "layer": 5,
+      "layer": 4,
       "phoneFrame": [0, 2275, 320, 215],
       "phoneLayer": 6,
       "phoneOrder": 4
@@ -89,21 +88,13 @@
       "src": "/media/projects/brainversusbrawn/images/doodle-02.svg",
       "alt": "",
       "frame": [50.5, 1452, 208, 173],
-      "layer": 7,
+      "layer": 5,
       "parallax": true,
       "phoneFrame": [-16, 1620, 214, 178]
-    },
-    {
-      "type": "copy",
-      "paragraphs": ["Brain vs. Brawn\nWho clings best?"],
-      "frame": [272, 2250, 480, 40],
-      "layer": 1,
-      "phoneFrame": [20, 1641, 178, 124],
-      "pullquote": true
     }
   ],
   "phoneLayout": {
-    "height": 2691
+    "height": 2626
   },
   "categoryRight": true
 }

@@ -50,8 +50,7 @@
       "motion": {
         "y": 60,
         "speed": 0.2
-      },
-      "desktopOnly": true
+      }
     },
     {
       "type": "image",
