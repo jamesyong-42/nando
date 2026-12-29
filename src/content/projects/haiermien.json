@@ -39,7 +39,7 @@
       "phoneFrame": [20, 1012, 280, 744],
       "phoneLayer": 3,
       "phoneParagraphs": [
-        "Developed for our winning Haiermian pitch around the idea \"Kids happy, Moms don't worry!\", this work included an unbriefed mascot redesign.\n\n\nSpotting an opportunity during the pitch, I proposed redesigning the brand’s existing mascots, by simplifying them into a cleaner, softer style that instantly communicates comfort and care."
+        "Developed for our winning Haiermian pitch around the idea *\"Kids happy, Moms don't worry!\"*, this work included an unbriefed mascot redesign.\n\n\nSpotting an opportunity during the pitch, I proposed redesigning the brand’s existing mascots, by simplifying them into a cleaner, softer style that instantly communicates comfort and care."
       ]
     },
     {
@@ -124,10 +124,10 @@
       "crop": [12.174, 7.715, 87.826, 87.793],
       "frame": [-7, 3016.3, 1039, 692],
       "layer": 1,
-      "phoneFrame": [0, 2122, 320, 290],
+      "phoneFrame": [0, 2122, 320, 317],
       "phoneLayer": 1,
       "phoneOrder": 4,
-      "phoneCrop": [16, 0, 73.56, 100]
+      "phoneCrop": [19.131, -0.001, 67.298, 100.001]
     },
     {
       "type": "image",
