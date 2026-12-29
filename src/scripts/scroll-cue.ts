@@ -1,5 +1,5 @@
 import { Jelly, wake } from './jelly';
-import { media, REDUCED_MOTION } from './lib/preferences';
+import { calm } from './lib/preferences';
 import { CUE, CUE_PASS, cueDeclined, cuePass, cueTurn, roomBelow } from './lib/scroll-cue';
 
 /** Where `?cue=off` is kept for the pages that follow in this tab. */
@@ -36,7 +36,7 @@ export function setupScrollCue() {
   // letters answer as a link's do.
   const word = cue.querySelector<HTMLElement>('.scroll-cue-word') ?? cue;
   const jelly = new Jelly(word);
-  const still = media(REDUCED_MOTION);
+  const still = calm();
   let passes = 0;
   let passed = Infinity;
   jelly.lead = (seconds) => {
@@ -49,7 +49,7 @@ export function setupScrollCue() {
     };
   };
   const pass = () => {
-    if (still.matches || !cue.hasAttribute('data-show')) return;
+    if (still || !cue.hasAttribute('data-show')) return;
     passed = 0;
     wake(jelly);
   };

@@ -1,5 +1,5 @@
 import { DURATION, LINE_GAP } from '../webgl/scenes/text/arrival';
-import { media, PHONE, REDUCED_MOTION } from './lib/preferences';
+import { calm, media, PHONE } from './lib/preferences';
 import { RISE, riseAt } from './lib/rise';
 
 /** Where `?rise=off` is kept for the pages that follow in this tab. */
@@ -33,8 +33,7 @@ function returning(): boolean {
  */
 export function setupRise() {
   const phone = media(PHONE);
-  const calm = media(REDUCED_MOTION);
-  if (calm.matches || declined()) return;
+  if (calm() || declined()) return;
   const canvas = phone.matches ? 'phone' : 'desktop';
   const stage = document.querySelector<HTMLElement>('.case-composition');
   const panels = document.querySelectorAll<HTMLElement>(`.panel[data-rise~="${canvas}"]`);
@@ -88,11 +87,4 @@ export function setupRise() {
     const content = panel.querySelector('.panel-content');
     if (content) observer.observe(content);
   }
-
-  calm.addEventListener('change', () => {
-    observer.disconnect();
-    cancelAnimationFrame(raf);
-    rising.clear();
-    for (const panel of panels) put(panel, 0);
-  });
 }

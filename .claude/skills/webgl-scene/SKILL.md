@@ -32,7 +32,7 @@ A scene enhances HTML that already works. That HTML is never removed: it shows w
      - call `serveStandInImages(page)` first if the scene draws page images, so the test passes without the real media;
      - the state reaches `running`;
      - at rest, a screenshot equals the `?webgl=off` page byte for byte;
-     - `?webgl=off` and reduced motion keep the HTML;
+     - `?webgl=off` and a page that holds still (`test.use({ calm: true })`) keep the HTML;
      - no console errors.
    - Unit tests for the pure parts.
 6. Run `pnpm build && pnpm check:bundle && pnpm test:e2e`.

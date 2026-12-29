@@ -473,20 +473,19 @@
       height: 1.75rem;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .player-pulse[data-pulse] {
-      animation: none;
-    }
-    [data-sound][data-playing] .player-sound .player-bars i {
-      animation: none;
-    }
-    .player-played,
-    .player-knob,
-    .player-word,
-    .play-glyph,
-    .play-glyph i {
-      transition: none;
-    }
+  /* On a page that holds still (`data-calm`, see utilities.css). */
+  :where([data-calm]) .player-pulse[data-pulse] {
+    animation: none;
+  }
+  :where([data-calm]) [data-sound][data-playing] .player-sound .player-bars i {
+    animation: none;
+  }
+  :where([data-calm]) .player-played,
+  :where([data-calm]) .player-knob,
+  :where([data-calm]) .player-word,
+  :where([data-calm]) .play-glyph,
+  :where([data-calm]) .play-glyph i {
+    transition: none;
   }
   @media (forced-colors: active) {
     .player-time {

@@ -197,7 +197,8 @@
     color: #eaff00;
   }
   .instagram-viewer footer a::after {
-    content: ' ↗';
+    /* Said to be text (U+FE0E): by itself a phone draws this arrow as an emoji. */
+    content: ' ↗\FE0E';
   }
   .instagram-viewer :is(button, a):is(:hover, :focus-visible) {
     text-decoration: underline;
@@ -308,17 +309,18 @@
       width: min(72vw, max(11rem, 100svh - 2 * (max(72px, 18vw) + 22vw + 1.7rem)));
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .wechat:hover .wechat-label,
-    .instagram-frame p {
-      animation: none;
-    }
-    .wechat-code,
-    .instagram-viewer,
-    body:has(> .contact-page) :is(.site-nav, .sound-indicator, .scroll-cue, .page-footer),
-    .contact-page :is(.bio, .social-links > *) {
-      transition: none;
-    }
+  /* On a page that holds still (`data-calm`, see utilities.css). */
+  :where([data-calm]) .wechat:hover .wechat-label,
+  :where([data-calm]) .instagram-frame p {
+    animation: none;
+  }
+  :where([data-calm]) .wechat-code,
+  :where([data-calm]) .instagram-viewer,
+  :where([data-calm])
+    body:has(> .contact-page)
+    :is(.site-nav, .sound-indicator, .scroll-cue, .page-footer),
+  :where([data-calm]) .contact-page :is(.bio, .social-links > *) {
+    transition: none;
   }
   @media print {
     .wechat-code,

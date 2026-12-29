@@ -1,7 +1,7 @@
 import type { Motion } from '../lib/schema';
 import { INNER_PROPERTIES, innerAt, innerShift, innerStyle, lateBy } from './lib/inner-parallax';
 import { motionProgress, motionStyle, parseMotion } from './lib/scroll-motion';
-import { media } from './lib/preferences';
+import { calm, media } from './lib/preferences';
 import { tuned } from './tuning';
 
 /** Under this the page counts as at rest again, in px (see `lateBy`). */
@@ -14,16 +14,16 @@ interface Entry {
 }
 
 /**
- * Scroll-linked motion for elements in a composition, stopped by a reduced-motion
- * preference:
+ * Scroll-linked motion for elements in a composition, none of it on a page that holds
+ * still (`calm()`):
  * - `data-motion`: Readymag's parallax, which moves the whole element (desktop only).
  * - `data-inner-parallax`: the media drifts inside its frame (see lib/inner-parallax).
  * Elements are measured only while they are near the viewport, all in one pass per
  * frame, so the two kinds of motion stay in step.
  */
 export function setupScrollMotion() {
-  const outerAllowed = media('(min-width: 701px) and (prefers-reduced-motion: no-preference)');
-  const innerAllowed = media('(prefers-reduced-motion: no-preference)');
+  const wide = media('(min-width: 701px)');
+  const moves = !calm();
   const entries = new Map<HTMLElement, Entry>();
   const nearby = new Set<HTMLElement>();
   let scheduled = 0;
@@ -34,8 +34,7 @@ export function setupScrollMotion() {
 
   function draw(time: number) {
     scheduled = 0;
-    const outer = outerAllowed.matches;
-    const inner = innerAllowed.matches;
+    const outer = moves && wide.matches;
     // As strong as the page says (the editor's sliders change it while it runs).
     const drift = innerAt(tuned('drift'));
     late = lateBy(late, window.scrollY - scrolled, drawn ? time - drawn : 0);
@@ -59,7 +58,7 @@ export function setupScrollMotion() {
         Object.assign(style, motionStyle(entry.motion, scale, progress, devicePixelRatio));
         moveY = (entry.motion.y ?? 0) * scale * progress;
       }
-      if (entry.inner && inner) {
+      if (entry.inner && moves) {
         // Where the card is drawn, including the outer motion computed above.
         Object.assign(
           style,
@@ -69,7 +68,7 @@ export function setupScrollMotion() {
           ),
         );
       }
-      return [{ element, style, clear: entry.inner && !inner }];
+      return [{ element, style, clear: entry.inner && !moves }];
     });
     for (const { element, style, clear } of updates) {
       for (const [property, value] of Object.entries(style))
@@ -77,7 +76,7 @@ export function setupScrollMotion() {
       if (clear) for (const property of INNER_PROPERTIES) element.style.removeProperty(property);
     }
     // After a fast scroll the media is let go over a few frames more.
-    if (inner && late > STILL) schedule();
+    if (moves && late > STILL) schedule();
     else late = 0;
   }
 
@@ -111,11 +110,10 @@ export function setupScrollMotion() {
   window.addEventListener(
     'scroll',
     () => {
-      if (outerAllowed.matches || innerAllowed.matches) schedule();
+      if (moves) schedule();
     },
     { passive: true },
   );
   window.addEventListener('resize', schedule);
-  outerAllowed.addEventListener('change', schedule);
-  innerAllowed.addEventListener('change', schedule);
+  wide.addEventListener('change', schedule);
 }

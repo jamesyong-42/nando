@@ -4,7 +4,7 @@ import { decide, type Environment } from './capabilities';
 const capable: Environment = {
   override: undefined,
   forceWebGL: false,
-  reducedMotion: false,
+  calm: false,
   forcedColors: false,
   saveData: false,
   gpu: true,
@@ -16,7 +16,7 @@ describe('decide', () => {
   });
 
   it.each([
-    [{ reducedMotion: true }, 'prefers-reduced-motion'],
+    [{ calm: true }, 'motion off'],
     [{ forcedColors: true }, 'forced-colors'],
     [{ saveData: true }, 'save-data'],
     [{ gpu: false }, 'no WebGPU or WebGL 2'],
@@ -26,7 +26,7 @@ describe('decide', () => {
   });
 
   it('lets ?webgl=on override preferences but not missing hardware', () => {
-    const forced = { ...capable, override: 'on' as const, reducedMotion: true, saveData: true };
+    const forced = { ...capable, override: 'on' as const, calm: true, saveData: true };
     expect(decide(forced)).toEqual({ run: true });
     expect(decide({ ...forced, gpu: false })).toEqual({
       run: false,

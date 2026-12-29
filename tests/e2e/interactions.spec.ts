@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { titleLines } from '../../src/lib/phone-heading';
 import { projectFile, slugsInOrder } from '../routes';
-import { expect, settleAnimations, test } from './fixtures';
+import { expect, holdStill, settleAnimations, test } from './fixtures';
 
 /** The schoolbook heart, clockwise from its cleft: `turn` runs from 0 to 1 round it. */
 function heartOutline(turn: number) {
@@ -231,8 +231,8 @@ test.describe('desktop', () => {
     await expect.poll(shown).toBe(0);
   });
 
-  test('with reduced motion the spread scrolls away as it is', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+  test('on a page that holds still the spread scrolls away as it is', async ({ page }) => {
+    await holdStill(page);
     await page.goto('/');
     const lettering = page.locator('.creative-first');
     const before = await lettering.evaluate((element) => element.getBoundingClientRect().top);
@@ -582,8 +582,8 @@ test.describe('desktop', () => {
     await expect(link).toHaveCSS('text-decoration-line', 'underline');
   });
 
-  test('with reduced motion a link keeps its plain underline', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+  test('on a page that holds still a link keeps its plain underline', async ({ page }) => {
+    await holdStill(page);
     await page.goto('/peguinandwhale/');
     const link = page.locator('.site-nav a', { hasText: 'Contact' });
     await link.hover();
@@ -682,11 +682,11 @@ test('the first card comes in with the first of the scroll, and the spread is as
         [2560, 1100],
         [1024, 768],
       ];
-  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-    await page.emulateMedia({ reducedMotion });
+  // As it moves, then holding still (which the tab keeps, so that comes last).
+  for (const motion of ['on', 'off'] as const) {
     for (const [width = 0, height = 0] of sizes) {
       await page.setViewportSize({ width, height });
-      await page.goto('/?webgl=off');
+      await page.goto(`/?webgl=off&motion=${motion}`);
       const seen = await page.evaluate(() => {
         const box = (selector: string) =>
           document.querySelector(selector)?.getBoundingClientRect() ?? new DOMRect();
@@ -703,12 +703,12 @@ test('the first card comes in with the first of the scroll, and the spread is as
           rules: Math.min(...rules.map((rule) => rule.top)),
         };
       });
-      const where = `${width} by ${height}, ${reducedMotion}`;
+      const where = `${width} by ${height}, motion ${motion}`;
       // Not to be seen before any scroll, nor ever over the words…
       expect(seen.card, where).toBeGreaterThan(Math.max(height, seen.words));
       // …but no further off than it has to be.
       // (A phone's spread has a length of its own, whatever the statement says.)
-      const still = reducedMotion === 'reduce' ? seen.words + width * 0.25 : seen.words;
+      const still = motion === 'off' ? seen.words + width * 0.25 : seen.words;
       const near = isMobile ? seen.spread - width * 0.25 : still;
       expect(seen.card, where).toBeLessThan(Math.max(height, near) + width * 0.08);
       // The spread's rules and the gallery's are not mixed.
@@ -975,8 +975,8 @@ test.describe('phone', () => {
     expect(box?.x).toBeCloseTo(0, 0);
   });
 
-  test.describe('with reduced motion', () => {
-    test.use({ reducedMotion: 'reduce' });
+  test.describe('on a page that holds still', () => {
+    test.use({ calm: true });
 
     test('such a panel stands where its travel ends', async ({ page }) => {
       await page.goto('/visitcalifornia/');
@@ -994,11 +994,12 @@ test.describe('phone', () => {
   });
 });
 
-test.describe('reduced motion', () => {
-  test.use({ reducedMotion: 'reduce' });
+test.describe('a page that holds still', () => {
+  test.use({ calm: true });
 
   test('nothing moves: no cursor, no autoplay, no parallax, no tilt', async ({ page }) => {
     await page.goto('/home/');
+    await expect(page.locator('html')).toHaveAttribute('data-calm', '');
     await page.mouse.move(400, 300);
     await page.mouse.wheel(0, 1500);
     await expect(page.locator('.cursor-trail')).toHaveCount(0);
@@ -1013,6 +1014,39 @@ test.describe('reduced motion', () => {
       [...document.querySelectorAll('video')].some((video) => !video.paused),
     );
     expect(playing).toBe(false);
+  });
+});
+
+// The owner's decision (December 2026): the site does not ask whether the system wants
+// less motion. A phone that has that set shows the site as every other does.
+test.describe('where the system asks for less motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('the site moves as it does everywhere', async ({ page }) => {
+    await page.goto('/home/');
+    await expect(page.locator('html')).not.toHaveAttribute('data-calm');
+    // Its scenes are not turned away…
+    await expect(page.locator('[data-webgl-scene="media-cards"]')).toHaveAttribute(
+      'data-webgl-state',
+      /waiting|loading|running/,
+    );
+    // …its cursor is there to draw, and a card's picture drifts in its frame.
+    await expect(page.locator('.cursor-trail')).toHaveCount(1);
+    const card = page.locator('.composition [data-inner-parallax]').first();
+    await expect
+      .poll(() => card.evaluate((element) => element.style.getPropertyValue('--inner-shift')))
+      .not.toBe('');
+  });
+
+  test('a page holds still where the address asks, for the rest of the visit', async ({ page }) => {
+    await page.goto('/home/?motion=off');
+    await expect(page.locator('html')).toHaveAttribute('data-calm', '');
+    await page.goto('/contact/');
+    await expect(page.locator('html')).toHaveAttribute('data-calm', '');
+    await expect(page.locator('[data-webgl-scene="text"]')).toHaveAttribute(
+      'data-webgl-reason',
+      'motion off',
+    );
   });
 });
 

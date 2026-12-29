@@ -1,7 +1,7 @@
 import { PageHold } from '../webgl/scenes/wash/hold';
 import { advance, GATE, GATE_OPENS } from './lib/gate';
 import { pageLoading, SHARE } from './lib/loading';
-import { media, REDUCED_MOTION } from './lib/preferences';
+import { calm } from './lib/preferences';
 
 /** Whether the page was left at its top: a reload there opens with the gate again. */
 const LEFT_AT_TOP = 'gate-top';
@@ -61,7 +61,7 @@ export function setupGate() {
   // The steps that follow are timed by the frames, as the bar is: a page busy drawing its
   // arrival may keep a timer waiting for seconds.
   const open = () => {
-    const still = media(REDUCED_MOTION).matches;
+    const still = calm();
     // The bar drops to where the spread's first rule lies, and becomes as fine.
     const rule = [...document.querySelectorAll<HTMLElement>('.intro-rules i')]
       .map((line) => line.getBoundingClientRect())

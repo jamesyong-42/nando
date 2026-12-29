@@ -10,13 +10,15 @@ import {
   type Point,
 } from './lib/jelly';
 import { wordsOf } from './lib/letters';
-import { media } from './lib/preferences';
+import { calm, media } from './lib/preferences';
 import { Spring } from './lib/spring';
 import { tuned } from './tuning';
 
-/** Where letters may move: a mouse over them, motion allowed, colours the page's own. */
-const CAN =
-  '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)';
+/**
+ * Where letters may move: a mouse over them, colours the page's own. (And a page that
+ * does not hold still: `calm()`.)
+ */
+const CAN = '(hover: hover) and (pointer: fine) and (forced-colors: none)';
 
 /** How quickly the lens follows the pointer, and comes and goes: the text scene's own. */
 const LENS_FOLLOW = 16;
@@ -411,7 +413,7 @@ export function setupJelly() {
   };
   /** Starts a host's letters, read anew if its text has been set since. */
   const start = (host: HTMLElement, change: (jelly: Jelly) => void) => {
-    if (!can.matches) return;
+    if (calm() || !can.matches) return;
     const jelly = jellyOf(host);
     if (prepare(host)) jelly.reset();
     change(jelly);

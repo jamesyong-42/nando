@@ -105,14 +105,15 @@
   .nav-name .nav-logo-drawn {
     display: none;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .nav-name:is(:hover, :focus-visible) .nav-logo-drawn {
-      display: block;
-    }
-    .nav-name:is(:hover, :focus-visible) .nav-logo:not(.nav-logo-drawn) {
-      opacity: 0;
-      transition: none;
-    }
+  /* (Not on a page that holds still: `data-calm`, see utilities.css.) */
+  :where(:root:not([data-calm])) .nav-name:is(:hover, :focus-visible) .nav-logo-drawn {
+    display: block;
+  }
+  :where(:root:not([data-calm]))
+    .nav-name:is(:hover, :focus-visible)
+    .nav-logo:not(.nav-logo-drawn) {
+    opacity: 0;
+    transition: none;
   }
 
   .page-footer {

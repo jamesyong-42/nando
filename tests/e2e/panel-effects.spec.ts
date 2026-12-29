@@ -142,8 +142,8 @@ test.describe('the travel', () => {
     await expect.poll(() => moved(panel)).toBeLessThan(-0.5);
   });
 
-  test.describe('with reduced motion', () => {
-    test.use({ reducedMotion: 'reduce' });
+  test.describe('on a page that holds still', () => {
+    test.use({ calm: true });
 
     test('the gentle one stands still', async ({ page }) => {
       const slug = pictures ?? '';
@@ -211,8 +211,8 @@ test.describe('the rise', () => {
     expect(await translate(page.locator('.panel[data-rise]').first())).toBe('');
   });
 
-  test.describe('with reduced motion', () => {
-    test.use({ reducedMotion: 'reduce' });
+  test.describe('on a page that holds still', () => {
+    test.use({ calm: true });
 
     test('nothing rises', async ({ page }) => {
       const slug = pictures ?? '';

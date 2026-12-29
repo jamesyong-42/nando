@@ -5,7 +5,7 @@
  */
 import type { Locator, Page } from '@playwright/test';
 import { sideWorks } from '../routes';
-import { expect, serveStandInImages, serveStandInVideos, test } from './fixtures';
+import { expect, holdStill, serveStandInImages, serveStandInVideos, test } from './fixtures';
 
 test.skip(sideWorks.length === 0, 'there are no side works yet');
 
@@ -113,8 +113,8 @@ test('no work comes to lie over another as the column goes round', async ({ page
   expect(lying).toEqual([]);
 });
 
-test('with reduced motion it is a plain page, with every work’s words', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('holding still it is a plain page, with every work’s words', async ({ page }) => {
+  await holdStill(page);
   await page.goto('/side-works/');
   await expect(page.locator('.work-open:visible')).toHaveCount(0);
   await expect(page.locator('.work .work-title')).toHaveText(sideWorks.map(({ title }) => title));

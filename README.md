@@ -2,7 +2,7 @@
 
 An Astro portfolio with an animated introduction, a project index, 24 case studies and a contact page. It builds to static HTML. The site serves its own artwork, clips, image sequence and available full films. Case studies waiting on an original use their Vimeo player and local poster. Reduced-motion and data-saving preferences keep full films paused until the visitor presses play.
 
-A small three.js layer enhances the site. On the opening spread the giant lettering arrives from hairlines and the acid rules become strings you can pluck with the pointer, and the featured cards, like the pictures and loops of each case study, flex with the scroll speed and answer the pointer. All are progressive enhancements. The plain HTML version shows whenever WebGL is unavailable, the visitor prefers reduced motion, forced colours or less data. Phones have the same effects, but for what needs a pointer that hovers.
+A small three.js layer enhances the site. On the opening spread the giant lettering arrives from hairlines and the acid rules become strings you can pluck with the pointer, and the featured cards, like the pictures and loops of each case study, flex with the scroll speed and answer the pointer. All are progressive enhancements. The plain HTML version shows whenever WebGL is unavailable, or the visitor prefers forced colours or less data. The site does not ask whether the system wants less motion: it moves for every visitor (see "A page that holds still"). Phones have the same effects, but for what needs a pointer that hovers.
 
 ## Develop
 
@@ -122,7 +122,7 @@ Each case study has a URL derived from its filename. `order` sets previous/next 
 - **The heading's details** (client, credits, category) stand about one line, 268 units down the canvas, however many lines the client takes. The category begins where its column does; `categoryRight` sets it against the right edge, as four of the original's pages have it.
 - **`blocks`** are plain blocks of colour behind the panels of the desktop canvas (`frame`, `color`, `layer`), as `phoneLayout.blocks` are on a phone's.
 - **Rounded corners:** a picture has the original's, two canvas units on either canvas; a panel's `radius` says otherwise (a film's 10, or 0 to take a picture's off), and `phoneRadius` says it for phones alone. What is as wide as its canvas is not rounded, unless its panel gives a `radius` (on the desktop's canvas only: on a phone the canvas is the screen), nor is a drawing or a cut-out (`corners()` in `src/lib/corners.ts`).
-- **`motion`** moves a panel as the page scrolls, as `phoneMotion` does on a phone canvas and by the same sums (below). With reduced motion a panel stands where it was set.
+- **`motion`** moves a panel as the page scrolls, as `phoneMotion` does on a phone canvas and by the same sums (below). On a page that holds still a panel stands where it was set.
 - **Three switches** on every picture and video, in the editor under "How it moves" (`src/lib/panel-effects.ts` says what a panel does that has none of them in its file):
   - `parallax`: `false` stands a panel at its frame, on both canvases, and leaves its `motion` and `phoneMotion` in the file; `true` gives one without a travel a gentle one (`gentleShift`): in its set place in the middle of the window, up to 12 units below it as it comes in and above it as it leaves (5 on phones). Pictures and videos added in the editor have it.
   - `tilt`: `false` stops the lean under the pointer. Films, clips with sound, slideshows and the sequence never lean, for their controls have to hold still, nor does what runs off the sides of the page.
@@ -133,8 +133,8 @@ Each case study has a URL derived from its filename. `order` sets previous/next 
 - `phoneLayout.height` sets the scroll length. A page made in the editor has a phone canvas from the start.
 - **The heading has the first window to itself**, whatever the window's size: the category, the title in large capitals, the client, the credits and, at the window's foot, one line of awards, one under the other. The texts are the project's own; there is nothing to set for phones. The title breaks wherever a line is full, inside a long word too, as the owner drew it (THE / PENGUI / N & THE / WHALE). The block is as tall as the window (`100svh`, the window with the browser's bars showing), and in a window too short for its lettering all of it is made smaller until it fits (`--head-unit` in `case-study.css`). How much room a heading needs is worked out from its texts and the widths of the font's letters (`headingRows()` in `src/lib/phone-heading.ts`; a browser test holds the count of lines to the page's). What follows on the canvas starts at the fold, wherever the original has its first thing: everything is moved by the difference (`--phone-shift`). In a window lower than nine eighths of its width (a phone on its side) the block is that tall instead, and is more than the window.
 - Each panel's `phoneFrame` places it, `phoneLayer` stacks it, and `phoneAngle` rotates it around its centre. A panel marked `desktopOnly` is left out on phones; one marked `phoneOnly` exists only there. `phoneFullHeight` makes one at least as tall as the window, whatever the phone (by up to 64 units more than its frame, half of it above and half below).
-- `phoneMotion` moves a panel as the page scrolls, in the phone canvas's units (`src/scripts/phone-motion.ts`). With reduced motion the panel stands where its travel ends.
-- `phonePan` sends a panel sideways by `x` and back, for ever, `seconds` each way: it shows a picture wider than the window from end to end. It is a CSS animation, and stops with reduced motion.
+- `phoneMotion` moves a panel as the page scrolls, in the phone canvas's units (`src/scripts/phone-motion.ts`). On a page that holds still the panel stands where its travel ends.
+- `phonePan` sends a panel sideways by `x` and back, for ever, `seconds` each way: it shows a picture wider than the window from end to end. It is a CSS animation, and stops on a page that holds still.
 - `phoneLayout.rules` lists the ruled lines (`[left, top, width]` each), and `blocks` plain blocks of colour behind the panels.
 - The copy keeps the line breaks it is written with, and is set as the original's phone copy is: 30 units on a line height of 31. A panel can name its own `phoneSize` (in units) and `phoneLeading` (a share of the size), and `phoneSerif` sets it in Georgia throughout, as two of the original's pages do.
 - The timing of `motion` and `phoneMotion` was measured on the original, on both canvases (`src/scripts/lib/phone-motion.ts` has the sums, its tests the measurements; at steps of 20 units they are within a unit of the original for every travel its case studies have):
@@ -153,7 +153,7 @@ A project without a `phoneLayout` falls back to a vertical flow with optional `p
 - **The column goes round.** The works follow one another down the page, on the gallery's columns, a wide one over two of them (`placeWorks()` in `src/lib/works.ts`). With enough of them the page has no end: it is as long as forty turns of the column, which stands in a box that stays in the window, and each work is moved to where the scroll has brought it (`src/scripts/works.ts`, the sums in `src/scripts/lib/works.ts`). Resting near its end the page is taken back whole turns, to the same picture. With few works it is a plain page with an end, which leads on to the contact page.
 - Each work goes a little faster or slower than the page (`SPEEDS`), by so little that none comes to lie over the next while they can be seen. They answer the scroll and the pointer as the cards of a case study do.
 - **A press opens a work.** It grows from its place to the window's left, on a phone to its top, while the others leave, and its title and description arrive beside it letter by letter. Back, Escape and the browser's own way back put it back. A video with sound (**It has sound** in the editor) has the site's player once it is open, and is silent again once it is put back.
-- With reduced motion, and without scripts, it is a plain page of pictures with all their words under them.
+- Holding still, and without scripts, it is a plain page of pictures with all their words under them.
 - Its tests (`tests/e2e/side-works.spec.ts`) run once there is a work.
 
 ### The gallery's deal
@@ -315,7 +315,18 @@ tailscale funnel --bg --https=8443 http://127.0.0.1:4400
 
 `<WebGLScene scene="…" />` places a three.js layer over the HTML it enhances. `src/webgl/loader.ts` decides whether to run it and loads three.js only when the scene nears the viewport. The renderer uses WebGPU where available and falls back to WebGL 2. A scene draws only while it shows something the HTML can't, such as a moving string or a card flexing with the scroll. At rest its canvas is hidden and the page is exactly its HTML.
 
-Add `?webgl=off` to any URL to see the HTML version, `?webgl=on` to force scenes on regardless of motion and data preferences, or `?webgl=2` to run them on the WebGL 2 fallback. three.js is about 210 KB gzipped and loads only on pages with a scene; `pnpm check:bundle` keeps it that way.
+Add `?webgl=off` to any URL to see the HTML version, `?webgl=on` to force scenes on whatever the page and the visitor's preferences say, or `?webgl=2` to run them on the WebGL 2 fallback. three.js is about 210 KB gzipped and loads only on pages with a scene; `pnpm check:bundle` keeps it that way.
+
+### A page that holds still
+
+The site moves for every visitor. It does not ask whether the system wants less motion (`prefers-reduced-motion`): the owner's decision of December 2026, after phones that had Reduce Motion on showed his site with nothing moving and every video waiting to be pressed. Forced colours, more contrast and save-data are followed as before.
+
+A page holds still only where its address asks for it: `?motion=off`, kept for the visit in that tab (`?motion=on` takes it back). Then nothing moves by itself or with the scroll, no scene runs, no video starts by itself, and pages change without a transition.
+
+- The script at the top of `Site.astro`'s head marks the root `data-calm` before the first paint.
+- Scripts ask `calm()` (`src/scripts/lib/preferences.ts`). The answer does not change on a page that runs, so nothing listens for a change.
+- Styles hang on `:where([data-calm])`, which adds nothing to a rule's weight.
+- The tests that need a page at rest ask for the same (`calm` and `holdStill` in `tests/e2e/fixtures.ts`), as do the visual tests.
 
 ### The opening spread
 
@@ -331,7 +342,7 @@ The signature is the owner's animated logo (`nando-signature.svg`, from his Read
 
 **What comes in.** The menu stands in the top row from the start, unseen, and fades in there with the last of the lettering, which lies where it stands: it is the third in the same line (`MENU` in `intro-motion.ts`, `--shown` in `intro.css`). The keyboard reaches it before that, and then it shows. The gallery lies over the empty foot of the spread, so that its first card stands just below the window as the page opens and comes in with the first of the scroll; every other card is as much earlier, and they stand to one another as at `/home/`. The menu's link to the work leads to where the lettering has gone and the first card stands under the menu (`scroll-margin-top` in `intro.css`). Before any scroll the opening shows the spread alone. On phones, and where motion is reduced, the words scroll away instead of being held: there the gallery starts after them, and the menu waits until they have gone past it.
 
-Where the scenes do not run (reduced motion, forced colours, save-data, no WebGL), the spread opens as it always did, with its own fade. Where they are expected but late, the lettering waits for them for at most 3 seconds (see "Text can arrive as its page opens" below).
+Where the scenes do not run (a page that holds still, forced colours, save-data, no WebGL), the spread opens as it always did, with its own fade. Where they are expected but late, the lettering waits for them for at most 3 seconds (see "Text can arrive as its page opens" below).
 
 ### The gate
 
@@ -440,7 +451,7 @@ Three things to know:
 - **Words in another font stay HTML.** The emphasis in case-study copy is set in Georgia, a system font with no atlas. Those words fade in with their line and move aside for the loupe, but are not redrawn.
 - **Waiting text is still on the page.** Only its paint is withheld (`-webkit-text-fill-color`), so it can be read by assistive technology, selected and found with the browser's search.
 - **Text under 18 px stays HTML**, and so does text in a weight without an atlas or with a character its atlas lacks.
-- **Text can arrive as its page opens.** The contact page marks its words and biography `data-webgl-arrives`, and the opening spread its lettering and statement. Where the scene can be expected to run (a mouse, no reduced motion or forced colours), `webgl.css` withholds their paint from the first paint, and the scene brings them in as soon as it starts. If the scene is off or fails, the text is painted at once; if nothing has happened after 3 seconds (a slow connection), it is painted anyway, and a scene that starts later leaves it alone. Without scripts it is never withheld (`<noscript>` in `Site.astro`). The attribute may give a number of seconds to wait after the scene starts (`data-webgl-arrives="0.55"`), for text that follows something else.
+- **Text can arrive as its page opens.** The contact page marks its words and biography `data-webgl-arrives`, and the opening spread its lettering and statement. Where the scene can be expected to run (a mouse, a page that moves, no forced colours), `webgl.css` withholds their paint from the first paint, and the scene brings them in as soon as it starts. If the scene is off or fails, the text is painted at once; if nothing has happened after 3 seconds (a slow connection), it is painted anyway, and a scene that starts later leaves it alone. Without scripts it is never withheld (`<noscript>` in `Site.astro`). The attribute may give a number of seconds to wait after the scene starts (`data-webgl-arrives="0.55"`), for text that follows something else.
 
 ### The contact page's cards
 
@@ -475,7 +486,7 @@ None of these is a scene, but they move as the scenes' lettering and cards do: t
 
 - **A rule says it is a link.** While the pointer or the keyboard is on a link, a rule is drawn under its lettering from its start, and runs off its end when they leave. It is in the same jelly: each of its points goes where a letter there would, so it bulges and sways with the letters above it. The script draws it as a path over the window (`.jelly-rules` in `controls.css`).
 - `src/scripts/jelly.ts` sets a link's text letter by letter the first time it is needed, and gives every letter exactly the room it had, so the link looks the same before and after. The text itself is kept beside the letters for screen readers. The sums for one letter are in `src/scripts/lib/jelly.ts`.
-- Where letters may not move (without a mouse, with reduced motion, in forced colours) nothing is taken apart and the plain underline stays, as it does on the link to the page that is open.
+- Where letters may not move (without a mouse, on a page that holds still, in forced colours) nothing is taken apart and the plain underline stays, as it does on the link to the page that is open.
 - To give another link the effect, add `data-jelly`. Its strength is the scenes' own (`MAGNIFY`, `REACH`, `BOLD`, the drag's `FREQUENCY` and `DAMPING`): change it there and both change.
 
 **Buttons.** The dark pills over films, loops and slideshows fill with white from below under the pointer, as the wash fills the window: a dome that swells until it has covered the pill. Pressed, they give, and swing back past their size when let go (`controls.css`). A film's play button swells and takes the acid colour.
@@ -490,7 +501,8 @@ None of these is a scene, but they move as the scenes' lettering and cards do: t
   - Along the picture's lower edge a line in the acid colour says how far the video has played: a hair while it plays untouched, a rail with what is loaded once the controls are there, thicker under the pointer, with a knob. It is pressed or dragged to go elsewhere.
   - Keys, while the keyboard is in the player: K pauses and plays, M is the sound, F the full screen, the arrows go five seconds back and on, Home and End to the ends.
   - A phone's browser that has no full screen for a page's own elements shows the video in its own.
-- **Where motion or data are to be spared** nothing starts by itself: a loop shows its poster and its pill, a video with sound its poster and the disc of a film's poster, and starts with its sound when pressed.
+- **Where data are to be spared, and on a page that holds still,** nothing starts by itself: a loop shows its poster and its pill, a video with sound its poster and the disc of a film's poster, and starts with its sound when pressed.
+- **The disc's triangle is drawn**, not a character: a phone draws the character for it as an emoji. On a film that a phone shows turned on its side the triangle still points to the right.
 - **A phone that saves power** (an iPhone in Low Power Mode) starts no video until it is touched. The first touch then starts the ones in the window, and the others as they come into it (`allow()` in `src/scripts/media.ts`).
 - `pnpm media:check` fails on a clip that is marked as having sound and has none. It cannot tell the other way round: a clip stays silent until it is marked.
 
@@ -515,7 +527,7 @@ None of these is a scene, but they move as the scenes' lettering and cards do: t
   - Changing any of it: run the original's code and this one against the same stand-in for Web Audio with the same mouse, and compare what they ask of it. They ask the same, instruction for instruction.
 - **The choice holds for the visit.** It is kept in `sessionStorage`, and a page opened with the sound on shows that from its first paint (the script in `Site.astro`'s head) and goes on sounding. A browser starts no sound on a page before the visitor has done something there. Chrome counts a click or a scroll-through from the page before; elsewhere, and after a reload, the sound comes back at the first press or key.
 
-**The cursor** (`src/scripts/cursor.ts`, `cursor.css`) is the original's, number for number (`src/scripts/lib/cursor.ts`; the original's code is the script in its page's head). Not with reduced motion or in forced colours. It is loaded once the page has started.
+**The cursor** (`src/scripts/cursor.ts`, `cursor.css`) is the original's, number for number (`src/scripts/lib/cursor.ts`; the original's code is the script in its page's head). Not on a page that holds still, nor in forced colours. It is loaded once the page has started.
 
 - **The ring** is a line 1.5 pixels wide about a radius of 20, with a dot of 5 in it, drawn as an SVG. The faster the pointer goes the larger it is (up to 34) and the more it is drawn out along its way (up to a third), and it comes back to its size when the pointer rests. Over a link it is a third larger: that is this site's own.
 - **The trail** is 3 pixels wide, a little thinner in a fast stroke, and fades over two seconds. It is a line of dabs at most four pixels apart, and beside each stretch of it lies its grain: the same stretch again, a third as wide and fainter, up to five pixels off the line.
@@ -529,7 +541,7 @@ What a phone has instead of a pointer that hovers is how it is held. Tilted, its
 
 - However the phone is held is level: only a change of that moves anything, and a phone held another way for a few seconds is level again.
 - **iPhones ask first.** Safari gives a page these readings only when the visitor allows it, and asks them on a press. The first press that leads nowhere (not on a link, a button or a video) is that press; the answer holds for the visit. Without it everything else works as ever.
-- The **Sway on phones** slider of the editor's **Effects** says how far. With reduced motion there is none.
+- The **Sway on phones** slider of the editor's **Effects** says how far. On a page that holds still there is none.
 
 ### The heart
 
@@ -558,7 +570,7 @@ The cursor's trail is a pen, and the site has a secret for whoever draws a heart
    - While the window is all ink and nothing moves on it, the canvas is not drawn again. Each standing letter is a layer of its own, and the weight the jelly gives it is set in whole pixels (`Jelly.grain`): at this size a letter painted anew at every frame is what costs.
 4. **Kept, for a while.** The heart goes to the pointer and takes the place of the cursor's dot, where it beats now and then. It is the heart that was drawn, not a stock one. After twenty seconds (`WORN` in `src/scripts/lib/heart-beat.ts`) it beats once more and goes back into the dot. The time runs on from page to page: what is kept in `sessionStorage` is the outline and when its time is up.
 
-A finger draws it as a mouse does. Like the cursor itself, none of this happens with reduced motion or in forced colours. What watches the pen and answers is loaded once the mouse, or a finger, has moved, so no page is heavier for it as it opens.
+A finger draws it as a mouse does. Like the cursor itself, none of this happens on a page that holds still or in forced colours. What watches the pen and answers is loaded once the mouse, or a finger, has moved, so no page is heavier for it as it opens.
 
 **Tuning it.** `?heart=debug` shows, at the foot of the window, how the last loop was judged: what it measured against each limit, and its outline over the heart it was laid on. It also collects drawings to tune the limits by: draw, then press H if that was meant as a heart or N if it was not (Z takes the last one back), and S saves them all as `heart-drawings.json`. The file is a list of `{ heart, path }`, the path as x, y and milliseconds.
 
@@ -617,7 +629,7 @@ Three things to know:
 - **A covered page does not scroll.** While the wash hides any of a page, the wheel, a finger and the keys that scroll are stopped, and anything else that moves the page (a touch scroll that was already running, for one) is put back (`hold.ts`). A hand that keeps scrolling through the page change therefore finds the next page at its top, with its heading under the one the wash carries; the page scrolls again once the wash has left it altogether.
 - **Back works as usual.** Before it opens the next page, the scene scrolls the covered page back to the start of its runway, so that is where the browser returns to.
 - **On phones it is the same wash.** It runs on touch screens too, there always on the WebGL 2 backend as every scene is, which every phone in use draws alike (`readEnvironment` in `src/webgl/capabilities.ts`). A tapped link is followed under it, and scrolling on past a footer brings it up with the finger. The heading it carries is the page's, set as phones set it: a link says how much room that needs in `data-wash-rows` (`headingRows()` in `src/lib/phone-heading.ts`), beside the heading itself. This has been tried in a phone-sized browser with touch, not on a phone.
-- **Without the scene, pages change as before.** With reduced motion, with save-data or without WebGL there is no runway, and with a mouse a scroll gesture at the end of a page opens the next one (`src/scripts/navigation.ts`). A page that opens covered where its scene cannot run slides the cover away with CSS (`src/scripts/wash.ts`); the two headings go up together there too (`wash-title-home` in `wash.css`).
+- **Without the scene, pages change as before.** On a page that holds still, with save-data or without WebGL there is no runway, and with a mouse a scroll gesture at the end of a page opens the next one (`src/scripts/navigation.ts`). A page that opens covered where its scene cannot run slides the cover away with CSS (`src/scripts/wash.ts`); the two headings go up together there too (`wash-title-home` in `wash.css`).
 - **The heading is set once.** `.case-header h1` and the copy the wash carries (`.wash-title`, in `Site.astro`) share one CSS rule in `case-study.css`, and both get their lines from `headingLines()` (`src/lib/portfolio.ts`).
 - **"This is"** is a drawing of the owner's: his animated `this-is.svg` (`HAND` in `src/lib/wash-lead.ts` names the file and the frame it has beside a heading). `pnpm hand:atlas` bakes it into what the wash draws from (for the shader the distances to its edge and when his pen gets to each place, and a mask for the stylesheet); run it after changing the drawing, and commit what it writes. Where the words lie is in `wash.css` (`--hand-*`), in the title's ems: they go where the title goes and never move it. On phones they are half as large again beside the larger title (`--hand-grown`). The wash that carries no heading carries no words either. How far they are written goes by the edge, as the heading's way does (`writtenBy` and `takenBack` in `journey.ts`): a wash that stood still would show them half written. Where the scene does not run, they fade as the cover is wiped away (`wash-lead-gone`).
 - **The edge moves the heading.** While the wash comes up and the page changes, the heading it carries stands in the middle of the window (`--wash-title-drop`, worked out by `titleDrop` in `journey.ts`). As the wash leaves, where the heading is depends only on where the edge is (`carryWay` and `carriedBy`, same file), not on the time: if the edge slows, so does the heading. The scene writes the number on the wash's copy and on the page's `.case-header`, in whole device pixels, and `wash.css` moves both headings by it, so the canvas's letters and the page's coincide while they move. A test checks that the copy starts in the middle, only goes up, has the page's own heading with it in every frame, and ends exactly in the heading's place.
@@ -675,4 +687,4 @@ pnpm build && pnpm test:visual:update   # on the version you trust
 pnpm build && pnpm test:visual          # after your change
 ```
 
-Screenshots cover every page at desktop and phone widths, with motion reduced and videos blocked so they are deterministic. They are stored in `.visual/`, which is not committed. When a page differs, `test-results/` holds the expected, actual and diff images.
+Screenshots cover every page at desktop and phone widths, on pages that hold still and with videos blocked, so they are deterministic. They are stored in `.visual/`, which is not committed. When a page differs, `test-results/` holds the expected, actual and diff images.

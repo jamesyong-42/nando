@@ -26,13 +26,19 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation: none !important;
-      transition: none !important;
-      scroll-behavior: auto !important;
-    }
+  /* A page that holds still (`data-calm` on the root: `?motion=off`, and the tests that
+     need a page at rest; `calm()` in src/scripts/lib/preferences.ts). Every partial says
+     what else it takes, under the same mark and inside `:where()`, so that a rule weighs
+     what it would without it. It is not the system's wish for less motion: the site does
+     not ask about that. */
+  :where([data-calm]),
+  :where([data-calm])::before,
+  :where([data-calm])::after,
+  :where([data-calm]) *,
+  :where([data-calm]) *::before,
+  :where([data-calm]) *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -16,6 +16,10 @@ import { STAND_IN_VIDEO } from './stand-in-video';
  *   cards by chance. The deal's own tests use `{ deal: true }`.
  * - A case study's pictures stand where they are set as they come in, without the rise
  *   (src/scripts/rise.ts): it moves them by the clock. Its own tests use `{ rise: true }`.
+ * - A test that needs a page at rest asks for one with `test.use({ calm: true })`, or with
+ *   `holdStill(page)` before the page opens: nothing moves there, no scene runs, and
+ *   every video waits (`calm()` in src/scripts/lib/preferences.ts). The system's wish for
+ *   less motion does none of that: the site does not ask about it.
  */
 export const test = base.extend<{
   errors: string[];
@@ -23,12 +27,14 @@ export const test = base.extend<{
   gate: boolean;
   deal: boolean;
   rise: boolean;
+  calm: boolean;
 }>({
   cue: [false, { option: true }],
   gate: [false, { option: true }],
   deal: [false, { option: true }],
   rise: [false, { option: true }],
-  page: async ({ page, cue, gate, deal, rise }, use) => {
+  calm: [false, { option: true }],
+  page: async ({ page, cue, gate, deal, rise, calm }, use) => {
     await page.route(/\.(mp4|webm)(\?|$)/, (route) => route.abort());
     await page.route(/vimeo\.com/, (route) => route.abort());
     // The effects as they were designed, whatever strengths the site is set to
@@ -79,6 +85,7 @@ export const test = base.extend<{
         }
       });
     }
+    if (calm) await holdStill(page);
     await use(page);
   },
   errors: async ({ page }, use) => {
@@ -94,6 +101,20 @@ export const test = base.extend<{
 });
 
 export { expect };
+
+/**
+ * The pages this one opens from now on hold still, as the site's `?motion=off` has them
+ * (kept for the tab, as the site keeps it).
+ */
+export async function holdStill(page: Page) {
+  await page.addInitScript(() => {
+    try {
+      sessionStorage.setItem('motion', 'off');
+    } catch {
+      // A page without storage has nothing of the site's in it.
+    }
+  });
+}
 
 /** A 9 × 16 gradient, as a PNG. */
 const STAND_IN_IMAGE = Buffer.from(

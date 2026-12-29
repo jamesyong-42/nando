@@ -412,16 +412,15 @@
       inset: 0 0 auto;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .panel-content {
-      transform: none !important;
-    }
-    .marquee {
-      overflow-x: auto;
-      scrollbar-width: thin;
-    }
-    .marquee-track [aria-hidden] {
-      display: none;
-    }
+  /* On a page that holds still (`data-calm`, see utilities.css). */
+  :where([data-calm]) .panel-content {
+    transform: none !important;
+  }
+  :where([data-calm]) .marquee {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  :where([data-calm]) .marquee-track [aria-hidden] {
+    display: none;
   }
 }

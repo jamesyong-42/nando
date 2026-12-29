@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, holdStill, test } from './fixtures';
 
 // The gate of the opening page (src/scripts/gate.ts): the other tests run without it.
 test.use({ gate: true });
@@ -87,8 +87,8 @@ test('the opening page waits behind its gate, then opens', async ({ page, errors
   expect(errors).toEqual([]);
 });
 
-test('nothing is drawn or travels for a visitor who asked for less motion', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('nothing is drawn or travels on a page that holds still', async ({ page }) => {
+  await holdStill(page);
   const arrive = await holdSignature(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   expect(await gateOf(page)).toBe('loading');

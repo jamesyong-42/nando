@@ -73,6 +73,27 @@ const rootStyle = Object.entries({ ...tune.properties, ...paperProperties(colour
     {shareImage && <meta property="og:image" content={shareImage} />}
     <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
     <Font cssVariable="--font-space-grotesk" preload />
+    {/* A page that is asked to hold still (`?motion=off`, kept for the visit; `calm()` in
+        src/scripts/lib/preferences.ts) says so on its root before the first paint: its
+        styles and its scripts go by that. It opens without the browser's page transition
+        too (index.css). */}
+    <script is:inline>
+      (() => {
+        const asked = new URLSearchParams(location.search).get('motion');
+        let kept = asked;
+        try {
+          if (asked) sessionStorage.setItem('motion', asked);
+          kept = sessionStorage.getItem('motion');
+        } catch {
+          // No storage: only the page that is asked holds still.
+        }
+        if (kept !== 'off') return;
+        document.documentElement.dataset.calm = '';
+        addEventListener('pagereveal', (event) => event.viewTransition?.skipTransition(), {
+          once: true,
+        });
+      })();
+    </script>
     {/* A page reached through the wash (src/webgl/scenes/wash) opens covered, as the
         page before it was left. Decided here, before the first paint. */}
     <script is:inline>
@@ -80,9 +101,9 @@ const rootStyle = Object.entries({ ...tune.properties, ...paperProperties(colour
         try {
           const [path, time] = (sessionStorage.getItem('wash') ?? '').split('|');
           sessionStorage.removeItem('wash');
-          const still = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if (path === location.pathname && Date.now() - Number(time) < 8000 && still) {
-            const root = document.documentElement;
+          const root = document.documentElement;
+          const moves = !('calm' in root.dataset);
+          if (path === location.pathname && Date.now() - Number(time) < 8000 && moves) {
             root.dataset.wash = 'in';
             // A scroll in full swing must not carry on down a page that is still covered:
             // neither by wheel nor by the keys that scroll. The wash's scene holds the

@@ -1,5 +1,5 @@
 import { setupCardTilt } from './card-tilt';
-import { media, PHONE, REDUCED_MOTION, still } from './lib/preferences';
+import { calm, media, PHONE, still } from './lib/preferences';
 import { goesRound, shiftOf, takenBack, TURNS, within, type Box } from './lib/works';
 
 // Entry point for the side works (src/pages/side-works).
@@ -40,8 +40,8 @@ function inLetters(element: HTMLElement, text: string): number {
 
 /**
  * The side works: the column goes round as the page is scrolled, each work a little
- * faster or slower than the page, and a press on one opens it. With reduced motion the
- * page is left as its HTML has it, words and all.
+ * faster or slower than the page, and a press on one opens it. A page that holds still
+ * (`calm()`) is left as its HTML has it, words and all.
  */
 function setupWorks() {
   const page = document.querySelector<HTMLElement>('.works-page');
@@ -51,7 +51,7 @@ function setupWorks() {
   const text = detail?.querySelector<HTMLElement>('.work-detail-text');
   const back = detail?.querySelector<HTMLButtonElement>('.work-back');
   if (!page || !column || !detail || !title || !text || !back) return;
-  if (media(REDUCED_MOTION).matches) return;
+  if (calm()) return;
   const root = document.documentElement;
   const phone = media(PHONE);
 

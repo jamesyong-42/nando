@@ -14,9 +14,10 @@ const { label } = Astro.props;
 ---
 
 <div class="player-ui" data-player-ui role="group" aria-label={`Player: ${label}`} hidden>
-  {/* Where a video waits to be started: the disc of a film's poster. */}
+  {/* Where a video waits to be started: the disc of a film's poster. Its triangle is
+      drawn (media.css): the character for one is an emoji on a phone. */}
   <span class="play-icon player-start" aria-hidden="true">
-    ▶
+    <i />
   </span>
   {/* What a press on the picture did, shown for a moment where it was pressed. */}
   <span class="player-pulse" aria-hidden="true">

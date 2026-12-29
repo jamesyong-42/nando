@@ -1,5 +1,5 @@
 import type VimeoPlayer from '@vimeo/player';
-import { media, prefersSaveData, REDUCED_MOTION } from './lib/preferences';
+import { calm, prefersSaveData } from './lib/preferences';
 
 interface FilmSession {
   frame: HTMLIFrameElement;
@@ -20,7 +20,6 @@ function setupFilm(
   controls: HTMLElement,
   closeButton: HTMLButtonElement,
 ) {
-  const reducedMotion = media(REDUCED_MOTION);
   let session: FilmSession | undefined;
   let visible = false;
   let dismissed = false;
@@ -98,7 +97,7 @@ function setupFilm(
       close();
       return;
     }
-    const allowAutoplay = !reducedMotion.matches && !prefersSaveData();
+    const allowAutoplay = !calm() && !prefersSaveData();
     if (session?.automatic && !allowAutoplay) close();
     if (allowAutoplay && !dismissed && film.hasAttribute('data-autoplay')) void open(true);
   }
@@ -127,7 +126,6 @@ function setupFilm(
     },
     { threshold: 0.12 },
   ).observe(film);
-  reducedMotion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
 }
 

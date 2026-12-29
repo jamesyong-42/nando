@@ -1,4 +1,4 @@
-import { media, REDUCED_MOTION } from './lib/preferences';
+import { calm } from './lib/preferences';
 import { Spring } from './lib/spring';
 import { acrossAndDown, Level, pictureSway } from './lib/sway';
 import { TILT_PROPERTIES } from './lib/tilt';
@@ -47,7 +47,7 @@ type Asks = typeof DeviceOrientationEvent & {
 /**
  * On a phone the page answers how it is held: tilted, its pictures and texts shift against
  * each other as things do that lie at different depths, and a picture moves in its frame
- * (lib/sway.ts). Only on touch screens; none of it with reduced motion.
+ * (lib/sway.ts). Only on touch screens; none of it on a page that holds still.
  *
  * iPhones give a page the readings only where the visitor allows it, and ask them on a
  * press. The first press that leads nowhere is that press; once answered, the browser
@@ -55,8 +55,7 @@ type Asks = typeof DeviceOrientationEvent & {
  */
 export function setupSway() {
   if (typeof DeviceOrientationEvent === 'undefined') return;
-  const calm = media(REDUCED_MOTION);
-  if (calm.matches) return;
+  if (calm()) return;
 
   const layers = new Map<Element, Layer>();
   for (const { of, by } of LAYERS) {
@@ -143,18 +142,6 @@ export function setupSway() {
     window.removeEventListener('deviceorientation', reading);
     window.addEventListener('deviceorientation', reading);
   }
-
-  function stop() {
-    window.removeEventListener('deviceorientation', reading);
-    window.removeEventListener('click', ask, true);
-    observer.disconnect();
-    cancelAnimationFrame(raf);
-    for (const layer of near) clear(layer);
-    near.clear();
-  }
-  calm.addEventListener('change', () => {
-    if (calm.matches) stop();
-  });
 
   const asks = DeviceOrientationEvent as Asks;
   /** Asks for the readings. The browser refuses, without asking, where no press asked for it. */

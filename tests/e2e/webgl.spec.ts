@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { menuLink } from '../routes';
-import { expect, serveStandInImages, settleAnimations, test } from './fixtures';
+import { expect, holdStill, serveStandInImages, settleAnimations, test } from './fixtures';
 
 const strings = '[data-webgl-scene="intro-strings"]';
 const cards = '[data-webgl-scene="media-cards"]';
@@ -252,7 +252,7 @@ test.describe('the opening spread’s lettering', () => {
   });
 
   test('is simply there where the scenes do not run', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await holdStill(page);
     await page.goto('/');
     expect(await painted(type(page))).toBe(true);
     expect(await painted(statement(page))).toBe(true);
@@ -540,8 +540,8 @@ test.describe("a case study's pictures and loops", () => {
     });
   });
 
-  test.describe('with reduced motion', () => {
-    test.use({ reducedMotion: 'reduce' });
+  test.describe('on a page that holds still', () => {
+    test.use({ calm: true });
 
     test('they stay as the page sets them', async ({ page, isMobile }) => {
       test.skip(isMobile, 'the card effects need a mouse or trackpad');
@@ -719,11 +719,21 @@ test.describe('the running text', () => {
       });
     }
 
-    /** The upper part of a block: the pointer and its trail stay below it. */
+    /**
+     * The upper part of a block: the pointer and its trail stay below it. Its first line
+     * at least, whatever the block says: a third of two short lines has no ink in it.
+     */
     async function upperPart(block: ReturnType<Page['locator']>) {
       const box = await block.boundingBox();
       if (!box) throw new Error('The block is not on screen');
-      return { x: box.x, y: box.y, width: box.width, height: Math.round(box.height / 3) };
+      const line = await block.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const first = range.getClientRects()[0];
+        return first ? first.bottom - element.getBoundingClientRect().top : 0;
+      });
+      const height = Math.max(Math.round(box.height / 3), Math.ceil(line));
+      return { x: box.x, y: box.y, width: box.width, height };
     }
 
     test('text below the window waits, arrives as it scrolls in and is HTML again', async ({
@@ -1551,8 +1561,8 @@ test('three.js is only requested where a scene runs', async ({ page }) => {
   page.on('request', (request) => {
     if (request.resourceType() === 'script') scripts.push(request.url());
   });
-  // Every page has a scene by now; with reduced motion none of them runs.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Every page has a scene by now; on a page that holds still none of them runs.
+  await holdStill(page);
   await page.goto('/contact/');
   await page.waitForLoadState('networkidle');
   expect(scripts.filter((url) => url.includes('three'))).toEqual([]);
@@ -1596,14 +1606,14 @@ test.describe('selected text', () => {
   });
 });
 
-test.describe('with reduced motion', () => {
-  test.use({ reducedMotion: 'reduce' });
+test.describe('on a page that holds still', () => {
+  test.use({ calm: true });
 
   test('scenes stay off and the HTML shows', async ({ page }) => {
     await page.goto('/');
     const host = page.locator(strings);
     await expect(host).toHaveAttribute('data-webgl-state', 'off');
-    await expect(host).toHaveAttribute('data-webgl-reason', 'prefers-reduced-motion');
+    await expect(host).toHaveAttribute('data-webgl-reason', 'motion off');
     // Text that would otherwise wait below the window is simply there.
     await page.goto('/home/');
     await expect(page.locator(text)).toHaveAttribute('data-webgl-state', 'off');

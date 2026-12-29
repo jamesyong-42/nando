@@ -1,5 +1,5 @@
 import { cardEffects } from './lib/card-effects';
-import { media } from './lib/preferences';
+import { calm, media } from './lib/preferences';
 import { Spring } from './lib/spring';
 import { isOver, leanAt, TILT_PROPERTIES, tiltStyle } from './lib/tilt';
 import { tuned } from './tuning';
@@ -39,14 +39,12 @@ const CARDS = [
 ] as const;
 
 /**
- * Cards lean in 3D under the pointer (see lib/tilt). Mouse and trackpad only, stopped
- * by a reduced-motion preference and by `?hover=` without `tilt`.
+ * Cards lean in 3D under the pointer (see lib/tilt). Mouse and trackpad only; not on a
+ * page that holds still (`calm()`), nor with `?hover=` without `tilt`.
  */
 export function setupCardTilt() {
-  if (!cardEffects(location.search).has('tilt')) return;
-  const allowed = media(
-    '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
-  );
+  if (calm() || !cardEffects(location.search).has('tilt')) return;
+  const allowed = media('(hover: hover) and (pointer: fine)');
   /** Cards that are held or still swinging back. */
   const live = new Set<Card>();
   let pointer: { x: number; y: number } | undefined;

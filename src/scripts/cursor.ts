@@ -11,7 +11,7 @@ import {
 import { isKeepsake, stillWorn, worn, WORN } from './lib/heart-beat';
 import type { Watch } from './heart';
 import type { Point } from './lib/heart-gesture';
-import { media, REDUCED_MOTION } from './lib/preferences';
+import { calm, media } from './lib/preferences';
 
 /** Where the heart the cursor wears is kept, so that it goes with it from page to page. */
 const KEPT = 'heart';
@@ -47,11 +47,11 @@ const ABOVE_FINGER = 48;
  *
  * A finger draws the same trail, and a heart with it, while the page scrolls under it as
  * ever. It has no ring: the page shows one only for the heart it has been given to wear,
- * a little above it. Disabled for reduced motion and forced colours (see cursor.css).
+ * a little above it. None of it on a page that holds still, nor in forced colours (see
+ * cursor.css).
  */
 export function setupCursor() {
-  const calm = media(REDUCED_MOTION);
-  if (calm.matches) return;
+  if (calm()) return;
   const mouse = media('(pointer: fine) and (hover: hover)');
   // What a phone has instead of a pointer that hovers: how it is held.
   if (!mouse.matches) {
@@ -251,7 +251,6 @@ export function setupCursor() {
       if (
         event.pointerType !== 'mouse' ||
         !mouse.matches ||
-        calm.matches ||
         document.querySelector('dialog[open]')
       ) {
         hide();
@@ -271,7 +270,7 @@ export function setupCursor() {
   function touch(event: TouchEvent) {
     const [finger, second] = event.touches;
     // Two fingers change the size of the page: they draw nothing.
-    if (!finger || second || calm.matches || document.querySelector('dialog[open]')) {
+    if (!finger || second || document.querySelector('dialog[open]')) {
       hide();
       return;
     }
@@ -294,10 +293,8 @@ export function setupCursor() {
   document.documentElement.addEventListener('pointerleave', hide);
   window.addEventListener('blur', hide);
   window.addEventListener('keydown', hide);
-  for (const preference of [calm, mouse]) {
-    preference.addEventListener('change', () => {
-      trail.length = 0;
-      hide();
-    });
-  }
+  mouse.addEventListener('change', () => {
+    trail.length = 0;
+    hide();
+  });
 }

@@ -4,7 +4,7 @@
  * none by itself.
  */
 import type { CDPSession, Page } from '@playwright/test';
-import { expect, serveStandInImages, serveStandInVideos, test } from './fixtures';
+import { expect, holdStill, serveStandInImages, serveStandInVideos, test } from './fixtures';
 
 test.skip(({ isMobile }) => !isMobile, 'touch screens only');
 
@@ -169,13 +169,13 @@ test('an iPhone is asked for its readings on a press that leads nowhere', async 
     .toBeGreaterThan(0);
 });
 
-test.describe('with reduced motion', () => {
+test.describe('on a page that holds still', () => {
   test('there is no trail and no sway, and the page is its HTML', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await holdStill(page);
     await page.goto('/home/');
     await expect(page.locator('[data-webgl-scene="media-cards"]')).toHaveAttribute(
       'data-webgl-reason',
-      'prefers-reduced-motion',
+      'motion off',
     );
     await page.waitForTimeout(500);
     await hold(page, 4, 40);

@@ -95,8 +95,8 @@ test.describe('a video with sound', () => {
   });
 });
 
-test.describe('with motion reduced', () => {
-  test.use({ reducedMotion: 'reduce' });
+test.describe('on a page that holds still', () => {
+  test.use({ calm: true });
 
   test('a video with sound waits, and starts with its sound when pressed', async ({ page }) => {
     await serveStandInVideos(page);
@@ -111,6 +111,19 @@ test.describe('with motion reduced', () => {
     expect((await playing(holder)).muted).toBe(false);
     await expect(holder.locator('.player-start')).toBeHidden();
   });
+});
+
+test('a silent loop plays by itself where the system asks for less motion', async ({ page }) => {
+  // The site does not ask about it (`calm()` in src/scripts/lib/preferences.ts).
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await serveStandInVideos(page);
+  await page.goto('/pocketmustang/?wash=none');
+  const holder = page
+    .locator('.panel:not(.desktop-only, .phone-only) .clip:has(.clip-toggle)')
+    .first();
+  await holder.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await expect(holder).toHaveAttribute('data-playing', '');
+  await expect(holder).not.toHaveAttribute('data-held');
 });
 
 test('a silent loop is paused and played by a press on its picture', async ({ page }) => {

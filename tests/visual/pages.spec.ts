@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { pageRoutes, routeName } from '../routes';
 
 // Screenshots must be deterministic: no motion, no video frames, no WebGL, no Vimeo.
-test.use({ reducedMotion: 'reduce' });
+// Every page is asked to hold still (`calm()` in src/scripts/lib/preferences.ts).
 
 async function settle(page: Page) {
   // The scroll cue comes by the clock, not with the page (src/scripts/scroll-cue.ts).
@@ -22,10 +22,11 @@ for (const route of pageRoutes) {
     // visit deals the gallery's cards by chance (src/scripts/lib/deal.ts).
     await page.addInitScript(() => {
       try {
+        sessionStorage.setItem('motion', 'off');
         sessionStorage.setItem('gate', 'off');
         sessionStorage.setItem('deal', 'off');
       } catch {
-        // A page without storage has neither.
+        // A page without storage has none of them.
       }
     });
     await page.goto(route, { waitUntil: 'load' });

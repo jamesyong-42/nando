@@ -1,6 +1,19 @@
 /** The phone breakpoint, shared with every `@media (max-width: 700px)` block in CSS. */
 export const PHONE = '(max-width: 700px)';
-export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+/**
+ * The page holds still: nothing moves by itself or with the scroll, no scene runs, and
+ * every video waits to be started. Asked for with `?motion=off` (kept for the visit),
+ * and by the tests that need a page at rest. The script in Site.astro's head says it on
+ * the root before the first paint (`data-calm`), and the styles hang on that mark.
+ *
+ * It is not the system's wish for less motion, which the site does not ask about: the
+ * owner's decision of December 2026, after phones that had it set showed his site
+ * standing still. A unit test holds that nothing here names it (tests/unit/motion.test.ts).
+ */
+export function calm(): boolean {
+  return 'calm' in document.documentElement.dataset;
+}
 
 /**
  * The page is shown at rest, as its HTML and CSS alone: no script of the site runs, no

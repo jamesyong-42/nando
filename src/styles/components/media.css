@@ -123,14 +123,19 @@
     border-radius: 50%;
     background: rgb(0 0 0 / 0.55);
     color: #fff;
-    font:
-      1.4rem/1 Arial,
-      sans-serif;
-    padding-left: 0.14em;
     transition:
       scale 0.35s cubic-bezier(0.3, 1.5, 0.4, 1),
       background-color 0.25s ease,
       color 0.25s ease;
+  }
+  /* Its triangle is drawn: the character for one (U+25B6) is an emoji on a phone. It is
+     the pill's (`.play-glyph`, player.css) in one piece, and stands a little right of
+     its box's middle, where a triangle looks centred. */
+  .play-icon > i {
+    width: 19px;
+    aspect-ratio: 1;
+    background: currentcolor;
+    clip-path: polygon(3px 0, 100% 50%, 3px 100%);
   }
   /* The button to play a film takes the acid colour and swells under the pointer. */
   .film-poster:is(:hover, :focus-visible) .play-icon {
@@ -203,6 +208,16 @@
     }
     .clip-toggle {
       opacity: 1;
+    }
+    /* A film turned on its side turns its disc with it: the triangle still points to
+       the right, or it would say something else. */
+    .phone-canvas .play-icon > i {
+      rotate: calc(-1 * var(--phone-angle, 0deg));
+    }
+  }
+  @media (forced-colors: active) {
+    .play-icon > i {
+      background: CanvasText;
     }
   }
 }

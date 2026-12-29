@@ -7,7 +7,7 @@ import {
   phoneProgress,
   phoneStyle,
 } from './lib/phone-motion';
-import { PHONE, REDUCED_MOTION, media } from './lib/preferences';
+import { PHONE, calm, media } from './lib/preferences';
 import { riseOf } from './lib/rise';
 
 /** Canvas units across a composition, on the desktop and on a phone. */
@@ -37,10 +37,10 @@ interface Entry {
  * `data-phone-motion`); a panel that has none may have the gentle one instead. The
  * gallery's cards are moved by src/scripts/motion.ts.
  *
- * With a reduced-motion preference nothing follows the scroll. On a phone every panel
- * then stands where its travel ends: that is the page as it was composed, and where the
- * travel begins a picture can be half outside the window. On the desktop every panel
- * stands where it was set.
+ * On a page that holds still (`calm()`) nothing follows the scroll. On a phone every
+ * panel then stands where its travel ends: that is the page as it was composed, and
+ * where the travel begins a picture can be half outside the window. On the desktop every
+ * panel stands where it was set.
  *
  * Every panel is worked out at every frame, from where it stood when it was measured:
  * a panel that waits beside the window is clipped by the page, and no observer would
@@ -48,7 +48,7 @@ interface Entry {
  */
 export function setupPhoneMotion() {
   const phone = media(PHONE);
-  const calm = media(REDUCED_MOTION);
+  const rests = calm();
   const entries = new Map<HTMLElement, Entry>();
   for (const element of document.querySelectorAll<HTMLElement>(
     '[data-desk-motion], [data-phone-motion]',
@@ -80,7 +80,7 @@ export function setupPhoneMotion() {
   }
 
   function travelled(motion: Motion, entry: Entry, scale: number) {
-    const progress = calm.matches
+    const progress = rests
       ? 1
       : phoneProgress(motion, {
           elementTop: entry.top,
@@ -98,7 +98,7 @@ export function setupPhoneMotion() {
     const scale = stage.clientWidth / (narrow ? PHONE_UNITS : DESKTOP_UNITS);
     for (const [element, entry] of entries) {
       const motion = narrow ? (canvas ? entry.phone : undefined) : entry.desk;
-      if (!motion || (calm.matches && (!narrow || motion === 'gentle'))) {
+      if (!motion || (rests && (!narrow || motion === 'gentle'))) {
         for (const property of PROPERTIES) element.style.removeProperty(property);
         continue;
       }
@@ -121,5 +121,4 @@ export function setupPhoneMotion() {
   window.addEventListener('resize', measure);
   window.addEventListener('load', measure);
   phone.addEventListener('change', measure);
-  calm.addEventListener('change', measure);
 }

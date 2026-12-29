@@ -267,16 +267,15 @@
       opacity: 0;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .signature,
-    .signature[data-written] {
-      animation: none;
-    }
-    /* Words that are not held scroll by: the gallery starts after them. */
-    .intro-hero ~ .work-index {
-      --words: 631;
-      scroll-margin-top: 0;
-    }
+  /* On a page that holds still (`data-calm`, see utilities.css). */
+  :where([data-calm]) .signature,
+  :where([data-calm]) .signature[data-written] {
+    animation: none;
+  }
+  /* Words that are not held scroll by: the gallery starts after them. */
+  :where([data-calm]) .intro-hero ~ .work-index {
+    --words: 631;
+    scroll-margin-top: 0;
   }
   @media (max-width: 700px) {
     /* Up to where the statement ends: 112 of a phone canvas's 320 units. */

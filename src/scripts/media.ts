@@ -1,4 +1,4 @@
-import { media, PHONE, prefersSaveData, REDUCED_MOTION } from './lib/preferences';
+import { calm, media, PHONE, prefersSaveData } from './lib/preferences';
 
 /** What a browser takes for a press. */
 const PRESSES = ['touchend', 'click', 'keydown'] as const;
@@ -16,7 +16,7 @@ export function pulse(holder: Element, did: 'play' | 'pause' | 'sound') {
 /**
  * Clips and films from the site's own files load only when they scroll into view and
  * pause when they leave it. Those marked `data-ambient` play by themselves, silently,
- * unless the visitor prefers reduced motion or reduced data, or has paused them.
+ * unless the page holds still (`calm()`), the visitor saves data, or has paused them.
  *
  * Each holder (`data-clip`) says what its video is doing, for the styles and for the
  * player of a video with sound (src/scripts/player.ts): `data-playing`, `data-started`
@@ -24,7 +24,6 @@ export function pulse(holder: Element, did: 'play' | 'pause' | 'sound') {
  * A silent clip is paused and played by a press on its picture or on its button.
  */
 function setupClips() {
-  const reducedMotion = media(REDUCED_MOTION);
   const phone = media(PHONE);
   const clips = [...document.querySelectorAll<HTMLVideoElement>('[data-clip] video')];
   const visible = new Set<HTMLVideoElement>();
@@ -37,7 +36,7 @@ function setupClips() {
   /** Whether a video is left for the visitor to start. */
   const waits = (video: HTMLVideoElement) =>
     !video.hasAttribute('data-ambient') ||
-    reducedMotion.matches ||
+    calm() ||
     prefersSaveData() ||
     pausedByVisitor.has(video) ||
     refused.has(video);
@@ -157,12 +156,6 @@ function setupClips() {
   }
   document.addEventListener('visibilitychange', () => visible.forEach(update));
   phone.addEventListener('change', () => visible.forEach(update));
-  reducedMotion.addEventListener('change', () => {
-    for (const video of visible) {
-      if (reducedMotion.matches) pause(video);
-      else update(video);
-    }
-  });
 
   // The player of a video with sound is fetched only by a page that has one. Without
   // it, the browser's own controls.
@@ -178,13 +171,12 @@ function setupClips() {
 
 /** A slideshow that advances while visible, with previous/pause/next controls. */
 function setupSlideshow(gallery: HTMLElement) {
-  const reducedMotion = media(REDUCED_MOTION);
   const slides = [...gallery.querySelectorAll<HTMLElement>('.slide')];
   const toggle = gallery.querySelector<HTMLButtonElement>('[data-pause]');
   let index = 0;
   let timer = 0;
   let visible = false;
-  let paused = reducedMotion.matches;
+  let paused = calm();
 
   function show(next: number) {
     const current = slides[index];
@@ -226,18 +218,11 @@ function setupSlideshow(gallery: HTMLElement) {
     visible = entry.isIntersecting;
     schedule();
   }).observe(gallery);
-  reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) {
-      paused = true;
-      schedule();
-    }
-  });
   document.addEventListener('visibilitychange', schedule);
 }
 
 /** An image sequence encoded as video: the range input (or the mouse) scrubs it. */
 function setupSequence(sequence: HTMLElement) {
-  const reducedMotion = media(REDUCED_MOTION);
   const video = sequence.querySelector('video');
   const slider = sequence.querySelector('input');
   if (!video || !slider) return;
@@ -255,7 +240,7 @@ function setupSequence(sequence: HTMLElement) {
   video.addEventListener('loadeddata', () => video.classList.add('ready'));
   slider.addEventListener('input', seek);
   sequence.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse' || event.target === slider || reducedMotion.matches) return;
+    if (event.pointerType !== 'mouse' || event.target === slider || calm()) return;
     const rect = sequence.getBoundingClientRect();
     const position = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
     slider.value = String(Math.round(last * position));

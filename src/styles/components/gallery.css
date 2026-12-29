@@ -252,9 +252,8 @@
       padding: 0.5rem 0;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .card-surface {
-      transform: none !important;
-    }
+  /* On a page that holds still (`data-calm`, see utilities.css). */
+  :where([data-calm]) .card-surface {
+    transform: none !important;
   }
 }

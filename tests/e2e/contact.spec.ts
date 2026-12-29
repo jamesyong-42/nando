@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, settleAnimations, test } from './fixtures';
+import { expect, holdStill, settleAnimations, test } from './fixtures';
 
 const text = '[data-webgl-scene="text"]';
 const wechat = (page: Page) => page.locator('.wechat-label');
@@ -176,7 +176,7 @@ test.describe('the words and the biography', () => {
   });
 
   test('are simply there where the scene does not run', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await holdStill(page);
     await page.goto('/contact/');
     expect(await painted(page, '.bio')).toBe(true);
     await expect(page.locator(text)).toHaveAttribute('data-webgl-state', 'off');

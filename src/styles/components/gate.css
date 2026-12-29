@@ -75,18 +75,16 @@
     touch-action: none;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    /* Nothing is drawn or travels: the signature waits as it is, and the bar goes out
-       where it is. */
-    :root[data-gate] .signature {
-      --drawn: 1;
-    }
-    :root:is([data-gate='falling'], [data-gate='open']) .gate-bar {
-      top: 0;
-      height: max(4px, 0.42vw);
-      opacity: 0;
-      transition: opacity var(--gate-fades, 0.3s) linear;
-    }
+  /* On a page that holds still (`data-calm`, see utilities.css) nothing is drawn or
+     travels: the signature waits as it is, and the bar goes out where it is. */
+  :root:where([data-calm])[data-gate] .signature {
+    --drawn: 1;
+  }
+  :root:where([data-calm]):is([data-gate='falling'], [data-gate='open']) .gate-bar {
+    top: 0;
+    height: max(4px, 0.42vw);
+    opacity: 0;
+    transition: opacity var(--gate-fades, 0.3s) linear;
   }
   @media (forced-colors: active) {
     .gate-bar {

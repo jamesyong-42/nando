@@ -121,8 +121,9 @@
      paint, where its scene can be expected to run, until the scene has said otherwise:
      it then draws the text, or the page does after all. Should neither happen in time
      (no script, a slow connection), the text is simply there. */
-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    :has(
+  @media (forced-colors: none) {
+    :where(:root:not([data-calm]))
+      :has(
         > .webgl-scene[data-webgl-scene='text']:not(
             [data-webgl-state='running'],
             [data-webgl-state='off'],
@@ -130,7 +131,8 @@
           )
       )
       [data-webgl-arrives],
-    .intro-type[data-webgl-arrives]:has(
+    :where(:root:not([data-calm]))
+      .intro-type[data-webgl-arrives]:has(
         > .webgl-scene:not(
             [data-webgl-state='running'],
             [data-webgl-state='off'],
@@ -141,8 +143,12 @@
       animation: webgl-arrives-anyway 0s 3s forwards;
     }
     /* The opening spread's own ways of arriving are for when its scenes do not run. */
-    .intro-type:has(> .webgl-scene:not([data-webgl-state='off'], [data-webgl-state='failed'])) span,
-    :has(> .webgl-scene[data-webgl-scene='text'][data-webgl-state='running']) .intro-statement {
+    :where(:root:not([data-calm]))
+      .intro-type:has(> .webgl-scene:not([data-webgl-state='off'], [data-webgl-state='failed']))
+      span,
+    :where(:root:not([data-calm]))
+      :has(> .webgl-scene[data-webgl-scene='text'][data-webgl-state='running'])
+      .intro-statement {
       animation: none;
     }
   }

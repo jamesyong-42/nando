@@ -168,11 +168,10 @@
     }
   }
 
-  /* Without motion the bars still say that the sound is on. */
-  @media (prefers-reduced-motion: reduce) {
-    :root[data-audio] .sound-bars i {
-      clip-path: inset(var(--mid) 0 round 1em);
-    }
+  /* On a page that holds still (`data-calm`, see utilities.css) the bars still say that
+     the sound is on. */
+  :root:where([data-calm])[data-audio] .sound-bars i {
+    clip-path: inset(var(--mid) 0 round 1em);
   }
   @media (forced-colors: active) {
     .sound-indicator {

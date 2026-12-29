@@ -158,10 +158,9 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    :root[data-wash] .wash {
-      display: none;
-    }
+  /* On a page that holds still (`data-calm`, see utilities.css). */
+  :root:where([data-calm])[data-wash] .wash {
+    display: none;
   }
   @media print {
     .wash,

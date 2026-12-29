@@ -5,7 +5,7 @@
 // The host's `data-webgl-state` tracks progress for CSS and tests:
 //   waiting → loading → running, or off / failed (with `data-webgl-reason`).
 import { pageLoading, SHARE } from '../scripts/lib/loading';
-import { media, REDUCED_MOTION, still } from '../scripts/lib/preferences';
+import { media, still } from '../scripts/lib/preferences';
 import { decide, readEnvironment } from './capabilities';
 import { isSceneName, scenes, type SceneName } from './registry';
 import { atlasFiles, hasAtlas } from './scenes/lettering/files';
@@ -153,16 +153,6 @@ function setupScene(host: HTMLElement, name: SceneName) {
     { rootMargin: '25%' },
   );
   observer.observe(host);
-
-  // Turning on reduced motion stops the scene and restores the HTML version.
-  media(REDUCED_MOTION).addEventListener('change', (event) => {
-    if (!event.matches || host.dataset.webglState === 'off') return;
-    observer.disconnect();
-    stop?.();
-    setState(host, 'off', 'prefers-reduced-motion');
-    arrived?.engine();
-    arrived?.scene();
-  });
 }
 
 for (const host of document.querySelectorAll<HTMLElement>('[data-webgl-scene]')) {
