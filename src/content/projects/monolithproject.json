@@ -2,7 +2,7 @@
   "order": 8,
   "title": "Monolith Project",
   "category": "Interact",
-  "height": 3946,
+  "height": 4039,
   "awards": [
     "AWWWARDS - Site Of The Day",
     "THE FWA - Site Of The Day",
@@ -182,10 +182,19 @@
       "phoneFrame": [-129.7, 3716.7, 574, 324.7],
       "phoneLayer": 9,
       "phoneAngle": 90
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/monolithproject/images/doodle-02-animated.svg",
+      "alt": "",
+      "frame": [622, 983, 411, 342],
+      "layer": 22,
+      "parallax": true,
+      "phoneFrame": [90, 1739, 230, 193]
     }
   ],
   "phoneLayout": {
-    "height": 4194,
+    "height": 4345,
     "rules": [
       [0, 2494.5, 300],
       [0, 2627.5, 300],
