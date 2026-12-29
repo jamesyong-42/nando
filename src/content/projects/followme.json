@@ -30,10 +30,10 @@
     {
       "type": "copy",
       "paragraphs": [
-        "*Tiny car, giant plane.*\n\nWhen MINI became the official ‘Follow Me’ car welcoming the massive Airbus A380 to China, for the first time, we turned the runway arrival into a fun interactive activity."
+        "*Tiny car, giant plane.*\n\nWhen MINI became the *official ‘Follow Me’ car* welcoming the massive Airbus A380 to China, for the first time, we turned the runway arrival into a fun interactive activity."
       ],
       "leading": 1.5,
-      "frame": [522, 1810, 484, 368],
+      "frame": [522, 1810, 484, 360],
       "layer": 4,
       "motion": {
         "y": 60,
@@ -99,7 +99,7 @@
     {
       "type": "copy",
       "paragraphs": [
-        "From interactive banners, MINI’s first oficial website interactive homepage teaser, airport escalator stickers, to live billboards synced straight to the MINI’s rear LED screen, flashing fans’ welcome messages to the A380."
+        "From interactive banners, MINI’s first official website interactive homepage teaser, airport escalator stickers, to live billboards synced straight to the MINI’s rear LED screen, flashing fans’ welcome messages to the A380."
       ],
       "leading": 1.5,
       "frame": [522, 2828, 484, 368],
@@ -234,10 +234,19 @@
         "offset": 100
       },
       "radius": 5
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/followme/images/doodle-06-animated.svg",
+      "alt": "",
+      "frame": [522, 1898, 167, 133],
+      "layer": 14,
+      "parallax": true,
+      "phoneFrame": [-20.9, 1096, 288, 229]
     }
   ],
   "phoneLayout": {
-    "height": 4046
+    "height": 4299
   },
   "categoryRight": true
 }
