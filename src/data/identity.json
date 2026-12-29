@@ -3,7 +3,8 @@
   "signature": "/media/site/identity/images/nando-signature.svg",
   "work": {
     "page": "side-works",
-    "label": "Side Work"
+    "label": "Side Work",
+    "hidden": true
   },
   "intro": {
     "cover": "/media/site/intro/images/social-cover.jpg",
