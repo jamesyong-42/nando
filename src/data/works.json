@@ -1,4 +1,10 @@
 {
   "title": "Side works",
-  "works": []
+  "works": [
+    {
+      "src": "/media/projects/side-works/images/headphone-bike-upscaled-final.webp",
+      "text": "a.i. Inspired by people vibing with music on the streets, their expressions were transported to their own world. ",
+      "title": "MUSIC VIBES "
+    }
+  ]
 }
