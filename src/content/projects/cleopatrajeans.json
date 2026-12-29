@@ -202,10 +202,19 @@
       "phoneFrame": [-124, 4667, 568, 320],
       "phoneLayer": 1,
       "phoneAngle": 90
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/cleopatrajeans/images/doodle-04-animated.svg",
+      "alt": "",
+      "frame": [441.7, 1393, 160, 136],
+      "layer": 18,
+      "parallax": true,
+      "phoneFrame": [93, 1875, 191, 162]
     }
   ],
   "phoneLayout": {
-    "height": 5112,
+    "height": 5296,
     "rules": [
       [0, 2048.5, 320],
       [0, 2181.5, 320],

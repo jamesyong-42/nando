@@ -1,0 +1,65 @@
+<svg width="290" height="247" viewBox="0 0 290 247" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Exact original path -->
+    <path id="doodle-path" pathLength="100" d="M60.6433 242.223C60.6984 241.89 60.7535 241.558 86.3089 202.307C111.864 163.056 162.918 84.8959 190.054 43.6786C217.189 2.4612 218.859 0.554728 219.521 0.346766C223.767 -0.985841 214.823 11.7819 211.285 17.9312C210.444 19.3932 209.796 21.1635 187.957 58.0379C166.118 94.9124 123.195 166.884 100.56 205.193C77.9242 243.502 76.8772 245.967 76.5409 246.478C76.2045 246.989 76.6104 245.472 84.1451 227.838C91.6798 210.204 106.331 176.5 119.747 149.54C133.162 122.58 144.899 103.387 158.786 83.2185C172.672 63.0503 188.354 42.4887 196.814 31.2517C205.275 20.0147 206.039 18.7254 205.983 19.0603C204.949 25.3065 194.983 29.5129 187.543 32.8351C185.569 33.7169 183.352 35.6308 171.996 45.0302C160.639 54.4296 140.317 71.4648 127.652 81.2745C104.819 98.9616 93.7447 97.179 89.3825 96.6595C77.3761 95.2297 71.549 78.7632 70.8618 77.4127C70.7075 77.1095 72.7827 78.1651 107.499 103.937C142.216 129.71 209.98 180.316 247.039 208.604C284.097 236.892 288.397 241.33 289.334 242.743C290.27 244.157 287.714 242.412 270.077 232.974C252.44 223.537 219.8 206.459 177.44 178.45C135.079 150.441 83.9864 112.018 52.9833 88.2506C21.9803 64.4831 12.6151 56.5358 0.25 49.2716" />
+
+    <mask id="fade-mask" maskUnits="userSpaceOnUse" x="-10" y="-10" width="315" height="270">
+      <use href="#doodle-path" class="mask-layer m4" stroke="#262626" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <use href="#doodle-path" class="mask-layer m3" stroke="#595959" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <use href="#doodle-path" class="mask-layer m2" stroke="#999999" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <use href="#doodle-path" class="mask-layer m1" stroke="#ffffff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </mask>
+  </defs>
+
+  <style>
+    .mask-layer {
+      stroke-dasharray: 102;
+      stroke-dashoffset: 102;
+      opacity: 0;
+    }
+
+    .m1 { animation: doodle-m1 9s linear infinite; }
+    .m2 { animation: doodle-m2 9s linear infinite; }
+    .m3 { animation: doodle-m3 9s linear infinite; }
+    .m4 { animation: doodle-m4 9s linear infinite; }
+
+    /* Draws 0->32%, holds 32->60%, fades out Start->End 60->86% */
+    @keyframes doodle-m1 {
+      0%, 0.2%    { stroke-dashoffset: 102;  opacity: 0; }
+      0.3%        { stroke-dashoffset: 102;  opacity: 1; animation-timing-function: cubic-bezier(0.35, 0, 0.2, 1); }
+      32%, 60%    { stroke-dashoffset: 0;    opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+      86%         { stroke-dashoffset: -102; opacity: 1; }
+      86.1%, 100% { stroke-dashoffset: -102; opacity: 0; }
+    }
+
+    /* Trails 2% behind m1 */
+    @keyframes doodle-m2 {
+      0%, 0.2%    { stroke-dashoffset: 102;  opacity: 0; }
+      0.3%        { stroke-dashoffset: 102;  opacity: 1; animation-timing-function: cubic-bezier(0.35, 0, 0.2, 1); }
+      32%, 62%    { stroke-dashoffset: 0;    opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+      88%         { stroke-dashoffset: -102; opacity: 1; }
+      88.1%, 100% { stroke-dashoffset: -102; opacity: 0; }
+    }
+
+    /* Trails 4% behind m1 */
+    @keyframes doodle-m3 {
+      0%, 0.2%    { stroke-dashoffset: 102;  opacity: 0; }
+      0.3%        { stroke-dashoffset: 102;  opacity: 1; animation-timing-function: cubic-bezier(0.35, 0, 0.2, 1); }
+      32%, 64%    { stroke-dashoffset: 0;    opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+      90%         { stroke-dashoffset: -102; opacity: 1; }
+      90.1%, 100% { stroke-dashoffset: -102; opacity: 0; }
+    }
+
+    /* Trails 6% behind m1 */
+    @keyframes doodle-m4 {
+      0%, 0.2%    { stroke-dashoffset: 102;  opacity: 0; }
+      0.3%        { stroke-dashoffset: 102;  opacity: 1; animation-timing-function: cubic-bezier(0.35, 0, 0.2, 1); }
+      32%, 66%    { stroke-dashoffset: 0;    opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+      92%         { stroke-dashoffset: -102; opacity: 1; }
+      92.1%, 100% { stroke-dashoffset: -102; opacity: 0; }
+    }
+  </style>
+
+  <!-- Visible doodle stroke -->
+  <use href="#doodle-path" mask="url(#fade-mask)" stroke="#001EFF" stroke-width="0.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
