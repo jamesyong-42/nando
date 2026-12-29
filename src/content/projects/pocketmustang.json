@@ -58,7 +58,7 @@
       },
       "phoneOrder": 3,
       "phoneParagraphs": [
-        "When the Ford Mustang first arrived in China, there was a 3-month waitlist just to book a test drive, and appointments were being resold online for up to US$150!"
+        "When the Ford Mustang first arrived in China, there was a 3-month waitlist just to book a test drive, and *appointments were being resold online for up to US$150!*"
       ],
       "phoneFrame": [20, 1190.7, 280, 310],
       "phoneLayer": 1
@@ -77,7 +77,7 @@
       },
       "phoneOrder": 4,
       "phoneParagraphs": [
-        "We turned smartphones into Mustangs, letting anyone take the legendary muscle car for a spin, anywhere.\n\nTilt, twist, and turn your phone: the browser reads your gyroscopic data and an automated editor matches your exact moves against 1,500+ driving clips, instantly generating a custom stunt video of your Mustang in action."
+        "*We turned smartphones into Mustangs*, letting anyone take the legendary muscle car for a spin, anywhere.\n\nTilt, twist, and turn your phone: the browser reads your gyroscopic data and an automated editor matches your exact moves against 1,500+ driving clips, instantly generating a custom stunt video of your Mustang in action."
       ],
       "phoneFrame": [20, 1662.65, 280, 682],
       "phoneLayer": 6
@@ -276,10 +276,28 @@
         "speed": 0.1
       },
       "crop": [0, 0, 100, 100]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/pocketmustang/images/doodle-05.svg",
+      "alt": "",
+      "frame": [322, 3310, 300, 220],
+      "layer": 22,
+      "parallax": true,
+      "phoneFrame": [16, 4466.3, 288, 211]
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/pocketmustang/images/doodle-06-animated.svg",
+      "alt": "",
+      "frame": [513, 1632, 171, 136],
+      "layer": 23,
+      "parallax": true,
+      "phoneFrame": [116, 1418, 188, 149]
     }
   ],
   "phoneLayout": {
-    "height": 7134
+    "height": 7501
   },
   "categoryRight": true
 }
