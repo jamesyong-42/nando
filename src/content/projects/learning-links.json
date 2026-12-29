@@ -55,9 +55,9 @@
     {
       "type": "copy",
       "paragraphs": [
-        "The project pioneered educational online games with real-time tutors who impersonate characters to help connect with the kids."
+        "The project *pioneered educational online games with real-time tutors* who impersonate characters to help connect with the kids."
       ],
-      "frame": [15, 714, 990, 65],
+      "frame": [15, 714, 990, 90],
       "layer": 5,
       "phoneOrder": 2,
       "phoneFrame": [20, 957, 280, 279],
