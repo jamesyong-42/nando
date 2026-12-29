@@ -322,10 +322,19 @@
       "phoneOnly": true,
       "phoneFrame": [-320, 2936, 640, 290],
       "phoneLayer": 4
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/moonments/images/doodle-05-animated.svg",
+      "alt": "",
+      "frame": [-40, 1293, 247, 181],
+      "layer": 21,
+      "parallax": true,
+      "phoneFrame": [45.9, 2405.5, 193, 141]
     }
   ],
   "phoneLayout": {
-    "height": 4815,
+    "height": 5093,
     "blocks": [
       {
         "frame": [0, 1945, 320, 753],
