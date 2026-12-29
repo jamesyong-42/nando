@@ -4,7 +4,7 @@
   "client": "Jacobs",
   "category": "Campaign",
   "credits": ["agency. Interone", "my role. Creative Direction/ Art Direction/ Design"],
-  "height": 4393,
+  "height": 4569,
   "panels": [
     {
       "type": "film",
@@ -137,10 +137,20 @@
       "src": "/media/projects/findyourwonderful/videos/films/jacobs-stories-dog-9x16-eu-opt.mp4",
       "duration": 10,
       "radius": 5
+    },
+    {
+      "type": "image",
+      "src": "/media/projects/findyourwonderful/images/doodle-04.svg",
+      "alt": "",
+      "frame": [432, 4323, 160, 136],
+      "layer": 19,
+      "phoneFrame": [167, 4774, 201, 171],
+      "tilt": false,
+      "rise": false
     }
   ],
   "phoneLayout": {
-    "height": 5917
+    "height": 6073
   },
   "categoryRight": true
 }
