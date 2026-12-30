@@ -38,13 +38,14 @@
     },
     {
       "type": "copy",
-      "paragraphs": ["'A story of friendship and hope.'"],
+      "paragraphs": ["'A story of friendship and hope'"],
       "size": 80,
       "leading": 1,
       "pullquote": true,
       "frame": [15, 1127, 487, 240],
       "layer": 56,
-      "desktopOnly": true
+      "phoneFrame": [16, 1321.5, 288, 142],
+      "phoneSize": 50
     },
     {
       "type": "copy",
@@ -60,8 +61,9 @@
         "The Penguin & The Whale is a short film about global warming, one of the topics on the agenda of the United Nations 2020 Youth Day.",
         "This animation leaves the audience with questions about the future we are shaping for our planet and the less fortunate."
       ],
-      "phoneFrame": [20, 1511, 280, 621],
-      "phoneLayer": 51
+      "phoneFrame": [20, 1601, 280, 621],
+      "phoneLayer": 51,
+      "phoneLeading": 1.2
     },
     {
       "type": "image",
@@ -72,7 +74,7 @@
       "layer": 12,
       "phoneOrder": 3,
       "phoneCrop": [22.074, -0.001, 30.123, 100.001],
-      "phoneFrame": [-17, 2127, 346, 645],
+      "phoneFrame": [-17, 2307, 346, 645],
       "phoneLayer": 52,
       "parallax": true
     },
@@ -83,24 +85,14 @@
       "frame": [181, 1227, 255, 203],
       "layer": 57,
       "parallax": true,
-      "phoneFrame": [124, 1337.5, 159, 126],
+      "phoneFrame": [124, 1392.5, 159, 126],
       "angle": -46
-    },
-    {
-      "type": "copy",
-      "paragraphs": ["'A story of friendship\nand hope.'"],
-      "frame": [272, 2423, 480, 40],
-      "layer": 58,
-      "phoneFrame": [16, 1264.5, 288, 24],
-      "pullquote": true,
-      "size": 80,
-      "phoneSize": 51
     }
   ],
   "draggableCategory": true,
   "categoryRight": true,
   "phoneLayout": {
-    "height": 2859,
+    "height": 2992,
     "rules": [
       [0, 1580, 300],
       [0, 1615, 300],

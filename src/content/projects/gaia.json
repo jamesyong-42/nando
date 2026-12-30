@@ -14,7 +14,8 @@
       ],
       "frame": [640, 473, 384, 97],
       "layer": 1,
-      "phoneFrame": [16, 24, 288, 24]
+      "phoneFrame": [16, -731, 288, 24],
+      "phoneLeading": 1.2
     },
     {
       "type": "film",
@@ -27,7 +28,7 @@
       "frame": [-8, 644, 1040, 434],
       "layer": 2,
       "parallax": true,
-      "phoneFrame": [16, 72, 288, 120]
+      "phoneFrame": [-19, -427, 358, 162]
     }
   ],
   "client": "L'OR",

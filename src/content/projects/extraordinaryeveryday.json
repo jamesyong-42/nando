@@ -32,7 +32,8 @@
       },
       "phoneFrame": [20, 1477, 280, 279],
       "phoneLayer": 3,
-      "phoneOrder": 2
+      "phoneOrder": 2,
+      "phoneLeading": 1.2
     },
     {
       "type": "image",

@@ -45,7 +45,8 @@
       },
       "phoneFrame": [20, 1288, 280, 527],
       "phoneLayer": 3,
-      "phoneOrder": 2
+      "phoneOrder": 2,
+      "phoneLeading": 1.2
     },
     {
       "type": "image",
@@ -151,7 +152,8 @@
       },
       "phoneFrame": [20, 3703, 280, 124],
       "phoneLayer": 11,
-      "phoneOrder": 7
+      "phoneOrder": 7,
+      "phoneLeading": 1.2
     },
     {
       "type": "image",
@@ -179,7 +181,8 @@
       },
       "phoneFrame": [20, 4395, 280, 155],
       "phoneLayer": 12,
-      "phoneOrder": 9
+      "phoneOrder": 9,
+      "phoneLeading": 1.2
     }
   ],
   "phoneLayout": {

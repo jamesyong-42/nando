@@ -11,7 +11,7 @@
       "layer": 1,
       "radius": 5,
       "phoneOrder": 4,
-      "phoneFrame": [20, 1553, 280, 353],
+      "phoneFrame": [20, 1693, 280, 353],
       "phoneLayer": 1
     },
     {
@@ -21,7 +21,7 @@
       "frame": [290, 851, 444, 538],
       "layer": 2,
       "phoneOrder": 3,
-      "phoneFrame": [45, 1290, 230, 279],
+      "phoneFrame": [45, 1440, 230, 279],
       "phoneLayer": 2
     },
     {
@@ -36,7 +36,7 @@
       "layer": 3,
       "radius": 20,
       "phoneOrder": 5,
-      "phoneFrame": [35, 1860, 250, 169],
+      "phoneFrame": [35, 2010, 250, 169],
       "phoneLayer": 3,
       "phoneRadius": 10
     },
@@ -50,7 +50,8 @@
       "phoneOrder": 1,
       "phoneFrame": [20, 560, 280, 341],
       "phoneLayer": 4,
-      "leading": 1.5
+      "leading": 1.5,
+      "phoneLeading": 1.2
     },
     {
       "type": "copy",
@@ -60,9 +61,10 @@
       "frame": [15, 714, 990, 90],
       "layer": 5,
       "phoneOrder": 2,
-      "phoneFrame": [20, 957, 280, 279],
+      "phoneFrame": [20, 1037, 280, 279],
       "phoneLayer": 5,
-      "leading": 1.5
+      "leading": 1.5,
+      "phoneLeading": 1.2
     },
     {
       "type": "image",
@@ -70,7 +72,7 @@
       "alt": "",
       "frame": [206, 817, 235, 172],
       "layer": 6,
-      "phoneFrame": [-54, 1184.5, 288, 211],
+      "phoneFrame": [-54, 1344.5, 288, 211],
       "tilt": false,
       "rise": false
     }
@@ -79,7 +81,7 @@
   "credits": ["agency. MilkDigital", "role. Creative Direction, Illustrator & Animator"],
   "client": "Learning Links",
   "phoneLayout": {
-    "height": 2187
+    "height": 2219
   },
   "categoryRight": true
 }

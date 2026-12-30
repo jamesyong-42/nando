@@ -40,7 +40,8 @@
       "phoneLayer": 3,
       "phoneParagraphs": [
         "Developed for our winning Haiermian pitch around the idea *\"Kids happy, Moms don't worry!\"*, this work included an unbriefed mascot redesign.\n\n\nSpotting an opportunity during the pitch, I proposed redesigning the brand’s existing mascots, by simplifying them into a cleaner, softer style that instantly communicates comfort and care."
-      ]
+      ],
+      "phoneLeading": 1.2
     },
     {
       "type": "image",
@@ -55,7 +56,7 @@
       },
       "phoneOrder": 3,
       "phoneCrop": [1.36, 6.926, 97.28, 92.981],
-      "phoneFrame": [2, 1810, 316, 366],
+      "phoneFrame": [2, 1910, 316, 366],
       "phoneLayer": 5,
       "phoneMotion": {
         "fromScale": 130,
@@ -70,7 +71,7 @@
       "frame": [184, 3838.4, 656, 465],
       "layer": 6,
       "phoneOrder": 5,
-      "phoneFrame": [20, 2472, 280, 197.8],
+      "phoneFrame": [20, 2562, 280, 197.8],
       "phoneLayer": 6,
       "phoneCrop": [0.04, 0.167, 99.921, 99.609],
       "radius": 5
@@ -82,7 +83,7 @@
       "frame": [184, 4364.4, 656, 465],
       "layer": 7,
       "phoneOrder": 6,
-      "phoneFrame": [20, 2692, 280, 197.8],
+      "phoneFrame": [20, 2792, 280, 197.8],
       "phoneLayer": 7,
       "phoneCrop": [0.078, 0.166, 99.844, 99.614],
       "radius": 5
@@ -97,7 +98,7 @@
       "frame": [184, 4840.4, 656, 18],
       "layer": 9,
       "phoneOrder": 8,
-      "phoneFrame": [20, 3190, 280, 27],
+      "phoneFrame": [20, 3290, 280, 27],
       "phoneLayer": 8,
       "phoneSize": 9,
       "phoneLeading": 1,
@@ -124,7 +125,7 @@
       "crop": [12.174, 7.715, 87.826, 87.793],
       "frame": [-7, 3016.3, 1039, 692],
       "layer": 1,
-      "phoneFrame": [0, 2122, 320, 317],
+      "phoneFrame": [0, 2222, 320, 317],
       "phoneLayer": 1,
       "phoneOrder": 4,
       "phoneCrop": [19.131, -0.001, 67.298, 100.001]
@@ -136,14 +137,14 @@
       "crop": [3.418, 0.026, 93.164, 99.948],
       "frame": [-2, 4555.3, 1030, 1105],
       "layer": 4,
-      "phoneFrame": [0, 2830, 320, 344],
+      "phoneFrame": [0, 2930, 320, 344],
       "phoneLayer": 2,
       "phoneOrder": 7,
       "phoneCrop": [2, 0, 93.02, 100]
     }
   ],
   "phoneLayout": {
-    "height": 3260
+    "height": 3357
   },
   "categoryRight": true
 }

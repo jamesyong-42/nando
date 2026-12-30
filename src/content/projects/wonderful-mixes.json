@@ -35,9 +35,10 @@
         "y": 60,
         "speed": 0.2
       },
-      "phoneFrame": [20, 2178, 280, 434],
+      "phoneFrame": [20, 2528, 280, 434],
       "phoneLayer": 3,
-      "phoneOrder": 3
+      "phoneOrder": 3,
+      "phoneLeading": 1.2
     },
     {
       "type": "copy",
@@ -50,7 +51,9 @@
       "motion": {
         "y": 60,
         "speed": 0.2
-      }
+      },
+      "phoneFrame": [16, 2139, 288, 302],
+      "phoneSize": 50
     },
     {
       "type": "image",
@@ -59,7 +62,7 @@
       "crop": [0, 0.6, 100, 98.801],
       "frame": [-9.5, 1843, 1043, 687.6],
       "layer": 6,
-      "phoneFrame": [-72, 2755, 502, 350],
+      "phoneFrame": [-72, 3115, 502, 350],
       "phoneLayer": 6,
       "phoneCrop": [2.191, 0, 95.619, 100],
       "phoneOrder": 4
@@ -67,7 +70,7 @@
   ],
   "draggableCategory": true,
   "phoneLayout": {
-    "height": 3175
+    "height": 3505
   },
   "categoryRight": true
 }
