@@ -15,7 +15,7 @@
       "muted": true,
       "poster": "/media/projects/bmwf06/posters/seldom-seen-teaser.webp",
       "frame": [-2, 422, 1028, 418],
-      "layer": 3,
+      "layer": 4,
       "phoneOrder": 1,
       "phoneFrame": [0, 624, 320, 250],
       "phoneLayer": 9
@@ -23,13 +23,13 @@
     {
       "type": "copy",
       "paragraphs": [
-        "*An audiovisual experience revealing seldom-seen beauties.*\n\nBy playing with their keyboard, participants uncovered rare, hidden moments, leading them to discover the BMW F06."
+        "By playing with their keyboard, participants uncovered rare, hidden moments, leading them to discover the BMW F06."
       ],
       "leading": 1.5,
-      "frame": [522, 969, 487, 324],
-      "layer": 2,
+      "frame": [522, 1264, 487, 180],
+      "layer": 3,
       "phoneOrder": 2,
-      "phoneFrame": [20, 974, 280, 403],
+      "phoneFrame": [20, 1383, 280, 403],
       "phoneLayer": 8
     },
     {
@@ -38,14 +38,14 @@
       "alt": "An eclipse illuminates a mountain landscape in the Seldom Seen experience.",
       "crop": [0, 5.858, 100, 88.285],
       "frame": [22, 1620, 477, 262],
-      "layer": 5,
+      "layer": 6,
       "motion": {
         "y": -145,
         "speed": 0.2
       },
       "phoneOrder": 3,
       "phoneCrop": [0, 8.76, 100, 82.564],
-      "phoneFrame": [-60, 1459, 440, 226],
+      "phoneFrame": [-60, 1692, 440, 226],
       "phoneLayer": 11,
       "phoneMotion": {
         "y": -60,
@@ -59,14 +59,14 @@
       "alt": "An unlit BMW silhouette beneath a ring of light in the night sky.",
       "crop": [0, 6.276, 100, 87.531],
       "frame": [521, 1620, 481, 262],
-      "layer": 9,
+      "layer": 10,
       "motion": {
         "y": -179,
         "speed": 0.2
       },
       "phoneOrder": 4,
       "phoneCrop": [0, 9.125, 100, 81.833],
-      "phoneFrame": [-60, 1693, 440, 224],
+      "phoneFrame": [-60, 1921, 440, 224],
       "phoneLayer": 15,
       "phoneMotion": {
         "y": -60,
@@ -80,7 +80,7 @@
       "alt": "The night-sky chapter of the interactive BMW launch.",
       "crop": [0, 6.276, 100, 87.531],
       "frame": [21, 1912, 481, 262],
-      "layer": 6,
+      "layer": 7,
       "motion": {
         "y": -145,
         "speed": 0.2,
@@ -88,7 +88,7 @@
       },
       "phoneOrder": 5,
       "phoneCrop": [0, 9.125, 100, 81.833],
-      "phoneFrame": [-60, 1926, 440, 224],
+      "phoneFrame": [-60, 2148, 440, 224],
       "phoneLayer": 12,
       "phoneMotion": {
         "y": -60,
@@ -102,7 +102,7 @@
       "alt": "The BMW’s profile under the northern lights.",
       "crop": [0, 6.695, 99.896, 86.527],
       "frame": [522, 1912, 484, 261],
-      "layer": 8,
+      "layer": 9,
       "motion": {
         "y": -179,
         "speed": 0.2,
@@ -110,7 +110,7 @@
       },
       "phoneOrder": 6,
       "phoneCrop": [0, 9.581, 99.896, 80.837],
-      "phoneFrame": [-60, 2160, 439, 221],
+      "phoneFrame": [-60, 2375, 439, 221],
       "phoneLayer": 14,
       "phoneMotion": {
         "y": -60,
@@ -124,7 +124,7 @@
       "alt": "A black-on-black silhouette of the car and a loading indicator.",
       "crop": [0, 6.287, 100, 87.425],
       "frame": [521, 2198, 481, 262],
-      "layer": 7,
+      "layer": 8,
       "motion": {
         "y": -179,
         "speed": 0.2,
@@ -132,7 +132,7 @@
       },
       "phoneOrder": 7,
       "phoneCrop": [0, 8.978, 100, 82.044],
-      "phoneFrame": [-60, 2391, 440, 224],
+      "phoneFrame": [-60, 2600, 440, 224],
       "phoneLayer": 13,
       "phoneMotion": {
         "y": -60,
@@ -146,7 +146,7 @@
       "alt": "The BMW’s two-tone dashboard and passenger door inside the interactive experience.",
       "crop": [0, 6.527, 100, 86.946],
       "frame": [21, 2199, 482, 261],
-      "layer": 4,
+      "layer": 5,
       "motion": {
         "y": -145,
         "speed": 0.2,
@@ -154,7 +154,7 @@
       },
       "phoneOrder": 8,
       "phoneCrop": [0, 9.245, 100, 81.677],
-      "phoneFrame": [-60, 2626, 440, 223],
+      "phoneFrame": [-60, 2828, 440, 223],
       "phoneLayer": 10,
       "phoneMotion": {
         "y": -60,
@@ -167,10 +167,10 @@
       "src": "/media/projects/bmwf06/images/campaign-art.svg",
       "alt": "BMW F06 campaign artwork.",
       "frame": [153, 2376, 719, 600],
-      "layer": 10,
+      "layer": 11,
       "phoneOrder": 9,
       "phoneCrop": [3.803, 0, 92.394, 100],
-      "phoneFrame": [-104.5, 2894, 528, 477],
+      "phoneFrame": [-104.5, 3104, 528, 477],
       "phoneLayer": 16,
       "phoneMotion": {
         "scale": 75,
@@ -185,10 +185,11 @@
       ],
       "leading": 1.5,
       "frame": [522, 3139, 487, 276],
-      "layer": 12,
+      "layer": 13,
       "phoneOrder": 10,
-      "phoneFrame": [20, 3408, 280, 310],
-      "phoneLayer": 20
+      "phoneFrame": [20, 3668, 280, 310],
+      "phoneLayer": 20,
+      "phoneLeading": 1.2
     },
     {
       "type": "sequence",
@@ -197,23 +198,38 @@
       "label": "BMW F06 — move through the image sequence",
       "frames": 300,
       "frame": [-2, 3540, 1028, 423],
-      "layer": 11,
+      "layer": 12,
       "phoneOrder": 11,
-      "phoneFrame": [0, 3776, 320, 278],
+      "phoneFrame": [0, 4116, 320, 278],
       "phoneLayer": 17
     },
     {
       "type": "image",
       "src": "/media/projects/bmwf06/images/doodle-02-animated.svg",
       "alt": "",
-      "frame": [841, 829.5, 256, 213],
+      "frame": [746, 1272.5, 256, 213],
+      "layer": 2,
+      "phoneFrame": [-144, 1135.5, 288, 239],
+      "tilt": false,
+      "phoneAngle": -136
+    },
+    {
+      "type": "copy",
+      "paragraphs": ["An audiovisual experience revealing seldom-seen beauties"],
+      "leading": 1,
+      "frame": [25.5, 884, 473.5, 560],
       "layer": 1,
-      "phoneFrame": [150, 858, 288, 239],
-      "tilt": false
+      "phoneOrder": 2,
+      "phoneFrame": [14, 934, 280, 403],
+      "phoneLayer": 8,
+      "pullquote": true,
+      "size": 80,
+      "phoneSize": 50,
+      "phoneLeading": 1
     }
   ],
   "phoneLayout": {
-    "height": 4357,
+    "height": 4434,
     "rules": [
       [0, 1659.5, 300],
       [0, 1792.5, 300],
