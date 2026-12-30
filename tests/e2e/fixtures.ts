@@ -116,6 +116,23 @@ export async function holdStill(page: Page) {
   });
 }
 
+/**
+ * Leaves the drawings and animations on a case study out of the pictures taken of the
+ * pages this one opens from now on. The owner lays doodles about the pages in the editor,
+ * some over a corner of the copy, and some of them draw themselves for ever: two pictures
+ * of the copy under one are never the same. For tests that compare copy pixel for pixel.
+ */
+export async function withoutDoodles(page: Page) {
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent =
+        '.panel-image img:is([src$=".svg" i], [src$=".gif" i]) { visibility: hidden !important; }';
+      document.head.append(style);
+    });
+  });
+}
+
 /** A 9 × 16 gradient, as a PNG. */
 const STAND_IN_IMAGE = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAkAAAAQCAIAAABLKsIUAAAA7UlEQVR42hXPIbaGIQiE4bucfxFkM9lMNr/ZTDaTzWQz2RVdP+pz5szw9xNEUMEEBBdCSKGEv19DGtqwBg1vRCMb1Z4poqhiCooroaRS+qwjHe1Yh453opOd6s8MMdQwA8ONMNIoezaQgQ5swMAHMchBjWffulf0Mt85BCQUzyYy0YlNmPgkJjmp+cwRRx3zL+VOOOmUP1vIQhe2YOGLWOSi1rNAAg0svioPIsig4tlGNrqxDRvfxCY3tZ8lkmhi+e3zJJJMKp8d5KAHO3DwQxzyUOdZIYUWVt9TXkSRRdWzi1z0YhcufolLXuryD6nW0vHPLSZoAAAAAElFTkSuQmCC',

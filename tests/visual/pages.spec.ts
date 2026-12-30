@@ -36,8 +36,11 @@ for (const route of pageRoutes) {
       animations: 'disabled',
       caret: 'hide',
       // GIFs and animated SVGs keep playing regardless of `animations: 'disabled'`, so
-      // they are masked out.
-      mask: [page.locator('img[src$=".gif"], img[src*="/animations/"]')],
+      // they are masked out: also every drawing on a case study, as the owner's doodles
+      // are SVGs like any other, and some of them draw themselves for ever.
+      mask: [
+        page.locator('img[src$=".gif"], img[src*="/animations/"], .panel-image img[src$=".svg" i]'),
+      ],
       // Refactors must be pixel-identical. Loosen per call only for intended changes.
       threshold: 0,
       maxDiffPixels: 0,

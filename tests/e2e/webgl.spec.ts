@@ -1,6 +1,13 @@
 import type { Page } from '@playwright/test';
 import { menuLink } from '../routes';
-import { expect, holdStill, serveStandInImages, settleAnimations, test } from './fixtures';
+import {
+  expect,
+  holdStill,
+  serveStandInImages,
+  settleAnimations,
+  test,
+  withoutDoodles,
+} from './fixtures';
 
 const strings = '[data-webgl-scene="intro-strings"]';
 const cards = '[data-webgl-scene="media-cards"]';
@@ -819,6 +826,7 @@ test.describe('the running text', () => {
       errors,
     }) => {
       const copy = (target: Page) => target.locator('.project-copy:not(.phone-only)').first();
+      await withoutDoodles(page);
       await page.goto('/cleopatrajeans/?webgl=off');
       await bringIn(copy(page));
       const html = await page.screenshot({ clip: await upperPart(copy(page)) });
@@ -870,6 +878,7 @@ test.describe('the running text', () => {
     }) => {
       const copy = page.locator('.project-copy:not(.phone-only)').first();
       const drawn = copy.locator('.webgl-surface.showing');
+      await withoutDoodles(page);
       await open(page, '/cleopatrajeans/?wash=none');
       await bringIn(copy);
       await expect(copy).not.toHaveAttribute('data-webgl-text', { timeout: 10_000 });
