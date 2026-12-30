@@ -32,29 +32,33 @@
         "In the transition to a new L'OR phase, the brand decided to step away from its classic black & gold world and move towards a more colourful one."
       ],
       "leading": 1.5,
-      "frame": [522, 1135, 484, 225],
+      "frame": [522, 1560, 484, 225],
       "layer": 9,
       "motion": {
         "y": -45,
         "speed": 0.3
       },
       "phoneOrder": 2,
-      "phoneFrame": [20, 1493, 280, 217],
+      "phoneFrame": [20, 1712, 280, 217],
       "phoneLayer": 8
     },
     {
       "type": "copy",
-      "paragraphs": ["A seductive film transporting Maud into a sensorial experience."],
-      "leading": 1.5,
-      "frame": [522, 1495, 484, 92],
+      "paragraphs": ["'seductive, transporting AND A sensorial experience'"],
+      "leading": 1,
+      "frame": [0, 1123, 480, 400],
       "layer": 10,
       "motion": {
         "y": -45,
         "speed": 0.3
       },
       "phoneOrder": 3,
-      "phoneFrame": [20, 1792, 280, 124],
-      "phoneLayer": 10
+      "phoneFrame": [20, 1401, 280, 250],
+      "phoneLayer": 10,
+      "pullquote": true,
+      "size": 80,
+      "phoneSize": 50,
+      "phoneLeading": 1
     },
     {
       "type": "clip",
@@ -67,7 +71,7 @@
       "frame": [-3, 1860, 1032, 660],
       "layer": 14,
       "phoneOrder": 4,
-      "phoneFrame": [0, 1985, 320, 693],
+      "phoneFrame": [0, 2035, 320, 693],
       "phoneLayer": 14,
       "parallax": true,
       "phoneFullHeight": true
@@ -83,7 +87,7 @@
         "speed": 0.8
       },
       "phoneOrder": 5,
-      "phoneFrame": [20, 2099, 280, 433],
+      "phoneFrame": [20, 2149, 280, 433],
       "phoneLayer": 15,
       "phoneCrop": [0.081, 0, 99.919, 99.948],
       "phoneMotion": {
@@ -94,7 +98,7 @@
     }
   ],
   "phoneLayout": {
-    "height": 2718,
+    "height": 2768,
     "rules": [
       [0, 2063.5, 320],
       [0, 2644.5, 320]
