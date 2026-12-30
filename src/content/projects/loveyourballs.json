@@ -85,17 +85,21 @@
     },
     {
       "type": "copy",
-      "paragraphs": ["Hijacking a snow penis trend to get men checking theirs balls."],
-      "leading": 1.5,
-      "frame": [522, 1620, 484, 92],
+      "paragraphs": ["Hijacking a snow penis trend to get men checking theirs balls"],
+      "leading": 1,
+      "frame": [522, 1320, 484, 560],
       "layer": 15,
       "motion": {
         "y": -45,
         "speed": 0.3
       },
       "phoneOrder": 4,
-      "phoneFrame": [20, 1905, 280, 124],
-      "phoneLayer": 15
+      "phoneFrame": [20, 1910, 280, 124],
+      "phoneLayer": 15,
+      "pullquote": true,
+      "size": 80,
+      "phoneSize": 50,
+      "phoneLeading": 1
     },
     {
       "type": "image",
@@ -109,7 +113,7 @@
         "speed": 0.1
       },
       "phoneOrder": 5,
-      "phoneFrame": [20, 2122, 280, 420],
+      "phoneFrame": [20, 2386, 280, 420],
       "phoneLayer": 13,
       "phoneMotion": {
         "y": -20,
@@ -134,7 +138,7 @@
       "phoneParagraphs": [
         "When it finally snowed in the Netherlands, the country reacted with peak maturity: sculpting snow penises.\n\n*So many, they made the national news.*"
       ],
-      "phoneFrame": [20, 2668, 280, 311],
+      "phoneFrame": [20, 2893, 280, 311],
       "phoneLayer": 16
     },
     {
@@ -149,7 +153,7 @@
         "speed": 0.1
       },
       "phoneOrder": 7,
-      "phoneFrame": [20, 3091, 280, 420],
+      "phoneFrame": [20, 3296, 280, 420],
       "phoneLayer": 14,
       "phoneMotion": {
         "y": -20,
@@ -171,12 +175,12 @@
         "speed": 0.3
       },
       "phoneOrder": 8,
-      "phoneFrame": [20, 3591, 280, 248],
+      "phoneFrame": [20, 3803, 280, 248],
       "phoneLayer": 8
     }
   ],
   "phoneLayout": {
-    "height": 3956,
+    "height": 4151,
     "rules": [
       [0, 1986.5, 300],
       [0, 2119.5, 300],
