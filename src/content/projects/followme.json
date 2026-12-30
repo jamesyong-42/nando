@@ -12,7 +12,7 @@
       "alt": "A yellow MINI Follow Me car in front of the nose of an Airbus A380.",
       "crop": [0, 6.895, 100, 69.667],
       "frame": [-7, 360, 1038, 1512],
-      "layer": 5,
+      "layer": 1,
       "motion": {
         "scale": 60,
         "speed": 0.8
@@ -30,20 +30,20 @@
     {
       "type": "copy",
       "paragraphs": [
-        "*Tiny car, giant plane.*\n\nWhen MINI became the *official ‘Follow Me’ car* welcoming the massive Airbus A380 to China, for the first time, we turned the runway arrival into a fun interactive activity."
+        "When MINI became the *official ‘Follow Me’ car* welcoming the massive Airbus A380 to China, for the first time, we turned the runway arrival into a fun interactive activity."
       ],
       "leading": 1.5,
-      "frame": [522, 1810, 484, 360],
-      "layer": 4,
+      "frame": [522, 2399, 484, 270],
+      "layer": 2,
       "motion": {
         "y": 60,
         "speed": 0.2
       },
       "phoneOrder": 2,
       "phoneParagraphs": [
-        "*Tiny car, giant plane.*\n\nWhen MINI became the official ‘Follow Me’ car welcoming the massive Airbus A380 to China, for the first time, we turned the runway arrival into a fun interactive activity."
+        "When MINI became the official ‘Follow Me’ car welcoming the massive Airbus A380 to China, for the first time, we turned the runway arrival into a fun interactive activity."
       ],
-      "phoneFrame": [20, 1192, 280, 372],
+      "phoneFrame": [20, 1532, 280, 372],
       "phoneLayer": 4,
       "phoneSerif": true
     },
@@ -52,7 +52,7 @@
       "src": "/media/projects/followme/images/airport-diagrams.webp",
       "alt": "Overhead airport diagrams for the MINI and Airbus campaign.",
       "frame": [18, 2270, 414, 243],
-      "layer": 6,
+      "layer": 3,
       "motion": {
         "y": 30,
         "fromScale": 110,
@@ -60,7 +60,7 @@
         "fade": true
       },
       "phoneOrder": 3,
-      "phoneFrame": [0, 1690, 320, 188],
+      "phoneFrame": [0, 1890, 320, 188],
       "phoneLayer": 6,
       "phoneCrop": [0.052, 0.177, 99.896, 99.734],
       "phoneMotion": {
@@ -77,7 +77,7 @@
       "alt": "An airplane nose and small yellow cars in the interactive game.",
       "crop": [0.052, 1.377, 99.896, 97.246],
       "frame": [18, 2559, 414, 244],
-      "layer": 7,
+      "layer": 4,
       "motion": {
         "y": 30,
         "fromScale": 110,
@@ -86,7 +86,7 @@
       },
       "phoneOrder": 4,
       "phoneCrop": [0.104, 1.635, 99.792, 96.816],
-      "phoneFrame": [0, 1900, 320, 188],
+      "phoneFrame": [0, 2100, 320, 188],
       "phoneLayer": 7,
       "phoneMotion": {
         "y": 30,
@@ -102,14 +102,14 @@
         "From interactive banners, MINI’s first official website interactive homepage teaser, airport escalator stickers, to live billboards synced straight to the MINI’s rear LED screen, flashing fans’ welcome messages to the A380."
       ],
       "leading": 1.5,
-      "frame": [522, 2828, 484, 368],
-      "layer": 12,
+      "frame": [522, 3204, 484, 368],
+      "layer": 9,
       "motion": {
         "y": 66,
         "speed": 0.2
       },
       "phoneOrder": 5,
-      "phoneFrame": [20.21, 2275, 279.79, 434],
+      "phoneFrame": [20.2, 2475, 279.8, 434],
       "phoneLayer": 12
     },
     {
@@ -118,7 +118,7 @@
       "alt": "Black and yellow instructions for guiding an A380 with a MINI.",
       "crop": [0.052, 1.709, 99.896, 96.667],
       "frame": [18, 2858, 414, 244],
-      "layer": 8,
+      "layer": 5,
       "motion": {
         "y": 30,
         "fromScale": 110,
@@ -127,7 +127,7 @@
       },
       "phoneOrder": 6,
       "phoneCrop": [0.156, 1.966, 99.74, 96.154],
-      "phoneFrame": [0, 2857, 320, 188],
+      "phoneFrame": [0, 3057, 320, 188],
       "phoneLayer": 8,
       "phoneMotion": {
         "y": 30,
@@ -143,7 +143,7 @@
       "alt": "Sequential panels explaining how to guide the airplane.",
       "crop": [0.052, 1.542, 99.896, 96.915],
       "frame": [18, 3153, 414, 244],
-      "layer": 9,
+      "layer": 6,
       "motion": {
         "y": 30,
         "fromScale": 110,
@@ -152,7 +152,7 @@
       },
       "phoneOrder": 7,
       "phoneCrop": [0.156, 1.799, 99.74, 96.401],
-      "phoneFrame": [0, 3063, 320, 188],
+      "phoneFrame": [0, 3263, 320, 188],
       "phoneLayer": 9,
       "phoneMotion": {
         "y": 30,
@@ -168,7 +168,7 @@
       "alt": "A yellow MINI photographed from the side in the campaign site.",
       "crop": [0.052, 1.377, 99.896, 97.332],
       "frame": [18, 3450, 414, 244],
-      "layer": 10,
+      "layer": 7,
       "motion": {
         "y": 30,
         "fromScale": 110,
@@ -177,7 +177,7 @@
       },
       "phoneOrder": 8,
       "phoneCrop": [0.156, 1.635, 99.74, 96.816],
-      "phoneFrame": [0, 3273, 320, 188],
+      "phoneFrame": [0, 3473, 320, 188],
       "phoneLayer": 10,
       "phoneMotion": {
         "y": 30,
@@ -193,7 +193,7 @@
       "alt": "A six-panel overview of the MINI campaign site.",
       "crop": [0.052, 1.209, 99.896, 97.668],
       "frame": [18, 3750, 414, 244],
-      "layer": 11,
+      "layer": 8,
       "motion": {
         "y": 30,
         "fromScale": 110,
@@ -202,7 +202,7 @@
       },
       "phoneOrder": 9,
       "phoneCrop": [0.156, 1.468, 99.74, 97.15],
-      "phoneFrame": [0, 3480, 320, 188],
+      "phoneFrame": [0, 3680, 320, 188],
       "phoneLayer": 11,
       "phoneMotion": {
         "y": 30,
@@ -217,13 +217,13 @@
       "src": "/media/projects/followme/images/game-end-screen.webp",
       "alt": "A white airplane silhouette and the words “Thank you for play”.",
       "frame": [-6, 4164, 1038, 620],
-      "layer": 13,
+      "layer": 10,
       "motion": {
         "scale": 80,
         "speed": 0.8
       },
       "phoneOrder": 10,
-      "phoneFrame": [-134, 3728, 464, 277.11],
+      "phoneFrame": [-134, 3928, 464, 277.1],
       "phoneLayer": 13,
       "phoneCrop": [0.052, 0.044, 99.896, 99.869],
       "phoneMotion": {
@@ -239,10 +239,22 @@
       "type": "image",
       "src": "/media/projects/followme/images/doodle-06-animated.svg",
       "alt": "",
-      "frame": [522, 1898, 167, 133],
-      "layer": 14,
+      "frame": [512, 2401, 167, 133],
+      "layer": 11,
       "parallax": true,
       "phoneFrame": [-20.9, 1096, 288, 229]
+    },
+    {
+      "type": "copy",
+      "paragraphs": ["Tiny\ncar,\ngiant\nplane"],
+      "frame": [522, 1889, 484, 320],
+      "layer": 12,
+      "leading": 1,
+      "phoneFrame": [16, 1141, 288, 27],
+      "pullquote": true,
+      "size": 80,
+      "phoneSize": 60,
+      "phoneLeading": 1
     }
   ],
   "phoneLayout": {

@@ -4,7 +4,7 @@
   "client": "Ford",
   "category": "Campaign",
   "credits": ["agency. Gtb", "my role. Creative Direction/ Art Direction/ Design"],
-  "height": 3630,
+  "height": 3742,
   "blocks": [
     {
       "frame": [-2, 997, 1028, 968],
@@ -39,7 +39,7 @@
         "The key visuals were created to be part of the Ford Focus launch of the first model produced in China and export to the USA."
       ],
       "leading": 1.5,
-      "frame": [522, 1216, 484, 184],
+      "frame": [522, 1369, 484, 184],
       "layer": 4,
       "motion": {
         "y": 66,
