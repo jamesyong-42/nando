@@ -1,0 +1,36 @@
+{
+  "order": 26,
+  "title": "Gaia",
+  "credits": ["role. creative direction"],
+  "height": 1144,
+  "phoneLayout": {
+    "height": 1000
+  },
+  "panels": [
+    {
+      "type": "copy",
+      "paragraphs": [
+        "A film created to promote the first fully compostable capsule created by L'OR."
+      ],
+      "frame": [640, 473, 384, 97],
+      "layer": 1,
+      "phoneFrame": [16, 24, 288, 24]
+    },
+    {
+      "type": "film",
+      "label": "Film",
+      "poster": "/media/projects/gaia/posters/lor-gaia-45.webp",
+      "src": "/media/projects/gaia/videos/films/lor-gaia-45.mp4",
+      "duration": 44,
+      "autoplay": true,
+      "loop": true,
+      "frame": [-8, 644, 1040, 434],
+      "layer": 2,
+      "parallax": true,
+      "phoneFrame": [16, 72, 288, 120]
+    }
+  ],
+  "client": "L'OR",
+  "categoryRight": true,
+  "category": "Film"
+}
