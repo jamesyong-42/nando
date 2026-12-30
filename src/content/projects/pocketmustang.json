@@ -61,7 +61,8 @@
         "When the Ford Mustang first arrived in China, there was a 3-month waitlist just to book a test drive, and *appointments were being resold online for up to US$150!*"
       ],
       "phoneFrame": [20, 1190.7, 280, 310],
-      "phoneLayer": 1
+      "phoneLayer": 1,
+      "phoneLeading": 1.2
     },
     {
       "type": "copy",
@@ -80,7 +81,8 @@
         "*We turned smartphones into Mustangs*, letting anyone take the legendary muscle car for a spin, anywhere.\n\nTilt, twist, and turn your phone: the browser reads your gyroscopic data and an automated editor matches your exact moves against 1,500+ driving clips, instantly generating a custom stunt video of your Mustang in action."
       ],
       "phoneFrame": [20, 1662.65, 280, 682],
-      "phoneLayer": 6
+      "phoneLayer": 6,
+      "phoneLeading": 1.2
     },
     {
       "type": "clip",
@@ -139,7 +141,8 @@
       },
       "phoneOrder": 8,
       "phoneFrame": [20, 3931.7, 280, 248],
-      "phoneLayer": 9
+      "phoneLayer": 9,
+      "phoneLeading": 1.2
     },
     {
       "type": "image",
@@ -293,7 +296,7 @@
       "frame": [503, 1542, 171, 136],
       "layer": 23,
       "parallax": true,
-      "phoneFrame": [116, 1418, 188, 149]
+      "phoneFrame": [96, 1462, 188, 149]
     }
   ],
   "phoneLayout": {

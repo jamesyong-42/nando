@@ -88,7 +88,8 @@
       },
       "phoneOrder": 3,
       "phoneFrame": [20, 1739, 280, 248],
-      "phoneLayer": 10
+      "phoneLayer": 10,
+      "phoneLeading": 1.2
     },
     {
       "type": "clip",
@@ -190,7 +191,7 @@
       "frame": [622, 983, 411, 342],
       "layer": 22,
       "parallax": true,
-      "phoneFrame": [90, 1739, 230, 193]
+      "phoneFrame": [20, 1789, 230, 193]
     }
   ],
   "phoneLayout": {

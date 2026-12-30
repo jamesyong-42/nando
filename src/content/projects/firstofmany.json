@@ -46,9 +46,9 @@
         "speed": 0.2
       },
       "phoneOrder": 2,
-      "phoneFrame": [20, 1126.14, 280, 368],
+      "phoneFrame": [20, 1171.1, 280, 368],
       "phoneLayer": 4,
-      "phoneLeading": 1.533
+      "phoneLeading": 1.2
     },
     {
       "type": "image",

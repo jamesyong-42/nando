@@ -28,26 +28,6 @@
       "radius": 5
     },
     {
-      "type": "copy",
-      "paragraphs": [
-        "When MINI became the *official ‘Follow Me’ car* welcoming the massive Airbus A380 to China, for the first time, we turned the runway arrival into a fun interactive activity."
-      ],
-      "leading": 1.5,
-      "frame": [522, 2399, 484, 270],
-      "layer": 2,
-      "motion": {
-        "y": 60,
-        "speed": 0.2
-      },
-      "phoneOrder": 2,
-      "phoneParagraphs": [
-        "When MINI became the official ‘Follow Me’ car welcoming the massive Airbus A380 to China, for the first time, we turned the runway arrival into a fun interactive activity."
-      ],
-      "phoneFrame": [20, 1532, 280, 372],
-      "phoneLayer": 4,
-      "phoneSerif": true
-    },
-    {
       "type": "image",
       "src": "/media/projects/followme/images/airport-diagrams.webp",
       "alt": "Overhead airport diagrams for the MINI and Airbus campaign.",
@@ -239,10 +219,11 @@
       "type": "image",
       "src": "/media/projects/followme/images/doodle-06-animated.svg",
       "alt": "",
-      "frame": [512, 2401, 167, 133],
+      "frame": [512, 2426, 167, 133],
       "layer": 11,
       "parallax": true,
-      "phoneFrame": [-20.9, 1096, 288, 229]
+      "phoneFrame": [-20.9, 1096, 288, 229],
+      "angle": -41
     },
     {
       "type": "copy",
@@ -255,6 +236,17 @@
       "size": 80,
       "phoneSize": 60,
       "phoneLeading": 1
+    },
+    {
+      "type": "copy",
+      "paragraphs": [
+        "When MINI became *the official ‘Follow Me’ car welcoming the massive Airbus A380 to China*, for the first time, we turned the runway arrival into a fun interactive activity."
+      ],
+      "frame": [512, 2431, 480, 270],
+      "layer": 14,
+      "leading": 1.5,
+      "phoneFrame": [20.2, 1487, 288, 27],
+      "phoneLeading": 1.2
     }
   ],
   "phoneLayout": {

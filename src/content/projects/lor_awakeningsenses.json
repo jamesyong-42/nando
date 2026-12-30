@@ -40,7 +40,8 @@
       },
       "phoneOrder": 2,
       "phoneFrame": [20, 1792, 280, 217],
-      "phoneLayer": 8
+      "phoneLayer": 8,
+      "phoneLeading": 1.2
     },
     {
       "type": "copy",

@@ -109,7 +109,8 @@
         "Online launch campaign, tight timeline, tiny budget, and a ridiculous asset pool:  two global 1M Series spots and a few stills.\n\n*So, we decided to put the viewers in the driver’s seat.*\n\nBy hacking the existing drifting footage and filming a custom ending where the driver steps out of the car to reveal the viewer as the stunt hero."
       ],
       "phoneFrame": [20, 2147, 280, 684],
-      "phoneLayer": 3
+      "phoneLayer": 3,
+      "phoneLeading": 1.2
     },
     {
       "type": "clip",
@@ -122,12 +123,12 @@
       "frame": [-2, 2393, 1028, 300],
       "layer": 4,
       "phoneOrder": 8,
-      "phoneFrame": [0, 2919, 320, 574],
+      "phoneFrame": [0, 3059, 320, 574],
       "phoneLayer": 4
     }
   ],
   "phoneLayout": {
-    "height": 3533
+    "height": 3673
   },
   "categoryRight": true
 }

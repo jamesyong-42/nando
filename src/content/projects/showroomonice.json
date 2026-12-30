@@ -47,7 +47,8 @@
         "In the Netherlands, learning to skate starts with holding onto a chair.\n\nLoods 5  turned that tradition into a retail experience, swapping the old chairs at Amsterdam’s Rijksmuseum ice rink for their new collection. *A century-old habit, made new.*"
       ],
       "phoneFrame": [20, 1509, 280, 498],
-      "phoneLayer": 8
+      "phoneLayer": 8,
+      "phoneLeading": 1.2
     },
     {
       "type": "clip",
@@ -141,7 +142,7 @@
       "alt": "",
       "frame": [366, 908, 334, 245],
       "layer": 7,
-      "phoneFrame": [16, 1904, 288, 211],
+      "phoneFrame": [32, 1938, 288, 211],
       "tilt": false
     }
   ],

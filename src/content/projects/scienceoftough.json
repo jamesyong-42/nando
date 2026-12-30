@@ -40,7 +40,7 @@
       "phoneOrder": 3,
       "autoplay": true,
       "loop": true,
-      "phoneFrame": [19.5, 1472, 280, 157],
+      "phoneFrame": [19.5, 1522, 280, 157],
       "phoneLayer": 10,
       "phoneMotion": {
         "y": -30,
@@ -62,7 +62,8 @@
       },
       "phoneOrder": 2,
       "phoneFrame": [20, 1300, 280, 124],
-      "phoneLayer": 3
+      "phoneLayer": 3,
+      "phoneLeading": 1.2
     },
     {
       "type": "film",
@@ -77,7 +78,7 @@
       "phoneOrder": 5,
       "autoplay": true,
       "loop": true,
-      "phoneFrame": [19.5, 1941, 280, 158],
+      "phoneFrame": [19.5, 2011, 280, 158],
       "phoneLayer": 11,
       "phoneMotion": {
         "y": -30,
@@ -93,7 +94,7 @@
       "alt": "A worker holds up the Heavy Drop storyboard: the payload, drop height and suspension figures of the first episode.",
       "frame": [-5, 1573, 1034, 689],
       "layer": 7,
-      "phoneFrame": [0, 1576, 320, 305],
+      "phoneFrame": [0, 1636, 320, 305],
       "phoneLayer": 7,
       "phoneCrop": [13.5, 0, 70, 100],
       "phoneOrder": 4
@@ -105,7 +106,7 @@
       "crop": [0, 3.76, 100, 92.725],
       "frame": [-5, 2495, 1032, 638],
       "layer": 3,
-      "phoneFrame": [0, 2046, 320, 254],
+      "phoneFrame": [0, 2106, 320, 254],
       "phoneLayer": 3,
       "phoneCrop": [0, 0, 84, 100],
       "phoneOrder": 6
@@ -121,7 +122,7 @@
         "y": 10,
         "speed": 1
       },
-      "phoneFrame": [0, 2956, 320, 305],
+      "phoneFrame": [0, 3016, 320, 305],
       "phoneLayer": 5,
       "phoneCrop": [14.5, 0, 70, 100],
       "phoneOrder": 10
@@ -137,7 +138,7 @@
         "y": 10,
         "speed": 1
       },
-      "phoneFrame": [0, 2360, 320, 320],
+      "phoneFrame": [0, 2420, 320, 320],
       "phoneLayer": 1,
       "phoneCrop": [9, 0, 80, 100],
       "phoneOrder": 7
@@ -154,7 +155,7 @@
         "speed": 0.3
       },
       "duration": 138,
-      "phoneFrame": [20, 2853, 281, 158],
+      "phoneFrame": [20, 2903, 281, 158],
       "phoneLayer": 13,
       "radius": 5,
       "phoneMotion": {
@@ -175,7 +176,7 @@
         "speed": 0.3
       },
       "duration": 132,
-      "phoneFrame": [20, 2611, 281, 158],
+      "phoneFrame": [20, 2661, 281, 158],
       "phoneLayer": 14,
       "radius": 5,
       "phoneMotion": {
@@ -186,7 +187,7 @@
     }
   ],
   "phoneLayout": {
-    "height": 3303
+    "height": 3361
   },
   "categoryRight": true
 }

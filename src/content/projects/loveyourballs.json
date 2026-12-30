@@ -28,8 +28,8 @@
         "speed": 0.2
       },
       "phoneOrder": 1,
-      "phoneCrop": [34.957, 0.195, 30.146, 86.816],
-      "phoneFrame": [0, 762, 319, 573],
+      "phoneCrop": [34.957, 2.208, 30.146, 82.791],
+      "phoneFrame": [-8, 762, 334, 573],
       "phoneLayer": 9,
       "phoneMotion": {
         "y": -60,
@@ -139,7 +139,8 @@
         "When it finally snowed in the Netherlands, the country reacted with peak maturity: sculpting snow penises.\n\n*So many, they made the national news.*"
       ],
       "phoneFrame": [20, 2893, 280, 311],
-      "phoneLayer": 16
+      "phoneLayer": 16,
+      "phoneLeading": 1.2
     },
     {
       "type": "image",
@@ -153,7 +154,7 @@
         "speed": 0.1
       },
       "phoneOrder": 7,
-      "phoneFrame": [20, 3296, 280, 420],
+      "phoneFrame": [20, 3356, 280, 420],
       "phoneLayer": 14,
       "phoneMotion": {
         "y": -20,
@@ -175,8 +176,9 @@
         "speed": 0.3
       },
       "phoneOrder": 8,
-      "phoneFrame": [20, 3803, 280, 248],
-      "phoneLayer": 8
+      "phoneFrame": [20, 3833, 280, 248],
+      "phoneLayer": 8,
+      "phoneLeading": 1.2
     }
   ],
   "phoneLayout": {
