@@ -89,6 +89,8 @@ tests/                e2e/ (Playwright), visual/ (screenshots), unit/ (content i
 - Change the data model in `src/lib/schema.ts`. Objects are strict, so unknown keys fail the build.
 - A page's ruled lines go through its whole height: `rules` names a few, `carriedRules()` (`src/lib/layout.ts`) adds the rest at their distance, marked `.carried` (the editor moves only the named ones).
 - Project `order` must run 1…n with no gaps. It drives prev/next links, the project index and the numbered Readymag redirects in `astro.config.ts`.
+- **Old addresses keep working**: Readymag's numbers, and the projects of the WordPress site that had the domain before (`/home/project/<name>`, `src/lib/old-addresses.ts`; one whose case study is gone leads to the gallery). Rename a case study's file and change its entry there.
+  - CloudFront answers a directory with its `index.html` through the function in `infra/portfolio.yaml`, which also leads the domain's second name to the site's own. Nothing runs that function before it is online but `tests/unit/hosting.test.ts`: change the two together, and apply the template with `aws cloudformation deploy` (a push does not).
 - `MEDIA.md` and `FILMS-TO-REQUEST.md` are generated. Change `scripts/media.ts`, then run `pnpm media:catalog`.
 - The README explains the media folders, how to file a newly arrived original film, and deployment.
 - **A project can be switched off** (`off` in `home.json`, written by the editor): no page in the build (`switchedOff()` in `astro.config.ts` redirects its address to `/home/`), and not in the index, the neighbours or the list. It keeps its `order` and its numbered redirect.

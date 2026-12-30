@@ -1,4 +1,5 @@
-import { backgrounds, pageRoutes, projectFile, slugsInOrder } from '../routes';
+import { oldAddresses } from '../../src/lib/old-addresses';
+import { backgrounds, pageRoutes, projectFile, projectSlugs, slugsInOrder } from '../routes';
 import { expect, test } from './fixtures';
 
 const [first = '', second = ''] = slugsInOrder;
@@ -49,6 +50,18 @@ const readymagRoutes = {
 for (const [from, to] of Object.entries(readymagRoutes)) {
   test(`Readymag URL ${from} redirects to ${to}`, async ({ page }) => {
     await page.goto(from);
+    await expect(page).toHaveURL((url) => url.pathname === to);
+  });
+}
+
+// The WordPress site before this one had its projects under /home/project/: each address
+// leads to the case study of the same work, or to the gallery where there is none.
+const oldRoutes = Object.entries(oldAddresses(projectSlugs));
+for (const [from, to] of [oldRoutes[0], oldRoutes.find(([, to]) => to === '/home/')]
+  .filter((route) => route !== undefined)
+  .filter((route, index, all) => all.indexOf(route) === index)) {
+  test(`the old address ${from} leads to ${to}`, async ({ page }) => {
+    await page.goto(`${from}/`);
     await expect(page).toHaveURL((url) => url.pathname === to);
   });
 }

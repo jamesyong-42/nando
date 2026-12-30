@@ -35,10 +35,11 @@ Browser tests need Chromium once: `pnpm exec playwright install chromium`.
 - The host must fetch Git LFS files when it checks out the repository (on Vercel, enable **Git LFS** in the project settings). Otherwise it publishes LFS pointer files instead of media.
 - Set `SITE_URL` (for example `https://nandocorrea.com`) in the build environment. Pages then get canonical URLs and absolute Open Graph image URLs, which LinkedIn and other networks require.
 - The numbered Readymag routes are built as `/3/` and so on. Whether `/3` without a slash also works depends on the host.
+- The addresses of the WordPress site that had the domain before (`/home/project/<name>`) are built the same way, each leading to its case study ([`src/lib/old-addresses.ts`](src/lib/old-addresses.ts)). The host has to answer a directory three levels deep with its `index.html`.
 
 #### Amazon S3 and CloudFront
 
-The `nando-portfolio` CloudFormation stack in `us-east-2` hosts the portfolio. Its template creates a private S3 bucket, a CloudFront distribution with signed origin requests, and the viewer-request function that resolves directory URLs. The stack outputs give the bucket name, distribution ID and public HTTPS URL. [Live portfolio](https://d12xmq5wqpslxz.cloudfront.net/) · [Hosting template](infra/portfolio.yaml)
+The `nando-portfolio` CloudFormation stack in `us-east-2` hosts the portfolio. Its template creates a private S3 bucket, a CloudFront distribution with signed origin requests, and the viewer-request function that resolves directory URLs and leads a second domain name to the site's own. The stack outputs give the bucket name, distribution ID and public HTTPS URL. [Live portfolio](https://d12xmq5wqpslxz.cloudfront.net/) · [Hosting template](infra/portfolio.yaml)
 
 To provision the stack or apply a hosting change, run the first command. To look up an existing deployment, run the second.
 
@@ -46,6 +47,15 @@ To provision the stack or apply a hosting change, run the first command. To look
 aws cloudformation deploy --region us-east-2 --stack-name nando-portfolio --template-file infra/portfolio.yaml
 aws cloudformation describe-stacks --region us-east-2 --stack-name nando-portfolio --query 'Stacks[0].Outputs[].[OutputKey,OutputValue]' --output table
 ```
+
+**A domain of the site's own.** The template takes the site's name, a second name that leads to it, and a certificate for both; without them the distribution answers to CloudFront's name alone.
+
+1. Request the certificate in `us-east-1` (CloudFront reads no other region) and add the validation records it names to the domain's DNS: `aws acm request-certificate --region us-east-1 --domain-name nandocorrea.com --subject-alternative-names www.nandocorrea.com --validation-method DNS`.
+2. Once it is issued, give the stack the names: add `--parameter-overrides SiteDomain=nandocorrea.com OtherDomain=www.nandocorrea.com CertificateArn=arn:aws:acm:us-east-1:…` to the `deploy` command above. Nothing changes for visitors yet.
+3. Point the names at the stack's `DistributionDomain` output in the domain's DNS: a CNAME for `www`; for the bare name an alias record, which Route 53 has and many other DNS hosts do not (there, make `www` the site's name and forward the bare name to it).
+4. Set the repository variable `SITE_URL` to the site's address and run the Deploy workflow again, so that canonical and Open Graph URLs name it.
+
+The parameters are kept by the stack: a later `deploy` without them leaves the names as they are.
 
 From a checkout with Git LFS media, use an authenticated AWS CLI v2 profile and `jq`. Substitute the `BucketName` and `DistributionId` outputs below. Set `SITE_URL` if using a custom domain. By default the build uses the distribution's HTTPS hostname.
 

@@ -1,6 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import type { AstroIntegration } from 'astro';
 import { defineConfig, fontProviders } from 'astro/config';
+import { oldAddresses } from './src/lib/old-addresses.ts';
+
+const PROJECTS = new URL('./src/content/projects/', import.meta.url);
+const projectFiles = () => readdirSync(PROJECTS).filter((name) => name.endsWith('.json'));
 
 /**
  * Readymag addressed each spread by its position in the publication: /1 is the intro,
@@ -9,15 +13,12 @@ import { defineConfig, fontProviders } from 'astro/config';
  * its number leads to the gallery.
  */
 function readymagRedirects(): Record<string, string> {
-  const directory = new URL('./src/content/projects/', import.meta.url);
-  const projects = readdirSync(directory)
-    .filter((name) => name.endsWith('.json'))
-    .map((name) => {
-      const { order } = JSON.parse(readFileSync(new URL(name, directory), 'utf8')) as {
-        order: number;
-      };
-      return [`/${order + 2}`, `/${name.slice(0, -'.json'.length)}/`] as const;
-    });
+  const projects = projectFiles().map((name) => {
+    const { order } = JSON.parse(readFileSync(new URL(name, PROJECTS), 'utf8')) as {
+      order: number;
+    };
+    return [`/${order + 2}`, `/${name.slice(0, -'.json'.length)}/`] as const;
+  });
   return {
     '/1': '/intro/',
     '/2': '/home/',
@@ -25,6 +26,14 @@ function readymagRedirects(): Record<string, string> {
     [`/${projects.length + 3}`]: '/contact/',
     [`/${projects.length + 4}`]: '/home/',
   };
+}
+
+/**
+ * The WordPress site that had the domain before had its projects at /home/project/<name>:
+ * each of those addresses leads to its case study here (src/lib/old-addresses.ts).
+ */
+function wordpressRedirects(): Record<string, string> {
+  return oldAddresses(projectFiles().map((name) => name.slice(0, -'.json'.length)));
 }
 
 /**
@@ -57,7 +66,7 @@ export default defineConfig({
   output: 'static',
   devToolbar: { enabled: false },
   trailingSlash: 'always',
-  redirects: readymagRedirects(),
+  redirects: { ...readymagRedirects(), ...wordpressRedirects() },
   integrations: [switchedOff()],
   // Fetch a page's HTML when a link is hovered or focused, so navigation (and the
   // cross-document view transition) starts without waiting for the network.
