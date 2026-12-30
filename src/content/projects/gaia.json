@@ -28,7 +28,8 @@
       "frame": [-8, 715, 1040, 434],
       "layer": 3,
       "parallax": true,
-      "phoneFrame": [-19, -427, 358, 162]
+      "phoneFrame": [6.5, -322.5, 307, 141],
+      "phoneRadius": 5
     },
     {
       "type": "image",
@@ -37,7 +38,7 @@
       "frame": [-52, 644, 1413, 576],
       "layer": 1,
       "parallax": true,
-      "phoneFrame": [16, 24, 288, 117],
+      "phoneFrame": [-19, -504, 371, 504],
       "rise": false
     }
   ],
