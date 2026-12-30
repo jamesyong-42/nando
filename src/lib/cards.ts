@@ -1,4 +1,5 @@
 import type { z } from 'astro/zod';
+import { turned } from './panel-effects';
 import type { panel } from './schema';
 
 type Panel = z.infer<typeof panel>;
@@ -27,6 +28,8 @@ const CANVAS = 1024;
 export function panelCard(panel: Panel, cutout = false): CardKind | undefined {
   // The effects are for a mouse, and phones never show a phone-only panel to one.
   if (panel.phoneOnly) return undefined;
+  // A canvas redraws a picture in its upright box (see `turned`, panel-effects.ts).
+  if (turned(panel)) return undefined;
   if (panel.type === 'clip') {
     // A clip with sound has a player's controls on it (src/scripts/player.ts), and one
     // that waits to be started shows its poster.

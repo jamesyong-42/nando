@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import { publicDir } from 'astro:config/server';
 import { panelCard } from '../lib/cards';
-import { GENTLE, leanOf, rises, travelOf } from '../lib/panel-effects';
+import { GENTLE, leanOf, rises, travelOf, turned } from '../lib/panel-effects';
 import { corners } from '../lib/corners';
 import { imageInfo } from '../lib/images';
 import { desktopCqw, frameStyle, phoneCqw, phoneFrameStyle } from '../lib/layout';
@@ -47,6 +47,7 @@ const style = {
   '--order': String(panel.phoneOrder ?? index + 1),
   '--phone-aspect': String(panel.phoneAspect ?? panel.frame[2] / panel.frame[3]),
   ...(panel.phoneFrame && phoneFrameStyle(panel.phoneFrame)),
+  ...(panel.angle && { '--angle': `${panel.angle}deg` }),
   '--phone-angle': `${panel.phoneAngle ?? 0}deg`,
   '--phone-layer': String(panel.phoneLayer ?? panel.layer),
   ...(panel.phonePan && {
@@ -74,6 +75,11 @@ const style = {
     {
       'desktop-only': panel.desktopOnly,
       'phone-only': panel.phoneOnly,
+      // Without a place on a phone's canvas it is not on it (case-study.css).
+      'phone-unplaced': !panel.phoneFrame,
+      // Turned on the desktop's canvas; on either, for what a scene must leave alone.
+      turned: Boolean(panel.angle),
+      'left-alone': turned(panel),
       rounded,
       pullquote: panel.type === 'copy' && panel.pullquote,
       note: panel.type === 'copy' && panel.note,

@@ -36,6 +36,12 @@ describe('panelCard', () => {
     expect(panelCard({ ...clip, muted: false })).toBeUndefined();
   });
 
+  it('leaves a panel that stands turned to the page, on either canvas', () => {
+    expect(panelCard({ ...image, angle: 0 })).toBe('framed');
+    expect(panelCard({ ...image, angle: 7 })).toBeUndefined();
+    expect(panelCard({ ...clip, phoneAngle: 90 })).toBeUndefined();
+  });
+
   it('leaves everything else alone', () => {
     expect(panelCard({ ...image, phoneOnly: true })).toBeUndefined();
     expect(panelCard({ ...position, type: 'copy', paragraphs: ['Text'] })).toBeUndefined();

@@ -109,7 +109,8 @@ const preview =
         </div>
       </header>
       <div class="case-panels">
-        <WebGLScene scene="text" targets=".project-copy:not(.phone-only)" />
+        {/* Not a text that stands turned: the scene reads letters in their upright boxes. */}
+        <WebGLScene scene="text" targets=".panel:not(.left-alone) .project-copy:not(.phone-only)" />
         {/* Pictures and loops flex with the scroll and answer the pointer, as the home
             cards do (ShowcasePanel marks them `data-card`). */}
         <WebGLScene

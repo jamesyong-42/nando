@@ -1734,6 +1734,21 @@ test.describe('the wash from the navigation and from the contact page', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the name is followed under the wash, to the opening page', async ({ page, errors }) => {
+    await page.goto('/peguinandwhale/');
+    await expect(host(page)).toHaveAttribute('data-webgl-state', 'running', { timeout: 15_000 });
+    await page.locator('.nav-name').click();
+    await expect(host(page)).toHaveAttribute('data-webgl-active', '');
+    await page.waitForURL((url) => url.pathname === '/');
+    // It opens covered and at its top, without the gate of a first arrival.
+    await expect(page.locator('html')).not.toHaveAttribute('data-gate');
+    await washed(page);
+    await expect(page.locator('.intro-hero')).toBeInViewport();
+    // On the opening page the name only loads the page again: there it is left alone.
+    await expect(page.locator('.nav-name').first()).not.toHaveAttribute('data-wash');
+    expect(errors).toEqual([]);
+  });
+
   test('scrolling on past the end of the contact page opens the opening page', async ({
     page,
     errors,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cannotLean, GENTLE, leanOf, rises, travelOf } from './panel-effects';
+import { cannotLean, GENTLE, leanOf, rises, travelOf, turned } from './panel-effects';
 import { panel } from './schema';
 
 const position = { frame: [18, 1080, 484, 275] as [number, number, number, number], layer: 5 };
@@ -66,6 +66,14 @@ describe('leanOf', () => {
     expect(cannotLean({ ...image, frame: [-2, 420, 1028, 720] })).toBe('sides');
     expect(cannotLean({ ...image, phoneOnly: true })).toBe('phone');
     expect(leanOf({ ...film, tilt: true })).toBeUndefined();
+  });
+
+  it('is off for a panel that stands turned, on either canvas', () => {
+    expect(turned(image)).toBe(false);
+    expect(turned({ ...image, angle: 0, phoneAngle: 0 })).toBe(false);
+    expect(cannotLean({ ...image, angle: 12 })).toBe('turned');
+    expect(cannotLean({ ...clip, phoneAngle: 90 })).toBe('turned');
+    expect(leanOf({ ...image, angle: -4, tilt: true })).toBeUndefined();
   });
 });
 

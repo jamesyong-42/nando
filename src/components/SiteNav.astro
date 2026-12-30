@@ -32,10 +32,17 @@ const work = toSideWorks
         ...(here ? { 'aria-current': 'page' as const } : washOf(leadsTo)),
       }
     : { href: inGallery ? '#work' : '/#work', 'data-wash': '' };
+// The name leads to the opening page, under the wash as the other links do: from
+// everywhere but that page itself, where it only loads it again.
+const opening = Astro.url.pathname === '/';
 ---
 
 <nav class:list={['site-nav', { 'gallery-nav': inGallery }]} aria-label="Portfolio">
-  <a class:list={['nav-name', { 'show-signature': active === 'contact' }]} href="/">
+  <a
+    class:list={['nav-name', { 'show-signature': active === 'contact' }]}
+    href="/"
+    data-wash={opening ? undefined : ''}
+  >
     <span>Nando Correa</span>
     <img class="nav-logo" src={identity.wordmark} alt="" width="80" height="45" />
     {/* The owner's animated logo, as his own file plays it: it writes itself, is taken back

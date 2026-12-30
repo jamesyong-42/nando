@@ -25,14 +25,16 @@ describe('case studies', () => {
     for (const { slug } of projects) expect(slug).toMatch(/^[a-z0-9_-]+$/);
   });
 
-  it('place every panel a phone shows on the phone canvas', () => {
+  // A panel without a place on the phone canvas is not on it (`phone-unplaced`), so one
+  // that only phones show would be nowhere.
+  it('place every panel that only phones show on the phone canvas', () => {
     for (const { slug, data } of projects) {
       if (!data.phoneLayout) continue;
-      const unplaced = data.panels
+      const nowhere = data.panels
         .map((panel, index) => ({ panel, index }))
-        .filter(({ panel }) => !panel.desktopOnly && !panel.phoneFrame)
+        .filter(({ panel }) => panel.phoneOnly && !panel.phoneFrame)
         .map(({ index }) => `${slug} panel ${index}`);
-      expect(unplaced).toEqual([]);
+      expect(nowhere).toEqual([]);
     }
   });
 

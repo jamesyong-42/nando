@@ -51,6 +51,11 @@ const position = z.strictObject({
   desktopOnly: z.boolean().optional(),
   phoneAspect: z.number().positive().optional(),
   phoneFrame: rectangle.optional(),
+  /**
+   * Turned about its middle, in degrees clockwise: on the desktop's canvas, and on a
+   * phone's. A turned panel is left to the page: see `turned()` in src/lib/panel-effects.ts.
+   */
+  angle: z.number().optional(),
   phoneAngle: z.number().optional(),
   phoneLayer: z.number().optional(),
   motion: motion.optional(),

@@ -19,9 +19,9 @@ A case study is one JSON file, `src/content/projects/<slug>.json`, and the file 
   - `phoneLayout`: `height`, and optionally `rules` (`[left, top, width]`) and `blocks` (colour behind panels).
   - The heading (category, title, client, credits, one line of awards) is the project's own texts, set by CSS in the first window: there is nothing to place. How much room it needs is worked out from the texts (`src/lib/phone-heading.ts`), and a browser test holds that to the page for every project.
   - The panels start at the fold, wherever the first of them is placed: the page moves them.
-  - Each panel: `phoneFrame`, `phoneLayer`, `phoneAngle`; `phoneMotion` (moves with the scroll; its timing is the original's, see `src/scripts/lib/phone-motion.ts`) and `phonePan` (sideways and back by itself, for a picture wider than the window).
+  - Each panel: `phoneFrame`, `phoneLayer`, `phoneAngle` (`angle` turns it on the desktop's canvas; turned on either, it neither leans nor is redrawn by a scene); `phoneMotion` (moves with the scroll; its timing is the original's, see `src/scripts/lib/phone-motion.ts`) and `phonePan` (sideways and back by itself, for a picture wider than the window).
   - `phoneFullHeight` makes a panel at least as tall as the window, whatever the phone: for a video that is meant to fill the screen.
-  - `desktopOnly` leaves a panel out on phones; `phoneOnly` shows it only there (it still needs a `frame`).
+  - `desktopOnly` leaves a panel out on phones, and so does having no `phoneFrame`; `phoneOnly` shows it only there (it still needs a `frame`, and a `phoneFrame`).
   - Copy is 30 units on 31 there; `phoneSize`, `phoneLeading` and `phoneSerif` change one panel's.
   - Without a `phoneLayout` a project is a vertical flow (`phoneOrder`, `phoneAspect`): only as a stopgap.
 - **Alternates:** `phoneSrc`, `phoneCrop` and `phoneParagraphs` swap content on phones.

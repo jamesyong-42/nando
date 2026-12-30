@@ -1,5 +1,5 @@
 /** What the editor's sidebar may ask of the editor (main.ts): its state and its commands. */
-import type { ProjectDoc, Space, Stacking } from '../lib/document.ts';
+import type { ProjectDoc, Screens, Space, Stacking } from '../lib/document.ts';
 import type { DataName, Standing } from '../lib/gallery.ts';
 import type { Listed } from './api.ts';
 
@@ -64,6 +64,13 @@ export interface App {
   duplicate(index: number): void;
   restack(index: number, to: Stacking): void;
   editText(index: number): void;
+  /**
+   * Highlights the words selected in the text that is being typed, or takes the highlight
+   * off them. With none selected, `false` takes every highlight off the text.
+   */
+  highlight(index: number, on: boolean): void;
+  /** Shows a panel on these screens; on phones it gets a place if it has none. */
+  showOn(index: number, screens: Screens): void;
 
   /** A card in the gallery for a project, from a video file. */
   addCard(project: string, file: File): Promise<void>;

@@ -61,16 +61,29 @@ export function rises(item: Panel, canvas: Canvas): boolean {
 }
 
 /**
+ * Whether a panel stands turned on either canvas (`angle`, `phoneAngle`). Such a panel is
+ * the page's alone: a scene reads a thing's box as the window has it, upright, so no
+ * canvas redraws its picture or its text, and it does not lean, which goes by that box too.
+ */
+export function turned(item: Panel): boolean {
+  return Boolean(item.angle) || Boolean(item.phoneAngle);
+}
+
+/**
  * Why a panel cannot lean under the pointer, whatever it says:
  * - `controls`: a film, a clip with sound, a slideshow or a sequence has controls on it,
  *   which have to hold still under the pointer (and Vimeo's player keeps the pointer);
  * - `sides`: it runs off the page, and its sides would come away from the window's;
- * - `phone`: only phones show it, and they have no pointer.
+ * - `phone`: only phones show it, and they have no pointer;
+ * - `turned`: it stands turned, and the lean goes by its upright box.
  */
-export function cannotLean(item: Panel): 'copy' | 'controls' | 'sides' | 'phone' | undefined {
+export function cannotLean(
+  item: Panel,
+): 'copy' | 'controls' | 'sides' | 'phone' | 'turned' | undefined {
   if (item.type === 'copy') return 'copy';
   if (item.type !== 'image' && !(item.type === 'clip' && item.muted)) return 'controls';
   if (item.phoneOnly) return 'phone';
+  if (turned(item)) return 'turned';
   const [left, , width] = item.frame;
   return left < 0 || left + width > CANVAS ? 'sides' : undefined;
 }

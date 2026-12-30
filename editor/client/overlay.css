@@ -88,9 +88,41 @@
   top: 50%;
   cursor: ew-resize;
 }
+/* The round handle over the box turns it; its stem leads down to the box. */
+.turn {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 11px;
+  height: 11px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1.5px solid var(--blue);
+  border-radius: 50%;
+  translate: -50% calc(-50% - 24px);
+  pointer-events: auto;
+  cursor: grab;
+}
+.turn::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.5px;
+  height: 13px;
+  translate: -50% 1.5px;
+  background: var(--blue);
+  pointer-events: none;
+}
+.turn:active {
+  cursor: grabbing;
+}
 .selection[data-handles='width'] .handle:not([data-handle='e'], [data-handle='w']),
 .selection[data-handles='none'] .handle,
-.selection.typing .handle {
+.selection.typing .handle,
+.selection[data-handles='none'] .turn,
+.selection[data-turns='no'] .turn,
+.selection.typing .turn {
   display: none;
 }
 .size {

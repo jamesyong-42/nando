@@ -114,6 +114,12 @@
   .panel {
     z-index: var(--layer, 1);
   }
+  /* A panel turned about its middle (`angle`; the editor's round handle). On a property
+     of its own: the rise has the panel's `translate`, the travel `.panel-content`'s
+     `transform`. Only on a panel that is turned: nothing else is to be painted anew. */
+  .panel.turned {
+    rotate: var(--angle);
+  }
   /* A plain block of colour behind some of the panels (`blocks` in the project file). */
   .canvas-block {
     position: absolute;
@@ -352,6 +358,16 @@
       padding: 0;
       z-index: var(--phone-layer);
       transform: rotate(var(--phone-angle));
+    }
+    /* The desktop's turn is the desktop's: a phone's canvas has `--phone-angle`. */
+    .panel.turned {
+      rotate: none;
+    }
+    /* A panel without a place on this canvas (no `phoneFrame`) is not on it: it would
+       stand wherever the browser puts a box that has none. The editor gives it a place
+       when it is told to show it on phones. */
+    .phone-canvas .panel.phone-unplaced {
+      display: none;
     }
     /* As tall as the window at least (`phoneFullHeight`), about the middle of its frame.
        The window at its tallest, with the browser's bars away: it has to fill that too.

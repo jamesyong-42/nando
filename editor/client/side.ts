@@ -6,14 +6,21 @@
 import { isVideo, SIDE_WORKS } from '../../src/lib/works.ts';
 import { cannotLean, leanOf, rises, travelOf } from '../../src/lib/panel-effects.ts';
 import {
+  angleOf,
   heightOf,
+  highlighted,
+  MEASURES,
   phoneCanvas,
   placeable,
+  screensOf,
+  styleOf,
   switched,
+  withAngle,
   withField,
   withKey,
   withFrame,
   withHeight,
+  withStyle,
   frameOf,
   type PanelDoc,
   type ProjectDoc,
@@ -300,6 +307,9 @@ export function createSide(app: App) {
     ];
 
     if (first.type === 'copy') {
+      // A phone's canvas sets the type at measures of its own: there the fields are theirs.
+      const phone = app.space === 'phone' && phoneCanvas(doc);
+      const { copy } = MEASURES;
       sections.push(
         group('Text', [
           button(
@@ -307,24 +317,76 @@ export function createSide(app: App) {
             () => app.editText(index),
             'Double-click the text, or press Enter',
           ),
-          h('p', { class: 'hint', textContent: 'Select words and press ⌘I to highlight them.' }),
-          h('div', { class: 'grid' }, [
-            number(
-              'Size',
-              () => amount('size') ?? 30,
-              (value) => set('size', value),
-              { min: 4 },
+          choice(
+            'Style',
+            [
+              ['copy', 'Copy: blue'],
+              ['quote', 'Pull quote: large yellow capitals'],
+              ['note', 'Note: grey'],
+            ],
+            () => {
+              const current = item();
+              return current ? styleOf(current) : 'copy';
+            },
+            (style) => {
+              if (app.doc) app.change(withStyle(app.doc, index, style));
+            },
+          ),
+          h('div', { class: 'actions' }, [
+            button(
+              'Highlight',
+              () => app.highlight(index, true),
+              'The selected words in yellow: double-click the text and select them first. Or ⌘I',
             ),
-            number(
-              'Line height',
-              () => amount('leading') ?? 1.08,
-              (value) => set('leading', value),
-              {
-                step: 0.01,
-                min: 0.5,
-              },
+            button(
+              'Plain',
+              () => app.highlight(index, false),
+              'The selected words back as the rest of the text. With none selected: every highlight off',
             ),
           ]),
+          source(() => {
+            const current = item();
+            return current && highlighted(current, app.space)
+              ? 'Some words are highlighted. Select them and press Plain (or ⌘I again) to set them as the rest; Plain with nothing selected does it for all.'
+              : 'Select words and press Highlight (or ⌘I) to set them in yellow.';
+          }),
+          h('div', { class: 'grid' }, [
+            phone
+              ? number(
+                  'Size on phones',
+                  () => amount('phoneSize') ?? copy.phoneSize,
+                  (value) => set('phoneSize', value),
+                  { min: 4 },
+                )
+              : number(
+                  'Size',
+                  () => amount('size') ?? copy.size,
+                  (value) => set('size', value),
+                  { min: 4 },
+                ),
+            phone
+              ? number(
+                  'Line height on phones',
+                  () => amount('phoneLeading') ?? Math.round(copy.phoneLeading * 100) / 100,
+                  (value) => set('phoneLeading', value),
+                  { step: 0.01, min: 0.5 },
+                )
+              : number(
+                  'Line height',
+                  () => amount('leading') ?? 1.08,
+                  (value) => set('leading', value),
+                  {
+                    step: 0.01,
+                    min: 0.5,
+                  },
+                ),
+          ]),
+          h('p', {
+            class: 'hint',
+            textContent: phone
+              ? `On phones only: the desktop’s page keeps its own. The site’s copy is ${copy.phoneSize} on ${Math.round(copy.phoneLeading * 100) / 100} here.`
+              : `The site’s copy is ${copy.size} on ${copy.leading}. Phones have measures of their own: switch to Phone for them.`,
+          }),
           choice(
             'Align',
             [
@@ -337,16 +399,6 @@ export function createSide(app: App) {
               return held === 'center' || held === 'right' ? held : 'left';
             },
             (value) => set('align', value === 'left' ? undefined : value),
-          ),
-          check(
-            'Pull quote (large, in capitals and yellow)',
-            () => set_('pullquote'),
-            (value) => set('pullquote', value || undefined),
-          ),
-          check(
-            'A note, in grey',
-            () => set_('note'),
-            (value) => set('note', value || undefined),
           ),
         ]),
       );
@@ -563,6 +615,8 @@ export function createSide(app: App) {
         controls: 'Not here: its controls have to hold still under the pointer.',
         sides: 'Not here: it runs off the sides of the page, and they would show.',
         phone: 'Not here: only phones show it, and they have no pointer.',
+        turned:
+          'Not here: it stands turned. At angle 0, on the desktop and on phones, it leans again.',
       };
       const canvas = app.space;
       sections.push(
@@ -604,7 +658,27 @@ export function createSide(app: App) {
             frame(1, 'Y'),
             frame(2, 'Width'),
             frame(3, 'Height'),
+            number(
+              'Angle',
+              () => {
+                const current = item();
+                return current ? angleOf(current, app.space) : 0;
+              },
+              (value) => {
+                if (app.doc) {
+                  app.change(withAngle(app.doc, index, value ?? 0, app.space), {
+                    key: `panel:${index}:angle`,
+                  });
+                }
+              },
+              { optional: true },
+            ),
           ]),
+          h('p', {
+            class: 'hint',
+            textContent:
+              'Turn it with the round handle over its box: Shift goes in steps of 15°. Angle 0 stands it straight again.',
+          }),
           app.space === 'phone' &&
             first.type !== 'copy' &&
             check(
@@ -630,17 +704,11 @@ export function createSide(app: App) {
             ['desktop', 'Desktop only'],
             ['phone', 'Phones only'],
           ],
-          () => (set_('desktopOnly') ? 'desktop' : set_('phoneOnly') ? 'phone' : 'all'),
-          (value) => {
-            if (!app.doc) return;
-            const once = withField(
-              app.doc,
-              index,
-              'desktopOnly',
-              value === 'desktop' ? true : undefined,
-            );
-            app.change(withField(once, index, 'phoneOnly', value === 'phone' ? true : undefined));
+          () => {
+            const current = item();
+            return app.doc && current ? screensOf(app.doc, current) : 'all';
           },
+          (value) => app.showOn(index, value),
         ),
         !phoneCanvas(doc) &&
           number(

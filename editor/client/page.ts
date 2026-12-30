@@ -13,19 +13,25 @@ import {
 } from '../../src/lib/layout.ts';
 import { fitCrop, panned, plain } from '../lib/crop.ts';
 import {
+  angleOf,
   CANVAS,
   frameOf,
   heightOf,
   placeable,
+  wordingOf,
   type ProjectDoc,
   type Space,
 } from '../lib/document.ts';
 import {
+  angleTo,
+  holdsTurned,
   move,
   resize,
+  resizeTurned,
   round,
   snapMove,
   snapResize,
+  tidyAngle,
   type Box,
   type Guide,
   type Handle,
@@ -40,6 +46,12 @@ const SNAP_PX = 6;
 const DRAG_PX = 3;
 
 const HANDLES: readonly Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+
+/** The steps a panel is turned in while Shift is held, in degrees. */
+const TURN_STEP = 15;
+
+/** What highlights words in a text that is being typed: the page's own, and a browser's. */
+const MARKS = 'em, i, b, strong';
 
 /** The page at rest shows no motion of its own, and nothing that only a script hides. */
 const AT_REST = `
@@ -66,6 +78,8 @@ export interface PageLayout {
   height: readonly [string, string];
   /** Whether a phone's canvas ends where it is told to, not where its panels do. */
   phoneEnd: boolean;
+  /** Whether what is placed here can be turned about its middle (`angle`, `phoneAngle`). */
+  turns: boolean;
 }
 
 /** A case study (src/pages/[slug].astro). */
@@ -76,6 +90,7 @@ export const CASE_STUDY: PageLayout = {
   depth: 3,
   height: ['--page-height', '--phone-page-height'],
   phoneEnd: true,
+  turns: true,
 };
 
 /** The home gallery (src/components/Home.astro): its featured cards. */
@@ -86,12 +101,15 @@ export const GALLERY: PageLayout = {
   depth: 4,
   height: ['--gallery-height', '--phone-gallery-height'],
   phoneEnd: false,
+  turns: false,
 };
 
 export interface PageEvents {
   select(index: number | undefined): void;
   /** A panel was moved or sized. */
   frame(index: number, box: Box, crop?: { field: CropField; crop: Box }): void;
+  /** A panel was turned about its middle: to this many degrees, clockwise. */
+  angle(index: number, degrees: number): void;
   /** A picture was dragged inside its frame. Undefined: it shows what the frame shows by itself. */
   crop(index: number, field: CropField, crop: Box | undefined): void;
   /** A panel was dragged to another place in the phone's column: before `before`, or to its end. */
@@ -120,6 +138,16 @@ export type CropField = 'crop' | 'phoneCrop';
 type Gesture =
   | { kind: 'move'; index: number; start: Box; x: number; y: number; moved: boolean; box: Box }
   | { kind: 'size'; index: number; start: Box; x: number; y: number; handle: Handle; box: Box }
+  /** `x`, `y`: the panel's middle on the page. `from`: where the pointer took the handle from it. */
+  | {
+      kind: 'turn';
+      index: number;
+      start: number;
+      from: number;
+      x: number;
+      y: number;
+      angle: number;
+    }
   | { kind: 'end'; start: number; y: number; height: number }
   | { kind: 'pan'; index: number; start: Box; x: number; y: number; crop: Box; moved: boolean }
   | { kind: 'order'; index: number; y: number; before: number | undefined; moved: boolean };
@@ -147,6 +175,8 @@ export class Page {
   private editing: Editing | undefined;
   /** The picture that is being moved inside its frame, after a double click. */
   private panning: number | undefined;
+  /** How far under its own top a phone's page starts its canvas, in pixels (see `readShift`). */
+  private shift = 0;
   /** The HTML the server last gave for an element's inside: what `refresh` compares with. */
   private served = new WeakMap<Element, string>();
 
@@ -156,6 +186,7 @@ export class Page {
   private readonly hoverBox: HTMLElement;
   private readonly selection: HTMLElement;
   private readonly size: HTMLElement;
+  private readonly turner: HTMLElement;
   private readonly guides: HTMLElement;
   private readonly end: HTMLElement;
 
@@ -180,6 +211,8 @@ export class Page {
     this.hoverBox = make('div', 'box hover');
     this.selection = make('div', 'box selection');
     this.size = make('div', 'size');
+    this.turner = make('div', 'turn');
+    this.turner.addEventListener('pointerdown', (event) => this.spin(event));
     this.guides = make('div', '');
     this.end = make('div', 'end');
     this.end.append(h('span', { textContent: 'Page end' }, [], doc));
@@ -190,6 +223,7 @@ export class Page {
         grip.addEventListener('pointerdown', (event) => this.grab(event, handle));
         return grip;
       }),
+      this.turner,
       this.size,
     );
     root.append(
@@ -262,9 +296,13 @@ export class Page {
       },
       true,
     );
-    new ResizeObserver(() => this.layout()).observe(doc.body);
-    win.addEventListener('resize', () => this.layout());
-    this.layout();
+    const resized = () => {
+      this.readShift();
+      this.layout();
+    };
+    new ResizeObserver(resized).observe(doc.body);
+    win.addEventListener('resize', resized);
+    resized();
   }
 
   /** Whether the page plays a film from a file of its own, not from Vimeo. */
@@ -339,13 +377,29 @@ export class Page {
     }
   }
 
+  /**
+   * Reads how far down a phone's page puts what is placed on its canvas: under the
+   * heading, by `--phone-shift` (case-study.css). The styles work that length out, so it
+   * is measured, on something placed by it for the moment.
+   */
+  private readShift() {
+    const article = this.article;
+    if (!article) return;
+    const probe = this.doc.createElement('div');
+    probe.style.cssText =
+      'position:absolute;left:0;top:var(--phone-shift,0px);width:0;height:0;visibility:hidden';
+    article.append(probe);
+    this.shift = probe.getBoundingClientRect().top - article.getBoundingClientRect().top;
+    probe.remove();
+  }
+
   /** Where the canvas starts on the page, and how many pixels a unit is. */
   origin() {
     const box = this.article?.getBoundingClientRect();
     if (!box) return { left: 0, top: 0, unit: 1 };
     return {
       left: box.left + this.win.scrollX,
-      top: box.top + this.win.scrollY,
+      top: box.top + this.win.scrollY + this.shift,
       unit: box.width / CANVAS[this.space] || 1,
     };
   }
@@ -376,14 +430,46 @@ export class Page {
     return box.width > 0 && box.height > 0 ? box : undefined;
   }
 
+  /** How far a panel stands turned on the page: also while it is being turned. */
+  private turnOf(index: number): number {
+    if (this.gesture?.kind === 'turn' && this.gesture.index === index) return this.gesture.angle;
+    const item = this.project?.panels[index];
+    return item && this.at.turns && this.canPlace ? angleOf(item, this.space) : 0;
+  }
+
+  /**
+   * A panel as it stands in the window: its own box, and how far that is turned about its
+   * middle. Of a turned panel the window reports the upright box around it, which has the
+   * same middle; its own measures are the layout's.
+   */
+  private stands(index: number): Standing | undefined {
+    const element = this.panels[index];
+    const box = this.shown(index);
+    if (!element || !box) return undefined;
+    const angle = this.turnOf(index);
+    if (!angle) {
+      return { left: box.left, top: box.top, width: box.width, height: box.height, angle };
+    }
+    const style = this.win.getComputedStyle(element);
+    const width = Number.parseFloat(style.width) || element.offsetWidth;
+    const height = Number.parseFloat(style.height) || element.offsetHeight;
+    return {
+      left: box.left + (box.width - width) / 2,
+      top: box.top + (box.height - height) / 2,
+      width,
+      height,
+      angle,
+    };
+  }
+
   /** The topmost panel under a point of the page. `under` picks the next one below it. */
   private hit(pageX: number, pageY: number, under?: number): number | undefined {
     const x = pageX - this.win.scrollX;
     const y = pageY - this.win.scrollY;
     const found: { index: number; layer: number }[] = [];
     this.project?.panels.forEach((item, index) => {
-      const box = this.shown(index);
-      if (!box || x < box.left || x > box.right || y < box.top || y > box.bottom) return;
+      const at = this.stands(index);
+      if (!at || !holdsTurned([at.left, at.top, at.width, at.height], x, y, at.angle)) return;
       const layer = this.space === 'phone' ? (item.phoneLayer ?? item.layer) : item.layer;
       found.push({ index, layer });
     });
@@ -412,6 +498,12 @@ export class Page {
         const tall = item.type !== 'copy' && item.phoneFullHeight === true;
         element.classList.toggle('phone-full-height', tall);
         if (item.phoneFrame) set(phoneFrameStyle(item.phoneFrame));
+        element.classList.toggle('phone-unplaced', !item.phoneFrame);
+        if (this.at.turns) {
+          element.classList.toggle('turned', Boolean(item.angle));
+          this.setAngle(element, item.angle ?? 0, 'desktop');
+          this.setAngle(element, item.phoneAngle ?? 0, 'phone');
+        }
         set({
           '--layer': String(item.layer),
           '--phone-layer': String(item.phoneLayer ?? item.layer),
@@ -434,6 +526,15 @@ export class Page {
             '--type-size': desktopCqw(item.size ?? 30),
             '--leading': String(item.leading ?? 1.08),
           });
+          // A phone's canvas sets the type itself where a panel says nothing.
+          const phone = {
+            '--phone-type-size': item.phoneSize === undefined ? '' : phoneCqw(item.phoneSize),
+            '--phone-leading': item.phoneLeading === undefined ? '' : String(item.phoneLeading),
+          };
+          for (const [name, value] of Object.entries(phone)) {
+            if (value) element.style.setProperty(name, value);
+            else element.style.removeProperty(name);
+          }
           element.style.textAlign = item.align ?? '';
         }
       });
@@ -446,6 +547,7 @@ export class Page {
         this.rules.forEach((rule, index) => (rule.style.top = desktopCqw(rules[index] ?? 0)));
       }
     }
+    this.readShift();
     this.layout();
   }
 
@@ -454,14 +556,12 @@ export class Page {
     return !this.project || this.panels.length === this.project.panels.length;
   }
 
-  private place(
-    element: HTMLElement,
-    box: { left: number; top: number; width: number; height: number },
-  ) {
+  private place(element: HTMLElement, box: Standing) {
     element.style.left = `${box.left + this.win.scrollX}px`;
     element.style.top = `${box.top + this.win.scrollY}px`;
     element.style.width = `${box.width}px`;
     element.style.height = `${box.height}px`;
+    element.style.rotate = box.angle ? `${box.angle}deg` : '';
   }
 
   /** Puts the editor's marks where the page's things are. */
@@ -471,10 +571,13 @@ export class Page {
     this.catcher.style.height = `${this.doc.body.offsetHeight}px`;
     this.catcher.style.pointerEvents = this.editing ? 'none' : '';
 
-    const chosen = this.selected === undefined ? undefined : this.shown(this.selected);
+    const chosen = this.selected === undefined ? undefined : this.stands(this.selected);
     this.selection.hidden = !chosen || !editable || !this.current;
     if (chosen && this.selected !== undefined) {
       this.place(this.selection, chosen);
+      this.selection.dataset.turns = this.at.turns ? 'yes' : 'no';
+      // What the box says of itself stays upright.
+      this.size.style.rotate = chosen.angle ? `${-chosen.angle}deg` : '';
       const item = this.project?.panels[this.selected];
       const within = this.editing !== undefined || this.panning === this.selected;
       this.selection.classList.toggle('typing', within);
@@ -488,12 +591,13 @@ export class Page {
       const panning = this.panning === this.selected;
       this.size.hidden = !panning && (!this.gesture || !box || this.gesture.kind === 'order');
       if (panning) this.size.textContent = 'Drag the picture · Esc when done';
+      else if (this.gesture?.kind === 'turn') this.size.textContent = `${this.gesture.angle}°`;
       else if (box) this.size.textContent = `${Math.round(box[2])} × ${Math.round(box[3])}`;
     }
     const hovered =
       this.hovered === undefined || this.hovered === this.selected || this.gesture
         ? undefined
-        : this.shown(this.hovered);
+        : this.stands(this.hovered);
     this.hoverBox.hidden = !hovered || !editable;
     if (hovered) this.place(this.hoverBox, hovered);
 
@@ -535,6 +639,14 @@ export class Page {
     if (!element) return;
     const values = this.space === 'desktop' ? frameStyle([...box]) : phoneFrameStyle([...box]);
     for (const [name, value] of Object.entries(values)) element.style.setProperty(name, value);
+  }
+
+  /** Turns a panel on the page, without changing the document: what a turn shows. */
+  private setAngle(element: HTMLElement, degrees: number, space: Space) {
+    if (space === 'phone') element.style.setProperty('--phone-angle', `${degrees}deg`);
+    else if (degrees) element.style.setProperty('--angle', `${degrees}deg`);
+    else element.style.removeProperty('--angle');
+    if (space === 'desktop') element.classList.toggle('turned', degrees !== 0);
   }
 
   private others(index: number): Box[] {
@@ -621,7 +733,7 @@ export class Page {
     const start = index === undefined ? undefined : this.boxOf(index);
     if (event.button !== 0 || index === undefined || !start || !this.canPlace) return;
     // Running text is as tall as its lines: what the page shows, not what the file says.
-    const shown = this.shown(index);
+    const shown = this.stands(index);
     const tall =
       shown && this.project?.panels[index]?.type === 'copy'
         ? shown.height / this.origin().unit
@@ -637,6 +749,27 @@ export class Page {
       box: from,
     };
     this.follow(event.currentTarget as HTMLElement, event);
+  }
+
+  /** The round handle was taken: the panel turns about its middle with the pointer. */
+  private spin(event: PointerEvent) {
+    const index = this.selected;
+    const at = index === undefined ? undefined : this.stands(index);
+    if (event.button !== 0 || index === undefined || !at || !this.canPlace || !this.at.turns) {
+      return;
+    }
+    const x = at.left + at.width / 2 + this.win.scrollX;
+    const y = at.top + at.height / 2 + this.win.scrollY;
+    this.gesture = {
+      kind: 'turn',
+      index,
+      start: at.angle,
+      from: angleTo(event.pageX - x, event.pageY - y),
+      x,
+      y,
+      angle: at.angle,
+    };
+    this.follow(this.turner, event);
   }
 
   private pointer(event: PointerEvent) {
@@ -681,6 +814,16 @@ export class Page {
       this.orderAt(gesture, event.clientY);
       return;
     }
+    if (gesture.kind === 'turn') {
+      // By as much as the pointer has gone round the middle: Shift in steps, Alt freely.
+      const swept = angleTo(event.pageX - gesture.x, event.pageY - gesture.y) - gesture.from;
+      const step = event.shiftKey ? TURN_STEP : undefined;
+      gesture.angle = tidyAngle(gesture.start + swept, step, event.altKey);
+      const element = this.panels[gesture.index];
+      if (element) this.setAngle(element, gesture.angle, this.space);
+      this.layout();
+      return;
+    }
     let dx = (event.pageX - gesture.x) / unit;
     let dy = (event.pageY - gesture.y) / unit;
     let guides: Guide[] = [];
@@ -705,8 +848,12 @@ export class Page {
       const item = this.project?.panels[gesture.index];
       const corner = gesture.handle.length === 2;
       const mode = item?.type === 'copy' ? 'width' : corner && !event.shiftKey ? 'locked' : 'free';
+      const angle = this.turnOf(gesture.index);
       const sized = resize(gesture.start, gesture.handle, Math.round(dx), Math.round(dy), mode);
-      if (mode === 'locked') {
+      if (angle) {
+        // Along its own sides; the lines of the page are not a turned box's to be brought onto.
+        gesture.box = round(resizeTurned(gesture.start, gesture.handle, dx, dy, angle, mode));
+      } else if (mode === 'locked') {
         // Whole units, as near the picture's proportions as they come.
         const width = Math.round(sized[2]);
         const height = Math.max(1, Math.round((width * gesture.start[3]) / gesture.start[2]));
@@ -779,11 +926,13 @@ export class Page {
       }
     } else if (gesture?.kind === 'order') {
       if (gesture.moved) this.events.order(gesture.index, gesture.before);
+    } else if (gesture?.kind === 'turn') {
+      if (gesture.angle !== gesture.start) this.events.angle(gesture.index, gesture.angle);
     } else if (gesture?.kind === 'move') {
       if (gesture.moved) this.events.frame(gesture.index, gesture.box);
     } else if (gesture) {
       let box = gesture.box;
-      const shown = this.shown(gesture.index);
+      const shown = this.stands(gesture.index);
       if (shown && this.project?.panels[gesture.index]?.type === 'copy') {
         box = [box[0], box[1], box[2], Math.round(shown.height / this.origin().unit)];
       }
@@ -803,7 +952,7 @@ export class Page {
     const item = this.project?.panels[index];
     const element = this.panels[index];
     if (item?.type !== 'copy' || !element || this.editing) return;
-    const phone = this.space === 'phone' && item.phoneParagraphs !== undefined;
+    const phone = wordingOf(item, this.space) === 'phoneParagraphs';
     const target = element.querySelector<HTMLElement>(
       phone ? '.project-copy.phone-only' : '.project-copy:not(.phone-only)',
     );
@@ -828,7 +977,7 @@ export class Page {
         this.finish();
       } else if (command && (event.key === 'i' || event.key === 'b')) {
         event.preventDefault();
-        this.emphasise(target);
+        this.emphasise();
       } else if (command && event.key === 'z') {
         // The browser's own undo, of the typing; the editor's waits until the text is left.
         event.stopPropagation();
@@ -868,24 +1017,46 @@ export class Page {
     this.layout();
   }
 
-  /** Highlights the selected words, or takes the highlight off them. */
-  private emphasise(target: HTMLElement) {
+  /**
+   * Highlights the words selected in the text that is being typed, or takes the highlight
+   * off them: off where all of them have it, on otherwise, unless `on` says which. Only
+   * those words change, in however many paragraphs they are, and whatever lies around them.
+   *
+   * @returns Whether there were words to do it to.
+   */
+  emphasise(on?: boolean): boolean {
+    const target = this.editing?.target;
     const selection = this.doc.getSelection();
     const range = selection?.rangeCount ? selection.getRangeAt(0) : undefined;
-    if (!range || range.collapsed || !target.contains(range.commonAncestorContainer)) return;
-    const node = range.commonAncestorContainer;
-    const inside = (node instanceof Element ? node : node.parentElement)?.closest('em');
-    if (inside && target.contains(inside)) {
-      inside.replaceWith(...inside.childNodes);
-      return;
+    if (!target || !selection || !range || range.collapsed) return false;
+    if (!target.contains(range.commonAncestorContainer)) return false;
+    const texts = selectedTexts(range, target);
+    const first = texts[0];
+    const last = texts.at(-1);
+    if (!first || !last) return false;
+    const mark = (text: Text) => {
+      const found = text.parentElement?.closest(MARKS);
+      return found && found !== target && target.contains(found) ? found : undefined;
+    };
+    const to = on ?? !texts.filter((text) => text.data.trim() !== '').every(mark);
+    for (const text of texts) {
+      if (to) {
+        if (mark(text)) continue;
+        const em = this.doc.createElement('em');
+        text.replaceWith(em);
+        em.append(text);
+      } else {
+        for (let held = mark(text); held; held = mark(text)) lift(text, held);
+      }
     }
-    const block = (from: Node) =>
-      (from instanceof Element ? from : from.parentElement)?.closest('p, div');
-    if (block(range.startContainer) !== block(range.endContainer)) return;
-    const em = this.doc.createElement('em');
-    em.append(range.extractContents());
-    range.insertNode(em);
-    selection?.selectAllChildren(em);
+    // The same words selected again, for the next press.
+    const again = this.doc.createRange();
+    again.setStartBefore(first);
+    again.setEndAfter(last);
+    selection.removeAllRanges();
+    selection.addRange(again);
+    this.layout();
+    return true;
   }
 
   /** Leaves the text that is being typed, and reports what it now says. */
@@ -897,7 +1068,7 @@ export class Page {
     const paragraphs = tidyParagraphs(readParagraphs(target));
     target.removeAttribute('contenteditable');
     this.doc.getSelection()?.removeAllRanges();
-    const shown = this.shown(index);
+    const shown = this.stands(index);
     const height = shown ? Math.round(shown.height / this.origin().unit) : 0;
     const was = tidyParagraphs(
       readParagraphs(Object.assign(this.doc.createElement('div'), { innerHTML: editing.before })),
@@ -965,6 +1136,47 @@ export class Page {
     }
     this.served.set(old, html);
   }
+}
+
+/** A panel's own box in the window, and how far it is turned about its middle, in degrees. */
+interface Standing {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  angle: number;
+}
+
+/**
+ * The text nodes a selection covers, each cut at the selection's ends so that every one
+ * of them is selected whole.
+ */
+function selectedTexts(range: Range, inside: HTMLElement): Text[] {
+  const { startContainer, startOffset, endContainer, endOffset } = range;
+  const walker = inside.ownerDocument.createTreeWalker(inside, NodeFilter.SHOW_TEXT);
+  const touched: Text[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (range.intersectsNode(node)) touched.push(node as Text);
+  }
+  return touched.flatMap((text) => {
+    const from = text === startContainer ? startOffset : 0;
+    const to = text === endContainer ? endOffset : text.length;
+    if (from >= to) return [];
+    if (to < text.length) text.splitText(to);
+    return [from > 0 ? text.splitText(from) : text];
+  });
+}
+
+/** Takes a text out of a mark that holds it: what the mark holds after it gets one of its own. */
+function lift(text: Text, mark: Element) {
+  const after = text.ownerDocument.createRange();
+  after.setStartAfter(text);
+  after.setEnd(mark, mark.childNodes.length);
+  const rest = mark.cloneNode(false) as Element;
+  rest.append(after.extractContents());
+  mark.after(text);
+  if (rest.textContent !== '' || rest.querySelector('br')) text.after(rest);
+  if (mark.textContent === '' && !mark.querySelector('br')) mark.remove();
 }
 
 /** The paragraphs of a text as it was typed: blocks are paragraphs, `<br>` a new line. */

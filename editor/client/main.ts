@@ -22,13 +22,17 @@ import {
   removePanel,
   restack,
   vimeoId,
+  withAngle,
   withField,
   withKey,
   withFrame,
   withHeight,
+  withoutHighlights,
   withPanel,
+  withScreens,
   type PanelDoc,
   type ProjectDoc,
+  type Screens,
   type Space,
 } from '../lib/document.ts';
 import { plain, withZoom, zoomOf } from '../lib/crop.ts';
@@ -407,6 +411,10 @@ async function bind() {
         const placed = withFrame(project, index, box, space);
         change(fitHeight(crop ? withField(placed, index, crop.field, crop.crop) : placed, space));
       },
+      angle: (index, degrees) => {
+        const project = fresh();
+        if (project) change(withAngle(project, index, degrees, space));
+      },
       crop: (index, field, crop) => {
         const project = fresh();
         if (project) change(withField(project, index, field, crop));
@@ -507,8 +515,35 @@ function add(item: PanelDoc, options: { type?: boolean } = {}) {
 }
 
 function addText() {
-  const [x, y] = boxAt(480, 40);
+  const [x, y] = boxAt(480, 45);
   add(newCopy(x, y), { type: true });
+}
+
+function highlight(index: number, on: boolean) {
+  if (page?.emphasise(on)) return;
+  if (on) {
+    toast('Select the words to highlight first: double-click the text, then drag over them.');
+    return;
+  }
+  // No words are selected: every highlight of the text goes. What was typed is kept first.
+  page?.finish();
+  const doc = fresh();
+  if (doc?.panels[index]?.type === 'copy') {
+    change(withoutHighlights(doc, index, space), { now: true });
+  }
+}
+
+function showOn(index: number, screens: Screens) {
+  const doc = fresh();
+  const item = doc?.panels[index];
+  if (!doc || !item) return;
+  const unplaced = screens !== 'desktop' && doc.phoneLayout !== undefined && !item.phoneFrame;
+  // On the phone's canvas it goes where the window is; from the desktop's, where its turn is.
+  const middle = space === 'phone' ? page?.centre().y : undefined;
+  change(withScreens(doc, index, screens, middle), { now: true });
+  if (unplaced && space === 'desktop') {
+    toast('It has a place on phones now. Switch to Phone to move it where it belongs.');
+  }
 }
 
 async function addFiles(files: readonly File[], at?: { x: number; y: number }) {
@@ -1009,6 +1044,8 @@ const app: App = {
     if (doc) change(restack(doc, index, to));
   },
   editText: (index) => page?.edit(index),
+  highlight,
+  showOn,
   createPage,
   removePage,
   movePage,

@@ -67,6 +67,74 @@ export function resize(
   return [left, top, width, height];
 }
 
+/** A vector turned by `degrees`, clockwise as the page turns things (its y grows downwards). */
+export function turn(x: number, y: number, degrees: number): [number, number] {
+  const angle = (degrees * Math.PI) / 180;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return [x * cos - y * sin, x * sin + y * cos];
+}
+
+/** Where a point lies from a middle, in degrees clockwise from straight above it. */
+export function angleTo(x: number, y: number): number {
+  return (Math.atan2(x, -y) * 180) / Math.PI;
+}
+
+/** How near a quarter turn an angle is brought onto it, in degrees. */
+const NEAR_QUARTER = 3;
+
+/**
+ * An angle as it is kept: whole degrees, over -180 and up to 180. In steps of `step`
+ * where one is given; else onto a quarter turn it is near, unless `free`.
+ */
+export function tidyAngle(degrees: number, step?: number, free = false): number {
+  let angle = degrees;
+  if (step) angle = Math.round(angle / step) * step;
+  else if (!free) {
+    const quarter = Math.round(angle / 90) * 90;
+    if (Math.abs(angle - quarter) <= NEAR_QUARTER) angle = quarter;
+  }
+  angle = Math.round(angle) % 360;
+  if (angle > 180) angle -= 360;
+  else if (angle <= -180) angle += 360;
+  return angle === 0 ? 0 : angle;
+}
+
+/**
+ * `resize` for a box that stands turned by `degrees` about its middle: the handle was
+ * dragged by `dx`, `dy` on the page, the box is sized along its own sides, and the point
+ * opposite the handle stays where it is on the page (the box's middle moves, and with it
+ * what it turns about).
+ */
+export function resizeTurned(
+  box: Box,
+  handle: Handle,
+  dx: number,
+  dy: number,
+  degrees: number,
+  mode: 'free' | 'locked' | 'width' = 'free',
+): Box {
+  const [alongX, alongY] = turn(dx, dy, -degrees);
+  const sized = resize(box, handle, alongX, alongY, mode);
+  // The point that holds, as shares of the box: the corner or the side's middle opposite.
+  const shareX = handle.includes('w') ? 1 : handle.includes('e') ? 0 : 0.5;
+  const shareY = handle.includes('n') ? 1 : handle.includes('s') ? 0 : 0.5;
+  const held = ([x, y, w, h]: Box): [number, number] => {
+    const [offX, offY] = turn((shareX - 0.5) * w, (shareY - 0.5) * h, degrees);
+    return [x + w / 2 + offX, y + h / 2 + offY];
+  };
+  const [beforeX, beforeY] = held(box);
+  const [afterX, afterY] = held(sized);
+  return [sized[0] + beforeX - afterX, sized[1] + beforeY - afterY, sized[2], sized[3]];
+}
+
+/** `holds` for a box that stands turned by `degrees` about its middle. */
+export function holdsTurned(box: Box, x: number, y: number, degrees: number): boolean {
+  const [left, top, width, height] = box;
+  const [alongX, alongY] = turn(x - (left + width / 2), y - (top + height / 2), -degrees);
+  return Math.abs(alongX) <= width / 2 && Math.abs(alongY) <= height / 2;
+}
+
 /** A line the moving box has been brought onto: where it is, and between what it is drawn. */
 export interface Guide {
   axis: 'x' | 'y';

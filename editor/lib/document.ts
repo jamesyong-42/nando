@@ -4,8 +4,9 @@
  * be undone. The shapes are the site's own (src/lib/schema.ts).
  */
 import type { z } from 'astro/zod';
+import { splitEmphasis } from '../../src/lib/rich-text.ts';
 import type { panel, project } from '../../src/lib/schema.ts';
-import { round, type Box } from './geometry.ts';
+import { round, SMALLEST, type Box } from './geometry.ts';
 
 export type ProjectDoc = z.input<typeof project>;
 export type PanelDoc = z.input<typeof panel>;
@@ -20,6 +21,10 @@ export const CANVAS: Record<Space, number> = { desktop: 1024, phone: 320 };
 /** Room left under the lowest panel when the page grows to hold it, in units. */
 const FOOT: Record<Space, number> = { desktop: 110, phone: 40 };
 
+/** What a panel placed on the phone's canvas for it keeps clear: of its sides, and of what is above it. */
+const PHONE_MARGIN = 16;
+const PHONE_GAP = 24;
+
 /** Whether the phone layout is a canvas of its own (`phoneLayout`), not a column. */
 export function phoneCanvas(doc: ProjectDoc): boolean {
   return doc.phoneLayout !== undefined;
@@ -32,6 +37,16 @@ export function placeable(doc: ProjectDoc, space: Space): boolean {
 
 export function frameOf(item: PanelDoc, space: Space): Box | undefined {
   return space === 'desktop' ? item.frame : item.phoneFrame;
+}
+
+/** How far a panel is turned about its middle on a canvas, in degrees clockwise. */
+export function angleOf(item: PanelDoc, space: Space): number {
+  return (space === 'desktop' ? item.angle : item.phoneAngle) ?? 0;
+}
+
+export function withAngle(doc: ProjectDoc, index: number, degrees: number, space: Space) {
+  const key = space === 'desktop' ? 'angle' : 'phoneAngle';
+  return withField(doc, index, key, degrees === 0 ? undefined : degrees);
 }
 
 export function heightOf(doc: ProjectDoc, space: Space): number {
@@ -105,13 +120,138 @@ export function addPanel(doc: ProjectDoc, item: PanelDoc): { doc: ProjectDoc; in
       if (other.phoneFrame) lowest = Math.max(lowest, other.phoneFrame[1] + other.phoneFrame[3]);
     }
     const [, , w, h] = added.frame;
-    const width = CANVAS.phone - 32;
-    const box: Box = [16, lowest + 24, width, Math.round((width * h) / w)];
+    const width = CANVAS.phone - 2 * PHONE_MARGIN;
+    const box: Box = [PHONE_MARGIN, lowest + PHONE_GAP, width, Math.round((width * h) / w)];
     added = { ...added, phoneFrame: [box[0], box[1], box[2], box[3]] };
   }
   next = { ...next, panels: [...next.panels, added] };
   next = fitHeight(fitHeight(next, 'desktop'), 'phone');
   return { doc: next, index: next.panels.length - 1 };
+}
+
+/** The screens a panel can be shown on. */
+export type Screens = 'all' | 'desktop' | 'phone';
+
+/**
+ * The screens a panel is shown on. One without a place on the phone's canvas is not on
+ * it, whatever else it says: the page leaves it out there (`phone-unplaced`).
+ */
+export function screensOf(doc: ProjectDoc, item: PanelDoc): Screens {
+  if (item.phoneOnly) return 'phone';
+  return item.desktopOnly || (phoneCanvas(doc) && !item.phoneFrame) ? 'desktop' : 'all';
+}
+
+/**
+ * A place on the phone's canvas for a panel that has none: as wide as the canvas within
+ * its margins, in the proportions of its desktop frame. About `middle` (the middle of what
+ * the window shows of that canvas) where that is known; else under what stands above it
+ * on the desktop's page, which is where its turn in the story is. It may lie over what is
+ * there: it is put where it can be found, and moved from there by hand.
+ */
+export function phonePlace(doc: ProjectDoc, index: number, middle?: number): Box | undefined {
+  const item = doc.panels[index];
+  if (!item || !doc.phoneLayout) return undefined;
+  const [, top, w, h] = item.frame;
+  const width = CANVAS.phone - 2 * PHONE_MARGIN;
+  const height = Math.max(SMALLEST, Math.round((width * h) / w));
+  if (middle !== undefined)
+    return [PHONE_MARGIN, Math.max(0, Math.round(middle - height / 2)), width, height];
+  let above: PanelDoc | undefined;
+  for (const other of doc.panels) {
+    if (other === item || other.phoneOnly || !other.phoneFrame || other.frame[1] > top) continue;
+    if (!above || other.frame[1] > above.frame[1]) above = other;
+  }
+  const under = above?.phoneFrame ? above.phoneFrame[1] + above.phoneFrame[3] : 0;
+  return [PHONE_MARGIN, Math.round(under + PHONE_GAP), width, height];
+}
+
+/** A panel given a place on the phone's canvas, if it has none and there is such a canvas. */
+export function withPhonePlace(doc: ProjectDoc, index: number, middle?: number): ProjectDoc {
+  if (doc.panels[index]?.phoneFrame) return doc;
+  const box = phonePlace(doc, index, middle);
+  return box ? fitHeight(withFrame(doc, index, box, 'phone'), 'phone') : doc;
+}
+
+/**
+ * A panel shown on these screens. What is to be on phones gets a place on their canvas
+ * if it has none (see `phonePlace`).
+ */
+export function withScreens(
+  doc: ProjectDoc,
+  index: number,
+  screens: Screens,
+  middle?: number,
+): ProjectDoc {
+  const desktop = withField(doc, index, 'desktopOnly', screens === 'desktop' ? true : undefined);
+  const both = withField(desktop, index, 'phoneOnly', screens === 'phone' ? true : undefined);
+  return screens === 'desktop' ? both : withPhonePlace(both, index, middle);
+}
+
+/** The three ways the site sets a text: its running copy, a pull quote, a note. */
+export type TextStyle = 'copy' | 'quote' | 'note';
+
+/**
+ * The measures of the site's running copy and of its pull quotes, on the desktop's canvas
+ * and on a phone's: the type's size in units, and its line height as a share of that. The
+ * copy's are what every page of the original has; a phone's are also what the page sets
+ * where a panel says nothing (case-study.css), so there they are left out of the file.
+ * The original has no pull quote on phones: `phone` is this site's.
+ */
+export const MEASURES = {
+  copy: { size: 30, leading: 1.5, phoneSize: 30, phoneLeading: 31 / 30 },
+  quote: { size: 80, leading: 1, phoneSize: 40, phoneLeading: 1 },
+} as const;
+
+export function styleOf(item: PanelDoc): TextStyle {
+  if (item.type !== 'copy') return 'copy';
+  return item.pullquote ? 'quote' : item.note ? 'note' : 'copy';
+}
+
+/**
+ * A text set as copy, as a pull quote or as a note. A pull quote is large: becoming one
+ * the text takes its measures, and leaving it the copy's. A note is the copy in grey, at
+ * whatever size it has.
+ */
+export function withStyle(doc: ProjectDoc, index: number, style: TextStyle): ProjectDoc {
+  return withPanel(doc, index, (item) => {
+    if (item.type !== 'copy') return item;
+    const was = styleOf(item);
+    if (was === style) return item;
+    let next: PanelDoc = withKey(item, 'pullquote', style === 'quote' ? true : undefined);
+    next = withKey(next, 'note', style === 'note' ? true : undefined);
+    if (style === 'quote') return { ...next, ...MEASURES.quote };
+    if (was !== 'quote') return next;
+    for (const key of ['size', 'phoneSize', 'phoneLeading']) next = withKey(next, key, undefined);
+    return { ...next, leading: MEASURES.copy.leading };
+  });
+}
+
+/** Which of a text's two wordings a canvas shows: a phone's own, where it has one. */
+export function wordingOf(item: PanelDoc, space: Space): 'paragraphs' | 'phoneParagraphs' {
+  return space === 'phone' && item.type === 'copy' && item.phoneParagraphs !== undefined
+    ? 'phoneParagraphs'
+    : 'paragraphs';
+}
+
+/** Whether any of a text's words are highlighted, in the wording a canvas shows. */
+export function highlighted(item: PanelDoc, space: Space): boolean {
+  if (item.type !== 'copy') return false;
+  const paragraphs = item[wordingOf(item, space)] ?? [];
+  return paragraphs.some((paragraph) => splitEmphasis(paragraph).some((part) => part.emphasis));
+}
+
+/** A text with no word of it highlighted, in the wording a canvas shows. */
+export function withoutHighlights(doc: ProjectDoc, index: number, space: Space): ProjectDoc {
+  return withPanel(doc, index, (item) => {
+    if (item.type !== 'copy') return item;
+    const field = wordingOf(item, space);
+    const plain = (item[field] ?? []).map((paragraph) =>
+      splitEmphasis(paragraph)
+        .map((part) => part.text)
+        .join(''),
+    );
+    return { ...item, [field]: plain };
+  });
 }
 
 export function removePanel(doc: ProjectDoc, index: number): ProjectDoc {
@@ -181,8 +321,15 @@ export function newProject(title: string, order: number): ProjectDoc {
   };
 }
 
+/** A text starts as the site's running copy: a line of it is 45 units tall. */
 export function newCopy(x: number, y: number): PanelDoc {
-  return { type: 'copy', paragraphs: ['Text'], frame: [x, y, 480, 40], layer: 1 };
+  return {
+    type: 'copy',
+    paragraphs: ['Text'],
+    frame: [x, y, 480, 45],
+    layer: 1,
+    leading: MEASURES.copy.leading,
+  };
 }
 
 /** What a picture or a video added here has: the original's have travels of their own. */
@@ -260,11 +407,14 @@ const PLACE = [
   'desktopOnly',
   'phoneAspect',
   'phoneFrame',
+  'angle',
   'phoneAngle',
   'phoneLayer',
   'motion',
   'phoneMotion',
   'phonePan',
+  'radius',
+  'phoneRadius',
   'parallax',
   'tilt',
   'rise',
