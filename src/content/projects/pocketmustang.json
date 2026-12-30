@@ -50,7 +50,7 @@
         "When the Ford Mustang first arrived in China, there was a 3-month waitlist just to book a test drive, and *appointments were being resold online for up to US$150*!"
       ],
       "leading": 1.5,
-      "frame": [522, 1440, 484, 278],
+      "frame": [522, 1370, 484, 278],
       "layer": 4,
       "motion": {
         "y": -45,
@@ -290,7 +290,7 @@
       "type": "image",
       "src": "/media/projects/pocketmustang/images/doodle-06-animated.svg",
       "alt": "",
-      "frame": [513, 1632, 171, 136],
+      "frame": [503, 1542, 171, 136],
       "layer": 23,
       "parallax": true,
       "phoneFrame": [116, 1418, 188, 149]
