@@ -39,7 +39,7 @@
         "speed": 0.3
       },
       "phoneOrder": 2,
-      "phoneFrame": [20, 1712, 280, 217],
+      "phoneFrame": [20, 1792, 280, 217],
       "phoneLayer": 8
     },
     {
@@ -53,7 +53,7 @@
         "speed": 0.3
       },
       "phoneOrder": 3,
-      "phoneFrame": [20, 1401, 280, 250],
+      "phoneFrame": [20, 1421, 280, 250],
       "phoneLayer": 10,
       "pullquote": true,
       "size": 80,
@@ -71,7 +71,7 @@
       "frame": [-3, 1860, 1032, 660],
       "layer": 14,
       "phoneOrder": 4,
-      "phoneFrame": [0, 2035, 320, 693],
+      "phoneFrame": [0, 2135, 320, 693],
       "phoneLayer": 14,
       "parallax": true,
       "phoneFullHeight": true
@@ -87,7 +87,7 @@
         "speed": 0.8
       },
       "phoneOrder": 5,
-      "phoneFrame": [20, 2149, 280, 433],
+      "phoneFrame": [20, 2249, 280, 433],
       "phoneLayer": 15,
       "phoneCrop": [0.081, 0, 99.919, 99.948],
       "phoneMotion": {
@@ -98,7 +98,7 @@
     }
   ],
   "phoneLayout": {
-    "height": 2768,
+    "height": 2868,
     "rules": [
       [0, 2063.5, 320],
       [0, 2644.5, 320]
