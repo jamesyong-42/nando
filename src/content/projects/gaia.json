@@ -30,16 +30,6 @@
       "parallax": true,
       "phoneFrame": [6.5, -322.5, 307, 141],
       "phoneRadius": 5
-    },
-    {
-      "type": "image",
-      "src": "/media/projects/gaia/images/gaia-bg.webp",
-      "alt": "",
-      "frame": [-52, 644, 1413, 576],
-      "layer": 1,
-      "parallax": true,
-      "phoneFrame": [-19, -504, 371, 504],
-      "rise": false
     }
   ],
   "client": "L'OR",

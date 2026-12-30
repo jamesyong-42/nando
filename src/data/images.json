@@ -1065,11 +1065,5 @@
   "/media/projects/peguinandwhale/images/doodle-06-animated.svg": {
     "width": 333,
     "height": 265
-  },
-  "/media/projects/gaia/images/gaia-bg.webp": {
-    "width": 2560,
-    "height": 1045,
-    "small": "/media/projects/gaia/images/gaia-bg-720w.webp",
-    "smallWidth": 720
   }
 }
