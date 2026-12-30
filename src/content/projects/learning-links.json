@@ -28,8 +28,6 @@
       "type": "film",
       "label": "Film",
       "poster": "/media/projects/learning-links/posters/learning-links-games-animation-reel-480p.webp",
-      "src": "/media/projects/learning-links/videos/films/learning-links-games-animation-reel-480p.mp4",
-      "duration": 72,
       "autoplay": true,
       "loop": true,
       "frame": [251.5, 2075, 520, 351],
@@ -38,7 +36,9 @@
       "phoneOrder": 5,
       "phoneFrame": [35, 2010, 250, 169],
       "phoneLayer": 3,
-      "phoneRadius": 10
+      "phoneRadius": 10,
+      "src": "/media/projects/learning-links/videos/films/learning-links-games-animation-reel-480p-2x-upscaled.mp4",
+      "duration": 72
     },
     {
       "type": "copy",
