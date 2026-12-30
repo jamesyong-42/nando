@@ -44,7 +44,7 @@ The `nando-portfolio` CloudFormation stack in `us-east-2` hosts the portfolio. I
 To provision the stack or apply a hosting change, run the first command. To look up an existing deployment, run the second.
 
 ```sh
-aws cloudformation deploy --region us-east-2 --stack-name nando-portfolio --template-file infra/portfolio.yaml
+aws cloudformation deploy --region us-east-2 --stack-name nando-portfolio --template-file infra/portfolio.yaml --tags Project=nando-portfolio
 aws cloudformation describe-stacks --region us-east-2 --stack-name nando-portfolio --query 'Stacks[0].Outputs[].[OutputKey,OutputValue]' --output table
 ```
 
@@ -55,7 +55,7 @@ aws cloudformation describe-stacks --region us-east-2 --stack-name nando-portfol
 3. Point the names at the stack's `DistributionDomain` output in the domain's DNS: a CNAME for `www`; for the bare name an alias record, which Route 53 has and many other DNS hosts do not (there, make `www` the site's name and forward the bare name to it).
 4. Set the repository variable `SITE_URL` to the site's address and run the Deploy workflow again, so that canonical and Open Graph URLs name it.
 
-The parameters are kept by the stack: a later `deploy` without them leaves the names as they are.
+The parameters are kept by the stack: a later `deploy` without them leaves the names as they are. Its tag is not: a `deploy` without `--tags` takes it off the stack and everything in it.
 
 From a checkout with Git LFS media, use an authenticated AWS CLI v2 profile and `jq`. Substitute the `BucketName` and `DistributionId` outputs below. Set `SITE_URL` if using a custom domain. By default the build uses the distribution's HTTPS hostname.
 
