@@ -1000,10 +1000,6 @@
     "width": 897,
     "height": 658
   },
-  "/media/projects/peguinandwhale/images/doodle-06.svg": {
-    "width": 333,
-    "height": 265
-  },
   "/media/projects/monolithproject/images/doodle-02-animated.svg": {
     "width": 273,
     "height": 227
@@ -1065,5 +1061,9 @@
   "/media/projects/gaia/posters/lor-gaia-45.webp": {
     "width": 1920,
     "height": 800
+  },
+  "/media/projects/peguinandwhale/images/doodle-06-animated.svg": {
+    "width": 333,
+    "height": 265
   }
 }

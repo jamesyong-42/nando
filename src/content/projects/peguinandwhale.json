@@ -71,28 +71,30 @@
       "frame": [0, 1816, 1028, 567],
       "layer": 12,
       "phoneOrder": 3,
-      "phoneCrop": [21.51, 0, 31.25, 100],
-      "phoneFrame": [0, 2127, 320, 576],
+      "phoneCrop": [22.074, -0.001, 30.123, 100.001],
+      "phoneFrame": [-17, 2127, 346, 645],
       "phoneLayer": 52,
       "parallax": true
     },
     {
       "type": "image",
-      "src": "/media/projects/peguinandwhale/images/doodle-06.svg",
+      "src": "/media/projects/peguinandwhale/images/doodle-06-animated.svg",
       "alt": "",
       "frame": [181, 1227, 255, 203],
       "layer": 57,
       "parallax": true,
-      "phoneFrame": [1, 1303.5, 159, 126]
+      "phoneFrame": [124, 1337.5, 159, 126],
+      "angle": -46
     },
     {
       "type": "copy",
       "paragraphs": ["'A story of friendship\nand hope.'"],
       "frame": [272, 2423, 480, 40],
       "layer": 58,
-      "phoneFrame": [16, 1309.5, 288, 24],
+      "phoneFrame": [16, 1264.5, 288, 24],
       "pullquote": true,
-      "size": 80
+      "size": 80,
+      "phoneSize": 51
     }
   ],
   "draggableCategory": true,
