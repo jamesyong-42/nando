@@ -227,10 +227,15 @@
       "project": "learning-links",
       "title": "LEARNING LINKS",
       "poster": "/media/projects/learning-links/posters/computer-02.webp"
+    },
+    {
+      "project": "gaia",
+      "title": "GAIA",
+      "poster": "/media/projects/gaia/posters/lor-gaia-45.webp"
     }
   ],
   "statementFrame": [362, 1255.92, 488.75, 135],
-  "height": 5625,
+  "height": 5705,
   "archiveTop": 5025,
   "rules": [1422.13, 1542.56, 1662.56, 1783.56, 1904.56],
   "statementPhoneFrame": [20, 2833, 280, 270]
